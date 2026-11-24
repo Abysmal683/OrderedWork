@@ -34,7 +34,7 @@ namespace OrderedWork.UI
         {
             try
             {
-                Widgets.DrawBoxSolid(rect, UiColors.ColumnBackground);
+                Widgets.DrawBoxSolid(rect, UiColors.EmptyColumn);
                 Rect[] cols = UiFlex.Columns(UiInset.All(rect, 6f), 8f, 1f, 1f);
                 DrawSummary(cols[0], set, catalog, pawn);
                 DrawDetail(cols[1], state, catalog, pawn);

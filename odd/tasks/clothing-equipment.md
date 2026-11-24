@@ -219,3 +219,4 @@ Baseline: build 0/0; 39 tests passing; no code changes yet.
 - L50: Editor body-level vertical scroll is enabled only when squeezed; module backgrounds now use UiPanel with 6px padding, 8px gaps and 4:3:3 weights; horizontal scroll was added to the three upper modules.
 - L51: Scroll/visual fix: module backgrounds use EmptyColumn/Card; body-level wheel requires Ctrl so local wheels keep working; global body scroll only appears when squeezed; tab strip is capped at six vanilla layers + Other.
 - L52: Editor tabs now support a tooltip on every visible tab and a previous/next carousel when more than seven tabs exist; the strip no longer squeezes arbitrary tab counts.
+- L53: Visual/scroll polish: all editor modules use EmptyColumn; tab strip base moved below the header; dirty prompt is a centered styled card; Shift-wheel horizontal reverse fixed; carousel arrow changes log under Equipment.

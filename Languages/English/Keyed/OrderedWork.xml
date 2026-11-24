@@ -299,4 +299,6 @@
   <OrderedWork.Equipment.Tabs.EyeCover>Eyes</OrderedWork.Equipment.Tabs.EyeCover>
   <OrderedWork.Equipment.Editor.NewSet>New set...</OrderedWork.Equipment.Editor.NewSet>
   <OrderedWork.Equipment.Editor.NewDefaultName>New equipment</OrderedWork.Equipment.Editor.NewDefaultName>
+  <OrderedWork.Equipment.Editor.UnsavedTitle>Unsaved changes</OrderedWork.Equipment.Editor.UnsavedTitle>
+  <OrderedWork.Equipment.Editor.UnsavedHint>Save this set, discard the changes, or cancel.</OrderedWork.Equipment.Editor.UnsavedHint>
 </LanguageData>

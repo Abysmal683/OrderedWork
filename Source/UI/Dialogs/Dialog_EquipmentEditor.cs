@@ -31,7 +31,7 @@ namespace OrderedWork.UI
         private Vector2 availableScroll;
         private bool dirty;
         private Action? pendingAction;
-        private const float TabBaseY = 100f;
+        private const float TabBaseY = 116f;
         private readonly EquipmentMetadataState metadataState = new EquipmentMetadataState();
         private string? previewDefName;
         private HashSet<ApparelSlotKey>? previewCells;
@@ -88,7 +88,7 @@ namespace OrderedWork.UI
             DrawHeader(inRect);
             DrawTabs(inRect);
 
-            const float bodyTop = 108f;
+            const float bodyTop = 124f;
             const float gap = 8f;
             float bodyHeight = Mathf.Max(0f, inRect.height - bodyTop);
             float rowHeight = Mathf.Clamp(bodyHeight * 0.54f, 240f, 420f);
@@ -98,11 +98,11 @@ namespace OrderedWork.UI
             {
                 Rect row = new Rect(view.x, view.y, view.width, rowHeight);
                 Rect[] columns = UiFlex.Columns(row, 8f, 4f, 3f, 3f);
-                UiPanel.Draw(columns[0], UiColors.ColumnBackground, DrawGrid);
+                UiPanel.Draw(columns[0], UiColors.EmptyColumn, DrawGrid);
                 UiPanel.Draw(columns[1], UiColors.EmptyColumn, DrawAdded);
-                UiPanel.Draw(columns[2], UiColors.Card, DrawAvailable);
+                UiPanel.Draw(columns[2], UiColors.EmptyColumn, DrawAvailable);
                 Rect metadataArea = new Rect(view.x, row.yMax + gap, view.width, metadataHeight);
-                UiPanel.Draw(metadataArea, UiColors.ColumnBackground, DrawMetadata);
+                UiPanel.Draw(metadataArea, UiColors.EmptyColumn, DrawMetadata);
             };
             Rect body = new Rect(0f, bodyTop, inRect.width, bodyHeight);
             if (bodyHeight > 1f && contentHeight > bodyHeight + 0.1f)
@@ -497,35 +497,45 @@ namespace OrderedWork.UI
 
         private void DrawDirtyPrompt(Rect inRect)
         {
-            Widgets.DrawBoxSolid(inRect, UiColors.PanelBody);
-            Rect panel = UiInset.All(inRect, 24f);
-            UiRows rows = new UiRows(panel, 30f, 8f);
-            Widgets.Label(rows.Next(), T("OrderedWork.Equipment.Editor.Unsaved", "Unsaved changes."));
-            Rect buttons = rows.Next(30f);
-            Rect[] cells = UiFlex.Columns(buttons, 8f, 1f, 1f, 1f);
-            if (UiButtonBar.Button(cells[0], T("OrderedWork.Common.Save", "Save")))
+            Widgets.DrawBoxSolid(inRect, new Color(0f, 0f, 0f, 0.45f));
+            Rect panel = new Rect(
+                Mathf.Max(0f, (inRect.width - 460f) * 0.5f),
+                Mathf.Max(0f, (inRect.height - 190f) * 0.5f),
+                Mathf.Min(460f, inRect.width),
+                Mathf.Min(190f, inRect.height));
+            UiPanel.Draw(panel, UiColors.EmptyColumn, delegate(Rect content)
             {
-                SaveSet();
-                if (!dirty)
+                UiRows rows = new UiRows(content, 28f, 8f);
+                Text.Font = GameFont.Medium;
+                Widgets.Label(rows.Next(), T("OrderedWork.Equipment.Editor.UnsavedTitle", "Unsaved changes"));
+                Text.Font = GameFont.Small;
+                Widgets.Label(rows.Next(36f), T("OrderedWork.Equipment.Editor.UnsavedHint",
+                    "Save this set, discard the changes, or cancel."));
+                Rect buttons = rows.Next(30f);
+                Rect[] cells = UiFlex.Columns(buttons, 8f, 1f, 1f, 1f);
+                if (UiButtonBar.Button(cells[0], T("OrderedWork.Common.Save", "Save")))
                 {
+                    SaveSet();
+                    if (!dirty)
+                    {
+                        Action? action = pendingAction;
+                        pendingAction = null;
+                        action?.Invoke();
+                    }
+                }
+                if (UiButtonBar.Button(cells[1], T("OrderedWork.Equipment.Editor.Discard", "Discard")))
+                {
+                    dirty = false;
                     Action? action = pendingAction;
                     pendingAction = null;
                     action?.Invoke();
                 }
-            }
-            if (UiButtonBar.Button(cells[1], T("OrderedWork.Equipment.Editor.Discard", "Discard")))
-            {
-                dirty = false;
-                Action? action = pendingAction;
-                pendingAction = null;
-                action?.Invoke();
-            }
-            if (UiButtonBar.Button(cells[2], T("OrderedWork.Common.Cancel", "Cancel")))
-            {
-                pendingAction = null;
-            }
+                if (UiButtonBar.Button(cells[2], T("OrderedWork.Common.Cancel", "Cancel")))
+                {
+                    pendingAction = null;
+                }
+            });
         }
-
         private static EquipmentSet CopySet(EquipmentSet source, string name)
         {
             EquipmentSet copy = new EquipmentSet

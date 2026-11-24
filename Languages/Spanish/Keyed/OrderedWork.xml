@@ -299,4 +299,6 @@
   <OrderedWork.Equipment.Tabs.EyeCover>Ojos</OrderedWork.Equipment.Tabs.EyeCover>
   <OrderedWork.Equipment.Editor.NewSet>Nuevo conjunto...</OrderedWork.Equipment.Editor.NewSet>
   <OrderedWork.Equipment.Editor.NewDefaultName>Equipo nuevo</OrderedWork.Equipment.Editor.NewDefaultName>
+  <OrderedWork.Equipment.Editor.UnsavedTitle>Cambios sin guardar</OrderedWork.Equipment.Editor.UnsavedTitle>
+  <OrderedWork.Equipment.Editor.UnsavedHint>Guarda este conjunto, descarta los cambios o cancela.</OrderedWork.Equipment.Editor.UnsavedHint>
 </LanguageData>
