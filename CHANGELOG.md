@@ -8,7 +8,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 - Work palette right-click suppresses active tooltips; tooltip delay is slightly longer.
 - Equipment editor adds/removes apparel across every footprint cell and allows adding without a selected cell; preview hover order fixed.
-- Right-click adds/removes, left-click selects/drags, shift-click toggles cells, hover uses green/yellow outlines, and cell first-item icons persist.
+- Right-click and double-click add/remove, left-click pins metadata, shift-click toggles cells, hover uses green/yellow outlines, cell first-item icons persist, and metadata can unpin.
 - Equipment editor header separates Load from New set; body uses 4:3:3 Cells/Added/Available modules with shared backgrounds and horizontal scroll; Ctrl+wheel scrolls the global body. Tab strips expose tooltips and a carousel above seven tabs.
 - Equipment editor uses a screen-aware initial size and proportional sections; no hard-coded 1080×980 geometry.
 - Equip now and WorkType assign/unassign report basic results; the Equipment gizmo alerts only when there is no active plan.

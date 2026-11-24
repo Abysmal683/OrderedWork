@@ -16,9 +16,10 @@ namespace OrderedWork.UI.Layout
             bool selected = false,
             Texture2D? icon = null,
             string? tooltip = null,
-            Color? outline = null)
+            Color? outline = null,
+            Color? fill = null)
         {
-            Widgets.DrawBoxSolid(rect, selected ? UiColors.CardSelected : UiColors.Card);
+            Widgets.DrawBoxSolid(rect, fill ?? (selected ? UiColors.CardSelected : UiColors.Card));
             Widgets.DrawBox(rect, selected ? 2 : 1);
             if (outline.HasValue)
             {

@@ -83,6 +83,7 @@ namespace OrderedWork.UI
 
             previewDefName = null;
             previewCells = null;
+            metadataState.HoverDefName = null;
             DrawHeader(inRect);
             DrawTabs(inRect);
 
@@ -223,7 +224,7 @@ namespace OrderedWork.UI
 
             if (Mouse.IsOver(rect) && first != null)
             {
-                metadataState.SelectedDefName = first.DefName;
+                metadataState.HoverDefName = first.DefName;
             }
 
             if (UiCard.Draw(rect, label, subLabel, selected, first == null
@@ -299,7 +300,7 @@ namespace OrderedWork.UI
                     if (Mouse.IsOver(row))
                     {
                         previewDefName = alternative.DefName;
-                        metadataState.SelectedDefName = alternative.DefName;
+                        metadataState.HoverDefName = alternative.DefName;
                         if (catalog.Footprints.TryGetValue(alternative.DefName, out ApparelFootprint? footprint))
                         {
                             previewCells = new HashSet<ApparelSlotKey>(footprint.Cells);
@@ -339,7 +340,7 @@ namespace OrderedWork.UI
                     }
 
                     if (UiCard.Draw(row, sub, null, false, ApparelIconResolver.IconOf(alternative.DefName),
-                        T("OrderedWork.Equipment.Editor.RemoveHint", "Left-click select or double-click remove; right-click remove."), ItemOutline(alternative.DefName)))
+                        T("OrderedWork.Equipment.Editor.RemoveHint", "Left-click select or double-click remove; right-click remove."), ItemOutline(alternative.DefName), ItemFill(alternative.DefName)))
                     {
                         metadataState.SelectedDefName = alternative.DefName;
                     }
@@ -392,7 +393,7 @@ namespace OrderedWork.UI
                     if (Mouse.IsOver(row))
                     {
                         previewDefName = def.defName;
-                        metadataState.SelectedDefName = def.defName;
+                        metadataState.HoverDefName = def.defName;
                         if (catalog.Footprints.TryGetValue(def.defName, out ApparelFootprint? footprint))
                         {
                             previewCells = new HashSet<ApparelSlotKey>(footprint.Cells);
@@ -414,13 +415,20 @@ namespace OrderedWork.UI
                     }
 
                     if (UiCard.Draw(row, def.LabelCap, null, false, ApparelIconResolver.IconOf(def.defName),
-                        T("OrderedWork.Equipment.Editor.AddHint", "Left-click select; double-click or right-click add to every covered cell."), ItemOutline(def.defName)))
+                        T("OrderedWork.Equipment.Editor.AddHint", "Left-click select; double-click or right-click add to every covered cell."), ItemOutline(def.defName), ItemFill(def.defName)))
                     {
                         metadataState.SelectedDefName = def.defName;
                     }
                 }
             }, true, Mathf.Max(list.width, 280f));
         }
+        private Color? ItemFill(string defName)
+        {
+            return string.Equals(metadataState.SelectedDefName, defName, StringComparison.Ordinal)
+                ? UiColors.PinnedGreen
+                : null;
+        }
+
         private Color? ItemOutline(string defName)
         {
             if (metadataState.Compare && string.Equals(metadataState.CompareDefName, defName, StringComparison.Ordinal))
@@ -430,6 +438,10 @@ namespace OrderedWork.UI
             if (string.Equals(metadataState.SelectedDefName, defName, StringComparison.Ordinal))
             {
                 return UiColors.SelectionGreen;
+            }
+            if (string.Equals(metadataState.HoverDefName, defName, StringComparison.Ordinal))
+            {
+                return UiColors.AvailableHighlight;
             }
             return null;
         }
@@ -534,6 +546,7 @@ namespace OrderedWork.UI
                     search = "";
                     dirty = false;
                     metadataState.SelectedDefName = null;
+                    metadataState.HoverDefName = null;
                     gridScroll = Vector2.zero;
                     addedScroll = Vector2.zero;
                     availableScroll = Vector2.zero;

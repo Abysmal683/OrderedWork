@@ -14,6 +14,7 @@ namespace OrderedWork.UI
     internal sealed class EquipmentMetadataState
     {
         public string? SelectedDefName;
+        public string? HoverDefName;
         public string? CompareDefName;
         public bool Compare;
     }
@@ -24,6 +25,10 @@ namespace OrderedWork.UI
     internal static class EquipmentMetadataPanel
     {
         private static Vector2 summaryScroll;
+        private static List<SummaryRow>? cachedSummary;
+        private static EquipmentSet? cachedSummarySet;
+        private static Pawn? cachedSummaryPawn;
+        private static int cachedSummaryTick;
 
         public static void Draw(
             Rect rect,
@@ -57,7 +62,16 @@ namespace OrderedWork.UI
                 return;
             }
 
-            List<SummaryRow> summary = BuildSummary(set, catalog, pawn);
+            int tick = Find.TickManager != null ? Find.TickManager.TicksGame : 0;
+            if (cachedSummary == null || !ReferenceEquals(cachedSummarySet, set)
+                || !ReferenceEquals(cachedSummaryPawn, pawn) || tick - cachedSummaryTick > 15)
+            {
+                cachedSummary = BuildSummary(set, catalog, pawn);
+                cachedSummarySet = set;
+                cachedSummaryPawn = pawn;
+                cachedSummaryTick = tick;
+            }
+            List<SummaryRow> summary = cachedSummary;
             UiScrollPane.Draw(list, ref summaryScroll, Mathf.Max(list.height, summary.Count * 32f + 4f), typeof(EquipmentMetadataPanel), delegate(Rect view)
             {
                 UiRows listRows = new UiRows(view, 28f, 4f);
@@ -81,17 +95,21 @@ namespace OrderedWork.UI
         {
             UiRows rows = new UiRows(area, 24f, 6f);
             Rect header = rows.Next(28f);
-            Rect[] headerCols = UiFlex.Columns(header, 6f, 2f, 1f, 1f);
+            Rect[] headerCols = UiFlex.Columns(header, 6f, 2f, 1f, 1f, 1f);
             Widgets.Label(headerCols[0], OrderedWorkText.T("OrderedWork.Equipment.Metadata.Detail", "Detail"));
             if (UiButtonBar.Button(headerCols[1], OrderedWorkText.T("OrderedWork.Equipment.Metadata.Compare", "Compare"), true, null, state.Compare ? UiColors.WarningText : null))
             {
                 state.Compare = !state.Compare;
                 if (state.Compare && string.IsNullOrWhiteSpace(state.CompareDefName))
                 {
-                    state.CompareDefName = state.SelectedDefName;
+                    state.CompareDefName = state.SelectedDefName ?? state.HoverDefName;
                 }
             }
-            if (state.Compare && UiButtonBar.Button(headerCols[2], OrderedWorkText.T("OrderedWork.Equipment.Metadata.Pick", "Pick")))
+            if (state.SelectedDefName != null && UiButtonBar.Button(headerCols[2], OrderedWorkText.T("OrderedWork.Equipment.Metadata.Unpin", "Unpin")))
+            {
+                state.SelectedDefName = null;
+            }
+            if (state.Compare && UiButtonBar.Button(headerCols[3], OrderedWorkText.T("OrderedWork.Equipment.Metadata.Pick", "Pick")))
             {
                 List<FloatMenuOption> options = catalog.Footprints.Keys
                     .OrderBy(value => value, StringComparer.Ordinal)
@@ -104,16 +122,17 @@ namespace OrderedWork.UI
                 }
             }
 
+            string? displayed = state.SelectedDefName ?? state.HoverDefName;
             Rect body = rows.Remaining;
             if (state.Compare)
             {
                 Rect[] panes = UiFlex.Columns(body, 8f, 1f, 1f);
-                DrawItemPane(panes[0], state.SelectedDefName, pawn);
+                DrawItemPane(panes[0], displayed, pawn);
                 DrawItemPane(panes[1], state.CompareDefName, pawn);
             }
             else
             {
-                DrawItemPane(body, state.SelectedDefName, pawn);
+                DrawItemPane(body, displayed, pawn);
             }
         }
 
