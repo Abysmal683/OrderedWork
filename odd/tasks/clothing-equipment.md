@@ -224,3 +224,17 @@ Baseline: build 0/0; 39 tests passing; no code changes yet.
 - L55: Content foundation: adding/removing apparel now uses its footprint across every local cell list; no-cell adding is allowed; hover preview order fixed; Added rows show apparel icons; 50 tests.
 - L56: Interaction pass: right-click adds/removes, left-click selects and drag-reorders, shift-click toggles cells with OR filtering, hover outlines green/yellow, cell first-item icon persists, and metadata follows hover/selection. 50 tests.
 - L57: Interaction correction: per-pane scroll owners prevent mouse capture between module scrollbars; right-click/double-click add-remove; left-click selects metadata; no drag; green/yellow cell outlines and green/blue selection outlines.
+
+## Deferred: Equipment mannequin preview
+
+Two future modes:
+
+1. Dressed pawn preview: render the selected pawn with the current set/apparel.
+2. Hologram/ghost mode: render a neutral pawn silhouette and illuminate body areas covered or affected by the hovered/selected apparel.
+
+Notes:
+- `BodyPartGroupDef` is the current cell granularity; exact arms, hands, feet and small details need an explicit body-part adapter.
+- Dressed rendering should use RimWorld pawn rendering/portrait APIs, not a custom body model.
+- Hologram overlay needs a stable mapping from `ApparelSlotKey` to visual body regions.
+- Defer until cell/layer editing, inventory, weapon/tool and runtime validation are stable.
+- Do not add a parallel body-editor model; reuse `ApparelSlotKey` and catalog footprints.

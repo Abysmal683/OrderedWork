@@ -51,6 +51,7 @@ Use [validate-equipment-runtime.md](docs/how-to/validate-equipment-runtime.md) f
 - [ ] Advanced equipment layout, material/quality pickers, custom reservations.
 - [ ] Assigned-workbench priority and `Sort by WorkType`.
 - [ ] Shared Core extraction for medicine.
+- [ ] Equipment mannequin preview: dressed pawn and hologram footprint overlay.
 
 ## Non-goals
 
