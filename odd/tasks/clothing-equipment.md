@@ -204,3 +204,4 @@ Baseline: build 0/0; 39 tests passing; no code changes yet.
 
 - L38: T11 performance slice: catalog/footprints cached by body + apparel policy signature and invalidated on game load; equipment gizmo uses cached sets; verified no all-pawn equipment scan and no per-tick re-equip.
 - L39: T12 refactor slice: extracted EquipmentStockService and EquipmentPlanBuilder; no behavior changes; 55 tests, 0 warnings. Runtime in-game validation for Harmony hooks still pending.
+- L40: Lot 1 cleanup: removed legacy clothing code/models/store/fields/tests/keys; renamed ClothingIconResolver to ApparelIconResolver; 47 tests pass. Overview tab removal is lot 2.

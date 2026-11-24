@@ -69,13 +69,6 @@
   <OrderedWork.Overrides.Work>Anulaciones de trabajo</OrderedWork.Overrides.Work>
   <OrderedWork.Overrides.Schedule>Anulaciones de horario</OrderedWork.Overrides.Schedule>
   <OrderedWork.Overrides.Hourly>Anulaciones de trabajo por hora</OrderedWork.Overrides.Hourly>
-  <OrderedWork.Overrides.Clothing>Anulaciones de ropa</OrderedWork.Overrides.Clothing>
-  <OrderedWork.Clothing.Vanilla>Política de ropa original</OrderedWork.Clothing.Vanilla>
-  <OrderedWork.Clothing.Current>Actual: </OrderedWork.Clothing.Current>
-  <OrderedWork.Clothing.Worn>Ropa puesta</OrderedWork.Clothing.Worn>
-  <OrderedWork.Clothing.Policy>Política de ropa de Ordered Work</OrderedWork.Clothing.Policy>
-  <OrderedWork.Clothing.Preset>Preajuste: </OrderedWork.Clothing.Preset>
-  <OrderedWork.Clothing.Note>Las anulaciones de ropa se guardan en el registro de política; la aplicación automática aún no está implementada.</OrderedWork.Clothing.Note>
   <OrderedWork.Overview.TopSkills>Mejores habilidades</OrderedWork.Overview.TopSkills>
   <OrderedWork.Overview.NoSkills>Sin habilidades.</OrderedWork.Overview.NoSkills>
   <OrderedWork.Overview.WorkOrder>Orden de trabajo</OrderedWork.Overview.WorkOrder>
@@ -85,7 +78,6 @@
   <OrderedWork.Overview.Policy>Política</OrderedWork.Overview.Policy>
   <OrderedWork.Overview.WorkPreset>Trabajo predefinido: </OrderedWork.Overview.WorkPreset>
   <OrderedWork.Overview.SchedulePreset>Horario predefinido: </OrderedWork.Overview.SchedulePreset>
-  <OrderedWork.Overview.ClothingPreset>Ropa predefinida: </OrderedWork.Overview.ClothingPreset>
   <OrderedWork.Overview.Overrides>Anulaciones: </OrderedWork.Overview.Overrides>
   <OrderedWork.Overview.Zones>Zonas: </OrderedWork.Overview.Zones>
   <OrderedWork.Main.PawnUnavailable>Peón no disponible.</OrderedWork.Main.PawnUnavailable>
@@ -94,10 +86,6 @@
   <OrderedWork.Main.Next>Colono siguiente</OrderedWork.Main.Next>
   <OrderedWork.Main.SearchTip>Buscar otro colono sin cerrar los detalles</OrderedWork.Main.SearchTip>
   <OrderedWork.Main.PanelLocked>El movimiento del panel está bloqueado en esta pestaña.</OrderedWork.Main.PanelLocked>
-  <OrderedWork.Clothing.None>Ninguna</OrderedWork.Clothing.None>
-  <OrderedWork.Clothing.NotConfigured>sin configurar</OrderedWork.Clothing.NotConfigured>
-  <OrderedWork.Clothing.WornPrefix>Ropa puesta (</OrderedWork.Clothing.WornPrefix>
-  <OrderedWork.Clothing.WornSuffix>)</OrderedWork.Clothing.WornSuffix>
   <OrderedWork.Common.Active>Activo</OrderedWork.Common.Active>
   <OrderedWork.Common.Any>Cualquiera</OrderedWork.Common.Any>
   <OrderedWork.Common.Clear>Limpiar</OrderedWork.Common.Clear>
@@ -210,7 +198,6 @@
   <OrderedWork.Overview.WorkSuffix> trabajos, </OrderedWork.Overview.WorkSuffix>
   <OrderedWork.Overview.ScheduleSuffix> horarios, </OrderedWork.Overview.ScheduleSuffix>
   <OrderedWork.Overview.HourlySuffix> por hora, </OrderedWork.Overview.HourlySuffix>
-  <OrderedWork.Overview.ClothingSuffix> ropa</OrderedWork.Overview.ClothingSuffix>
   <OrderedWork.Passion.Major>mayor</OrderedWork.Passion.Major>
   <OrderedWork.Passion.Minor>menor</OrderedWork.Passion.Minor>
   <OrderedWork.Passion.None>ninguna</OrderedWork.Passion.None>

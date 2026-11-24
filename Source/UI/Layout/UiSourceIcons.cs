@@ -33,7 +33,7 @@ namespace OrderedWork.UI.Layout
             float x = rect.xMax - (visible * (iconSize + 2f));
             for (int i = 0; i < visible; i++)
             {
-                Texture2D? icon = ClothingIconResolver.IconOf(unique[i]);
+                Texture2D? icon = ApparelIconResolver.IconOf(unique[i]);
                 if (icon != null)
                 {
                     GUI.DrawTexture(new Rect(x, rect.y + (rect.height - iconSize) / 2f, iconSize, iconSize), icon, ScaleMode.ScaleToFit);

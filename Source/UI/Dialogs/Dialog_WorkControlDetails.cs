@@ -12,7 +12,7 @@ namespace OrderedWork.UI
 {
     /// <summary>
     /// Advanced per-pawn panel. Sections share the pawn header and expose schedule,
-    /// zone and (later) clothing/override editing without replacing vanilla tabs.
+    /// zone and equipment/override editing without replacing vanilla tabs.
     /// </summary>
     public partial class Dialog_WorkControlDetails : Window
     {

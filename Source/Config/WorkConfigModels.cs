@@ -26,7 +26,6 @@ namespace OrderedWork.Config
         public string Description { get; set; } = "";
         public bool Visible { get; set; } = true;
         public bool Hidden { get; set; }
-        public string ClothingPresetId { get; set; } = "";
         public string EquipmentSetId { get; set; } = "";
         public int Order { get; set; }
         public string Mod { get; set; } = "";

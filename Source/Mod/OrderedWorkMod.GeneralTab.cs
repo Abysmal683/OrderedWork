@@ -61,7 +61,7 @@ namespace OrderedWork
                 list.CheckboxLabeled(
                     ConfigText("OrderedWork.Config.General.EquipmentEnabled", "Enable equipment system"),
                     ref Settings.equipmentEnabled,
-                    ConfigText("OrderedWork.Config.General.EquipmentEnabledTip", "Off: hides the equipment UI and skips equipment jobs. Use this to avoid conflicts with other clothing/loadout mods."));
+                    ConfigText("OrderedWork.Config.General.EquipmentEnabledTip", "Off: hides the equipment UI and skips equipment jobs. Use this to avoid conflicts with other apparel/loadout mods."));
                 if (Settings.equipmentEnabled)
                 {
                     list.CheckboxLabeled(

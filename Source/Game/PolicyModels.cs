@@ -138,20 +138,6 @@ namespace OrderedWork.Data
             Scribe_Values.Look(ref forbidden, "forbidden", false);
         }
     }
-    public class PawnClothingOverride : IExposable
-    {
-        public string workTypeDefName = "";
-        public string apparelPolicyId = "";
-        public PolicySource source = PolicySource.Manual;
-
-        public void ExposeData()
-        {
-            Scribe_Values.Look(ref workTypeDefName, "workTypeDefName", "");
-            Scribe_Values.Look(ref apparelPolicyId, "apparelPolicyId", "");
-            Scribe_Values.Look(ref source, "source", PolicySource.Manual);
-        }
-    }
-
     internal static class PolicyValidation
     {
         public static void Normalize(List<PawnWorkOverride> values)
@@ -329,24 +315,6 @@ namespace OrderedWork.Data
                     value.apparelLayerDefName,
                     value.defName);
                 unique[key] = value;
-            }
-            values.Clear();
-            values.AddRange(unique.Values);
-        }
-        public static void Normalize(List<PawnClothingOverride> values)
-        {
-            if (values == null)
-            {
-                return;
-            }
-            Dictionary<string, PawnClothingOverride> unique = new Dictionary<string, PawnClothingOverride>();
-            foreach (PawnClothingOverride value in values)
-            {
-                if (value == null || string.IsNullOrEmpty(value.workTypeDefName))
-                {
-                    continue;
-                }
-                unique[value.workTypeDefName] = value;
             }
             values.Clear();
             values.AddRange(unique.Values);

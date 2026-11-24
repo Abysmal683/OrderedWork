@@ -120,23 +120,17 @@ namespace OrderedWork.UI
                 string schedulePreset = entry == null || string.IsNullOrEmpty(entry.schedulePresetId)
                     ? OrderedWork.Localization.OrderedWorkText.T("OrderedWork.Common.NotConfigured", "not configured")
                     : entry.schedulePresetId;
-                string clothingPreset = entry == null || string.IsNullOrEmpty(entry.clothingPresetId)
-                    ? OrderedWork.Localization.OrderedWorkText.T("OrderedWork.Common.NotConfigured", "not configured")
-                    : entry.clothingPresetId;
                 int workOverrides = entry?.workOverrides?.Count ?? 0;
                 int scheduleOverrides = entry?.scheduleOverrides?.Count ?? 0;
                 int hourlyOverrides = entry?.hourFocusOverrides?.Count ?? 0;
-                int clothingOverrides = entry?.clothingOverrides?.Count ?? 0;
                 int zones = entry?.zones?.Count ?? 0;
                 Widgets.Label(new Rect(0f, y, view.width, 20f), OrderedWork.Localization.OrderedWorkText.T("OrderedWork.Overview.WorkPreset", "Work preset: ") + workPreset);
                 y += 20f;
                 Widgets.Label(new Rect(0f, y, view.width, 20f), OrderedWork.Localization.OrderedWorkText.T("OrderedWork.Overview.SchedulePreset", "Schedule preset: ") + schedulePreset);
                 y += 20f;
-                Widgets.Label(new Rect(0f, y, view.width, 20f), OrderedWork.Localization.OrderedWorkText.T("OrderedWork.Overview.ClothingPreset", "Clothing preset: ") + clothingPreset);
-                y += 20f;
                 Widgets.Label(new Rect(0f, y, view.width, 20f),
                     OrderedWork.Localization.OrderedWorkText.T("OrderedWork.Overview.Overrides", "Overrides: ") + workOverrides + OrderedWork.Localization.OrderedWorkText.T("OrderedWork.Overview.WorkSuffix", " work, ") + scheduleOverrides + OrderedWork.Localization.OrderedWorkText.T("OrderedWork.Overview.ScheduleSuffix", " schedule, ")
-                    + hourlyOverrides + OrderedWork.Localization.OrderedWorkText.T("OrderedWork.Overview.HourlySuffix", " hourly, ") + clothingOverrides + OrderedWork.Localization.OrderedWorkText.T("OrderedWork.Overview.ClothingSuffix", " clothing"));
+                    + hourlyOverrides + OrderedWork.Localization.OrderedWorkText.T("OrderedWork.Overview.HourlySuffix", " hourly"));
                 y += 20f;
                 Widgets.Label(new Rect(0f, y, view.width, 20f), OrderedWork.Localization.OrderedWorkText.T("OrderedWork.Overview.Zones", "Zones: ") + zones);
             });

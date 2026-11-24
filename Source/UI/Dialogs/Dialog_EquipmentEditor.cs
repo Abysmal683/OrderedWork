@@ -193,7 +193,7 @@ namespace OrderedWork.UI
             {
                 return;
             }
-            Texture2D? icon = ClothingIconResolver.IconOf(previewDef);
+            Texture2D? icon = ApparelIconResolver.IconOf(previewDef);
             if (icon == null)
             {
                 return;
@@ -317,7 +317,7 @@ namespace OrderedWork.UI
                             previewCells = new HashSet<ApparelSlotKey>(footprint.Cells);
                         }
                     }
-                    if (UiCard.Draw(row, def.LabelCap, null, false, ClothingIconResolver.IconOf(def.defName),
+                    if (UiCard.Draw(row, def.LabelCap, null, false, ApparelIconResolver.IconOf(def.defName),
                         hasCell
                             ? T("OrderedWork.Equipment.Editor.AddHint", "Click to add.")
                             : T("OrderedWork.Equipment.Editor.SelectCell", "Select a cell.")))

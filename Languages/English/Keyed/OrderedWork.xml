@@ -69,13 +69,6 @@
   <OrderedWork.Overrides.Work>Work overrides</OrderedWork.Overrides.Work>
   <OrderedWork.Overrides.Schedule>Schedule overrides</OrderedWork.Overrides.Schedule>
   <OrderedWork.Overrides.Hourly>Hourly work overrides</OrderedWork.Overrides.Hourly>
-  <OrderedWork.Overrides.Clothing>Clothing overrides</OrderedWork.Overrides.Clothing>
-  <OrderedWork.Clothing.Vanilla>Vanilla apparel policy</OrderedWork.Clothing.Vanilla>
-  <OrderedWork.Clothing.Current>Current: </OrderedWork.Clothing.Current>
-  <OrderedWork.Clothing.Worn>Worn apparel</OrderedWork.Clothing.Worn>
-  <OrderedWork.Clothing.Policy>Ordered Work clothing policy</OrderedWork.Clothing.Policy>
-  <OrderedWork.Clothing.Preset>Preset: </OrderedWork.Clothing.Preset>
-  <OrderedWork.Clothing.Note>Clothing overrides are stored in the policy record; automatic application is not implemented yet.</OrderedWork.Clothing.Note>
   <OrderedWork.Overview.TopSkills>Top skills</OrderedWork.Overview.TopSkills>
   <OrderedWork.Overview.NoSkills>No skills.</OrderedWork.Overview.NoSkills>
   <OrderedWork.Overview.WorkOrder>Work order</OrderedWork.Overview.WorkOrder>
@@ -85,7 +78,6 @@
   <OrderedWork.Overview.Policy>Policy</OrderedWork.Overview.Policy>
   <OrderedWork.Overview.WorkPreset>Work preset: </OrderedWork.Overview.WorkPreset>
   <OrderedWork.Overview.SchedulePreset>Schedule preset: </OrderedWork.Overview.SchedulePreset>
-  <OrderedWork.Overview.ClothingPreset>Clothing preset: </OrderedWork.Overview.ClothingPreset>
   <OrderedWork.Overview.Overrides>Overrides: </OrderedWork.Overview.Overrides>
   <OrderedWork.Overview.Zones>Zones: </OrderedWork.Overview.Zones>
   <OrderedWork.Main.PawnUnavailable>Pawn unavailable.</OrderedWork.Main.PawnUnavailable>
@@ -94,10 +86,6 @@
   <OrderedWork.Main.Next>Next colonist</OrderedWork.Main.Next>
   <OrderedWork.Main.SearchTip>Search another colonist without closing details</OrderedWork.Main.SearchTip>
   <OrderedWork.Main.PanelLocked>Panel movement is locked in this tab.</OrderedWork.Main.PanelLocked>
-  <OrderedWork.Clothing.None>None</OrderedWork.Clothing.None>
-  <OrderedWork.Clothing.NotConfigured>not configured</OrderedWork.Clothing.NotConfigured>
-  <OrderedWork.Clothing.WornPrefix>Worn apparel (</OrderedWork.Clothing.WornPrefix>
-  <OrderedWork.Clothing.WornSuffix>)</OrderedWork.Clothing.WornSuffix>
   <OrderedWork.Common.Active>Active</OrderedWork.Common.Active>
   <OrderedWork.Common.Any>Any</OrderedWork.Common.Any>
   <OrderedWork.Common.Clear>Clear</OrderedWork.Common.Clear>
@@ -210,7 +198,6 @@
   <OrderedWork.Overview.WorkSuffix> work, </OrderedWork.Overview.WorkSuffix>
   <OrderedWork.Overview.ScheduleSuffix> schedule, </OrderedWork.Overview.ScheduleSuffix>
   <OrderedWork.Overview.HourlySuffix> hourly, </OrderedWork.Overview.HourlySuffix>
-  <OrderedWork.Overview.ClothingSuffix> clothing</OrderedWork.Overview.ClothingSuffix>
   <OrderedWork.Passion.Major>major</OrderedWork.Passion.Major>
   <OrderedWork.Passion.Minor>minor</OrderedWork.Passion.Minor>
   <OrderedWork.Passion.None>none</OrderedWork.Passion.None>
@@ -298,7 +285,7 @@
   <OrderedWork.Equipment.Metadata.Inventory>Inventory</OrderedWork.Equipment.Metadata.Inventory>  <OrderedWork.Equipment.EquipNow>Equip now</OrderedWork.Equipment.EquipNow>
   <OrderedWork.Config.General.EquipmentSection>Equipment system</OrderedWork.Config.General.EquipmentSection>
   <OrderedWork.Config.General.EquipmentEnabled>Enable equipment system</OrderedWork.Config.General.EquipmentEnabled>
-  <OrderedWork.Config.General.EquipmentEnabledTip>Off: hides the equipment UI and skips equipment jobs. Use this to avoid conflicts with other clothing/loadout mods.</OrderedWork.Config.General.EquipmentEnabledTip>
+  <OrderedWork.Config.General.EquipmentEnabledTip>Off: hides the equipment UI and skips equipment jobs. Use this to avoid conflicts with other apparel/loadout mods.</OrderedWork.Config.General.EquipmentEnabledTip>
   <OrderedWork.Config.General.EquipmentSearchArea>Limit search to workbench area</OrderedWork.Config.General.EquipmentSearchArea>
   <OrderedWork.Config.General.EquipmentSearchAreaTip>When enabled, searches around the active workbench/job area. When disabled, searches the map.</OrderedWork.Config.General.EquipmentSearchAreaTip>
   <OrderedWork.Config.General.EquipmentRadius>Search radius: {0}</OrderedWork.Config.General.EquipmentRadius>  <OrderedWork.Config.General.EquipmentSearchDisabled>Search area is inactive while the equipment system is disabled.</OrderedWork.Config.General.EquipmentSearchDisabled>

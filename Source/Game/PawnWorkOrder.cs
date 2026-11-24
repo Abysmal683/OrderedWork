@@ -30,10 +30,6 @@ namespace OrderedWork.Data
 
         public List<PawnZoneBinding> zones = new List<PawnZoneBinding>();
 
-        // Reserved for the later clothing policy; no UI or resolver yet.
-        public string clothingPresetId = "";
-        public List<PawnClothingOverride> clothingOverrides = new List<PawnClothingOverride>();
-
         // Equipment assignments are pawn-scoped; WorkType assignment lives in WorkTypeConfig.
         public List<string> mandatoryEquipmentSetIds = new List<string>();
         public List<string> emergencyEquipmentSetIds = new List<string>();
@@ -61,8 +57,6 @@ namespace OrderedWork.Data
             Scribe_Collections.Look(ref scheduleWorkOverrides, "scheduleWorkOverrides", LookMode.Deep);
             Scribe_Collections.Look(ref hourFocusOverrides, "hourFocusOverrides", LookMode.Deep);
             Scribe_Collections.Look(ref zones, "zones", LookMode.Deep);
-            Scribe_Values.Look(ref clothingPresetId, "clothingPresetId", "");
-            Scribe_Collections.Look(ref clothingOverrides, "clothingOverrides", LookMode.Deep);
             Scribe_Collections.Look(ref mandatoryEquipmentSetIds, "mandatoryEquipmentSetIds", LookMode.Value);
             Scribe_Collections.Look(ref emergencyEquipmentSetIds, "emergencyEquipmentSetIds", LookMode.Value);
             Scribe_Collections.Look(ref principalEquipmentSetIds, "principalEquipmentSetIds", LookMode.Value);
@@ -76,7 +70,6 @@ namespace OrderedWork.Data
                 if (scheduleOverrides == null) scheduleOverrides = new List<PawnScheduleOverride>();
                 if (scheduleWorkOverrides == null) scheduleWorkOverrides = new List<PawnScheduleWorkOverride>();
                 if (hourFocusOverrides == null) hourFocusOverrides = new List<PawnHourFocusOverride>();
-                if (clothingOverrides == null) clothingOverrides = new List<PawnClothingOverride>();
                 if (mandatoryEquipmentSetIds == null) mandatoryEquipmentSetIds = new List<string>();
                 if (emergencyEquipmentSetIds == null) emergencyEquipmentSetIds = new List<string>();
                 if (principalEquipmentSetIds == null) principalEquipmentSetIds = new List<string>();
@@ -105,7 +98,6 @@ namespace OrderedWork.Data
             if (scheduleWorkOverrides == null) scheduleWorkOverrides = new List<PawnScheduleWorkOverride>();
             if (hourFocusOverrides == null) hourFocusOverrides = new List<PawnHourFocusOverride>();
             if (zones == null) zones = new List<PawnZoneBinding>();
-            if (clothingOverrides == null) clothingOverrides = new List<PawnClothingOverride>();
             if (mandatoryEquipmentSetIds == null) mandatoryEquipmentSetIds = new List<string>();
             if (emergencyEquipmentSetIds == null) emergencyEquipmentSetIds = new List<string>();
             if (principalEquipmentSetIds == null) principalEquipmentSetIds = new List<string>();
@@ -136,7 +128,6 @@ namespace OrderedWork.Data
             PolicyValidation.Normalize(scheduleOverrides);
             PolicyValidation.NormalizeHourFocus(hourFocusOverrides);
             PolicyValidation.Normalize(zones);
-            PolicyValidation.Normalize(clothingOverrides);
             PolicyValidation.NormalizeEquipmentSetIds(mandatoryEquipmentSetIds);
             PolicyValidation.NormalizeEquipmentSetIds(emergencyEquipmentSetIds);
             PolicyValidation.NormalizeEquipmentSetIds(principalEquipmentSetIds);
