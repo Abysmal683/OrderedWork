@@ -30,6 +30,8 @@ This checklist is current scope only. Historical alpha-by-alpha checklists are a
 
 ## Runtime pending
 
+Use [validate-equipment-runtime.md](docs/how-to/validate-equipment-runtime.md) for the full protocol.
+
 - [ ] In-game smoke test after the clothing/Overview cleanup.
 - [ ] Pre-work dressing before an allowlisted job.
 - [ ] Interrupt a dress job and confirm remaining dress jobs are removed.
