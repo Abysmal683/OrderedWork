@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using OrderedWork.Config;
 using OrderedWork.Core;
 using OrderedWork.Localization;
@@ -212,9 +213,7 @@ namespace OrderedWork.UI
             CellRule? rule = set?.Cells.FirstOrDefault(value => value.Cell == cell);
             int count = rule?.Alternatives.Count ?? 0;
             CellAlternative? first = rule?.Alternatives.OrderBy(value => value.Priority).FirstOrDefault();
-            string label = RowLabel(cell.BodyPartGroupDefName);
             int ruleOrder = rule == null || set == null ? 0 : set.Cells.IndexOf(rule) + 1;
-            string subLabel = count == 0 ? "—" : "#" + ruleOrder + " · " + count;
             bool preview = previewCells != null && previewCells.Contains(cell);
             bool previewContains = preview && !string.IsNullOrWhiteSpace(previewDefName)
                 && rule != null
@@ -228,21 +227,64 @@ namespace OrderedWork.UI
                     : UiColors.WarningText)
                 : (selected ? UiColors.SelectionGreen : null);
             string cellName = RowLabel(cell.BodyPartGroupDefName) + " · " + LayerLabel(cell.ApparelLayerDefName);
-            string tooltip = cellName + "\n" + T("OrderedWork.Equipment.Editor.CellTooltip", "Select this cell.");
-            if (first != null)
+            string tooltip = BuildApparelTooltip(first?.DefName, cellName, count, ruleOrder);
+
+            Widgets.DrawBoxSolid(rect, selected ? UiColors.CardSelected : UiColors.Card);
+            Widgets.DrawBox(rect, selected ? 2 : 1);
+            if (outline.HasValue)
             {
-                tooltip += "\n" + T("OrderedWork.Equipment.Editor.CellFirst", "First: ") + DefLabel(first.DefName);
-                tooltip += "\n" + T("OrderedWork.Equipment.Editor.CellOrder", "Order: ") + "#" + ruleOrder;
+                Color previous = GUI.color;
+                GUI.color = outline.Value;
+                Widgets.DrawBox(rect, 2);
+                GUI.color = previous;
+            }
+            TooltipHandler.TipRegion(rect, tooltip);
+
+            Texture2D? icon = first == null ? null : ApparelIconResolver.IconOf(first.DefName);
+            if (icon != null)
+            {
+                float iconSize = Mathf.Max(12f, Mathf.Min(rect.width, rect.height) - 14f);
+                GUI.DrawTexture(new Rect(rect.x + (rect.width - iconSize) * 0.5f,
+                    rect.y + (rect.height - iconSize) * 0.5f, iconSize, iconSize), icon,
+                    ScaleMode.ScaleToFit, true);
+            }
+            else if (first == null && count == 0)
+            {
+                Widgets.Label(rect, "—");
             }
 
-            if (Mouse.IsOver(rect) && first != null)
+            if (ruleOrder > 0)
             {
-                metadataState.HoverDefName = first.DefName;
+                Text.Font = GameFont.Tiny;
+                Color old = GUI.color;
+                GUI.color = UiColors.DisabledText;
+                Widgets.Label(new Rect(rect.x + 3f, rect.y + 1f, 32f, 14f), "#" + ruleOrder);
+                GUI.color = old;
+                Text.Font = GameFont.Small;
+            }
+            if (count > 0)
+            {
+                Text.Font = GameFont.Tiny;
+                Color old = GUI.color;
+                GUI.color = UiColors.WarningText;
+                Widgets.Label(new Rect(rect.xMax - 26f, rect.yMax - 16f, 23f, 14f), count.ToString());
+                GUI.color = old;
+                Text.Font = GameFont.Small;
             }
 
-            if (UiCard.Draw(rect, label, subLabel, selected, first == null
-                    ? null
-                    : ApparelIconResolver.IconOf(first.DefName), tooltip, outline))
+            if (preview && count == 0 && !string.IsNullOrWhiteSpace(previewDefName))
+            {
+                Texture2D? ghost = ApparelIconResolver.IconOf(previewDefName);
+                if (ghost != null)
+                {
+                    Color old = GUI.color;
+                    GUI.color = new Color(1f, 1f, 1f, 0.5f);
+                    GUI.DrawTexture(UiInset.All(rect, 14f), ghost, ScaleMode.ScaleToFit);
+                    GUI.color = old;
+                }
+            }
+
+            if (Widgets.ButtonInvisible(rect))
             {
                 if (Event.current.shift)
                 {
@@ -260,23 +302,61 @@ namespace OrderedWork.UI
                 metadataState.SelectedDefName = first?.DefName;
                 search = "";
             }
-
-            if (!preview || count > 0 || string.IsNullOrWhiteSpace(previewDefName))
+        }
+        private string BuildApparelTooltip(string? defName, string? cellName, int count, int order, bool added = false)
+        {
+            if (string.IsNullOrWhiteSpace(defName))
             {
-                return;
+                return (cellName ?? "") + "\n" + T("OrderedWork.Equipment.Editor.CellEmpty", "No apparel in this cell.");
             }
 
-            Texture2D? icon = ApparelIconResolver.IconOf(previewDefName);
-            if (icon == null)
+            ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail(defName);
+            StringBuilder text = new StringBuilder();
+            text.AppendLine(def?.LabelCap.ToString() ?? defName);
+            if (def != null && !string.IsNullOrWhiteSpace(def.description))
             {
-                return;
+                text.AppendLine();
+                text.AppendLine(def.description);
             }
 
-            Rect iconRect = UiInset.All(rect, 14f);
-            Color previous = GUI.color;
-            GUI.color = new Color(1f, 1f, 1f, 0.5f);
-            GUI.DrawTexture(iconRect, icon, ScaleMode.ScaleToFit);
-            GUI.color = previous;
+            if (catalog.Footprints.TryGetValue(defName, out ApparelFootprint? footprint))
+            {
+                text.AppendLine();
+                text.Append(T("OrderedWork.Equipment.Editor.Footprint", "Covers: "));
+                text.AppendLine(string.Join(", ", footprint.Cells.Select(value =>
+                    RowLabel(value.BodyPartGroupDefName) + " · " + LayerLabel(value.ApparelLayerDefName))));
+            }
+
+            if (def != null && def.apparel != null)
+            {
+                Thing thing = ThingMaker.MakeThing(def, def.MadeFromStuff ? GenStuff.DefaultStuffFor(def) : null);
+                text.AppendLine();
+                text.AppendLine("S " + thing.GetStatValue(StatDefOf.ArmorRating_Sharp).ToStringPercent()
+                    + " · B " + thing.GetStatValue(StatDefOf.ArmorRating_Blunt).ToStringPercent()
+                    + " · H " + thing.GetStatValue(StatDefOf.ArmorRating_Heat).ToStringPercent());
+                text.AppendLine(T("OrderedWork.Equipment.Editor.Insulation", "Cold ") + thing.GetStatValue(StatDefOf.Insulation_Cold).ToStringTemperature()
+                    + " · " + T("OrderedWork.Equipment.Editor.Heat", "Heat ") + thing.GetStatValue(StatDefOf.Insulation_Heat).ToStringTemperature());
+            }
+
+            if (!string.IsNullOrWhiteSpace(cellName))
+            {
+                text.AppendLine();
+                text.AppendLine(cellName);
+            }
+            if (order > 0)
+            {
+                text.AppendLine(T("OrderedWork.Equipment.Editor.CellOrder", "Order: ") + "#" + order);
+            }
+            if (count > 0)
+            {
+                text.AppendLine(T("OrderedWork.Equipment.Editor.LocalCount", "Alternatives: ") + count);
+            }
+
+            text.AppendLine();
+            text.Append(added
+                ? T("OrderedWork.Equipment.Editor.AddedActions", "Left-click pin; drag ≡ to reorder; right-click or double-click remove.")
+                : T("OrderedWork.Equipment.Editor.AvailableActions", "Left-click pin; right-click or double-click add to every covered cell."));
+            return text.ToString();
         }
         private void DrawAdded(Rect area)
         {
@@ -378,7 +458,7 @@ namespace OrderedWork.UI
                         ? UiColors.SelectionGreen
                         : ItemOutline(alternative.DefName);
                     if (UiCard.Draw(row, sub, null, false, ApparelIconResolver.IconOf(alternative.DefName),
-                        T("OrderedWork.Equipment.Editor.RemoveHint", "Left-click select; drag to reorder; double-click or right-click remove."), outline, ItemFill(alternative.DefName)))
+                        BuildApparelTooltip(alternative.DefName, null, alternatives.Count, 0, true), outline, ItemFill(alternative.DefName)))
                     {
                         metadataState.SelectedDefName = alternative.DefName;
                     }
@@ -470,7 +550,7 @@ namespace OrderedWork.UI
                     }
 
                     if (UiCard.Draw(row, def.LabelCap, null, false, ApparelIconResolver.IconOf(def.defName),
-                        T("OrderedWork.Equipment.Editor.AddHint", "Left-click select; double-click or right-click add to every covered cell."), ItemOutline(def.defName), ItemFill(def.defName)))
+                        BuildApparelTooltip(def.defName, null, 0, 0), ItemOutline(def.defName), ItemFill(def.defName)))
                     {
                         metadataState.SelectedDefName = def.defName;
                     }

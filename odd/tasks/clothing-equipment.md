@@ -247,3 +247,4 @@ Notes:
 - View-only changes (tab labels, tab order, row labels, row order, grouping) can apply hot if persisted separately and the editor rebuilds its `EquipmentViewLayout`.
 - Changing the actual `ApparelSlotKey` partition (which body-part/layer cells exist) changes catalog/footprints and needs a restart/rebuild.
 - Recommended: make view layout hot; state clearly that identity changes apply after restart.
+- L62: Cell content fixed: icon centered, `#N` order badge, local count badge, no text pushed off-card; apparel row tooltips now include description, footprint, armor/insulation, count/order and actions.

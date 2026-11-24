@@ -304,4 +304,11 @@
   <OrderedWork.Equipment.Editor.CellFirst>Primera: </OrderedWork.Equipment.Editor.CellFirst>
   <OrderedWork.Equipment.Metadata.Unpin>Soltar pin</OrderedWork.Equipment.Metadata.Unpin>
   <OrderedWork.Equipment.Editor.CellOrder>Orden: </OrderedWork.Equipment.Editor.CellOrder>
+  <OrderedWork.Equipment.Editor.CellEmpty>No hay ropa en esta celda.</OrderedWork.Equipment.Editor.CellEmpty>
+  <OrderedWork.Equipment.Editor.Footprint>Cubre: </OrderedWork.Equipment.Editor.Footprint>
+  <OrderedWork.Equipment.Editor.Insulation>Frío </OrderedWork.Equipment.Editor.Insulation>
+  <OrderedWork.Equipment.Editor.Heat>Calor </OrderedWork.Equipment.Editor.Heat>
+  <OrderedWork.Equipment.Editor.LocalCount>Alternativas: </OrderedWork.Equipment.Editor.LocalCount>
+  <OrderedWork.Equipment.Editor.AddedActions>Click izquierdo fija; arrastra ≡ para ordenar; click derecho o doble click elimina.</OrderedWork.Equipment.Editor.AddedActions>
+  <OrderedWork.Equipment.Editor.AvailableActions>Click izquierdo fija; click derecho o doble click agrega a todas las celdas cubiertas.</OrderedWork.Equipment.Editor.AvailableActions>
 </LanguageData>

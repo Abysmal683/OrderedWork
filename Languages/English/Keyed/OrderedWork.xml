@@ -304,4 +304,11 @@
   <OrderedWork.Equipment.Editor.CellFirst>First: </OrderedWork.Equipment.Editor.CellFirst>
   <OrderedWork.Equipment.Metadata.Unpin>Unpin</OrderedWork.Equipment.Metadata.Unpin>
   <OrderedWork.Equipment.Editor.CellOrder>Order: </OrderedWork.Equipment.Editor.CellOrder>
+  <OrderedWork.Equipment.Editor.CellEmpty>No apparel in this cell.</OrderedWork.Equipment.Editor.CellEmpty>
+  <OrderedWork.Equipment.Editor.Footprint>Covers: </OrderedWork.Equipment.Editor.Footprint>
+  <OrderedWork.Equipment.Editor.Insulation>Cold </OrderedWork.Equipment.Editor.Insulation>
+  <OrderedWork.Equipment.Editor.Heat>Heat </OrderedWork.Equipment.Editor.Heat>
+  <OrderedWork.Equipment.Editor.LocalCount>Alternatives: </OrderedWork.Equipment.Editor.LocalCount>
+  <OrderedWork.Equipment.Editor.AddedActions>Left-click pin; drag ≡ to reorder; right-click or double-click remove.</OrderedWork.Equipment.Editor.AddedActions>
+  <OrderedWork.Equipment.Editor.AvailableActions>Left-click pin; right-click or double-click add to every covered cell.</OrderedWork.Equipment.Editor.AvailableActions>
 </LanguageData>
