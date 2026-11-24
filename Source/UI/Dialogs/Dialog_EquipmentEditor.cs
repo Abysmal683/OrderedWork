@@ -83,11 +83,12 @@ namespace OrderedWork.UI
                 return;
             }
 
+            HashSet<ApparelSlotKey>? previousPreview = previewCells;
             previewDefName = null;
             previewCells = null;
             metadataState.HoverDefName = null;
             DrawHeader(inRect);
-            DrawTabs(inRect);
+            DrawTabs(inRect, previousPreview);
 
             const float bodyTop = 124f;
             const float gap = 8f;
@@ -150,7 +151,7 @@ namespace OrderedWork.UI
             }
         }
 
-        private void DrawTabs(Rect inRect)
+        private void DrawTabs(Rect inRect, HashSet<ApparelSlotKey>? preview)
         {
             if (layout == null || layout.Tabs.Count == 0)
             {
@@ -158,12 +159,15 @@ namespace OrderedWork.UI
             }
 
             string[] labels = layout.Tabs.Select(tab => TabLabel(tab.Id)).ToArray();
+            bool[] highlights = layout.Tabs
+                .Select(tab => preview != null && preview.Any(cell => string.Equals(TabFor(cell), tab.Id, StringComparison.Ordinal)))
+                .ToArray();
             UiTabBar.DrawScrollable(new Rect(0f, TabBaseY, inRect.width, 30f), labels, selectedTab, delegate(int index)
             {
                 selectedTab = index;
                 selectedCells.Clear();
                 metadataState.SelectedDefName = null;
-            }, ref tabStart);
+            }, ref tabStart, 7, highlights);
         }
 
         private void DrawGrid(Rect area)
@@ -181,9 +185,14 @@ namespace OrderedWork.UI
             UiScrollPane.Draw(area, ref gridScroll, contentHeight, gridScrollOwner, delegate(Rect view)
             {
                 UiRows rows = new UiRows(new Rect(0f, 4f, view.width, view.height - 4f), cellSize, 12f);
+                int rowIndex = 0;
                 foreach (EquipmentViewRow row in tab.Rows)
                 {
                     Rect rowRect = rows.Next();
+                    if ((rowIndex++ & 1) == 1)
+                    {
+                        Widgets.DrawBoxSolid(rowRect, UiColors.RowZebra);
+                    }
                     Rect labelRect = new Rect(rowRect.x + 6f, rowRect.y + 14f, 96f, 24f);
                     Widgets.Label(labelRect, RowLabel(row.Id));
                     Rect cellsArea = new Rect(rowRect.x + 106f, rowRect.y, Mathf.Max(0f, rowRect.width - 110f), cellSize);
@@ -204,7 +213,8 @@ namespace OrderedWork.UI
             int count = rule?.Alternatives.Count ?? 0;
             CellAlternative? first = rule?.Alternatives.OrderBy(value => value.Priority).FirstOrDefault();
             string label = RowLabel(cell.BodyPartGroupDefName);
-            string subLabel = count == 0 ? "—" : count.ToString();
+            int ruleOrder = rule == null || set == null ? 0 : set.Cells.IndexOf(rule) + 1;
+            string subLabel = count == 0 ? "—" : "#" + ruleOrder + " · " + count;
             bool preview = previewCells != null && previewCells.Contains(cell);
             bool previewContains = preview && !string.IsNullOrWhiteSpace(previewDefName)
                 && rule != null
@@ -222,6 +232,7 @@ namespace OrderedWork.UI
             if (first != null)
             {
                 tooltip += "\n" + T("OrderedWork.Equipment.Editor.CellFirst", "First: ") + DefLabel(first.DefName);
+                tooltip += "\n" + T("OrderedWork.Equipment.Editor.CellOrder", "Order: ") + "#" + ruleOrder;
             }
 
             if (Mouse.IsOver(rect) && first != null)

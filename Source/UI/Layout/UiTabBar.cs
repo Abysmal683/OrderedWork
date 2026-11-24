@@ -14,15 +14,15 @@ namespace OrderedWork.UI.Layout
     {
         public static float TabHeight => TabDrawer.TabHeight;
 
-        public static void Draw(Rect bodyTop, string[] labels, int selected, Action<int> onSelect)
+        public static void Draw(Rect bodyTop, string[] labels, int selected, Action<int> onSelect, bool[]? highlights = null)
         {
-            OrderedTabStrip.Draw(bodyTop, labels, selected, onSelect);
+            OrderedTabStrip.Draw(bodyTop, labels, selected, onSelect, highlights);
         }
 
         public static void DrawScrollable(Rect bodyTop, string[] labels, int selected,
-            Action<int> onSelect, ref int startIndex, int maxVisible = 7)
+            Action<int> onSelect, ref int startIndex, int maxVisible = 7, bool[]? highlights = null)
         {
-            OrderedTabStrip.DrawScrollable(bodyTop, labels, selected, onSelect, ref startIndex, maxVisible);
+            OrderedTabStrip.DrawScrollable(bodyTop, labels, selected, onSelect, ref startIndex, maxVisible, highlights);
         }
     }
 }

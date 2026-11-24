@@ -303,4 +303,5 @@
   <OrderedWork.Equipment.Editor.UnsavedHint>Save this set, discard the changes, or cancel.</OrderedWork.Equipment.Editor.UnsavedHint>
   <OrderedWork.Equipment.Editor.CellFirst>First: </OrderedWork.Equipment.Editor.CellFirst>
   <OrderedWork.Equipment.Metadata.Unpin>Unpin</OrderedWork.Equipment.Metadata.Unpin>
+  <OrderedWork.Equipment.Editor.CellOrder>Order: </OrderedWork.Equipment.Editor.CellOrder>
 </LanguageData>

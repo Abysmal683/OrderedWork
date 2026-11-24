@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using OrderedWork.UI.Layout;
 using UnityEngine;
 using Verse;
 
@@ -11,7 +12,7 @@ namespace OrderedWork.UI
     /// </summary>
     internal static class OrderedTabStrip
     {
-        public static void Draw(Rect rect, string[] labels, int selected, Action<int> onSelect)
+        public static void Draw(Rect rect, string[] labels, int selected, Action<int> onSelect, bool[]? highlights = null)
         {
             if (labels == null || labels.Length == 0)
             {
@@ -25,6 +26,33 @@ namespace OrderedWork.UI
             }
             TabDrawer.DrawTabs(rect, tabs, 200f);
             AddTooltips(rect, labels, 0, labels.Length);
+            DrawHighlights(rect, highlights, 0, labels.Length);
+        }
+
+        private static void DrawHighlights(Rect rect, bool[]? highlights, int startIndex, int count)
+        {
+            if (highlights == null || highlights.Length == 0 || rect.width <= 0f)
+            {
+                return;
+            }
+
+            if (count <= 0)
+            {
+                return;
+            }
+
+            float tabWidth = rect.width / count;
+            for (int index = 0; index < count; index++)
+            {
+                int source = startIndex + index;
+                if (source < 0 || source >= highlights.Length || !highlights[source])
+                {
+                    continue;
+                }
+
+                Widgets.DrawBoxSolid(new Rect(rect.x + tabWidth * index + 3f, rect.yMax - 3f,
+                    Mathf.Max(1f, tabWidth - 6f), 3f), UiColors.AvailableHighlight);
+            }
         }
 
         private static void AddTooltips(Rect rect, string[] labels, int startIndex, int count)
@@ -55,7 +83,8 @@ namespace OrderedWork.UI
             int selected,
             Action<int> onSelect,
             ref int startIndex,
-            int maxVisible = 7)
+            int maxVisible = 7,
+            bool[]? highlights = null)
         {
             if (labels == null || labels.Length == 0)
             {
@@ -66,7 +95,7 @@ namespace OrderedWork.UI
             if (labels.Length <= visibleCount)
             {
                 startIndex = 0;
-                Draw(rect, labels, selected, onSelect);
+                Draw(rect, labels, selected, onSelect, highlights);
                 return;
             }
 
@@ -113,6 +142,7 @@ namespace OrderedWork.UI
             TabDrawer.DrawTabs(tabsRect, tabs, 200f);
 
             AddTooltips(tabsRect, labels, startIndex, visibleCount);
+            DrawHighlights(tabsRect, highlights, startIndex, visibleCount);
         }
     }
 }

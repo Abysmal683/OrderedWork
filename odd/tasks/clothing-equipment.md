@@ -241,3 +241,9 @@ Notes:
 - L58: Pinned item interaction: left-click persists selection with a green fill, hover uses green outline, metadata has Unpin, scroll panes use distinct owners, double-click add/remove, drag removed, metadata summary cached for 15 ticks.
 - L59: Added list drag restored with a visible `≡` grip and target-row outline; local priority moves are persisted through `EquipmentSetEditing.MoveAlternative` and tested. 51 tests.
 - L60: Cleanup pass: removed unused tab/localization keys, removed temporary scroll diagnostics, removed unused CardMuted color, and synced current interaction wording in Work Control and equipment design docs.
+- L61: Paso C: configured cells show order `#N · count`, cell rows use zebra, tooltip includes order, and cross-tab hover highlights affected tabs through previous-frame preview.
+### Layer/row editor feasibility
+
+- View-only changes (tab labels, tab order, row labels, row order, grouping) can apply hot if persisted separately and the editor rebuilds its `EquipmentViewLayout`.
+- Changing the actual `ApparelSlotKey` partition (which body-part/layer cells exist) changes catalog/footprints and needs a restart/rebuild.
+- Recommended: make view layout hot; state clearly that identity changes apply after restart.
