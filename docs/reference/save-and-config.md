@@ -2,6 +2,8 @@
 
 Status: profile JSON is wired to the Rules UI. Global rule preferences live in ModSettings XML; profile state lives in JSON; per-pawn orders live in the save.
 
+Last reviewed: **2026-11-24**.
+
 ## Preset JSON stores
 
 Schedule, hourly focus and Work presets use the shared `AtomicJsonRecordStore<T>`:
@@ -103,7 +105,7 @@ Immutable-ish snapshot of the original vanilla/modded state used by reset and di
       "description": null,
       "visible": true,
       "hidden": false,
-      "clothingPresetId": "",
+      "equipmentSetId": "",
       "order": 1,
       "mod": "Ludeon.RimWorld",
       "givers": [
@@ -118,7 +120,7 @@ Immutable-ish snapshot of the original vanilla/modded state used by reset and di
       "description": "Prioriza emergencias",
       "visible": true,
       "hidden": false,
-      "clothingPresetId": "",
+      "equipmentSetId": "",
       "order": 24,
       "mod": "nightmare123487.OrderedWork",
       "givers": [

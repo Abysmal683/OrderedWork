@@ -1,5 +1,8 @@
 # Credits and compatibility references
 
+Last reviewed: **2026-11-24**.
+
+
 Ordered Work source code is original code written for this project from the user's requirements and the public RimWorld modding API.
 
 ## Third-party code and assets

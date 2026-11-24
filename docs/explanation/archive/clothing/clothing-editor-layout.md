@@ -1,9 +1,11 @@
+> Historical document. It describes a superseded clothing design and is not current guidance. Current equipment documentation lives in `docs/reference/equipment-*.md` and `docs/explanation/clothing-equipment-design.md`.
+
 # Clothing editor layout — design spec
 
 Status: detailed appendix, no implementation yet.
 Canonical v1: `docs/explanation/clothing-equipment-design.md`.
 Scope: the neutral clothing preset editor. It does not change the clothing resolver or save contract.
-Related: `docs/explanation/clothing-reequip-priority.md` for re-equip order, alternatives, and priority resolution; `docs/explanation/clothing-metadata.md` for the metadata/comparison panel.
+Related: `clothing-reequip-priority.md` for re-equip order, alternatives, and priority resolution; `clothing-metadata.md` for the metadata/comparison panel.
 
 ## 1. Invariants
 
@@ -259,7 +261,7 @@ The selected-cell panel is split into:
 - Add from right; remove/reorder on left.
 - No duplicate alternative in the same cell.
 - An alternative may be unavailable at runtime; the resolver falls back to the next priority.
-- Interaction details are defined in `docs/explanation/clothing-reequip-priority.md`.
+- Interaction details are defined in `clothing-reequip-priority.md`.
 
 ### Hover behavior
 

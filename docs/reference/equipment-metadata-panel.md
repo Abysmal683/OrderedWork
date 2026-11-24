@@ -1,5 +1,8 @@
 # Equipment metadata panel — reference
 
+Last reviewed: **2026-11-24**.
+
+
 Mounted in the neutral equipment editor and the pawn Equipment tab.
 
 ## Sections

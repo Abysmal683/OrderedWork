@@ -1,5 +1,8 @@
 # Pre-work equipment analysis
 
+Last reviewed: **2026-11-24**.
+
+
 ## Goal
 
 Delay a pawn's autonomous work just enough to dress first, without losing the chosen work job.
@@ -129,7 +132,7 @@ At `StartJob`, the work job is known:
 
 ### Fishing / hunting
 
-The target is an animal or fishing spot, usually far from the clothing stockpile. Searching around the pawn is likely wrong.
+The target is an animal or fishing spot, usually far from the equipment stockpile. Searching around the pawn is likely wrong.
 
 Use a storage anchor instead:
 
@@ -315,7 +318,7 @@ Common Sense only adds when:
 - `fromQueue == false`;
 - `playerForced == false`.
 
-A clothing prefix should use the same guard. Then at most one opportunistic batch is added per job cycle:
+An equipment prefix should use the same guard. Then at most one opportunistic batch is added per job cycle:
 
 ```text
 original job
@@ -332,8 +335,8 @@ If another mod also respects the empty-queue guard, whoever runs first wins and 
 
 Harmony priority choice:
 
-- `Priority.Last`: minimum disruption to other mods; if Common Sense already queued, clothing skips that cycle.
-- `Priority.First`: clothing wins; other opportunistic mods see a non-empty queue and skip.
+- `Priority.Last`: minimum disruption to other mods; if Common Sense already queued, equipment skips that cycle.
+- `Priority.First`: equipment wins; other opportunistic mods see a non-empty queue and skip.
 
 Do not use `TryTakeOrderedJob` for this.
 
@@ -347,7 +350,7 @@ Never delay:
 - tend/fire/medical emergencies;
 - jobs already coming from the queue.
 
-Forced jobs must start immediately. The clothing plan waits for a later autonomous job.
+Forced jobs must start immediately. The equipment plan waits for a later autonomous job.
 ## Common Sense cleaning is optional
 
 Common Sense exposes `clean_before_work` as a setting (and related cleaning toggles). It is not mandatory.
@@ -383,7 +386,7 @@ Do not intercept non-work jobs:
 - urinal/toilet or similar needs;
 - tending/fire/urgent rescue.
 
-Only intercept jobs with a work giver/WorkType that passed the allowlist. Adding clothing must never strip clothing; it only adds `Wear` jobs.
+Only intercept jobs with a work giver/WorkType that passed the allowlist. Adding equipment must never strip existing gear; it only adds `Wear` jobs.
 
 ## Future API
 

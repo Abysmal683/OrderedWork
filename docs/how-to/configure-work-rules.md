@@ -1,5 +1,8 @@
 # How to configure work rules
 
+Last reviewed: **2026-11-24**.
+
+
 ## Use
 
 1. Open `Options -> Mod Settings -> Ordered Work`.

@@ -1,8 +1,10 @@
+> Historical document. It describes a superseded clothing design and is not current guidance. Current equipment documentation lives in `docs/reference/equipment-*.md` and `docs/explanation/clothing-equipment-design.md`.
+
 # Clothing re-equip and priority — design draft
 
 Status: detailed appendix, no implementation yet.
 Canonical v1: `docs/explanation/clothing-equipment-design.md`.
-Related: `docs/explanation/clothing-editor-layout.md`.
+Related: `clothing-editor-layout.md`.
 
 ## 1. Terms
 

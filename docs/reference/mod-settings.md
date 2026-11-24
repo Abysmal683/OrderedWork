@@ -1,5 +1,8 @@
 # Mod Settings reference
 
+Last reviewed: **2026-11-24**.
+
+
 ## Mod Settings — Rules and General
 
 - The settings window has two in-memory tabs: **Rules** (WorkType order and Split/Merge/Order editor) and **General** (auto settings, palette stress test, dense-rank spike, reset). Tab selection is not persisted.

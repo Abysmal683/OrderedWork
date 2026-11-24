@@ -1,3 +1,5 @@
+> Historical document. It describes a superseded clothing design and is not current guidance. Current equipment documentation lives in `docs/reference/equipment-*.md` and `docs/explanation/clothing-equipment-design.md`.
+
 # Pawn Equipment tab — design draft
 
 Status: detailed appendix, no implementation yet.

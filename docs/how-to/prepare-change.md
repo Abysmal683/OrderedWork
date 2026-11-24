@@ -1,5 +1,8 @@
 # How to prepare a change
 
+Last reviewed: **2026-11-24**.
+
+
 Run this preflight before adding a feature, extending an existing one, or changing persistence. The goal is to reuse the established method instead of inventing a parallel one.
 
 ## 1. Find the existing method

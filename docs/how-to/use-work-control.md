@@ -1,5 +1,8 @@
 # How to use Work Control
 
+Last reviewed: **2026-11-24**.
+
+
 1. Open the **Work Control** tab below the vanilla Work tab.
 2. Filter by pawn name or WorkType; choose whether the Work filter applies to lines, palette, or both.
 3. Select one or more pawns in the colonist column.

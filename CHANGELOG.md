@@ -3,6 +3,22 @@
 All notable changes to Ordered Work are documented here.
 This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - 2026-11-24
+
+### Changed
+- Removed the legacy clothing layer: models, resolver, store, fields, tests and localization keys.
+- Renamed `ClothingIconResolver` to `ApparelIconResolver`; it now reads `ThingDef.uiIcon` directly.
+- Removed the Details Overview tab.
+- Unified equipment overrides through `EquipmentOverridesMapper`; Equipment badges and execution share `EquipmentPlanBuilder`.
+- Equipment overrides now appear in the Overrides tab and refresh on pawn switch.
+- Reworked the documentation map into current how-to, reference, explanation and archive sections.
+- Moved historical clothing and policy material under `docs/explanation/archive/`.
+
+### Verification
+- Build: 0 warnings / 0 errors.
+- Tests: 47/47.
+- Localization: 0 errors / 0 warnings.
+
 ## [0.3.0-alpha.338] - 2026-11-19
 
 ### Fixed — Clothing editor layout overlap

@@ -1,5 +1,8 @@
 # How to edit and save equipment sets
 
+Last reviewed: **2026-11-24**.
+
+
 1. Open `Work Control → Clothes`.
 2. Open the equipment editor.
 3. Select a cell in the apparel grid.

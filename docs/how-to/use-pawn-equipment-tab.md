@@ -1,5 +1,8 @@
 # How to use the pawn Equipment tab
 
+Last reviewed: **2026-11-24**.
+
+
 1. Select a pawn.
 2. Open `Details`.
 3. Open the `Equipment` tab.

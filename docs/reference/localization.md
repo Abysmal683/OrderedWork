@@ -1,5 +1,8 @@
 # Localization boundaries
 
+Last reviewed: **2026-11-24**.
+
+
 User-facing UI text is keyed. Technical identifiers and support data stay fixed.
 
 ## Keyed text
@@ -31,9 +34,9 @@ All keyed XML files must be UTF-8 and declare `encoding="utf-8"`. A UTF-16 decla
 
 ## Key namespace
 
-- Existing clothing/apparel keys stay under `OrderedWork.Clothing.*`.
-- New Equipment-tab and equipment/inventory keys use `OrderedWork.Equipment.*`.
-- Do not mass-rename existing keys; use an alias if a rename is unavoidable.
+- Equipment keys use `OrderedWork.Equipment.*`.
+- Legacy `OrderedWork.Clothing.*` keys were removed with the clothing code.
+- Do not reintroduce clothing keys for equipment copy.
 
 Keys are semantic identifiers, not display strings. Never use the English sentence as the key.
 

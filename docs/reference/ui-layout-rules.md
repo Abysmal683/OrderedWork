@@ -1,5 +1,8 @@
 # UI layout constraints
 
+Last reviewed: **2026-11-24**.
+
+
 Facts and invariants for Ordered Work IMGUI layout.
 
 ## Rect semantics
@@ -116,16 +119,16 @@ States:
 ### Example
 
 ```text
-Screen: Mod Settings -> Clothing
+Screen: Equipment editor
 Vertical order:
-  1. WorkType + preset selectors
-  2. slot grid
-  3. selected rule editor
-  4. footer actions
+  1. header and tabs
+  2. added/available apparel lists
+  3. General/Cell inspector
+  4. metadata panel
 Rows:
-  - selector row: flex 1 + flex 1 + fixed 80 + fixed 80
-  - footer: flex 1 + fixed 160
-Scrolling: the rule editor has its own scroll if needed.
+  - header: flex 1 + fixed 220
+  - body: flex 2 + flex 1
+Scrolling: the available list has its own vertical pane.
 ```
 
 ### Screenshot instructions

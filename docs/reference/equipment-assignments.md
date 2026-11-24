@@ -1,5 +1,8 @@
 # Equipment assignments — reference
 
+Last reviewed: **2026-11-24**.
+
+
 Persistence split:
 
 ```text

@@ -1,5 +1,8 @@
 # How to configure hourly focus
 
+Last reviewed: **2026-11-24**.
+
+
 Use this when a pawn should prioritize specific WorkTypes during one hour without changing their saved work order.
 
 ## Add focus to an hour

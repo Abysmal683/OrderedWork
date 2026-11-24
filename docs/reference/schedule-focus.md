@@ -1,5 +1,8 @@
 # Schedule focus reference
 
+Last reviewed: **2026-11-24**.
+
+
 ## Runtime fields
 
 | Location | Field | Meaning |

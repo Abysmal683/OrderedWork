@@ -1,5 +1,8 @@
 # Equipment system settings — reference
 
+Last reviewed: **2026-11-24**.
+
+
 ## Enable/disable
 
 `OrderedWorkSettings.equipmentEnabled` (default `true`).

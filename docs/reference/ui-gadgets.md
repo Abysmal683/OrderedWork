@@ -1,5 +1,8 @@
 # UI gadgets — reference
 
+Last reviewed: **2026-11-24**.
+
+
 These gadgets are shared by the equipment editor and future Equipment-tab views. Use them instead of ad-hoc rectangles, colors or card loops.
 
 ## UiCard

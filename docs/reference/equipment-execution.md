@@ -1,5 +1,8 @@
 # Equipment execution — reference
 
+Last reviewed: **2026-11-24**.
+
+
 `Equip now` builds the same resolver plan used by badges and queues vanilla jobs.
 
 ## Flow
@@ -39,7 +42,7 @@
     - whole map;
     - reset to setting;
     - open Equipment.
-- Player/direct/authorized interruptions cancel the clothing process:
+- Player/direct/authorized interruptions cancel the dressing process:
   - do not fight the interrupting job;
   - cancel untaken dress jobs;
   - leave the work plan valid for a later retry.

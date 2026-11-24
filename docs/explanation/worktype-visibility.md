@@ -1,6 +1,9 @@
 # Hidden and always-active WorkTypes
 
-Status: implemented in `0.3.0-alpha.278`; runtime verification pending.
+Last reviewed: **2026-11-24**.
+
+
+Status: implemented; last reviewed 2026-11-24. Runtime verification remains pending.
 
 ## Model
 

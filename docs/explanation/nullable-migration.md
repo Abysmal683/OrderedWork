@@ -1,5 +1,10 @@
 # Nullable migration
 
+Last reviewed: **2026-11-24**.
+
+
+Status: completed for Core and the main project; last reviewed 2026-11-24.
+
 ## What `Nullable` does
 
 `Nullable` is compile-time analysis, not a runtime null check.

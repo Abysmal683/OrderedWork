@@ -1,10 +1,12 @@
+> Historical document. It describes a superseded clothing design and is not current guidance. Current equipment documentation lives in `docs/reference/equipment-*.md` and `docs/explanation/clothing-equipment-design.md`.
+
 # Clothing policy — historical design log
 
-> Historical design log. Several sections predate the current implementation and are not the source of truth. Canonical v1: `clothing-equipment-design.md`. Detailed appendices: `clothing-editor-layout.md`, `clothing-reequip-priority.md`, `clothing-metadata.md`, `pawn-equipment-tab.md`.
+> Historical design log. Several sections predate the current implementation and are not the source of truth. Canonical v1: `../../clothing-equipment-design.md`. Detailed appendices: `clothing-editor-layout.md`, `clothing-reequip-priority.md`, `clothing-metadata.md`, `pawn-equipment-tab.md`.
 
 Status: historical notes plus current implementation history; editing/application/jobs still pending.
 
-This file collects prior clothing data, UI decisions, constraints, and open questions. See `docs/explanation/clothing-editor-layout.md` for the dedicated editor layout spec, `docs/explanation/clothing-reequip-priority.md` for re-equip order and priority resolution, `docs/explanation/clothing-metadata.md` for the metadata/comparison panel, and `docs/explanation/pawn-equipment-tab.md` for the pawn-facing Equipment tab.
+This file collects prior clothing data, UI decisions, constraints, and open questions. See `clothing-editor-layout.md` for the dedicated editor layout spec, `clothing-reequip-priority.md` for re-equip order and priority resolution, `clothing-metadata.md` for the metadata/comparison panel, and `pawn-equipment-tab.md` for the pawn-facing Equipment tab.
 
 ## 1. Current implementation
 

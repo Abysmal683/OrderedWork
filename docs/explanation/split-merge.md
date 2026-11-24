@@ -1,5 +1,8 @@
 # Split / Merge / Order editor — scope
 
+Last reviewed: **2026-11-24**.
+
+
 Status: implemented in Mod Settings. The `Rules` tab holds the WorkType order and the three-mode `Split / Merge / Order` editor. The editor is profile-backed; drafts are UI-only.
 
 ## Shared layout

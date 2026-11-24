@@ -1,14 +1,14 @@
-# Clothing / Equipment — canonical v1 design
+# Equipment — canonical design
 
-Status: source of truth for implementation.
-Detailed appendices: `clothing-editor-layout.md`, `clothing-reequip-priority.md`, `clothing-metadata.md`, `pawn-equipment-tab.md`, `clothing-design-draft.md` (historical).
+Status: canonical design for the implemented Equipment system. Last reviewed: **2026-11-24**.
+The clothing-specific appendices are historical: `archive/clothing/`. Current reference docs live in `docs/reference/equipment-*.md`.
 
 ## 1. Scope
 
 V1 includes:
 
 - dynamic apparel cell catalog;
-- neutral clothing editor;
+- neutral equipment editor;
 - pawn Equipment tab;
 - Main/Primary, Mandatory, Emergency and WorkType sets;
 - multiple complementary sets in Mandatory/Emergency/Principal;
@@ -176,7 +176,7 @@ Metadata (bottom): 40 summary / 60 detail
 5. Pawn Equipment tab.
 6. Metadata.
 7. WorkType palette integration.
-8. Localization keys: prefix `OrderedWork.Equipment.*`; group names are fixed in `clothing-metadata.md`.
+8. Localization keys: prefix `OrderedWork.Equipment.*`; group names are documented in the current equipment reference docs.
 
 Then refactor: responsibilities, namespaces, file layout, language/style, allocation tuning.
 

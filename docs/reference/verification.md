@@ -1,5 +1,7 @@
 # Build verification
 
+Last reviewed: **2026-11-24**. Current suite: **47/47**.
+
 ## `scripts/verify.ps1`
 
 Run from the repository root:
@@ -12,7 +14,7 @@ It performs:
 
 1. `dotnet build Source/OrderedWork.csproj -c Release`
 2. `dotnet run --project Tests/OrderedWork.Tests/OrderedWork.Tests.csproj -c Release`
-3. EN/ES/ES-LatAm key parity and duplicate-key checks for `OrderedWork.Config.xml`
+3. EN/ES/ES-LatAm key parity and duplicate-key checks for all keyed files
 
 It does **not** install the mod and it is **not** a CI workflow.
 
@@ -36,7 +38,7 @@ Equivalent MSBuild properties are `RimWorldDir` and `HarmonyDir`.
 | `OrderedWork` main | enabled; all files migrated | enabled; nullable warnings as errors |
 | Tests | disabled | not enabled |
 
-Nullable in the main RimWorld-facing project remains a later incremental task because it needs a separate warning pass over UI/Def code.
+The main project is nullable-enabled and warning-free. Keep new equipment/UI code free of `!` and per-frame allocations.
 
 ## CI
 
