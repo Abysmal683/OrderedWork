@@ -25,5 +25,69 @@ namespace OrderedWork.UI
             }
             TabDrawer.DrawTabs(rect, tabs, 200f);
         }
+
+        public static void DrawScrollable(
+            Rect rect,
+            string[] labels,
+            int selected,
+            Action<int> onSelect,
+            ref int startIndex,
+            int maxVisible = 7)
+        {
+            if (labels == null || labels.Length == 0)
+            {
+                return;
+            }
+
+            int visibleCount = Mathf.Clamp(maxVisible, 1, labels.Length);
+            if (labels.Length <= visibleCount)
+            {
+                startIndex = 0;
+                Draw(rect, labels, selected, onSelect);
+                return;
+            }
+
+            startIndex = Mathf.Clamp(startIndex, 0, labels.Length - visibleCount);
+            if (selected < startIndex)
+            {
+                startIndex = selected;
+            }
+            else if (selected >= startIndex + visibleCount)
+            {
+                startIndex = selected - visibleCount + 1;
+            }
+
+            const float arrowWidth = 24f;
+            Rect previous = new Rect(rect.x, rect.y, arrowWidth, rect.height);
+            Rect next = new Rect(rect.xMax - arrowWidth, rect.y, arrowWidth, rect.height);
+            Rect tabsRect = new Rect(rect.x + arrowWidth + 4f, rect.y,
+                Mathf.Max(1f, rect.width - (arrowWidth + 4f) * 2f), rect.height);
+
+            if (Widgets.ButtonText(previous, "◀"))
+            {
+                startIndex--;
+            }
+            if (Widgets.ButtonText(next, "▶"))
+            {
+                startIndex++;
+            }
+            startIndex = Mathf.Clamp(startIndex, 0, labels.Length - visibleCount);
+
+            List<TabRecord> tabs = new List<TabRecord>(visibleCount);
+            for (int i = 0; i < visibleCount; i++)
+            {
+                int index = startIndex + i;
+                tabs.Add(new TabRecord(labels[index], delegate { onSelect?.Invoke(index); }, index == selected));
+            }
+            TabDrawer.DrawTabs(tabsRect, tabs, 200f);
+
+            float tabWidth = tabsRect.width / visibleCount;
+            for (int i = 0; i < visibleCount; i++)
+            {
+                Rect tabRect = new Rect(tabsRect.x + tabWidth * i, tabsRect.y, tabWidth, tabsRect.height);
+                TooltipHandler.TipRegion(tabRect,
+                    new TipSignal(labels[startIndex + i], labels[startIndex + i].GetHashCode()) { delay = 0.35f });
+            }
+        }
     }
 }

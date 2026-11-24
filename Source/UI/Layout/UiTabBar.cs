@@ -18,5 +18,11 @@ namespace OrderedWork.UI.Layout
         {
             OrderedTabStrip.Draw(bodyTop, labels, selected, onSelect);
         }
+
+        public static void DrawScrollable(Rect bodyTop, string[] labels, int selected,
+            Action<int> onSelect, ref int startIndex, int maxVisible = 7)
+        {
+            OrderedTabStrip.DrawScrollable(bodyTop, labels, selected, onSelect, ref startIndex, maxVisible);
+        }
     }
 }

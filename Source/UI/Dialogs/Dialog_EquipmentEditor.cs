@@ -22,6 +22,7 @@ namespace OrderedWork.UI
         private EquipmentCatalogSnapshot catalog = new EquipmentCatalogSnapshot();
         private EquipmentViewLayout? layout;
         private int selectedTab;
+        private int tabStart;
         private ApparelSlotKey? selectedCell;
         private string search = "";
         private Vector2 bodyScroll;
@@ -151,12 +152,12 @@ namespace OrderedWork.UI
             }
 
             string[] labels = layout.Tabs.Select(tab => TabLabel(tab.Id)).ToArray();
-            UiTabBar.Draw(new Rect(0f, TabBaseY, inRect.width, 30f), labels, selectedTab, delegate(int index)
+            UiTabBar.DrawScrollable(new Rect(0f, TabBaseY, inRect.width, 30f), labels, selectedTab, delegate(int index)
             {
                 selectedTab = index;
                 selectedCell = null;
                 metadataState.SelectedDefName = null;
-            });
+            }, ref tabStart);
         }
 
         private void DrawGrid(Rect area)
@@ -447,6 +448,7 @@ namespace OrderedWork.UI
                     set = created;
                     selectedCell = null;
                     selectedTab = 0;
+                    tabStart = 0;
                     search = "";
                     dirty = false;
                     metadataState.SelectedDefName = null;
