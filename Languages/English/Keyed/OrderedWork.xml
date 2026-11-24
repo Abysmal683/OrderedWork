@@ -288,4 +288,9 @@
   <OrderedWork.Equipment.Editor.SaveFailed>The equipment set could not be saved.</OrderedWork.Equipment.Editor.SaveFailed>  <OrderedWork.Palette.EquipmentReassign>Reassign equipment set...</OrderedWork.Palette.EquipmentReassign>
   <OrderedWork.Overrides.Equipment>Equipment overrides</OrderedWork.Overrides.Equipment>
   <OrderedWork.Equipment.OverrideRemoveHint>Right-click to remove this override.</OrderedWork.Equipment.OverrideRemoveHint>
-</LanguageData>
+  <OrderedWork.Palette.EquipmentAssigned>Equipment set assigned.</OrderedWork.Palette.EquipmentAssigned>
+  <OrderedWork.Palette.EquipmentUnassigned>Equipment set unassigned.</OrderedWork.Palette.EquipmentUnassigned>
+  <OrderedWork.Equipment.EquipQueued>Queued {0} equipment job(s).</OrderedWork.Equipment.EquipQueued>
+  <OrderedWork.Equipment.EquipNothing>No equipment jobs queued: no active set or available items.</OrderedWork.Equipment.EquipNothing>
+  <OrderedWork.Equipment.GizmoQueued>Queued {0} equipment job(s) for {1} pawn(s).</OrderedWork.Equipment.GizmoQueued>
+  <OrderedWork.Equipment.GizmoNothing>No equipment jobs queued for the selected pawns.</OrderedWork.Equipment.GizmoNothing></LanguageData>

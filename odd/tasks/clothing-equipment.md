@@ -209,3 +209,4 @@ Baseline: build 0/0; 39 tests passing; no code changes yet.
 - L42: Lot 3 cleanup: added single EquipmentOverridesMapper, badge plan now uses EquipmentPlanBuilder, equipment overrides appear in Overrides tab, pawn switch resets Equipment tab state, and override removal/clear invalidates the badge plan. 47 tests pass.
 
 - L43: Contract/cache cleanup: `GetEntry` and `GetOrCreateEntry` are nullable, `GetEntry` no longer normalizes on read, dead component `GetOrder` removed, and Work Control lane cache uses `ConditionalWeakTable`. `manualMaxCache` remains tick-scoped by design. 47 tests pass.
+- L44: UI feedback/editor pass: palette right-click clears active tooltips and delays them; Equipment editor initial size is screen-aware and sections are proportional; Equip now, gizmo and WorkType assign/unassign report basic results. Build 0 warnings, 47 tests.

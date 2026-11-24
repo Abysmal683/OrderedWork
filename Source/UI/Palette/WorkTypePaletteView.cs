@@ -161,17 +161,20 @@ namespace OrderedWork.UI
                     Widgets.LabelEllipses(new Rect(chip.x + 5f, chip.y, chip.width - 9f, chip.height), DisplayName(type));
                     Text.WordWrap = previousWrap;
 
-                    if (!suppressTooltips && draggingType == null && Mouse.IsOver(chip))
-                    {
-                        TooltipHandler.TipRegion(chip, PaletteTooltip(type));
-                    }
-
-                    if (!IsDebugPaletteType(type)
+                    bool rightClick = !IsDebugPaletteType(type)
                         && draggingType == null
                         && Event.current.type == EventType.MouseDown
                         && Event.current.button == 1
-                        && chip.Contains(Event.current.mousePosition))
+                        && chip.Contains(Event.current.mousePosition);
+
+                    if (!suppressTooltips && draggingType == null && Mouse.IsOver(chip) && !rightClick)
                     {
+                        TooltipHandler.TipRegion(chip, new TipSignal(PaletteTooltip(type), type.shortHash) { delay = 0.65f });
+                    }
+
+                    if (rightClick)
+                    {
+                        TooltipHandler.ClearTooltipsFrom(new Rect(0f, 0f, Screen.width, Screen.height));
                         OpenWorkTypeEquipmentMenu(type);
                         Event.current.Use();
                     }

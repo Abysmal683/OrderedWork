@@ -11,7 +11,7 @@ namespace OrderedWork.Services
 {
     internal static class EquipmentExecutionService
     {
-        public static void EquipNow(
+        public static int EquipNow(
             Pawn pawn,
             PawnWorkOrder? entry,
             EquipmentCatalogSnapshot catalog,
@@ -21,7 +21,7 @@ namespace OrderedWork.Services
         {
             if (!CanExecute(pawn, entry))
             {
-                return;
+                return 0;
             }
 
             try
@@ -40,7 +40,7 @@ namespace OrderedWork.Services
                 {
                     OrderedWorkMod.DebugLog("No active equipment plan for " + pawn.LabelShort
                         + "; vanilla behavior remains in control.", OrderedWorkLogCategory.Equipment);
-                    return;
+                    return 0;
                 }
 
                 bool first = true;
@@ -59,10 +59,12 @@ namespace OrderedWork.Services
 
                 OrderedWorkMod.DebugLog("Equip now for " + pawn.LabelShort + ": queued " + jobs.Count
                     + " job(s), conflicts " + plan.Conflicts.Count + ".", OrderedWorkLogCategory.Equipment);
+                return jobs.Count;
             }
             catch (Exception exception)
             {
                 Log.ErrorOnce("[Ordered Work] Equip now failed: " + exception, 817237);
+                return 0;
             }
         }
 

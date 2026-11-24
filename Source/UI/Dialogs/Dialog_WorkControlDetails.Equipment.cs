@@ -217,7 +217,12 @@ namespace OrderedWork.UI
             Rect[] actions = UiFlex.Columns(new Rect(area.x + area.width - 350f, area.y - 2f, 350f, 24f), 4f, 1f, 1f, 1f);
             if (UiButtonBar.Button(actions[0], OrderedWorkText.T("OrderedWork.Equipment.EquipNow", "Equip now"), entry != null))
             {
-                EquipmentExecutionService.EquipNow(pawn, entry, catalog, sets);
+                int queued = EquipmentExecutionService.EquipNow(pawn, entry, catalog, sets);
+                Messages.Message(queued > 0
+                    ? string.Format(OrderedWorkText.T("OrderedWork.Equipment.EquipQueued", "Queued {0} equipment job(s)."), queued)
+                    : OrderedWorkText.T("OrderedWork.Equipment.EquipNothing", "No equipment jobs queued: no active set or available items."),
+                    queued > 0 ? MessageTypeDefOf.TaskCompletion : MessageTypeDefOf.RejectInput,
+                    false);
             }
             if (UiButtonBar.Button(actions[1], OrderedWorkText.T("OrderedWork.Equipment.Overrides", "Overrides")))
             {

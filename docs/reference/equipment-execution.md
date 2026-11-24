@@ -119,3 +119,10 @@ The first dress job starts through the normal queue path. The original work is n
 - Execution uses `ListerThings.ThingsOfDef` and vanilla reservations; it never scans all pawns.
 - The resolver stays one bounded pass per invocation.
 - There is no per-tick re-equip loop. Pre-work only runs from `StartJob`; cancellation only from `EndCurrentJob`.
+
+## Feedback
+
+- `Equip now` reports how many jobs were queued, or that no set/items were available.
+- The Equipment gizmo reports the aggregate queued count for the selected pawns.
+- Assign/Unassign in the WorkType palette confirms the result with a message.
+- The palette suppresses active tooltips on right-click and uses a slightly longer tooltip delay.

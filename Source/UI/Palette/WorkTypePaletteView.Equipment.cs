@@ -44,7 +44,14 @@ namespace OrderedWork.UI
                 options.Add(new FloatMenuOption(
                     OrderedWork.Localization.OrderedWorkText.T(
                         "OrderedWork.Palette.EquipmentUnassign", "Unassign equipment set"),
-                    delegate { host.AssignWorkTypeEquipmentSet(type, ""); }));
+                    delegate
+                    {
+                        host.AssignWorkTypeEquipmentSet(type, "");
+                        Messages.Message(
+                            OrderedWork.Localization.OrderedWorkText.T("OrderedWork.Palette.EquipmentUnassigned", "Equipment set unassigned."),
+                            MessageTypeDefOf.TaskCompletion,
+                            false);
+                    }));
             }
 
             options.Add(new FloatMenuOption(create, delegate { host.CreateWorkTypeEquipmentSet(type); }));
@@ -72,6 +79,10 @@ namespace OrderedWork.UI
                 options.Add(new FloatMenuOption(captured.Name, delegate
                 {
                     host.AssignWorkTypeEquipmentSet(type, captured.Id);
+                    Messages.Message(
+                        OrderedWork.Localization.OrderedWorkText.T("OrderedWork.Palette.EquipmentAssigned", "Equipment set assigned."),
+                        MessageTypeDefOf.TaskCompletion,
+                        false);
                 }));
             }
 

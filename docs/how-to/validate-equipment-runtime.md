@@ -38,7 +38,7 @@ Expected log prefixes:
 
 ## A. Equipment tab and overrides
 
-- [ ] Open a colonist's Equipment tab.
+- [x] Open a colonist's Equipment tab.
 - [ ] Select another colonist; confirm the previous set, caches and override view are gone.
 - [ ] Open `Overrides`; confirm it lists the current pawn's equipment overrides.
 - [ ] Add an override.

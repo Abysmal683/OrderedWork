@@ -288,4 +288,9 @@
   <OrderedWork.Equipment.Editor.SaveFailed>No se pudo guardar el conjunto de equipo.</OrderedWork.Equipment.Editor.SaveFailed>  <OrderedWork.Palette.EquipmentReassign>Reasignar conjunto de equipo...</OrderedWork.Palette.EquipmentReassign>
   <OrderedWork.Overrides.Equipment>Overrides de equipo</OrderedWork.Overrides.Equipment>
   <OrderedWork.Equipment.OverrideRemoveHint>Clic derecho para quitar este override.</OrderedWork.Equipment.OverrideRemoveHint>
-</LanguageData>
+  <OrderedWork.Palette.EquipmentAssigned>Conjunto de equipo asignado.</OrderedWork.Palette.EquipmentAssigned>
+  <OrderedWork.Palette.EquipmentUnassigned>Conjunto de equipo desasignado.</OrderedWork.Palette.EquipmentUnassigned>
+  <OrderedWork.Equipment.EquipQueued>Se encolaron {0} trabajo(s) de equipo.</OrderedWork.Equipment.EquipQueued>
+  <OrderedWork.Equipment.EquipNothing>No se encolaron trabajos de equipo: no hay conjunto activo ni objetos disponibles.</OrderedWork.Equipment.EquipNothing>
+  <OrderedWork.Equipment.GizmoQueued>Se encolaron {0} trabajo(s) de equipo para {1} pawn(s).</OrderedWork.Equipment.GizmoQueued>
+  <OrderedWork.Equipment.GizmoNothing>No se encolaron trabajos de equipo para los pawns seleccionados.</OrderedWork.Equipment.GizmoNothing></LanguageData>

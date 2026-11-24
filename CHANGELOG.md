@@ -6,6 +6,9 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased] - 2026-11-24
 
 ### Changed
+- Work palette right-click suppresses active tooltips; tooltip delay is slightly longer.
+- Equipment editor uses a screen-aware initial size and proportional sections; no hard-coded 1080×980 geometry.
+- Equip now, the Equipment gizmo and WorkType assign/unassign report basic results.
 - Removed the legacy clothing layer: models, resolver, store, fields, tests and localization keys.
 - Renamed `ClothingIconResolver` to `ApparelIconResolver`; it now reads `ThingDef.uiIcon` directly.
 - Removed the Details Overview tab.

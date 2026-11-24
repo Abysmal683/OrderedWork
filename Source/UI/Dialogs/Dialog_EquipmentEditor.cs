@@ -45,7 +45,9 @@ namespace OrderedWork.UI
             LoadSet(initialSetId);
         }
 
-        public override Vector2 InitialSize => new Vector2(1080f, 980f);
+        public override Vector2 InitialSize => new Vector2(
+            Mathf.Min(1040f, Mathf.Max(760f, Screen.width - 80f)),
+            Mathf.Clamp(Screen.height - 120f, 640f, 880f));
 
         public override bool OnCloseRequest()
         {
@@ -82,9 +84,19 @@ namespace OrderedWork.UI
             previewCells = null;
             DrawHeader(inRect);
             DrawTabs(inRect);
-            DrawCandidates(inRect);
-            DrawGrid(inRect);
-            DrawMetadata(inRect);
+
+            const float bodyTop = 108f;
+            const float gap = 8f;
+            float bodyHeight = Mathf.Max(0f, inRect.height - bodyTop);
+            float gridHeight = Mathf.Clamp(bodyHeight * 0.36f, 150f, 300f);
+            float candidatesHeight = Mathf.Clamp(bodyHeight * 0.28f, 140f, 230f);
+            Rect gridArea = new Rect(0f, bodyTop, inRect.width, gridHeight);
+            Rect candidatesArea = new Rect(0f, gridArea.yMax + gap, inRect.width, candidatesHeight);
+            Rect metadataArea = new Rect(0f, candidatesArea.yMax + gap, inRect.width,
+                Mathf.Max(120f, inRect.height - candidatesArea.yMax - gap));
+            DrawGrid(gridArea);
+            DrawCandidates(candidatesArea);
+            DrawMetadata(metadataArea);
         }
 
         private void DrawHeader(Rect inRect)
@@ -130,7 +142,7 @@ namespace OrderedWork.UI
             });
         }
 
-        private void DrawGrid(Rect inRect)
+        private void DrawGrid(Rect area)
         {
             if (layout == null || layout.Tabs.Count == 0)
             {
@@ -138,7 +150,6 @@ namespace OrderedWork.UI
             }
 
             EquipmentViewTab tab = layout.Tabs[Mathf.Clamp(selectedTab, 0, layout.Tabs.Count - 1)];
-            Rect area = new Rect(0f, 108f, inRect.width, 250f);
             Widgets.DrawBoxSolid(area, UiColors.ColumnBackground);
             const float cellSize = 54f;
             float contentHeight = Mathf.Max(area.height, tab.Rows.Count * (cellSize + 12f) + 6f);
@@ -206,17 +217,15 @@ namespace OrderedWork.UI
             GUI.color = previous;
         }
 
-        private void DrawCandidates(Rect inRect)
+        private void DrawCandidates(Rect area)
         {
-            Rect area = new Rect(0f, 366f, inRect.width, 230f);
             Rect[] columns = UiFlex.Columns(area, 8f, 1f, 1f);
             DrawAdded(columns[0]);
             DrawAvailable(columns[1]);
         }
 
-        private void DrawMetadata(Rect inRect)
+        private void DrawMetadata(Rect area)
         {
-            Rect area = new Rect(0f, 604f, inRect.width, Mathf.Max(120f, inRect.height - 614f));
             EquipmentMetadataPanel.Draw(area, set, catalog, metadataState);
         }
         private void DrawAdded(Rect area)

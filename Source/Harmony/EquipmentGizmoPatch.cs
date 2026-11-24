@@ -88,12 +88,19 @@ namespace OrderedWork.Harmony
             }
 
             List<EquipmentSet> sets = EquipmentSetStore.LoadCached();
+            int queued = 0;
             foreach (Pawn pawn in pawns)
             {
                 PawnWorkOrder? entry = OrderedWorkGameComponent.GetOrCreate()?.GetEntry(pawn);
                 EquipmentCatalogSnapshot catalog = EquipmentCatalogBuilder.Build(pawn);
-                EquipmentExecutionService.EquipNow(pawn, entry, catalog, sets, radius, wholeMap);
+                queued += EquipmentExecutionService.EquipNow(pawn, entry, catalog, sets, radius, wholeMap);
             }
+
+            Messages.Message(queued > 0
+                ? string.Format(OrderedWorkText.T("OrderedWork.Equipment.GizmoQueued", "Queued {0} equipment job(s) for {1} pawn(s)."), queued, pawns.Count)
+                : OrderedWorkText.T("OrderedWork.Equipment.GizmoNothing", "No equipment jobs queued for the selected pawns."),
+                queued > 0 ? MessageTypeDefOf.TaskCompletion : MessageTypeDefOf.RejectInput,
+                false);
         }
     }
 }
