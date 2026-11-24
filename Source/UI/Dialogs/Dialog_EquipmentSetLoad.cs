@@ -126,7 +126,15 @@ namespace OrderedWork.UI
                 EquipmentSet? deleting = pendingDelete;
                 if (deleting != null)
                 {
-                    EquipmentSetStore.Delete(deleting.Id);
+                    OrderedWorkMod? host = LoadedModManager.GetMod<OrderedWorkMod>();
+                    if (host != null)
+                    {
+                        host.DeleteEquipmentSet(deleting.Id);
+                    }
+                    else
+                    {
+                        EquipmentSetStore.Delete(deleting.Id);
+                    }
                 }
                 pendingDelete = null;
                 sets = EquipmentSetStore.LoadAll();

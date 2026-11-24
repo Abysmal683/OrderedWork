@@ -167,6 +167,16 @@ namespace OrderedWork.UI
                     }
 
                     if (!IsDebugPaletteType(type)
+                        && draggingType == null
+                        && Event.current.type == EventType.MouseDown
+                        && Event.current.button == 1
+                        && chip.Contains(Event.current.mousePosition))
+                    {
+                        OpenWorkTypeEquipmentMenu(type);
+                        Event.current.Use();
+                    }
+
+                    if (!IsDebugPaletteType(type)
                         && Event.current.type == EventType.MouseDown
                         && Event.current.button == 0
                         && chip.Contains(Event.current.mousePosition))

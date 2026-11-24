@@ -36,6 +36,17 @@ Overrides are normalized by kind + body/group/layer + def; the last value wins.
 
 - Fields are additive to `PawnWorkOrder`; old saves load with empty lists.
 - No legacy clothing preset migration.
-- No UI yet; T8b mounts this model.
+- The pawn Equipment tab manages Mandatory/Emergency/Principal and overrides. The WorkType palette manages the global `EquipmentSetId`.
 
-Related: `../explanation/clothing-equipment-design.md`, `../how-to/edit-equipment-sets.md`.
+## WorkType palette
+
+Right-click a drawn WorkType chip in the palette:
+
+- `Assign equipment set...` appears when there is no assignment; `Reassign equipment set...` appears when one exists.
+- `Unassign equipment set` appears only when a set is assigned.
+- `Create equipment set...` creates a WorkType set, assigns it, and opens the editor.
+- `Open editor` is always available; it opens the assigned set, or the general editor when there is none.
+
+A WorkType owns one set. Deleting an equipment set clears every `WorkTypeConfig.EquipmentSetId` that points to it.
+
+Related: `../explanation/clothing-equipment-design.md`, `../how-to/edit-equipment-sets.md`, `../how-to/use-work-control.md`.

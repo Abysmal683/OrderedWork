@@ -307,4 +307,11 @@
   <OrderedWork.Equipment.GizmoCurrent>Equipar ahora · radio {0}</OrderedWork.Equipment.GizmoCurrent>
   <OrderedWork.Equipment.GizmoRadius>Equipar ahora · radio {0}</OrderedWork.Equipment.GizmoRadius>
   <OrderedWork.Equipment.GizmoWholeMap>Equipar ahora · mapa completo</OrderedWork.Equipment.GizmoWholeMap>
-  <OrderedWork.Equipment.GizmoOpen>Abrir equipo</OrderedWork.Equipment.GizmoOpen></LanguageData>
+  <OrderedWork.Equipment.GizmoOpen>Abrir equipo</OrderedWork.Equipment.GizmoOpen>  <OrderedWork.Palette.EquipmentAssign>Asignar conjunto de equipo...</OrderedWork.Palette.EquipmentAssign>
+  <OrderedWork.Palette.EquipmentCreate>Crear conjunto de equipo...</OrderedWork.Palette.EquipmentCreate>
+  <OrderedWork.Palette.EquipmentOpen>Abrir editor</OrderedWork.Palette.EquipmentOpen>
+  <OrderedWork.Palette.EquipmentUnassign>Desasignar conjunto de equipo</OrderedWork.Palette.EquipmentUnassign>
+  <OrderedWork.Palette.EquipmentNone>No hay conjuntos de equipo para este tipo de trabajo.</OrderedWork.Palette.EquipmentNone>
+  <OrderedWork.Palette.EquipmentMissing>No se encontró el conjunto de equipo.</OrderedWork.Palette.EquipmentMissing>
+  <OrderedWork.Equipment.Editor.SaveFailed>No se pudo guardar el conjunto de equipo.</OrderedWork.Equipment.Editor.SaveFailed>  <OrderedWork.Palette.EquipmentReassign>Reasignar conjunto de equipo...</OrderedWork.Palette.EquipmentReassign>
+</LanguageData>

@@ -98,8 +98,11 @@ Baseline: build 0/0; 39 tests passing; no code changes yet.
   - Common Sense precedent reviewed: narrow `Pawn_JobTracker.StartJob` prefix, enqueue original before dress jobs, return false; no `TryTakeOrderedJob`.
   - No-worktable cases: use home/outfit-stand anchor for fishing/hunting/far cleaning, not pawn.
 
-- T10: WorkType palette integration.
-  - Right-click drawn palette row; Assign/Create/View/Edit.
+- T10: WorkType palette integration. Done.
+  - Right-click drawn palette chip; Assign/Reassign, Unassign, Create, Open editor.
+  - Unassign appears only with an assignment; Open editor is always available.
+  - Create makes a WorkType set and opens it.
+  - Delete clears matching `WorkTypeConfig.EquipmentSetId` values.
   - Acceptance: no separate panel; global WorkType set cleanly opened.
 
 - T11: Integration and performance.
@@ -193,3 +196,5 @@ Baseline: build 0/0; 39 tests passing; no code changes yet.
 
 - L35: Implemented pre-work `StartJob` hook with Last priority and pure allowlist; queue order is dress, existing pre-work, original work. No tick scan.
 - L36: Implemented dress cancellation on forced/optional interruption using a weak pawn/job tracker; queued dress jobs are removed and original work is preserved.
+
+- L37: T10 complete: palette right-click Assign/Create/Open editor; Assign includes Unassign; WorkType set creation; EquipmentSetId cleanup on delete. Read-only View and its editor flag were removed after review.
