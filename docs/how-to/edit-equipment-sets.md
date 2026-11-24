@@ -3,16 +3,17 @@
 Last reviewed: **2026-11-24**.
 
 
-1. Open `Work Control → Clothes`.
+1. Open `Work Control → Equipment`.
 2. Open the equipment editor.
 3. Select a cell in the apparel grid.
 4. Pick a candidate under `Available` to add it to `Added`.
 5. Right-click an added alternative to remove it.
 6. Use the top actions:
-   - `Load...` to open the equipment-set list.
-   - `Save` to overwrite the current set by Id.
-   - `Save As...` to create a renamed copy with a new Id.
-7. New and delete are inside `Load...`, not in the editor header.
+   - the set-name button opens the equipment-set list and loads an existing set;
+   - `New set...` creates an empty set from zero;
+   - `Save` overwrites the current set by Id;
+   - `Save As...` creates a renamed copy with a new Id.
+7. Delete remains inside the load manager.
 8. If the editor has unsaved changes, closing/load/new asks:
    - `Save`
    - `Discard`
@@ -21,6 +22,16 @@ Last reviewed: **2026-11-24**.
 Names are edited only in `New` or `Save As...`. The current set name is read-only.
 
 Equipment sets are stored under `Config/OrderedWork/EquipmentSets`. Legacy `ClothingPresets` are ignored.
+
+## Editor layout
+
+The upper work area is split into three columns:
+
+```text
+Cells | Added | Available
+```
+
+Metadata stays below them. The tabs are the six vanilla apparel layers plus `Other` for modded layers; rows are body-part groups.
 
 ## General and cell modes
 

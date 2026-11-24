@@ -89,7 +89,7 @@ namespace OrderedWork.Harmony
             }
 
             List<EquipmentSet> sets = EquipmentSetStore.LoadCached();
-            int failures = 0;
+            int unable = 0;
             foreach (Pawn pawn in pawns)
             {
                 PawnWorkOrder? entry = OrderedWorkGameComponent.GetOrCreate()?.GetEntry(pawn);
@@ -100,16 +100,17 @@ namespace OrderedWork.Harmony
                 }
 
                 EquipmentCatalogSnapshot catalog = EquipmentCatalogBuilder.Build(pawn);
-                if (EquipmentExecutionService.EquipNow(pawn, entry, catalog, sets, radius, wholeMap) < 0)
+                if (EquipmentExecutionService.EquipNow(pawn, entry, catalog, sets, radius, wholeMap) <= 0)
                 {
-                    failures++;
+                    unable++;
                 }
             }
 
-            if (failures > 0)
+            if (unable > 0)
             {
                 Messages.Message(
-                    string.Format(OrderedWorkText.T("OrderedWork.Equipment.GizmoNothing", "No active equipment plan for {0} selected pawn(s)."), failures),
+                    string.Format(OrderedWorkText.T("OrderedWork.Equipment.GizmoNothing",
+                        "No equipment jobs queued for {0} selected pawn(s): already equipped, no plan, or no reachable/available stock."), unable),
                     MessageTypeDefOf.RejectInput,
                     false);
             }

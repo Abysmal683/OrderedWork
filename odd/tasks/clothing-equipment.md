@@ -213,3 +213,5 @@ Baseline: build 0/0; 39 tests passing; no code changes yet.
 
 - L45: UI review fixes: palette right-click now suppresses active tooltips while a FloatMenu is open; equipment editor uses raw vanilla apparel layers as tabs and body-part groups as rows; gizmo reports only failures; assign/unassign report results; editor sizing is responsive.
 - L46: Palette assignment now lists all saved sets; WorkType assignment applies any set as WorkType context. Editor tabs are six vanilla layers plus Other; rows remain body-part groups. Gizmo left-click uses normal radius, right-click opens menu, and unassigned pawns fall back to vanilla. Added duplicate-across-sets resolver test.
+- L47: Gizmo now alerts on assigned-pawn no-op as well as no plan, so unreachable/missing stock is visible; unassigned pawns stay silent and vanilla.
+- L48: Editor header now separates Load (name button) from New set (empty set creation). Upper editor body is three columns: cells / Added / Available; metadata below. Tabs remain six vanilla layers + Other; tab strip moved below header.

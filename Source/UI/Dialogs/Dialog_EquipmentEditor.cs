@@ -89,14 +89,14 @@ namespace OrderedWork.UI
             const float bodyTop = 108f;
             const float gap = 8f;
             float bodyHeight = Mathf.Max(0f, inRect.height - bodyTop);
-            float gridHeight = Mathf.Clamp(bodyHeight * 0.36f, 150f, 300f);
-            float candidatesHeight = Mathf.Clamp(bodyHeight * 0.28f, 140f, 230f);
-            Rect gridArea = new Rect(0f, bodyTop, inRect.width, gridHeight);
-            Rect candidatesArea = new Rect(0f, gridArea.yMax + gap, inRect.width, candidatesHeight);
-            Rect metadataArea = new Rect(0f, candidatesArea.yMax + gap, inRect.width,
-                Mathf.Max(120f, inRect.height - candidatesArea.yMax - gap));
-            DrawGrid(gridArea);
-            DrawCandidates(candidatesArea);
+            float rowHeight = Mathf.Clamp(bodyHeight * 0.54f, 240f, 420f);
+            Rect row = new Rect(0f, bodyTop, inRect.width, rowHeight);
+            Rect[] columns = UiFlex.Columns(row, 8f, 1.2f, 0.9f, 1.1f);
+            DrawGrid(columns[0]);
+            DrawAdded(columns[1]);
+            DrawAvailable(columns[2]);
+            Rect metadataArea = new Rect(0f, row.yMax + gap, inRect.width,
+                Mathf.Max(120f, inRect.height - row.yMax - gap));
             DrawMetadata(metadataArea);
         }
 
@@ -113,9 +113,9 @@ namespace OrderedWork.UI
             {
                 OpenLoad();
             }
-            if (UiButtonBar.Button(cells[1], T("OrderedWork.Equipment.Editor.Load", "Load...")))
+            if (UiButtonBar.Button(cells[1], T("OrderedWork.Equipment.Editor.NewSet", "New set...")))
             {
-                OpenLoad();
+                OpenNewSet();
             }
             if (UiButtonBar.Button(cells[2], T("OrderedWork.Equipment.Editor.Save", "Save")))
             {
@@ -152,7 +152,8 @@ namespace OrderedWork.UI
 
             EquipmentViewTab tab = layout.Tabs[Mathf.Clamp(selectedTab, 0, layout.Tabs.Count - 1)];
             Widgets.DrawBoxSolid(area, UiColors.ColumnBackground);
-            const float cellSize = 54f;
+            int maxCells = tab.Rows.Count == 0 ? 1 : tab.Rows.Max(row => row.Cells.Count);
+            float cellSize = Mathf.Clamp((area.width - 116f) / Mathf.Max(1, maxCells) - 6f, 30f, 54f);
             float contentHeight = Mathf.Max(area.height, tab.Rows.Count * (cellSize + 12f) + 6f);
             UiScrollPane.Draw(area, ref gridScroll, contentHeight, this, delegate(Rect view)
             {
@@ -216,13 +217,6 @@ namespace OrderedWork.UI
             GUI.color = new Color(1f, 1f, 1f, 0.5f);
             GUI.DrawTexture(iconRect, icon, ScaleMode.ScaleToFit);
             GUI.color = previous;
-        }
-
-        private void DrawCandidates(Rect area)
-        {
-            Rect[] columns = UiFlex.Columns(area, 8f, 1f, 1f);
-            DrawAdded(columns[0]);
-            DrawAvailable(columns[1]);
         }
 
         private void DrawMetadata(Rect area)
@@ -415,6 +409,38 @@ namespace OrderedWork.UI
             }));
         }
 
+        private void OpenNewSet()
+        {
+            Find.WindowStack.Add(new Dialog_EquipmentSetName(
+                T("OrderedWork.Equipment.Editor.NewTitle", "New equipment set"),
+                T("OrderedWork.Equipment.Editor.NewDefaultName", "New equipment"),
+                delegate(string name)
+                {
+                    EquipmentSet created = new EquipmentSet
+                    {
+                        Name = name,
+                        Role = EquipmentSetRole.Principal
+                    };
+                    if (!EquipmentSetStore.Save(created))
+                    {
+                        Messages.Message(T("OrderedWork.Equipment.Editor.SaveFailed", "The equipment set could not be saved."),
+                            MessageTypeDefOf.RejectInput, false);
+                        return;
+                    }
+
+                    set = created;
+                    selectedCell = null;
+                    selectedTab = 0;
+                    search = "";
+                    dirty = false;
+                    metadataState.SelectedDefName = null;
+                    gridScroll = Vector2.zero;
+                    addedScroll = Vector2.zero;
+                    availableScroll = Vector2.zero;
+                },
+                name => !EquipmentSetStore.LoadAll().Any(item =>
+                    string.Equals(item.Name, name, StringComparison.OrdinalIgnoreCase))));
+        }
         private void OpenSaveAs()
         {
             if (set == null)

@@ -292,9 +292,11 @@
   <OrderedWork.Palette.EquipmentUnassigned>Conjunto de equipo desasignado.</OrderedWork.Palette.EquipmentUnassigned>
   <OrderedWork.Equipment.EquipQueued>Se encolaron {0} trabajo(s) de equipo.</OrderedWork.Equipment.EquipQueued>
   <OrderedWork.Equipment.EquipNothing>No hay un plan de equipo activo.</OrderedWork.Equipment.EquipNothing>
-  <OrderedWork.Equipment.GizmoNothing>No hay un plan de equipo activo para {0} pawn(s) seleccionado(s).</OrderedWork.Equipment.GizmoNothing>  <OrderedWork.Equipment.Tabs.OnSkin>Piel</OrderedWork.Equipment.Tabs.OnSkin>
+  <OrderedWork.Equipment.GizmoNothing>No se encolaron trabajos de equipo para {0} pawn(s) seleccionado(s): ya equipado, sin plan, o sin stock alcanzable/disponible.</OrderedWork.Equipment.GizmoNothing>  <OrderedWork.Equipment.Tabs.OnSkin>Piel</OrderedWork.Equipment.Tabs.OnSkin>
   <OrderedWork.Equipment.Tabs.Shell>Exterior</OrderedWork.Equipment.Tabs.Shell>
   <OrderedWork.Equipment.Tabs.Belt>Utilidad</OrderedWork.Equipment.Tabs.Belt>
   <OrderedWork.Equipment.Tabs.Overhead>Cabeza</OrderedWork.Equipment.Tabs.Overhead>
   <OrderedWork.Equipment.Tabs.EyeCover>Ojos</OrderedWork.Equipment.Tabs.EyeCover>
+  <OrderedWork.Equipment.Editor.NewSet>Nuevo conjunto...</OrderedWork.Equipment.Editor.NewSet>
+  <OrderedWork.Equipment.Editor.NewDefaultName>Equipo nuevo</OrderedWork.Equipment.Editor.NewDefaultName>
 </LanguageData>
