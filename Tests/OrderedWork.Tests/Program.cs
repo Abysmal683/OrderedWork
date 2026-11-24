@@ -49,6 +49,7 @@ namespace OrderedWork.Tests
             Run("Equipment set editing adds every footprint cell", TestEquipmentSetEditingAddsFootprint);
             Run("Equipment set editing removes every footprint cell", TestEquipmentSetEditingRemovesFootprint);
             Run("Equipment set editing moves local priority", TestEquipmentSetEditingMovesAlternative);
+            Run("Equipment set editing moves global cell order", TestEquipmentSetEditingMovesCell);
             Run("Equipment resolver keeps mandatory over lower sets", TestEquipmentResolverMandatoryWins);
             Run("Equipment resolver allows the same apparel in different sets", TestEquipmentResolverDuplicateAcrossSets);
             Run("Equipment resolver lets WorkType replace Principal", TestEquipmentResolverWorkTypeWins);
@@ -884,6 +885,19 @@ namespace OrderedWork.Tests
             Assert(set.Cells.All(rule => rule.Alternatives.Count == 1 && rule.Alternatives[0].DefName == "Robe"), "robe added to each cell");
             Assert(!EquipmentSetEditing.AddByFootprint(set, footprint), "duplicate add is a no-op");
             AssertEqual(2, set.Cells.Count);
+        }
+
+        private static void TestEquipmentSetEditingMovesCell()
+        {
+            ApparelSlotKey torso = TorsoShell();
+            ApparelSlotKey legs = LegsShell();
+            EquipmentSet set = new EquipmentSet();
+            EquipmentSetEditing.AddByFootprint(set, Footprint("First", torso));
+            EquipmentSetEditing.AddByFootprint(set, Footprint("Second", legs));
+
+            Assert(EquipmentSetEditing.MoveCell(set, legs, 0), "move cell changes order");
+            Assert(set.Cells[0].Cell == legs, "moved cell is first");
+            Assert(!EquipmentSetEditing.MoveCell(set, legs, 0), "same cell position is a no-op");
         }
 
         private static void TestEquipmentSetEditingMovesAlternative()

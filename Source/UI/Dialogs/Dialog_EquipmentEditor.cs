@@ -25,6 +25,12 @@ namespace OrderedWork.UI
         private int selectedTab;
         private int tabStart;
         private readonly HashSet<ApparelSlotKey> selectedCells = new HashSet<ApparelSlotKey>();
+        private bool addedGlobal = true;
+        private string addedSearch = "";
+        private ApparelSlotKey? dragCellKey;
+        private ApparelSlotKey? globalClickCell;
+        private bool globalDragStarted;
+        private int dragCellTargetIndex = -1;
         private string? dragAddedDefName;
         private int dragAddedTargetIndex = -1;
         private readonly object bodyScrollOwner = new object();
@@ -207,6 +213,23 @@ namespace OrderedWork.UI
             }, true, contentWidth);
         }
 
+        private void SelectTabForCell(ApparelSlotKey cell)
+        {
+            if (layout == null || !layout.TryGetCell(cell, out EquipmentViewCell? view) || view == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < layout.Tabs.Count; i++)
+            {
+                if (string.Equals(layout.Tabs[i].Id, view.TabId, StringComparison.Ordinal))
+                {
+                    selectedTab = i;
+                    return;
+                }
+            }
+        }
+
         private void DrawCell(Rect rect, ApparelSlotKey cell)
         {
             bool selected = selectedCells.Contains(cell);
@@ -374,8 +397,124 @@ namespace OrderedWork.UI
         }
         private void DrawAdded(Rect area)
         {
-            Widgets.Label(new Rect(area.x, area.y, area.width, 20f), T("OrderedWork.Equipment.Editor.Added", "Added"));
-            Rect list = new Rect(area.x, area.y + 24f, area.width, area.height - 24f);
+            Widgets.Label(new Rect(area.x, area.y, Mathf.Max(0f, area.width - 84f), 20f),
+                T("OrderedWork.Equipment.Editor.Added", "Added"));
+            Rect toggle = new Rect(area.xMax - 78f, area.y, 78f, 20f);
+            if (UiButtonBar.Button(toggle, addedGlobal
+                    ? T("OrderedWork.Equipment.Editor.Global", "Global")
+                    : T("OrderedWork.Equipment.Editor.Local", "Local")))
+            {
+                addedGlobal = !addedGlobal;
+            }
+
+            Rect searchRect = new Rect(area.x, area.y + 22f, area.width, 24f);
+            addedSearch = UiSearchField.Draw(searchRect, addedSearch,
+                T("OrderedWork.Equipment.Editor.SearchAdded", "Search added apparel."));
+            Rect list = new Rect(area.x, area.y + 50f, area.width, Mathf.Max(0f, area.height - 50f));
+            if (addedGlobal)
+            {
+                DrawAddedGlobal(list);
+            }
+            else
+            {
+                DrawAddedLocal(list);
+            }
+        }
+
+        private void DrawAddedGlobal(Rect list)
+        {
+            if (set == null || set.Cells.Count == 0)
+            {
+                Widgets.Label(list, T("OrderedWork.Equipment.Editor.NoAdded", "No alternatives added."));
+                return;
+            }
+
+            string term = (addedSearch ?? "").Trim();
+            List<CellRule> rules = set.Cells
+                .Where(rule => rule != null && rule.Alternatives.Count > 0)
+                .Where(rule =>
+                {
+                    string cellName = RowLabel(rule.Cell.BodyPartGroupDefName) + " · " + LayerLabel(rule.Cell.ApparelLayerDefName);
+                    string primary = rule.Alternatives.OrderBy(value => value.Priority).First().DefName;
+                    return string.IsNullOrEmpty(term)
+                        || cellName.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0
+                        || primary.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0
+                        || DefLabel(primary).IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0;
+                })
+                .ToList();
+            if (rules.Count == 0)
+            {
+                Widgets.Label(list, T("OrderedWork.Equipment.Editor.NoAdded", "No alternatives added."));
+                return;
+            }
+
+            UiScrollPane.Draw(list, ref addedScroll, Mathf.Max(list.height, rules.Count * 32f + 4f), addedScrollOwner,
+                delegate(Rect view)
+                {
+                    UiRows rows = new UiRows(view, 28f, 4f);
+                    for (int i = 0; i < rules.Count; i++)
+                    {
+                        CellRule rule = rules[i];
+                        CellAlternative primary = rule.Alternatives.OrderBy(value => value.Priority).First();
+                        int order = set.Cells.IndexOf(rule) + 1;
+                        string cellName = RowLabel(rule.Cell.BodyPartGroupDefName) + " · " + LayerLabel(rule.Cell.ApparelLayerDefName);
+                        string sub = "#" + order + " · " + rule.Alternatives.Count + " · " + cellName;
+                        Rect row = rows.Next();
+                        bool selected = selectedCells.Contains(rule.Cell);
+                        bool target = dragCellKey.HasValue && dragCellTargetIndex == set.Cells.IndexOf(rule)
+                            && dragCellKey.Value != rule.Cell;
+                        Color? outline = target ? UiColors.SelectionGreen : (selected ? UiColors.SelectionGreen : null);
+                        if (Event.current.type == EventType.MouseDown && Event.current.button == 0 && row.Contains(Event.current.mousePosition))
+                        {
+                            dragCellKey = rule.Cell;
+                            globalClickCell = rule.Cell;
+                            globalDragStarted = false;
+                            dragCellTargetIndex = set.Cells.IndexOf(rule);
+                        }
+                        else if (dragCellKey.HasValue && Event.current.type == EventType.MouseDrag
+                            && row.Contains(Event.current.mousePosition)
+                            && dragCellKey.Value != rule.Cell)
+                        {
+                            globalDragStarted = true;
+                            EquipmentSetEditing.MoveCell(set, dragCellKey.Value, set.Cells.IndexOf(rule));
+                            dragCellTargetIndex = set.Cells.IndexOf(rule);
+                            dirty = true;
+                            Event.current.Use();
+                        }
+                        else if (Event.current.type == EventType.MouseUp)
+                        {
+                            if (globalClickCell.HasValue && !globalDragStarted)
+                            {
+                                selectedCells.Clear();
+                                selectedCells.Add(globalClickCell.Value);
+                                SelectTabForCell(globalClickCell.Value);
+                                metadataState.SelectedDefName = primary.DefName;
+                                addedGlobal = false;
+                            }
+                            dragCellKey = null;
+                            globalClickCell = null;
+                            globalDragStarted = false;
+                            dragCellTargetIndex = -1;
+                        }
+
+                        UiCard.Draw(row, DefLabel(primary.DefName), sub, selected,
+                            ApparelIconResolver.IconOf(primary.DefName),
+                            BuildApparelTooltip(primary.DefName, cellName, rule.Alternatives.Count, order, true),
+                            outline, ItemFill(primary.DefName));
+
+                        if (dragCellKey.HasValue && dragCellTargetIndex == set.Cells.IndexOf(rule))
+                        {
+                            Color old = GUI.color;
+                            GUI.color = UiColors.DisabledText;
+                            Widgets.Label(new Rect(row.xMax - 18f, row.y + 4f, 14f, 20f), "≡");
+                            GUI.color = old;
+                        }
+                    }
+                }, true, Mathf.Max(list.width, 240f));
+        }
+
+        private void DrawAddedLocal(Rect list)
+        {
             if (selectedCells.Count == 0)
             {
                 Widgets.Label(list, T("OrderedWork.Equipment.Editor.SelectCell", "Select a cell."));
@@ -383,10 +522,14 @@ namespace OrderedWork.UI
             }
 
             List<CellRule> rules = SelectedRules();
+            string term = (addedSearch ?? "").Trim();
             List<CellAlternative> alternatives = rules
                 .SelectMany(rule => rule.Alternatives)
                 .GroupBy(value => value.DefName, StringComparer.Ordinal)
                 .Select(group => group.OrderBy(value => value.Priority).First())
+                .Where(value => string.IsNullOrEmpty(term)
+                    || value.DefName.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0
+                    || DefLabel(value.DefName).IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0)
                 .OrderBy(value => value.Priority)
                 .ThenBy(value => value.DefName, StringComparer.Ordinal)
                 .ToList();
@@ -483,7 +626,6 @@ namespace OrderedWork.UI
                 }
             }, true, Mathf.Max(list.width, 240f));
         }
-
         private void MoveAlternativeInSelection(string defName, int targetIndex)
         {
             bool changed = false;
@@ -496,7 +638,6 @@ namespace OrderedWork.UI
                 dirty = true;
             }
         }
-
         private List<CellRule> SelectedRules()
         {
             if (set == null)
@@ -653,6 +794,11 @@ namespace OrderedWork.UI
             }
             selectedCells.Clear();
             selectedTab = 0;
+            addedGlobal = true;
+            addedSearch = "";
+            dragCellKey = null;
+            globalClickCell = null;
+            dragCellTargetIndex = -1;
             dirty = false;
         }
 
@@ -692,6 +838,11 @@ namespace OrderedWork.UI
                     selectedCells.Clear();
                     selectedTab = 0;
                     tabStart = 0;
+                    addedGlobal = true;
+                    addedSearch = "";
+                    dragCellKey = null;
+                    globalClickCell = null;
+                    dragCellTargetIndex = -1;
                     search = "";
                     dirty = false;
                     metadataState.SelectedDefName = null;

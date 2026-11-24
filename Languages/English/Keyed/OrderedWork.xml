@@ -312,4 +312,6 @@
   <OrderedWork.Equipment.Editor.AddedActions>Left-click pin; drag ≡ to reorder; right-click or double-click remove.</OrderedWork.Equipment.Editor.AddedActions>
   <OrderedWork.Equipment.Editor.AvailableActions>Left-click pin; right-click or double-click add to every covered cell.</OrderedWork.Equipment.Editor.AvailableActions>
   <OrderedWork.Equipment.Editor.EmptyActions>Click to select; right-click or double-click to add from Available.</OrderedWork.Equipment.Editor.EmptyActions>
+  <OrderedWork.Equipment.Editor.Global>Global</OrderedWork.Equipment.Editor.Global>
+  <OrderedWork.Equipment.Editor.SearchAdded>Search added apparel.</OrderedWork.Equipment.Editor.SearchAdded>
 </LanguageData>

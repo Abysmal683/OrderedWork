@@ -55,6 +55,15 @@ A WorkType owns one set. Deleting an equipment set clears every `WorkTypeConfig.
 
 Related: `../explanation/clothing-equipment-design.md`, `../how-to/edit-equipment-sets.md`, `../how-to/use-work-control.md`.
 
+## Added scopes
+
+The `Added` module has `Global` and `Local` modes and its own search.
+
+- `Global` lists only cells with at least one apparel; each row shows the primary apparel, `#N`, local count and exact cell name.
+- Clicking a global row selects that cell, switches `Added` to local and opens the cell tab.
+- Dragging a global row changes `EquipmentSet.Cells` order, which is the dressing order and the `#N` source.
+- `Local` lists the selected cell alternatives; right-click/double-click removes, and the `≡` grip changes local priority.
+
 ## Overrides view
 
 The Equipment tab's Overrides view lists the current pawn's equipment overrides. Right-click a row to remove it; Clear all removes every equipment override. Switching pawns resets the equipment tab state, so the list always belongs to the visible pawn.
@@ -74,7 +83,7 @@ Overhead headgear
 EyeCover eyes
 ```
 
-Modded layers remain separate tabs after the vanilla six; they are not folded into invented Body/Head/Accessory groups.
+Modded layers are grouped in the `Other` tab; they are not folded into invented Body/Head/Accessory groups.
 
 Rows are `BodyPartGroupDef` values. A row contains the cells for that body-part group within the selected layer.
 ## Editor layout pass
