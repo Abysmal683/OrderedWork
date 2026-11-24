@@ -21,11 +21,50 @@ namespace OrderedWork.Services
     /// </summary>
     internal static class EquipmentCatalogBuilder
     {
+        private const int MaxCacheEntries = 32;
+
+        private static readonly Dictionary<string, EquipmentCatalogSnapshot> cache =
+            new Dictionary<string, EquipmentCatalogSnapshot>(StringComparer.Ordinal);
+        private static readonly Queue<string> cacheOrder = new Queue<string>();
+
+        public static void Invalidate()
+        {
+            cache.Clear();
+            cacheOrder.Clear();
+        }
+
+        private static string PolicySignature(ApparelPolicy? policy)
+        {
+            if (policy?.filter == null)
+            {
+                return "all";
+            }
+
+            ulong hash = 1469598103934665603UL;
+            int count = 0;
+            foreach (ThingDef def in policy.filter.AllowedThingDefs)
+            {
+                if (def == null)
+                {
+                    continue;
+                }
+                hash ^= (ulong)StringComparer.Ordinal.GetHashCode(def.defName);
+                count++;
+            }
+            return policy.id + "|" + count + "|" + hash.ToString("X16");
+        }
+
         public static EquipmentCatalogSnapshot Build(Pawn? pawn)
         {
-            EquipmentCatalogSnapshot snapshot = new EquipmentCatalogSnapshot();
             BodyDef body = pawn?.RaceProps?.body ?? BodyDefOf.Human;
             ApparelPolicy? policy = pawn?.outfits?.CurrentApparelPolicy;
+            string key = body.defName + "|" + PolicySignature(policy);
+            if (cache.TryGetValue(key, out EquipmentCatalogSnapshot? cached))
+            {
+                return cached;
+            }
+
+            EquipmentCatalogSnapshot snapshot = new EquipmentCatalogSnapshot();
             HashSet<ApparelSlotKey> cells = new HashSet<ApparelSlotKey>();
 
             foreach (ThingDef def in DefDatabase<ThingDef>.AllDefsListForReading)
@@ -67,6 +106,12 @@ namespace OrderedWork.Services
             snapshot.Cells.AddRange(cells
                 .OrderBy(cell => cell.BodyPartGroupDefName, StringComparer.Ordinal)
                 .ThenBy(cell => cell.ApparelLayerDefName, StringComparer.Ordinal));
+            while (cache.Count >= MaxCacheEntries && cacheOrder.Count > 0)
+            {
+                cache.Remove(cacheOrder.Dequeue());
+            }
+            cache[key] = snapshot;
+            cacheOrder.Enqueue(key);
             return snapshot;
         }
     }

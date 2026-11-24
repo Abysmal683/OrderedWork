@@ -105,9 +105,11 @@ Baseline: build 0/0; 39 tests passing; no code changes yet.
   - Delete clears matching `WorkTypeConfig.EquipmentSetId` values.
   - Acceptance: no separate panel; global WorkType set cleanly opened.
 
-- T11: Integration and performance.
-  - Cache catalog/footprints, dirty queue, bounded plans, `ListerThings`, vanilla reservations.
-  - Acceptance: no all-pawn scan on activation; no per-tick re-equip.
+- T11: Integration and performance. Done.
+  - Catalog/footprints cached by body + apparel policy signature; invalidated on game load; max 32 snapshots with FIFO eviction.
+  - Equipment sets use a 250-tick cache; gizmo uses the cached list.
+  - Bounded plans, `ListerThings`, vanilla reservations and no per-tick re-equip remain.
+  - Acceptance: no all-pawn equipment scan on activation; no per-tick re-equip.
 
 - T12: Refactor phase.
   - Responsibilities, namespaces, file layout, language/style, allocation tuning.
@@ -198,3 +200,5 @@ Baseline: build 0/0; 39 tests passing; no code changes yet.
 - L36: Implemented dress cancellation on forced/optional interruption using a weak pawn/job tracker; queued dress jobs are removed and original work is preserved.
 
 - L37: T10 complete: palette right-click Assign/Create/Open editor; Assign includes Unassign; WorkType set creation; EquipmentSetId cleanup on delete. Read-only View and its editor flag were removed after review.
+
+- L38: T11 performance slice: catalog/footprints cached by body + apparel policy key and invalidated on game load; equipment gizmo uses cached sets; verified no all-pawn equipment scan and no per-tick re-equip.

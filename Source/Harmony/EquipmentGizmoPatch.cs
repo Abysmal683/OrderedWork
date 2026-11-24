@@ -87,7 +87,7 @@ namespace OrderedWork.Harmony
                 pawns.Add(source);
             }
 
-            List<EquipmentSet> sets = EquipmentSetStore.LoadAll();
+            List<EquipmentSet> sets = EquipmentSetStore.LoadCached();
             foreach (Pawn pawn in pawns)
             {
                 PawnWorkOrder? entry = OrderedWorkGameComponent.GetOrCreate()?.GetEntry(pawn);

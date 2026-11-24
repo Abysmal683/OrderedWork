@@ -108,3 +108,11 @@ The first dress job starts through the normal queue path. The original work is n
 - No replacement job is forced.
 - The plan is not marked complete; a later normal trigger can retry.
 - Tracking uses a weak pawn table, not a static pawn or Thing cache.
+
+## Performance boundaries
+
+- The apparel catalog is cached by body def, apparel policy id and a signature of the allowed def names. The cache is cleared on game load/start and capped at 32 catalog snapshots with FIFO eviction.
+- Equipment sets use `LoadCached()` with a 250-tick TTL; the gizmo path uses the cached list. Saves and deletes invalidate it.
+- Execution uses `ListerThings.ThingsOfDef` and vanilla reservations; it never scans all pawns.
+- The resolver stays one bounded pass per invocation.
+- There is no per-tick re-equip loop. Pre-work only runs from `StartJob`; cancellation only from `EndCurrentJob`.

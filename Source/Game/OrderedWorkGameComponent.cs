@@ -21,17 +21,20 @@ namespace OrderedWork.Data
         {
             HourFocusService.Reset();
             ActiveWorkService.Reset();
+            EquipmentCatalogBuilder.Invalidate();
         }
 
         public override void LoadedGame()
         {
             base.LoadedGame();
+            EquipmentCatalogBuilder.Invalidate();
             RevalidateHiddenLayer();
         }
 
         public override void StartedNewGame()
         {
             base.StartedNewGame();
+            EquipmentCatalogBuilder.Invalidate();
             RevalidateHiddenLayer();
         }
 
@@ -160,6 +163,7 @@ namespace OrderedWork.Data
         {
             HourFocusService.Reset();
             ActiveWorkService.Reset();
+            EquipmentCatalogBuilder.Invalidate();
             if (entries == null)
             {
                 return;
