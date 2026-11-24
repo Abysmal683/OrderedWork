@@ -210,3 +210,6 @@ Baseline: build 0/0; 39 tests passing; no code changes yet.
 
 - L43: Contract/cache cleanup: `GetEntry` and `GetOrCreateEntry` are nullable, `GetEntry` no longer normalizes on read, dead component `GetOrder` removed, and Work Control lane cache uses `ConditionalWeakTable`. `manualMaxCache` remains tick-scoped by design. 47 tests pass.
 - L44: UI feedback/editor pass: palette right-click clears active tooltips and delays them; Equipment editor initial size is screen-aware and sections are proportional; Equip now, gizmo and WorkType assign/unassign report basic results. Build 0 warnings, 47 tests.
+
+- L45: UI review fixes: palette right-click now suppresses active tooltips while a FloatMenu is open; equipment editor uses raw vanilla apparel layers as tabs and body-part groups as rows; gizmo reports only failures; assign/unassign report results; editor sizing is responsive.
+- L46: Palette assignment now lists all saved sets; WorkType assignment applies any set as WorkType context. Editor tabs are six vanilla layers plus Other; rows remain body-part groups. Gizmo left-click uses normal radius, right-click opens menu, and unassigned pawns fall back to vanilla. Added duplicate-across-sets resolver test.

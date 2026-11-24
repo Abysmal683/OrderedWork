@@ -291,6 +291,10 @@
   <OrderedWork.Palette.EquipmentAssigned>Conjunto de equipo asignado.</OrderedWork.Palette.EquipmentAssigned>
   <OrderedWork.Palette.EquipmentUnassigned>Conjunto de equipo desasignado.</OrderedWork.Palette.EquipmentUnassigned>
   <OrderedWork.Equipment.EquipQueued>Se encolaron {0} trabajo(s) de equipo.</OrderedWork.Equipment.EquipQueued>
-  <OrderedWork.Equipment.EquipNothing>No se encolaron trabajos de equipo: no hay conjunto activo ni objetos disponibles.</OrderedWork.Equipment.EquipNothing>
-  <OrderedWork.Equipment.GizmoQueued>Se encolaron {0} trabajo(s) de equipo para {1} pawn(s).</OrderedWork.Equipment.GizmoQueued>
-  <OrderedWork.Equipment.GizmoNothing>No se encolaron trabajos de equipo para los pawns seleccionados.</OrderedWork.Equipment.GizmoNothing></LanguageData>
+  <OrderedWork.Equipment.EquipNothing>No hay un plan de equipo activo.</OrderedWork.Equipment.EquipNothing>
+  <OrderedWork.Equipment.GizmoNothing>No hay un plan de equipo activo para {0} pawn(s) seleccionado(s).</OrderedWork.Equipment.GizmoNothing>  <OrderedWork.Equipment.Tabs.OnSkin>Piel</OrderedWork.Equipment.Tabs.OnSkin>
+  <OrderedWork.Equipment.Tabs.Shell>Exterior</OrderedWork.Equipment.Tabs.Shell>
+  <OrderedWork.Equipment.Tabs.Belt>Utilidad</OrderedWork.Equipment.Tabs.Belt>
+  <OrderedWork.Equipment.Tabs.Overhead>Cabeza</OrderedWork.Equipment.Tabs.Overhead>
+  <OrderedWork.Equipment.Tabs.EyeCover>Ojos</OrderedWork.Equipment.Tabs.EyeCover>
+</LanguageData>

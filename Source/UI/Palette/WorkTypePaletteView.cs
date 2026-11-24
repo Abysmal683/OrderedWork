@@ -26,6 +26,7 @@ namespace OrderedWork.UI
 
         // Shared by lane cards, the drag card and Details; change once here.
         internal const float PassionIconSize = 14f;
+        private static int suppressTooltipUntilFrame = -1;
         private const float HeldCardWidth = 180f;
 
         // Shared by the vanilla fallback and the VSE/Alpha gray-icon fallback.
@@ -166,14 +167,18 @@ namespace OrderedWork.UI
                         && Event.current.type == EventType.MouseDown
                         && Event.current.button == 1
                         && chip.Contains(Event.current.mousePosition);
+                    bool floatMenuOpen = Find.WindowStack != null
+                        && Find.WindowStack.Windows.Any(window => window is FloatMenu);
+                    bool tooltipSuppressed = floatMenuOpen || Time.frameCount <= suppressTooltipUntilFrame;
 
-                    if (!suppressTooltips && draggingType == null && Mouse.IsOver(chip) && !rightClick)
+                    if (!suppressTooltips && !tooltipSuppressed && draggingType == null && Mouse.IsOver(chip) && !rightClick)
                     {
                         TooltipHandler.TipRegion(chip, new TipSignal(PaletteTooltip(type), type.shortHash) { delay = 0.65f });
                     }
 
                     if (rightClick)
                     {
+                        suppressTooltipUntilFrame = Time.frameCount + 5;
                         TooltipHandler.ClearTooltipsFrom(new Rect(0f, 0f, Screen.width, Screen.height));
                         OpenWorkTypeEquipmentMenu(type);
                         Event.current.Use();

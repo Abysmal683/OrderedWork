@@ -37,7 +37,7 @@ namespace OrderedWork.Services
                 && config != null && !string.IsNullOrWhiteSpace(config.EquipmentSetId)
                 && byId.TryGetValue(config.EquipmentSetId, out EquipmentSet? workSet))
             {
-                active.Add(workSet);
+                active.Add(AsWorkTypeSet(workSet, workTypeDefName));
             }
 
             EquipmentOverrides overrides = EquipmentOverridesMapper.Build(entry);
@@ -52,6 +52,24 @@ namespace OrderedWork.Services
             return EquipmentResolver.Resolve(context);
         }
 
+        private static EquipmentSet AsWorkTypeSet(EquipmentSet set, string workTypeDefName)
+        {
+            // The palette may point at any saved set. The assignment context, not the
+            // set file role, decides that it is applied as the WorkType set.
+            return new EquipmentSet
+            {
+                Id = set.Id,
+                Name = set.Name,
+                ModifiedUtc = set.ModifiedUtc,
+                SchemaVersion = set.SchemaVersion,
+                Role = EquipmentSetRole.WorkType,
+                Order = set.Order,
+                WorkTypeDefName = workTypeDefName,
+                PrimaryEquipmentDefName = set.PrimaryEquipmentDefName,
+                Cells = set.Cells,
+                Inventory = set.Inventory
+            };
+        }
         private static void AddAssigned(
             PawnWorkOrder entry,
             EquipmentSetRole role,

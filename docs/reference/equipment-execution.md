@@ -122,7 +122,9 @@ The first dress job starts through the normal queue path. The original work is n
 
 ## Feedback
 
-- `Equip now` reports how many jobs were queued, or that no set/items were available.
-- The Equipment gizmo reports the aggregate queued count for the selected pawns.
+- `Equip now` reports how many jobs were queued. It reports a failure only when there is no active plan; an already-complete pawn stays silent.
+- The Equipment gizmo left-click uses the normal radius; right-click opens the radius/map menu.
+- It does not queue anything for pawns without an assigned set, leaving vanilla equipment behavior untouched.
+- A failure message appears only when a pawn with an assignment has no resolvable plan; success and no-op are silent.
 - Assign/Unassign in the WorkType palette confirms the result with a message.
 - The palette suppresses active tooltips on right-click and uses a slightly longer tooltip delay.

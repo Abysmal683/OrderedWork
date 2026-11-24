@@ -29,6 +29,7 @@ namespace OrderedWork.UI
         private Vector2 availableScroll;
         private bool dirty;
         private Action? pendingAction;
+        private const float TabBaseY = 100f;
         private readonly EquipmentMetadataState metadataState = new EquipmentMetadataState();
         private string? previewDefName;
         private HashSet<ApparelSlotKey>? previewCells;
@@ -134,7 +135,7 @@ namespace OrderedWork.UI
             }
 
             string[] labels = layout.Tabs.Select(tab => TabLabel(tab.Id)).ToArray();
-            UiTabBar.Draw(new Rect(0f, 68f, inRect.width, 30f), labels, selectedTab, delegate(int index)
+            UiTabBar.Draw(new Rect(0f, TabBaseY, inRect.width, 30f), labels, selectedTab, delegate(int index)
             {
                 selectedTab = index;
                 selectedCell = null;
@@ -374,7 +375,15 @@ namespace OrderedWork.UI
         private void LoadCatalog()
         {
             catalog = EquipmentCatalogBuilder.Build(null);
-            layout = EquipmentViewLayout.Build(catalog.Cells, TabFor, cell => cell.BodyPartGroupDefName);
+            List<ApparelSlotKey> orderedCells = catalog.Cells
+                .OrderBy(cell => LayerOrder(cell.ApparelLayerDefName))
+                .ThenBy(cell => cell.ApparelLayerDefName, StringComparer.Ordinal)
+                .ThenBy(cell => cell.BodyPartGroupDefName, StringComparer.Ordinal)
+                .ToList();
+            layout = EquipmentViewLayout.Build(
+                orderedCells,
+                TabFor,
+                cell => cell.BodyPartGroupDefName);
         }
 
         private void LoadSet(string? id)
@@ -503,47 +512,35 @@ namespace OrderedWork.UI
 
         private static string TabFor(ApparelSlotKey cell)
         {
-            switch (cell.ApparelLayerDefName)
+            return cell.ApparelLayerDefName switch
             {
-                case "OnSkin":
-                case "OnSkin_A":
-                case "Underwear":
-                case "UnderwearTop":
-                case "Middle":
-                case "Middle_A":
-                case "Shell":
-                case "Shell_A":
-                case "Belt":
-                case "Belt_A":
-                case "AM_Pocket":
-                case "DankPyon_LegShell":
-                case "DankPyon_ShellAttachment":
-                    return "Body";
-                case "Overhead":
-                case "Overhead_A":
-                case "DankPyon_Hood":
-                case "DankPyon_InnerHelmet":
-                    return "Head";
-                case "EyeCover":
-                case "Accessories":
-                case "DankPyon_NecklaceLayer":
-                case "DankPyon_Ring1Layer":
-                    return "Accessory";
-                case "Cape":
-                case "Armor_Cape":
-                case "VFEC_OuterShell":
-                    return "Cape";
-                default:
-                    return cell.ApparelLayerDefName.IndexOf("Exosuit", StringComparison.Ordinal) >= 0 ||
-                        cell.ApparelLayerDefName.IndexOf("WalkerGear", StringComparison.Ordinal) >= 0
-                        ? "Exosuit"
-                        : "Other";
-            }
+                "OnSkin" => "OnSkin",
+                "Middle" => "Middle",
+                "Shell" => "Shell",
+                "Belt" => "Belt",
+                "Overhead" => "Overhead",
+                "EyeCover" => "EyeCover",
+                _ => "Other"
+            };
+        }
+
+        private static int LayerOrder(string layerDefName)
+        {
+            return layerDefName switch
+            {
+                "OnSkin" => 0,
+                "Middle" => 1,
+                "Shell" => 2,
+                "Belt" => 3,
+                "Overhead" => 4,
+                "EyeCover" => 5,
+                _ => 100
+            };
         }
 
         private static string TabLabel(string id)
         {
-            return T("OrderedWork.Equipment.Tabs." + id, id);
+            return T("OrderedWork.Equipment.Tabs." + id, LayerLabel(id));
         }
 
         private static string RowLabel(string defName)

@@ -291,6 +291,10 @@
   <OrderedWork.Palette.EquipmentAssigned>Equipment set assigned.</OrderedWork.Palette.EquipmentAssigned>
   <OrderedWork.Palette.EquipmentUnassigned>Equipment set unassigned.</OrderedWork.Palette.EquipmentUnassigned>
   <OrderedWork.Equipment.EquipQueued>Queued {0} equipment job(s).</OrderedWork.Equipment.EquipQueued>
-  <OrderedWork.Equipment.EquipNothing>No equipment jobs queued: no active set or available items.</OrderedWork.Equipment.EquipNothing>
-  <OrderedWork.Equipment.GizmoQueued>Queued {0} equipment job(s) for {1} pawn(s).</OrderedWork.Equipment.GizmoQueued>
-  <OrderedWork.Equipment.GizmoNothing>No equipment jobs queued for the selected pawns.</OrderedWork.Equipment.GizmoNothing></LanguageData>
+  <OrderedWork.Equipment.EquipNothing>No active equipment plan.</OrderedWork.Equipment.EquipNothing>
+  <OrderedWork.Equipment.GizmoNothing>No active equipment plan for {0} selected pawn(s).</OrderedWork.Equipment.GizmoNothing>  <OrderedWork.Equipment.Tabs.OnSkin>Skin</OrderedWork.Equipment.Tabs.OnSkin>
+  <OrderedWork.Equipment.Tabs.Shell>Outer</OrderedWork.Equipment.Tabs.Shell>
+  <OrderedWork.Equipment.Tabs.Belt>Utility</OrderedWork.Equipment.Tabs.Belt>
+  <OrderedWork.Equipment.Tabs.Overhead>Headgear</OrderedWork.Equipment.Tabs.Overhead>
+  <OrderedWork.Equipment.Tabs.EyeCover>Eyes</OrderedWork.Equipment.Tabs.EyeCover>
+</LanguageData>

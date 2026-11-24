@@ -48,6 +48,7 @@ Right-click a drawn WorkType chip in the palette:
 - `Assign equipment set...` appears when there is no assignment; `Reassign equipment set...` appears when one exists.
 - `Unassign equipment set` appears only when a set is assigned.
 - `Create equipment set...` creates a WorkType set, assigns it, and opens the editor.
+- The same apparel may appear in different sets. Only duplicate alternatives inside one cell/set are rejected.
 - `Open editor` is always available; it opens the assigned set, or the general editor when there is none.
 
 A WorkType owns one set. Deleting an equipment set clears every `WorkTypeConfig.EquipmentSetId` that points to it.
@@ -59,3 +60,20 @@ Related: `../explanation/clothing-equipment-design.md`, `../how-to/edit-equipmen
 The Equipment tab's Overrides view lists the current pawn's equipment overrides. Right-click a row to remove it; Clear all removes every equipment override. Switching pawns resets the equipment tab state, so the list always belongs to the visible pawn.
 
 The plan builder and the current-gear badges share `EquipmentOverridesMapper` and `EquipmentPlanBuilder`; there is no second override mapping path.
+
+## Editor grouping
+
+The equipment editor uses raw apparel layers as tabs, in vanilla draw order:
+
+```text
+OnSkin  skin
+Middle  middle
+Shell   outer
+Belt    utility
+Overhead headgear
+EyeCover eyes
+```
+
+Modded layers remain separate tabs after the vanilla six; they are not folded into invented Body/Head/Accessory groups.
+
+Rows are `BodyPartGroupDef` values. A row contains the cells for that body-part group within the selected layer.

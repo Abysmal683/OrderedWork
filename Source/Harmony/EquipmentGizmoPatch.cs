@@ -15,6 +15,14 @@ namespace OrderedWork.Harmony
     [HarmonyLib.HarmonyPatch(typeof(Pawn), nameof(Pawn.GetGizmos))]
     internal static class EquipmentGizmoPatch
     {
+        private sealed class EquipmentCommand : Command_Action
+        {
+            public Func<IEnumerable<FloatMenuOption>>? MenuFactory;
+
+            public override IEnumerable<FloatMenuOption> RightClickFloatMenuOptions =>
+                MenuFactory?.Invoke() ?? Enumerable.Empty<FloatMenuOption>();
+        }
+
         [HarmonyLib.HarmonyPostfix]
         private static IEnumerable<Gizmo> Postfix(IEnumerable<Gizmo> __result, Pawn __instance)
         {
@@ -37,44 +45,37 @@ namespace OrderedWork.Harmony
                 yield break;
             }
 
-            yield return new Command_Action
+            yield return new EquipmentCommand
             {
                 defaultLabel = OrderedWorkText.T("OrderedWork.Equipment.Gizmo", "Equipment"),
                 defaultDesc = OrderedWorkText.T("OrderedWork.Equipment.GizmoTip", "Equip the active set or widen the search area."),
                 icon = TexButton.Info,
-                action = delegate { ShowMenu(__instance); }
+                action = delegate { Run(__instance, null, false); },
+                MenuFactory = delegate { return BuildMenu(__instance); }
             };
         }
 
-        private static void ShowMenu(Pawn source)
+        private static List<FloatMenuOption> BuildMenu(Pawn source)
         {
-            try
+            int radius = OrderedWorkMod.Settings?.equipmentSearchRadius ?? 30;
+            return new List<FloatMenuOption>
             {
-                int radius = OrderedWorkMod.Settings?.equipmentSearchRadius ?? 30;
-                List<FloatMenuOption> options = new List<FloatMenuOption>
-                {
-                    new FloatMenuOption(
-                        string.Format(OrderedWorkText.T("OrderedWork.Equipment.GizmoCurrent", "Equip now · radius {0}"), radius),
-                        delegate { Run(source, null, false); }),
-                    new FloatMenuOption(
-                        string.Format(OrderedWorkText.T("OrderedWork.Equipment.GizmoRadius", "Equip now · radius {0}"), 100),
-                        delegate { Run(source, 100, false); }),
-                    new FloatMenuOption(
-                        string.Format(OrderedWorkText.T("OrderedWork.Equipment.GizmoRadius", "Equip now · radius {0}"), 200),
-                        delegate { Run(source, 200, false); }),
-                    new FloatMenuOption(
-                        OrderedWorkText.T("OrderedWork.Equipment.GizmoWholeMap", "Equip now · whole map"),
-                        delegate { Run(source, null, true); }),
-                    new FloatMenuOption(
-                        OrderedWorkText.T("OrderedWork.Equipment.GizmoOpen", "Open Equipment"),
-                        delegate { Find.WindowStack.Add(new Dialog_EquipmentEditor(LoadedModManager.GetMod<OrderedWorkMod>())); })
-                };
-                Find.WindowStack.Add(new FloatMenu(options));
-            }
-            catch (Exception exception)
-            {
-                Log.ErrorOnce("[Ordered Work] Equipment gizmo failed: " + exception, 817238);
-            }
+                new FloatMenuOption(
+                    string.Format(OrderedWorkText.T("OrderedWork.Equipment.GizmoCurrent", "Equip now · radius {0}"), radius),
+                    delegate { Run(source, null, false); }),
+                new FloatMenuOption(
+                    string.Format(OrderedWorkText.T("OrderedWork.Equipment.GizmoRadius", "Equip now · radius {0}"), 100),
+                    delegate { Run(source, 100, false); }),
+                new FloatMenuOption(
+                    string.Format(OrderedWorkText.T("OrderedWork.Equipment.GizmoRadius", "Equip now · radius {0}"), 200),
+                    delegate { Run(source, 200, false); }),
+                new FloatMenuOption(
+                    OrderedWorkText.T("OrderedWork.Equipment.GizmoWholeMap", "Equip now · whole map"),
+                    delegate { Run(source, null, true); }),
+                new FloatMenuOption(
+                    OrderedWorkText.T("OrderedWork.Equipment.GizmoOpen", "Open Equipment"),
+                    delegate { Find.WindowStack.Add(new Dialog_EquipmentEditor(LoadedModManager.GetMod<OrderedWorkMod>())); })
+            };
         }
 
         private static void Run(Pawn source, int? radius, bool wholeMap)
@@ -88,19 +89,49 @@ namespace OrderedWork.Harmony
             }
 
             List<EquipmentSet> sets = EquipmentSetStore.LoadCached();
-            int queued = 0;
+            int failures = 0;
             foreach (Pawn pawn in pawns)
             {
                 PawnWorkOrder? entry = OrderedWorkGameComponent.GetOrCreate()?.GetEntry(pawn);
+                if (!HasAssignedSet(pawn, entry))
+                {
+                    // No assignment: leave vanilla outfit/equipment behavior untouched.
+                    continue;
+                }
+
                 EquipmentCatalogSnapshot catalog = EquipmentCatalogBuilder.Build(pawn);
-                queued += EquipmentExecutionService.EquipNow(pawn, entry, catalog, sets, radius, wholeMap);
+                if (EquipmentExecutionService.EquipNow(pawn, entry, catalog, sets, radius, wholeMap) < 0)
+                {
+                    failures++;
+                }
             }
 
-            Messages.Message(queued > 0
-                ? string.Format(OrderedWorkText.T("OrderedWork.Equipment.GizmoQueued", "Queued {0} equipment job(s) for {1} pawn(s)."), queued, pawns.Count)
-                : OrderedWorkText.T("OrderedWork.Equipment.GizmoNothing", "No equipment jobs queued for the selected pawns."),
-                queued > 0 ? MessageTypeDefOf.TaskCompletion : MessageTypeDefOf.RejectInput,
-                false);
+            if (failures > 0)
+            {
+                Messages.Message(
+                    string.Format(OrderedWorkText.T("OrderedWork.Equipment.GizmoNothing", "No active equipment plan for {0} selected pawn(s)."), failures),
+                    MessageTypeDefOf.RejectInput,
+                    false);
+            }
+        }
+
+        private static bool HasAssignedSet(Pawn pawn, PawnWorkOrder? entry)
+        {
+            if (entry != null
+                && (entry.mandatoryEquipmentSetIds.Count > 0
+                    || entry.emergencyEquipmentSetIds.Count > 0
+                    || entry.principalEquipmentSetIds.Count > 0))
+            {
+                return true;
+            }
+
+            WorkTypeDef? activeWork = ActiveWorkService.GetActiveWorkType(pawn);
+            WorkConfigProfile? profile = WorkConfigStore.LoadCachedActive().Profile;
+            return activeWork != null
+                && profile != null
+                && profile.WorkTypes.TryGetValue(activeWork.defName, out WorkTypeConfig? config)
+                && config != null
+                && !string.IsNullOrWhiteSpace(config.EquipmentSetId);
         }
     }
 }

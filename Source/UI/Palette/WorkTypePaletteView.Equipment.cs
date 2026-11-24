@@ -64,9 +64,7 @@ namespace OrderedWork.UI
         {
             EquipmentSet? assigned = GetWorkTypeSet(type);
             List<EquipmentSet> candidates = EquipmentSetStore.LoadCached()
-                .Where(set => set != null
-                    && set.Role == EquipmentSetRole.WorkType
-                    && string.Equals(set.WorkTypeDefName, type.defName, StringComparison.Ordinal))
+                .Where(set => set != null)
                 .Where(set => !reassign || assigned == null
                     || !string.Equals(set.Id, assigned.Id, StringComparison.Ordinal))
                 .OrderBy(set => set.Name, StringComparer.OrdinalIgnoreCase)

@@ -21,7 +21,7 @@ namespace OrderedWork.Services
         {
             if (!CanExecute(pawn, entry))
             {
-                return 0;
+                return -1;
             }
 
             try
@@ -38,8 +38,13 @@ namespace OrderedWork.Services
                     out plan);
                 if (jobs.Count == 0)
                 {
-                    OrderedWorkMod.DebugLog("No active equipment plan for " + pawn.LabelShort
-                        + "; vanilla behavior remains in control.", OrderedWorkLogCategory.Equipment);
+                    if (plan.Selections.Count == 0 && string.IsNullOrWhiteSpace(plan.PrimaryEquipmentDefName)
+                        && plan.Inventory.Count == 0)
+                    {
+                        OrderedWorkMod.DebugLog("No active equipment plan for " + pawn.LabelShort
+                            + "; vanilla behavior remains in control.", OrderedWorkLogCategory.Equipment);
+                        return -1;
+                    }
                     return 0;
                 }
 
@@ -64,7 +69,7 @@ namespace OrderedWork.Services
             catch (Exception exception)
             {
                 Log.ErrorOnce("[Ordered Work] Equip now failed: " + exception, 817237);
-                return 0;
+                return -1;
             }
         }
 

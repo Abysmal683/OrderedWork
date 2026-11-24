@@ -47,6 +47,7 @@ namespace OrderedWork.Tests
             Run("Cell rule normalizes alternatives by local priority", TestCellRuleNormalize);
             Run("Equipment set normalizes cells and inventory", TestEquipmentSetNormalize);
             Run("Equipment resolver keeps mandatory over lower sets", TestEquipmentResolverMandatoryWins);
+            Run("Equipment resolver allows the same apparel in different sets", TestEquipmentResolverDuplicateAcrossSets);
             Run("Equipment resolver lets WorkType replace Principal", TestEquipmentResolverWorkTypeWins);
             Run("Equipment resolver claims multi-cell footprints", TestEquipmentResolverMultiCell);
             Run("Equipment resolver unions inventory and overflows primary", TestEquipmentResolverInventory);
@@ -487,6 +488,33 @@ namespace OrderedWork.Tests
             Assert(plan.ByCell.ContainsKey(torso), "mandatory cell selected");
             Assert(plan.ByCell[torso].DefName == "MandatoryArmor", "mandatory wins");
             AssertEqual(0, plan.MandatoryUncovered.Count);
+        }
+
+        private static void TestEquipmentResolverDuplicateAcrossSets()
+        {
+            ApparelSlotKey torso = TorsoShell();
+            EquipmentSet mandatory = new EquipmentSet
+            {
+                Id = "mandatory",
+                Role = EquipmentSetRole.Mandatory,
+                Cells = new List<CellRule> { Rule(torso, "SharedArmor") }
+            };
+            EquipmentSet principal = new EquipmentSet
+            {
+                Id = "principal",
+                Role = EquipmentSetRole.Principal,
+                Cells = new List<CellRule> { Rule(torso, "SharedArmor") }
+            };
+            EquipmentResolutionContext context = Context(
+                new[] { mandatory, principal },
+                new[] { "SharedArmor" },
+                Footprints(Footprint("SharedArmor", torso)));
+
+            EquipmentPlan plan = EquipmentResolver.Resolve(context);
+
+            AssertEqual(1, plan.Selections.Count);
+            Assert(plan.ByCell[torso].DefName == "SharedArmor", "shared apparel selected once");
+            AssertEqual(0, plan.Conflicts.Count);
         }
 
         private static void TestEquipmentResolverWorkTypeWins()
