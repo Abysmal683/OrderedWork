@@ -1,0 +1,104 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace OrderedWork.Core
+{
+    /// <summary>
+    /// Pure set editing operations. A footprint is the source of truth: adding or
+    /// removing an apparel item updates every covered cell local list.
+    /// </summary>
+    public static class EquipmentSetEditing
+    {
+        public static bool AddByFootprint(EquipmentSet? set, ApparelFootprint? footprint)
+        {
+            if (set == null || footprint == null || string.IsNullOrWhiteSpace(footprint.DefName))
+            {
+                return false;
+            }
+
+            footprint.Normalize();
+            if (footprint.Cells.Count == 0)
+            {
+                return false;
+            }
+
+            bool changed = false;
+            foreach (ApparelSlotKey cell in footprint.Cells)
+            {
+                CellRule? rule = set.Cells.FirstOrDefault(value => value.Cell == cell);
+                if (rule == null)
+                {
+                    rule = new CellRule { Cell = cell };
+                    set.Cells.Add(rule);
+                }
+
+                if (rule.Alternatives.Any(value =>
+                    string.Equals(value.DefName, footprint.DefName, StringComparison.Ordinal)))
+                {
+                    continue;
+                }
+
+                rule.Alternatives.Add(new CellAlternative
+                {
+                    DefName = footprint.DefName,
+                    Priority = rule.Alternatives.Count
+                });
+                changed = true;
+            }
+
+            return changed;
+        }
+
+        public static bool RemoveByFootprint(EquipmentSet? set, string? defName, ApparelFootprint? footprint)
+        {
+            if (set == null || string.IsNullOrWhiteSpace(defName) || footprint == null)
+            {
+                return false;
+            }
+
+            footprint.Normalize();
+            bool changed = false;
+            foreach (ApparelSlotKey cell in footprint.Cells)
+            {
+                CellRule? rule = set.Cells.FirstOrDefault(value => value.Cell == cell);
+                if (rule == null)
+                {
+                    continue;
+                }
+
+                int removed = rule.Alternatives.RemoveAll(value =>
+                    string.Equals(value.DefName, defName, StringComparison.Ordinal));
+                if (removed > 0)
+                {
+                    changed = true;
+                    NormalizePriorities(rule);
+                }
+
+                if (rule.Alternatives.Count == 0)
+                {
+                    set.Cells.Remove(rule);
+                }
+            }
+
+            return changed;
+        }
+
+        public static void NormalizePriorities(CellRule rule)
+        {
+            if (rule?.Alternatives == null)
+            {
+                return;
+            }
+
+            List<CellAlternative> ordered = rule.Alternatives
+                .OrderBy(value => value.Priority)
+                .ToList();
+            for (int index = 0; index < ordered.Count; index++)
+            {
+                ordered[index].Priority = index;
+            }
+            rule.Alternatives = ordered;
+        }
+    }
+}

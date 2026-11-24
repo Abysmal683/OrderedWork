@@ -46,6 +46,8 @@ namespace OrderedWork.Tests
             Run("Apparel catalog maps cells to possible defs", TestApparelCatalog);
             Run("Cell rule normalizes alternatives by local priority", TestCellRuleNormalize);
             Run("Equipment set normalizes cells and inventory", TestEquipmentSetNormalize);
+            Run("Equipment set editing adds every footprint cell", TestEquipmentSetEditingAddsFootprint);
+            Run("Equipment set editing removes every footprint cell", TestEquipmentSetEditingRemovesFootprint);
             Run("Equipment resolver keeps mandatory over lower sets", TestEquipmentResolverMandatoryWins);
             Run("Equipment resolver allows the same apparel in different sets", TestEquipmentResolverDuplicateAcrossSets);
             Run("Equipment resolver lets WorkType replace Principal", TestEquipmentResolverWorkTypeWins);
@@ -869,6 +871,33 @@ namespace OrderedWork.Tests
                 }
             }
         }
+        private static void TestEquipmentSetEditingAddsFootprint()
+        {
+            ApparelSlotKey torso = TorsoShell();
+            ApparelSlotKey legs = LegsShell();
+            EquipmentSet set = new EquipmentSet();
+            ApparelFootprint footprint = Footprint("Robe", torso, legs);
+
+            Assert(EquipmentSetEditing.AddByFootprint(set, footprint), "add changes set");
+            AssertEqual(2, set.Cells.Count);
+            Assert(set.Cells.All(rule => rule.Alternatives.Count == 1 && rule.Alternatives[0].DefName == "Robe"), "robe added to each cell");
+            Assert(!EquipmentSetEditing.AddByFootprint(set, footprint), "duplicate add is a no-op");
+            AssertEqual(2, set.Cells.Count);
+        }
+
+        private static void TestEquipmentSetEditingRemovesFootprint()
+        {
+            ApparelSlotKey torso = TorsoShell();
+            ApparelSlotKey legs = LegsShell();
+            EquipmentSet set = new EquipmentSet();
+            ApparelFootprint footprint = Footprint("Robe", torso, legs);
+            EquipmentSetEditing.AddByFootprint(set, footprint);
+
+            Assert(EquipmentSetEditing.RemoveByFootprint(set, "Robe", footprint), "remove changes set");
+            AssertEqual(0, set.Cells.Count);
+            Assert(!EquipmentSetEditing.RemoveByFootprint(set, "Robe", footprint), "second remove is a no-op");
+        }
+
         private static void TestEquipmentViewLayout()
         {
             ApparelSlotKey torso = TorsoShell();

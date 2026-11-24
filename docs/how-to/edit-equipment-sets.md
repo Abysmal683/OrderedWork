@@ -5,8 +5,8 @@ Last reviewed: **2026-11-24**.
 
 1. Open `Work Control → Equipment`.
 2. Open the equipment editor.
-3. Select a cell in the apparel grid.
-4. Pick a candidate under `Available` to add it to `Added`.
+3. Select a cell to filter `Available`, or skip this step to work globally.
+4. Pick a candidate under `Available`. It is added to every cell in its footprint.
 5. Right-click an added alternative to remove it.
 6. Use the top actions:
    - the set-name button opens the equipment-set list and loads an existing set;

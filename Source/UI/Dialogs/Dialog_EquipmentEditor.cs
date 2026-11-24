@@ -92,9 +92,9 @@ namespace OrderedWork.UI
             {
                 Rect row = new Rect(view.x, view.y, view.width, rowHeight);
                 Rect[] columns = UiFlex.Columns(row, 8f, 4f, 3f, 3f);
-                UiPanel.Draw(columns[0], UiColors.EmptyColumn, DrawGrid);
                 UiPanel.Draw(columns[1], UiColors.EmptyColumn, DrawAdded);
                 UiPanel.Draw(columns[2], UiColors.EmptyColumn, DrawAvailable);
+                UiPanel.Draw(columns[0], UiColors.EmptyColumn, DrawGrid);
                 Rect metadataArea = new Rect(view.x, row.yMax + gap, view.width, metadataHeight);
                 UiPanel.Draw(metadataArea, UiColors.EmptyColumn, DrawMetadata);
             };
@@ -273,16 +273,26 @@ namespace OrderedWork.UI
                             previewCells = new HashSet<ApparelSlotKey>(footprint.Cells);
                         }
                     }
-                    if (UiCard.Draw(row, sub, null, false, null,
+                    if (UiCard.Draw(row, sub, null, false, ApparelIconResolver.IconOf(alternative.DefName),
                         T("OrderedWork.Equipment.Editor.RemoveHint", "Right-click to remove.")))
                     {
                         metadataState.SelectedDefName = alternative.DefName;
                     }
                     if (Event.current.type == EventType.MouseDown && Event.current.button == 1 && row.Contains(Event.current.mousePosition))
                     {
-                        rule.Alternatives.Remove(alternative);
-                        NormalizePriorities(rule);
-                        dirty = true;
+                        if (catalog.Footprints.TryGetValue(alternative.DefName, out ApparelFootprint? footprint))
+                        {
+                            if (EquipmentSetEditing.RemoveByFootprint(set, alternative.DefName, footprint))
+                            {
+                                dirty = true;
+                            }
+                        }
+                        else
+                        {
+                            rule.Alternatives.Remove(alternative);
+                            NormalizePriorities(rule);
+                            dirty = true;
+                        }
                         Event.current.Use();
                         break;
                     }
@@ -338,15 +348,10 @@ namespace OrderedWork.UI
                         }
                     }
                     if (UiCard.Draw(row, def.LabelCap, null, false, ApparelIconResolver.IconOf(def.defName),
-                        hasCell
-                            ? T("OrderedWork.Equipment.Editor.AddHint", "Click to add.")
-                            : T("OrderedWork.Equipment.Editor.SelectCell", "Select a cell.")))
+                        T("OrderedWork.Equipment.Editor.AddHint", "Click to add to every covered cell.")))
                     {
-                        if (hasCell)
-                        {
-                            AddAlternative(def.defName);
-                            break;
-                        }
+                        AddAlternative(def.defName);
+                        break;
                     }
                 }
             }, true, Mathf.Max(list.width, 280f));
@@ -354,32 +359,22 @@ namespace OrderedWork.UI
 
         private void AddAlternative(string defName)
         {
-            if (set == null || !selectedCell.HasValue)
+            if (set == null || !catalog.Footprints.TryGetValue(defName, out ApparelFootprint? footprint))
             {
                 return;
             }
-            CellRule? rule = set.Cells.FirstOrDefault(value => value.Cell == selectedCell.Value);
-            if (rule == null)
+
+            if (EquipmentSetEditing.AddByFootprint(set, footprint))
             {
-                rule = new CellRule { Cell = selectedCell.Value };
-                set.Cells.Add(rule);
+                selectedCell ??= footprint.Cells.FirstOrDefault();
+                dirty = true;
+                search = "";
             }
-            if (rule.Alternatives.Any(value => string.Equals(value.DefName, defName, StringComparison.Ordinal)))
-            {
-                return;
-            }
-            rule.Alternatives.Add(new CellAlternative { DefName = defName, Priority = rule.Alternatives.Count });
-            dirty = true;
         }
 
         private static void NormalizePriorities(CellRule rule)
         {
-            List<CellAlternative> ordered = rule.Alternatives.OrderBy(value => value.Priority).ToList();
-            for (int i = 0; i < ordered.Count; i++)
-            {
-                ordered[i].Priority = i;
-            }
-            rule.Alternatives = ordered;
+            EquipmentSetEditing.NormalizePriorities(rule);
         }
 
         private void LoadCatalog()

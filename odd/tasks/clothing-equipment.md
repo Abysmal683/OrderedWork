@@ -221,3 +221,4 @@ Baseline: build 0/0; 39 tests passing; no code changes yet.
 - L52: Editor tabs now support a tooltip on every visible tab and a previous/next carousel when more than seven tabs exist; the strip no longer squeezes arbitrary tab counts.
 - L53: Visual/scroll polish: all editor modules use EmptyColumn; tab strip base moved below the header; dirty prompt is a centered styled card; Shift-wheel horizontal reverse fixed; carousel arrow changes log under Equipment.
 - L54: Dirty prompt now draws after the editor modules, so the panels stay visible behind the modal card instead of disappearing.
+- L55: Content foundation: adding/removing apparel now uses its footprint across every local cell list; no-cell adding is allowed; hover preview order fixed; Added rows show apparel icons; 50 tests.
