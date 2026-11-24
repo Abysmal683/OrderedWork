@@ -1,9 +1,9 @@
 # Ordered Work — Policy Data Design
 
-Status: work/schedule/zone/clothing storage foundations are implemented as described below. Clothing application, equipment, bulk zone and automatic policy application remain pending.
+Status: work/schedule/zone storage foundations are implemented. Equipment sets, assignments, pre-work dressing and cancellation are implemented. Bulk zone and automatic policy application remain pending.
 
 This document defines the logical data model for per-pawn policy:
-work order, schedule, zone and the later clothing layer. It is a relational
+work order, schedule, zone and the equipment layer. It is a relational
 model in the logical sense; RimWorld does not run SQLite for this. Global
 presets are JSON files; per-save state is serialized through Scribe in the save.
 
@@ -156,7 +156,7 @@ clothing_preset
   rules           WorkTypeDef -> apparel policy/outfit reference
 ```
 
-Clothing fields are reserved and shown read-only; automatic clothing application is not implemented.
+Legacy clothing fields are ignored; equipment sets and assignments are implemented through the Equipment tab and WorkType palette.
 
 ### Per-save tables (Scribe XML)
 

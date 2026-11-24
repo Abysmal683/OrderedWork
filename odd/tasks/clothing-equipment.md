@@ -111,10 +111,11 @@ Baseline: build 0/0; 39 tests passing; no code changes yet.
   - Bounded plans, `ListerThings`, vanilla reservations and no per-tick re-equip remain.
   - Acceptance: no all-pawn equipment scan on activation; no per-tick re-equip.
 
-- T12: Refactor phase.
-  - Responsibilities, namespaces, file layout, language/style, allocation tuning.
-  - Light ports/adapters (hexagonal) only where a real seam exists: catalog, stock, reservations, sources, persistence, localization.
-  - No interface ceremony for every class.
+- T12: Refactor phase. Done for the equipment slice.
+  - Extracted `EquipmentStockService` (RimWorld stock/reservation search) and `EquipmentPlanBuilder` (persisted assignments -> pure plan).
+  - `EquipmentExecutionService` now only orchestrates plan/job construction, queueing and logging.
+  - No interfaces added; only real seams were extracted.
+  - Stale Features/Policy docs corrected for the implemented equipment layer.
   - Acceptance: behavior unchanged; full suite passes.
 
 ## Deferred
@@ -201,4 +202,5 @@ Baseline: build 0/0; 39 tests passing; no code changes yet.
 
 - L37: T10 complete: palette right-click Assign/Create/Open editor; Assign includes Unassign; WorkType set creation; EquipmentSetId cleanup on delete. Read-only View and its editor flag were removed after review.
 
-- L38: T11 performance slice: catalog/footprints cached by body + apparel policy key and invalidated on game load; equipment gizmo uses cached sets; verified no all-pawn equipment scan and no per-tick re-equip.
+- L38: T11 performance slice: catalog/footprints cached by body + apparel policy signature and invalidated on game load; equipment gizmo uses cached sets; verified no all-pawn equipment scan and no per-tick re-equip.
+- L39: T12 refactor slice: extracted EquipmentStockService and EquipmentPlanBuilder; no behavior changes; 55 tests, 0 warnings. Runtime in-game validation for Harmony hooks still pending.
