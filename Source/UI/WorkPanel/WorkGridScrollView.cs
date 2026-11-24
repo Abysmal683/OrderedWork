@@ -35,7 +35,7 @@ namespace OrderedWork.UI
             get { return Time.realtimeSinceStartup - lastScrollTime < 1.5f; }
         }
 
-        internal static bool HandleWheel(Rect area, Rect viewport, Rect content, ref Vector2 scroll)
+        internal static bool HandleWheel(Rect area, Rect viewport, Rect content, ref Vector2 scroll, bool ctrlOnly = false)
         {
             if (Event.current.type != EventType.ScrollWheel || !area.Contains(Event.current.mousePosition))
             {
@@ -43,6 +43,12 @@ namespace OrderedWork.UI
             }
 
             // Shift+wheel is the quick horizontal access; normal wheel remains vertical.
+            bool ctrl = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
+            if (ctrlOnly && !ctrl)
+            {
+                return false;
+            }
+
             bool shift = Event.current.shift
                 || Input.GetKey(KeyCode.LeftShift)
                 || Input.GetKey(KeyCode.RightShift);

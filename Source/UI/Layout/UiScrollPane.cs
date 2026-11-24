@@ -11,7 +11,7 @@ namespace OrderedWork.UI.Layout
     internal static class UiScrollPane
     {
         internal static void Draw(Rect outer, ref Vector2 scroll, float contentHeight,
-            object owner, Action<Rect> draw, bool handleWheel = true, float contentWidth = 0f)
+            object owner, Action<Rect> draw, bool handleWheel = true, float contentWidth = 0f, bool ctrlWheel = false)
         {
             float track = WorkGridScrollView.Thickness;
             const float gap = 4f;
@@ -31,7 +31,7 @@ namespace OrderedWork.UI.Layout
 
             if (handleWheel)
             {
-                WorkGridScrollView.HandleWheel(outer, viewport, view, ref scroll);
+                WorkGridScrollView.HandleWheel(outer, viewport, view, ref scroll, ctrlWheel);
             }
             WorkGridScrollView.HandleVertical(verticalTrack, viewport, view, ref scroll, owner);
             if (horizontal)

@@ -98,15 +98,16 @@ namespace OrderedWork.UI
                 Rect row = new Rect(view.x, view.y, view.width, rowHeight);
                 Rect[] columns = UiFlex.Columns(row, 8f, 4f, 3f, 3f);
                 UiPanel.Draw(columns[0], UiColors.ColumnBackground, DrawGrid);
-                UiPanel.Draw(columns[1], UiColors.CardMuted, DrawAdded);
-                UiPanel.Draw(columns[2], UiColors.PanelBody, DrawAvailable);
+                UiPanel.Draw(columns[1], UiColors.EmptyColumn, DrawAdded);
+                UiPanel.Draw(columns[2], UiColors.Card, DrawAvailable);
                 Rect metadataArea = new Rect(view.x, row.yMax + gap, view.width, metadataHeight);
                 UiPanel.Draw(metadataArea, UiColors.ColumnBackground, DrawMetadata);
             };
             Rect body = new Rect(0f, bodyTop, inRect.width, bodyHeight);
-            if (contentHeight > bodyHeight + 0.1f)
+            if (bodyHeight > 1f && contentHeight > bodyHeight + 0.1f)
             {
-                UiScrollPane.Draw(body, ref bodyScroll, contentHeight, this, drawBody);
+                UiScrollPane.Draw(body, ref bodyScroll, contentHeight, this, drawBody,
+                    handleWheel: true, contentWidth: 0f, ctrlWheel: true);
             }
             else
             {
