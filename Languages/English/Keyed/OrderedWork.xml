@@ -199,14 +199,14 @@
   <OrderedWork.Equipment.Editor.SelectCell>Select a cell.</OrderedWork.Equipment.Editor.SelectCell>
   <OrderedWork.Equipment.Editor.NoAdded>No alternatives for this cell.</OrderedWork.Equipment.Editor.NoAdded>
   <OrderedWork.Equipment.Editor.Saved>Equipment set saved.</OrderedWork.Equipment.Editor.Saved>
-  <OrderedWork.Equipment.Tabs.Skin>Skin</OrderedWork.Equipment.Tabs.Skin>
+
   <OrderedWork.Equipment.Tabs.Middle>Middle</OrderedWork.Equipment.Tabs.Middle>
-  <OrderedWork.Equipment.Tabs.Outer>Outer</OrderedWork.Equipment.Tabs.Outer>
-  <OrderedWork.Equipment.Tabs.Utility>Utility</OrderedWork.Equipment.Tabs.Utility>
-  <OrderedWork.Equipment.Tabs.Head>Head</OrderedWork.Equipment.Tabs.Head>
-  <OrderedWork.Equipment.Tabs.Accessory>Accessory</OrderedWork.Equipment.Tabs.Accessory>
+
+
+
+
   <OrderedWork.Equipment.Tabs.Other>Other</OrderedWork.Equipment.Tabs.Other>
-  <OrderedWork.Equipment.Editor.Load>Load...</OrderedWork.Equipment.Editor.Load>
+
   <OrderedWork.Equipment.Editor.SaveAs>Save As...</OrderedWork.Equipment.Editor.SaveAs>
   <OrderedWork.Equipment.Editor.SaveAsTitle>Save equipment set as</OrderedWork.Equipment.Editor.SaveAsTitle>
   <OrderedWork.Equipment.Editor.CellTooltip>Select this cell.</OrderedWork.Equipment.Editor.CellTooltip>
@@ -218,9 +218,9 @@
   <OrderedWork.Equipment.Editor.DeleteConfirm>Delete this set?</OrderedWork.Equipment.Editor.DeleteConfirm>
   <OrderedWork.Equipment.Editor.NameExists>That name already exists.</OrderedWork.Equipment.Editor.NameExists>
   <OrderedWork.Equipment.Editor.NewTitle>New equipment set</OrderedWork.Equipment.Editor.NewTitle>
-  <OrderedWork.Equipment.Tabs.Body>Body</OrderedWork.Equipment.Tabs.Body>
-  <OrderedWork.Equipment.Tabs.Cape>Cape</OrderedWork.Equipment.Tabs.Cape>
-  <OrderedWork.Equipment.Tabs.Exosuit>Exosuit</OrderedWork.Equipment.Tabs.Exosuit>  <OrderedWork.Equipment.Editor.SelectSetHint>Select this set.</OrderedWork.Equipment.Editor.SelectSetHint>
+
+
+    <OrderedWork.Equipment.Editor.SelectSetHint>Select this set.</OrderedWork.Equipment.Editor.SelectSetHint>
   <OrderedWork.Equipment.Editor.NameLabel>Name</OrderedWork.Equipment.Editor.NameLabel>
   <OrderedWork.Equipment.Editor.SearchTip>Search apparel.</OrderedWork.Equipment.Editor.SearchTip>  <OrderedWork.Equipment.Editor.Equip>equip</OrderedWork.Equipment.Editor.Equip>
   <OrderedWork.Equipment.Metadata.Summary>Summary</OrderedWork.Equipment.Metadata.Summary>

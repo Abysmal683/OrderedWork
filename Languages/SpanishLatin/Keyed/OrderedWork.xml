@@ -199,14 +199,14 @@
   <OrderedWork.Equipment.Editor.SelectCell>Selecciona una celda.</OrderedWork.Equipment.Editor.SelectCell>
   <OrderedWork.Equipment.Editor.NoAdded>No hay alternativas para esta celda.</OrderedWork.Equipment.Editor.NoAdded>
   <OrderedWork.Equipment.Editor.Saved>Conjunto de equipo guardado.</OrderedWork.Equipment.Editor.Saved>
-  <OrderedWork.Equipment.Tabs.Skin>Piel</OrderedWork.Equipment.Tabs.Skin>
+
   <OrderedWork.Equipment.Tabs.Middle>Medio</OrderedWork.Equipment.Tabs.Middle>
-  <OrderedWork.Equipment.Tabs.Outer>Exterior</OrderedWork.Equipment.Tabs.Outer>
-  <OrderedWork.Equipment.Tabs.Utility>Utilidad</OrderedWork.Equipment.Tabs.Utility>
-  <OrderedWork.Equipment.Tabs.Head>Cabeza</OrderedWork.Equipment.Tabs.Head>
-  <OrderedWork.Equipment.Tabs.Accessory>Accesorio</OrderedWork.Equipment.Tabs.Accessory>
+
+
+
+
   <OrderedWork.Equipment.Tabs.Other>Otros</OrderedWork.Equipment.Tabs.Other>
-  <OrderedWork.Equipment.Editor.Load>Cargar...</OrderedWork.Equipment.Editor.Load>
+
   <OrderedWork.Equipment.Editor.SaveAs>Guardar como...</OrderedWork.Equipment.Editor.SaveAs>
   <OrderedWork.Equipment.Editor.SaveAsTitle>Guardar equipo como</OrderedWork.Equipment.Editor.SaveAsTitle>
   <OrderedWork.Equipment.Editor.CellTooltip>Seleccionar esta celda.</OrderedWork.Equipment.Editor.CellTooltip>
@@ -218,9 +218,9 @@
   <OrderedWork.Equipment.Editor.DeleteConfirm>¿Borrar este conjunto?</OrderedWork.Equipment.Editor.DeleteConfirm>
   <OrderedWork.Equipment.Editor.NameExists>Ese nombre ya existe.</OrderedWork.Equipment.Editor.NameExists>
   <OrderedWork.Equipment.Editor.NewTitle>Nuevo conjunto de equipo</OrderedWork.Equipment.Editor.NewTitle>
-  <OrderedWork.Equipment.Tabs.Body>Cuerpo</OrderedWork.Equipment.Tabs.Body>
-  <OrderedWork.Equipment.Tabs.Cape>Capa</OrderedWork.Equipment.Tabs.Cape>
-  <OrderedWork.Equipment.Tabs.Exosuit>Exotraje</OrderedWork.Equipment.Tabs.Exosuit>  <OrderedWork.Equipment.Editor.SelectSetHint>Seleccionar este conjunto.</OrderedWork.Equipment.Editor.SelectSetHint>
+
+
+    <OrderedWork.Equipment.Editor.SelectSetHint>Seleccionar este conjunto.</OrderedWork.Equipment.Editor.SelectSetHint>
   <OrderedWork.Equipment.Editor.NameLabel>Nombre</OrderedWork.Equipment.Editor.NameLabel>
   <OrderedWork.Equipment.Editor.SearchTip>Buscar ropa.</OrderedWork.Equipment.Editor.SearchTip>  <OrderedWork.Equipment.Editor.Equip>equipar</OrderedWork.Equipment.Editor.Equip>
   <OrderedWork.Equipment.Metadata.Summary>Resumen</OrderedWork.Equipment.Metadata.Summary>

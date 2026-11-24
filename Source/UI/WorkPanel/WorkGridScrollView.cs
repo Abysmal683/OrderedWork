@@ -100,11 +100,6 @@ namespace OrderedWork.UI
             Rect thumb = VerticalThumb(track, viewport, content, scroll);
             Event current = Event.current;
 
-            if (current.type == EventType.MouseDown && Mouse.IsOver(track))
-            {
-                LogScrollDown("V", current, track, thumb, scroll.y);
-            }
-
             if (current.type == EventType.MouseDown && current.button == 0 && Mouse.IsOver(thumb))
             {
                 draggingVertical = true;
@@ -168,11 +163,6 @@ namespace OrderedWork.UI
 
             Rect thumb = HorizontalThumb(track, viewport, content, scroll);
             Event current = Event.current;
-
-            if (current.type == EventType.MouseDown && Mouse.IsOver(track))
-            {
-                LogScrollDown("H", current, track, thumb, scroll.x);
-            }
 
             if (current.type == EventType.MouseDown && current.button == 0 && Mouse.IsOver(thumb))
             {
@@ -251,16 +241,5 @@ namespace OrderedWork.UI
                 : new Color(0.45f, 0.50f, 0.56f, 0.90f));
         }
 
-        // Temporary diagnostics: one line per bar MouseDown, never per frame.
-        private static void LogScrollDown(string axis, Event current, Rect track, Rect thumb, float scrollValue)
-        {
-            OrderedWorkMod.DebugLog("[Scroll] " + axis + " down mouse=(" +
-                current.mousePosition.x.ToString("F0") + "," + current.mousePosition.y.ToString("F0") + ") track=(" +
-                track.x.ToString("F0") + "," + track.y.ToString("F0") + "," +
-                track.width.ToString("F0") + "," + track.height.ToString("F0") + ") thumb=(" +
-                thumb.x.ToString("F0") + "," + thumb.y.ToString("F0") + "," +
-                thumb.width.ToString("F0") + "," + thumb.height.ToString("F0") + ") scroll" +
-                axis + "=" + scrollValue.ToString("F0"), OrderedWorkLogCategory.WorkControl);
-        }
     }
 }

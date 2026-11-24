@@ -24,6 +24,5 @@ namespace OrderedWork.UI.Layout
         public static readonly Color SectionSeparator = new Color(0.60f, 0.63f, 0.68f, 0.95f);
         public static readonly Color Card = new Color(0.14f, 0.15f, 0.18f, 0.95f);
         public static readonly Color CardSelected = new Color(0.18f, 0.34f, 0.48f, 0.95f);
-        public static readonly Color CardMuted = new Color(0.10f, 0.11f, 0.13f, 0.55f);
     }
 }

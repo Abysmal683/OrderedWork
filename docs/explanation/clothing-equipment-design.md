@@ -93,7 +93,7 @@ Rules:
 - Dynamic cells/onion.
 - Two modes: General (all equippable) and Cell (exact cell).
 - Two columns: Added (priority) / Available.
-- Click left = info/select; right click or drag = equip/unequip.
+- Click left = pin/select; click right or double-click = add/remove; drag the `≡` grip to reorder local priority.
 - One `equip` label; highlight is the only selection indicator.
 - Hover outlines the full footprint; 50% icon only in empty cells.
 - No visible link rows.
@@ -134,7 +134,7 @@ Metadata (bottom): 40 summary / 60 detail
   - negative/forbidden = do not keep.
   - absolute per-pawn override.
 - Carrying item appears in inventory with `Carrying` tag, but its mass is separate.
-- Sets: click highlights only; `Open editor` opens highlighted set or the most recently edited/opened set; drag reorders/moves between Mandatory/Emergency/Principal only; right click removes target from group; delete only in editor and clears all references; `+ Add` under group.
+- Sets: click highlights only; `Open editor` opens the highlighted set; drag reorders/moves between Mandatory/Emergency/Principal only; right click removes a target from the group; delete only in the editor and clears all references; `+ Add` under the group.
 - Badge: one source badge per cell; hover always shows tooltip; click selects the item/cell for metadata.
 - Equip now runs set priority; never changes forced cells; no set = vanilla apparel search; compact multi-pawn gizmo.
 - Overrides: absolute, `Revert` + `Clear all`.

@@ -240,3 +240,4 @@ Notes:
 - Do not add a parallel body-editor model; reuse `ApparelSlotKey` and catalog footprints.
 - L58: Pinned item interaction: left-click persists selection with a green fill, hover uses green outline, metadata has Unpin, scroll panes use distinct owners, double-click add/remove, drag removed, metadata summary cached for 15 ticks.
 - L59: Added list drag restored with a visible `≡` grip and target-row outline; local priority moves are persisted through `EquipmentSetEditing.MoveAlternative` and tested. 51 tests.
+- L60: Cleanup pass: removed unused tab/localization keys, removed temporary scroll diagnostics, removed unused CardMuted color, and synced current interaction wording in Work Control and equipment design docs.
