@@ -50,7 +50,7 @@ namespace OrderedWork.Services
             {
                 return false;
             }
-            PawnWorkOrder entry = component.GetOrCreateEntry(pawn);
+            PawnWorkOrder? entry = component.GetOrCreateEntry(pawn);
             if (entry == null)
             {
                 return false;

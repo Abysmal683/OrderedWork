@@ -68,7 +68,7 @@ namespace OrderedWork.Services
                 return;
             }
 
-            PawnWorkOrder entry = component.GetEntry(pawn);
+            PawnWorkOrder? entry = component.GetEntry(pawn);
             List<string> baseOrder = WorkOrderService.GetOrder(pawn) ?? new List<string>();
             List<string> focus = FocusForHour(entry, hour);
             List<string> effective = HourFocusStack.BuildEffectiveOrder(
@@ -109,7 +109,7 @@ namespace OrderedWork.Services
                 + ": " + (hasFocus ? string.Join(", ", focus) : "base order"), OrderedWorkLogCategory.Schedule);
         }
 
-        private static List<string> FocusForHour(PawnWorkOrder entry, int hour)
+        private static List<string> FocusForHour(PawnWorkOrder? entry, int hour)
         {
             if (entry == null || entry.hourFocusOverrides == null)
             {

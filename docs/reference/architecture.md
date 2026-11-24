@@ -38,6 +38,13 @@ OrderedWork.Core
 - `WorkConfigStore` and `EquipmentSetStore`: persistence adapters.
 - `EquipmentDressTracker`/`EquipmentDressTracker`: weak runtime state.
 
+## Runtime state
+
+- `PawnWorkOrder` is loaded and normalized at save boundaries and when created.
+- `GetEntry` is nullable and does not normalize on every read.
+- The Work Control lane cache is a `ConditionalWeakTable` keyed by pawn.
+- `manualMaxCache` is deliberately tick-scoped and cleared on tick changes.
+
 ## Rules
 
 1. Core must not reference RimWorld, Verse or Unity.

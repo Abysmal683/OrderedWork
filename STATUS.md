@@ -16,6 +16,8 @@ Automated state: build **0 warnings / 0 errors**, tests **47/47**, localization 
 - Pre-work dressing through `StartJob` and cancellation through `EndCurrentJob`.
 - Single `EquipmentOverridesMapper`; UI badges and execution share `EquipmentPlanBuilder`.
 - Catalog and equipment-set caches with explicit invalidation.
+- Honest nullable `GetEntry`/`GetOrCreateEntry`, no normalize-on-read.
+- Work Control lane cache uses a weak pawn table; `manualMaxCache` is tick-scoped.
 - Legacy clothing code, fields, tests and keys removed.
 
 ## Runtime validation still required

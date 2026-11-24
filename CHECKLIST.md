@@ -14,6 +14,8 @@ This checklist is current scope only. Historical alpha-by-alpha checklists are a
 - [x] No live clothing code, fields or tests.
 - [x] Equipment plan, coverage repair and pre-work rules covered by Core tests.
 - [x] Catalog/set caches have documented invalidation.
+- [x] `GetEntry` contract is nullable; normalization moved to load/create boundaries.
+- [x] Work Control lane cache uses `ConditionalWeakTable`; `manualMaxCache` is documented as tick-scoped.
 
 ## Completed cleanup
 

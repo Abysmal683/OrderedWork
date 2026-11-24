@@ -207,3 +207,5 @@ Baseline: build 0/0; 39 tests passing; no code changes yet.
 - L40: Lot 1 cleanup: removed legacy clothing code/models/store/fields/tests/keys; renamed ClothingIconResolver to ApparelIconResolver; 47 tests pass. Overview tab removal is lot 2.
 - L41: Lot 2 cleanup: removed DetailTab.Overview, its file, scroll state and localization keys; detail tabs are now Work, Schedule, Zone, Overrides, Equipment; 47 tests pass.
 - L42: Lot 3 cleanup: added single EquipmentOverridesMapper, badge plan now uses EquipmentPlanBuilder, equipment overrides appear in Overrides tab, pawn switch resets Equipment tab state, and override removal/clear invalidates the badge plan. 47 tests pass.
+
+- L43: Contract/cache cleanup: `GetEntry` and `GetOrCreateEntry` are nullable, `GetEntry` no longer normalizes on read, dead component `GetOrder` removed, and Work Control lane cache uses `ConditionalWeakTable`. `manualMaxCache` remains tick-scoped by design. 47 tests pass.

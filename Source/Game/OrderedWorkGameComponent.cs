@@ -90,37 +90,30 @@ namespace OrderedWork.Data
             }
         }
 
-        public PawnWorkOrder GetEntry(Pawn pawn)
+        public PawnWorkOrder? GetEntry(Pawn? pawn)
         {
             if (pawn == null || entries == null)
             {
-                return null!;
+                return null;
             }
             for (int i = 0; i < entries.Count; i++)
             {
                 PawnWorkOrder entry = entries[i];
                 if (entry != null && entry.pawn == pawn)
                 {
-                    entry.NormalizePolicy();
                     return entry;
                 }
             }
-            return null!;
+            return null;
         }
 
-        public List<string> GetOrder(Pawn pawn)
-        {
-            PawnWorkOrder entry = GetEntry(pawn);
-            return entry != null ? entry.order : null!;
-        }
-
-        public PawnWorkOrder GetOrCreateEntry(Pawn pawn)
+        public PawnWorkOrder? GetOrCreateEntry(Pawn? pawn)
         {
             if (pawn == null)
             {
-                return null!;
+                return null;
             }
-            PawnWorkOrder entry = GetEntry(pawn);
+            PawnWorkOrder? entry = GetEntry(pawn);
             if (entry == null)
             {
                 entry = new PawnWorkOrder { pawn = pawn, pawnId = pawn.GetUniqueLoadID() };
@@ -145,7 +138,7 @@ namespace OrderedWork.Data
                 entries = new List<PawnWorkOrder>();
             }
 
-            PawnWorkOrder entry = GetEntry(pawn);
+            PawnWorkOrder? entry = GetEntry(pawn);
             if (entry == null)
             {
                 entry = new PawnWorkOrder { pawn = pawn };

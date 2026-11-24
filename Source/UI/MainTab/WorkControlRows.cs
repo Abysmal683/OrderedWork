@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text;
 using OrderedWork.Data;
 using OrderedWork.Services;
@@ -31,14 +32,14 @@ namespace OrderedWork.UI
             public LaneData? Data;
         }
 
-        private static readonly Dictionary<Pawn, LaneCache> laneCache = new Dictionary<Pawn, LaneCache>();
+        private static ConditionalWeakTable<Pawn, LaneCache> laneCache = new ConditionalWeakTable<Pawn, LaneCache>();
         private static Game? cachedGame;
 
         internal static LaneData BuildLane(Pawn pawn)
         {
             if (cachedGame != Current.Game)
             {
-                laneCache.Clear();
+                laneCache = new ConditionalWeakTable<Pawn, LaneCache>();
                 cachedGame = Current.Game;
             }
 
@@ -66,7 +67,8 @@ namespace OrderedWork.UI
             }
             if (entry != null)
             {
-                laneCache[pawn] = new LaneCache { Version = version, Tick = tick, Data = lane };
+                laneCache.Remove(pawn);
+                laneCache.Add(pawn, new LaneCache { Version = version, Tick = tick, Data = lane });
             }
             return lane;
         }
