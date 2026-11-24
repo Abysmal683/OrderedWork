@@ -24,7 +24,10 @@ namespace OrderedWork.UI
         private int selectedTab;
         private int tabStart;
         private readonly HashSet<ApparelSlotKey> selectedCells = new HashSet<ApparelSlotKey>();
-        private string? dragAddedDefName;
+        private readonly object bodyScrollOwner = new object();
+        private readonly object gridScrollOwner = new object();
+        private readonly object addedScrollOwner = new object();
+        private readonly object availableScrollOwner = new object();
         private string search = "";
         private Vector2 bodyScroll;
         private Vector2 gridScroll;
@@ -102,7 +105,7 @@ namespace OrderedWork.UI
             Rect body = new Rect(0f, bodyTop, inRect.width, bodyHeight);
             if (bodyHeight > 1f && contentHeight > bodyHeight + 0.1f)
             {
-                UiScrollPane.Draw(body, ref bodyScroll, contentHeight, this, drawBody,
+                UiScrollPane.Draw(body, ref bodyScroll, contentHeight, bodyScrollOwner, drawBody,
                     handleWheel: true, contentWidth: 0f, ctrlWheel: true);
             }
             else
@@ -172,7 +175,7 @@ namespace OrderedWork.UI
             float cellSize = Mathf.Clamp((area.width - 116f) / Mathf.Max(1, maxCells) - 6f, 30f, 54f);
             float contentHeight = Mathf.Max(area.height, tab.Rows.Count * (cellSize + 12f) + 6f);
             float contentWidth = 110f + maxCells * (cellSize + 6f);
-            UiScrollPane.Draw(area, ref gridScroll, contentHeight, this, delegate(Rect view)
+            UiScrollPane.Draw(area, ref gridScroll, contentHeight, gridScrollOwner, delegate(Rect view)
             {
                 UiRows rows = new UiRows(new Rect(0f, 4f, view.width, view.height - 4f), cellSize, 12f);
                 foreach (EquipmentViewRow row in tab.Rows)
@@ -200,9 +203,17 @@ namespace OrderedWork.UI
             string label = RowLabel(cell.BodyPartGroupDefName);
             string subLabel = count == 0 ? "—" : count.ToString();
             bool preview = previewCells != null && previewCells.Contains(cell);
+            bool previewContains = preview && !string.IsNullOrWhiteSpace(previewDefName)
+                && rule != null
+                && rule.Alternatives.Any(value =>
+                    string.Equals(value.DefName, previewDefName, StringComparison.Ordinal));
+            bool previewIsFirst = preview && first != null
+                && string.Equals(first.DefName, previewDefName, StringComparison.Ordinal);
             Color? outline = preview
-                ? (count > 0 ? UiColors.WarningText : UiColors.AvailableHighlight)
-                : null;
+                ? (previewIsFirst || (!previewContains && count == 0)
+                    ? UiColors.AvailableHighlight
+                    : UiColors.WarningText)
+                : (selected ? UiColors.SelectionGreen : null);
             string cellName = RowLabel(cell.BodyPartGroupDefName) + " · " + LayerLabel(cell.ApparelLayerDefName);
             string tooltip = cellName + "\n" + T("OrderedWork.Equipment.Editor.CellTooltip", "Select this cell.");
             if (first != null)
@@ -277,7 +288,7 @@ namespace OrderedWork.UI
                 return;
             }
 
-            UiScrollPane.Draw(list, ref addedScroll, Mathf.Max(list.height, alternatives.Count * 32f + 4f), this, delegate(Rect view)
+            UiScrollPane.Draw(list, ref addedScroll, Mathf.Max(list.height, alternatives.Count * 32f + 4f), addedScrollOwner, delegate(Rect view)
             {
                 UiRows rows = new UiRows(view, 28f, 4f);
                 for (int i = 0; i < alternatives.Count; i++)
@@ -311,31 +322,24 @@ namespace OrderedWork.UI
                             }
                         }
                         dirty = true;
-                        dragAddedDefName = null;
                         Event.current.Use();
                         break;
                     }
 
-                    if (Event.current.type == EventType.MouseDown && Event.current.button == 0 && row.Contains(Event.current.mousePosition))
+                    if (Event.current.type == EventType.MouseDown && Event.current.button == 0
+                        && Event.current.clickCount >= 2 && row.Contains(Event.current.mousePosition))
                     {
-                        dragAddedDefName = alternative.DefName;
-                        metadataState.SelectedDefName = alternative.DefName;
-                    }
-                    else if (dragAddedDefName != null && Event.current.type == EventType.MouseDrag
-                        && row.Contains(Event.current.mousePosition)
-                        && !string.Equals(dragAddedDefName, alternative.DefName, StringComparison.Ordinal))
-                    {
-                        MoveAlternative(dragAddedDefName, i);
-                        Event.current.Use();
-                        break;
-                    }
-                    else if (Event.current.type == EventType.MouseUp)
-                    {
-                        dragAddedDefName = null;
+                        if (catalog.Footprints.TryGetValue(alternative.DefName, out ApparelFootprint? doubleFootprint))
+                        {
+                            EquipmentSetEditing.RemoveByFootprint(set, alternative.DefName, doubleFootprint);
+                            dirty = true;
+                            Event.current.Use();
+                            break;
+                        }
                     }
 
                     if (UiCard.Draw(row, sub, null, false, ApparelIconResolver.IconOf(alternative.DefName),
-                        T("OrderedWork.Equipment.Editor.RemoveHint", "Left-click select or drag; right-click remove.")))
+                        T("OrderedWork.Equipment.Editor.RemoveHint", "Left-click select or double-click remove; right-click remove."), ItemOutline(alternative.DefName)))
                     {
                         metadataState.SelectedDefName = alternative.DefName;
                     }
@@ -350,34 +354,6 @@ namespace OrderedWork.UI
                 return new List<CellRule>();
             }
             return set.Cells.Where(rule => selectedCells.Contains(rule.Cell)).ToList();
-        }
-
-        private void MoveAlternative(string movingDefName, int targetIndex)
-        {
-            foreach (CellRule rule in SelectedRules())
-            {
-                List<CellAlternative> ordered = rule.Alternatives.OrderBy(value => value.Priority).ToList();
-                int current = ordered.FindIndex(value =>
-                    string.Equals(value.DefName, movingDefName, StringComparison.Ordinal));
-                if (current < 0)
-                {
-                    continue;
-                }
-                int target = Mathf.Clamp(targetIndex, 0, ordered.Count - 1);
-                if (target == current)
-                {
-                    continue;
-                }
-                CellAlternative moving = ordered[current];
-                ordered.RemoveAt(current);
-                ordered.Insert(target, moving);
-                for (int index = 0; index < ordered.Count; index++)
-                {
-                    ordered[index].Priority = index;
-                }
-                rule.Alternatives = ordered;
-                dirty = true;
-            }
         }
 
         private void DrawAvailable(Rect area)
@@ -407,7 +383,7 @@ namespace OrderedWork.UI
                 .Take(200)
                 .ToList();
 
-            UiScrollPane.Draw(list, ref availableScroll, Mathf.Max(list.height, candidates.Count * 32f + 4f), this, delegate(Rect view)
+            UiScrollPane.Draw(list, ref availableScroll, Mathf.Max(list.height, candidates.Count * 32f + 4f), availableScrollOwner, delegate(Rect view)
             {
                 UiRows rows = new UiRows(view, 28f, 4f);
                 foreach (ThingDef def in candidates)
@@ -429,15 +405,35 @@ namespace OrderedWork.UI
                         Event.current.Use();
                         break;
                     }
+                    if (Event.current.type == EventType.MouseDown && Event.current.button == 0
+                        && Event.current.clickCount >= 2 && row.Contains(Event.current.mousePosition))
+                    {
+                        AddAlternative(def.defName);
+                        Event.current.Use();
+                        break;
+                    }
 
                     if (UiCard.Draw(row, def.LabelCap, null, false, ApparelIconResolver.IconOf(def.defName),
-                        T("OrderedWork.Equipment.Editor.AddHint", "Click to add to every covered cell.")))
+                        T("OrderedWork.Equipment.Editor.AddHint", "Left-click select; double-click or right-click add to every covered cell."), ItemOutline(def.defName)))
                     {
                         metadataState.SelectedDefName = def.defName;
                     }
                 }
             }, true, Mathf.Max(list.width, 280f));
         }
+        private Color? ItemOutline(string defName)
+        {
+            if (metadataState.Compare && string.Equals(metadataState.CompareDefName, defName, StringComparison.Ordinal))
+            {
+                return UiColors.CompareBlue;
+            }
+            if (string.Equals(metadataState.SelectedDefName, defName, StringComparison.Ordinal))
+            {
+                return UiColors.SelectionGreen;
+            }
+            return null;
+        }
+
         private void DrawMetadata(Rect area)
         {
             EquipmentMetadataPanel.Draw(area, set, catalog, metadataState);
