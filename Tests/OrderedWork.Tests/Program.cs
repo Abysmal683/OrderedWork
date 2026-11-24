@@ -48,6 +48,7 @@ namespace OrderedWork.Tests
             Run("Equipment set normalizes cells and inventory", TestEquipmentSetNormalize);
             Run("Equipment set editing adds every footprint cell", TestEquipmentSetEditingAddsFootprint);
             Run("Equipment set editing removes every footprint cell", TestEquipmentSetEditingRemovesFootprint);
+            Run("Equipment set editing moves local priority", TestEquipmentSetEditingMovesAlternative);
             Run("Equipment resolver keeps mandatory over lower sets", TestEquipmentResolverMandatoryWins);
             Run("Equipment resolver allows the same apparel in different sets", TestEquipmentResolverDuplicateAcrossSets);
             Run("Equipment resolver lets WorkType replace Principal", TestEquipmentResolverWorkTypeWins);
@@ -883,6 +884,21 @@ namespace OrderedWork.Tests
             Assert(set.Cells.All(rule => rule.Alternatives.Count == 1 && rule.Alternatives[0].DefName == "Robe"), "robe added to each cell");
             Assert(!EquipmentSetEditing.AddByFootprint(set, footprint), "duplicate add is a no-op");
             AssertEqual(2, set.Cells.Count);
+        }
+
+        private static void TestEquipmentSetEditingMovesAlternative()
+        {
+            ApparelSlotKey torso = TorsoShell();
+            EquipmentSet set = new EquipmentSet();
+            ApparelFootprint first = Footprint("First", torso);
+            ApparelFootprint second = Footprint("Second", torso);
+            EquipmentSetEditing.AddByFootprint(set, first);
+            EquipmentSetEditing.AddByFootprint(set, second);
+
+            Assert(EquipmentSetEditing.MoveAlternative(set.Cells[0], "Second", 0), "move changes priority");
+            Assert(set.Cells[0].Alternatives[0].DefName == "Second", "moved item is first");
+            AssertEqual(0, set.Cells[0].Alternatives[0].Priority);
+            Assert(!EquipmentSetEditing.MoveAlternative(set.Cells[0], "Second", 0), "same position is a no-op");
         }
 
         private static void TestEquipmentSetEditingRemovesFootprint()

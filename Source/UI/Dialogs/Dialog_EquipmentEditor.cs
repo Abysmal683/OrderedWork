@@ -24,6 +24,8 @@ namespace OrderedWork.UI
         private int selectedTab;
         private int tabStart;
         private readonly HashSet<ApparelSlotKey> selectedCells = new HashSet<ApparelSlotKey>();
+        private string? dragAddedDefName;
+        private int dragAddedTargetIndex = -1;
         private readonly object bodyScrollOwner = new object();
         private readonly object gridScrollOwner = new object();
         private readonly object addedScrollOwner = new object();
@@ -323,6 +325,8 @@ namespace OrderedWork.UI
                             }
                         }
                         dirty = true;
+                        dragAddedDefName = null;
+                        dragAddedTargetIndex = -1;
                         Event.current.Use();
                         break;
                     }
@@ -339,13 +343,53 @@ namespace OrderedWork.UI
                         }
                     }
 
+                    if (Event.current.type == EventType.MouseDown && Event.current.button == 0 && row.Contains(Event.current.mousePosition))
+                    {
+                        dragAddedDefName = alternative.DefName;
+                        dragAddedTargetIndex = i;
+                        metadataState.SelectedDefName = alternative.DefName;
+                    }
+                    else if (dragAddedDefName != null && Event.current.type == EventType.MouseDrag
+                        && row.Contains(Event.current.mousePosition)
+                        && !string.Equals(dragAddedDefName, alternative.DefName, StringComparison.Ordinal))
+                    {
+                        MoveAlternativeInSelection(dragAddedDefName, i);
+                        dragAddedTargetIndex = i;
+                        Event.current.Use();
+                    }
+                    else if (Event.current.type == EventType.MouseUp)
+                    {
+                        dragAddedDefName = null;
+                        dragAddedTargetIndex = -1;
+                    }
+
+                    Color? outline = dragAddedTargetIndex == i && dragAddedDefName != null
+                        ? UiColors.SelectionGreen
+                        : ItemOutline(alternative.DefName);
                     if (UiCard.Draw(row, sub, null, false, ApparelIconResolver.IconOf(alternative.DefName),
-                        T("OrderedWork.Equipment.Editor.RemoveHint", "Left-click select or double-click remove; right-click remove."), ItemOutline(alternative.DefName), ItemFill(alternative.DefName)))
+                        T("OrderedWork.Equipment.Editor.RemoveHint", "Left-click select; drag to reorder; double-click or right-click remove."), outline, ItemFill(alternative.DefName)))
                     {
                         metadataState.SelectedDefName = alternative.DefName;
                     }
+                    Color oldColor = GUI.color;
+                    GUI.color = UiColors.DisabledText;
+                    Widgets.Label(new Rect(row.xMax - 18f, row.y + 4f, 14f, 20f), "≡");
+                    GUI.color = oldColor;
                 }
             }, true, Mathf.Max(list.width, 240f));
+        }
+
+        private void MoveAlternativeInSelection(string defName, int targetIndex)
+        {
+            bool changed = false;
+            foreach (CellRule rule in SelectedRules())
+            {
+                changed |= EquipmentSetEditing.MoveAlternative(rule, defName, targetIndex);
+            }
+            if (changed)
+            {
+                dirty = true;
+            }
         }
 
         private List<CellRule> SelectedRules()

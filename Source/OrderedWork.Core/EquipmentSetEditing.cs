@@ -84,6 +84,40 @@ namespace OrderedWork.Core
             return changed;
         }
 
+        public static bool MoveAlternative(CellRule? rule, string? defName, int targetIndex)
+        {
+            if (rule == null || string.IsNullOrWhiteSpace(defName))
+            {
+                return false;
+            }
+
+            List<CellAlternative> ordered = rule.Alternatives
+                .OrderBy(value => value.Priority)
+                .ToList();
+            int current = ordered.FindIndex(value =>
+                string.Equals(value.DefName, defName, StringComparison.Ordinal));
+            if (current < 0)
+            {
+                return false;
+            }
+
+            int target = Math.Clamp(targetIndex, 0, ordered.Count - 1);
+            if (current == target)
+            {
+                return false;
+            }
+
+            CellAlternative moving = ordered[current];
+            ordered.RemoveAt(current);
+            ordered.Insert(target, moving);
+            for (int index = 0; index < ordered.Count; index++)
+            {
+                ordered[index].Priority = index;
+            }
+            rule.Alternatives = ordered;
+            return true;
+        }
+
         public static void NormalizePriorities(CellRule rule)
         {
             if (rule?.Alternatives == null)
