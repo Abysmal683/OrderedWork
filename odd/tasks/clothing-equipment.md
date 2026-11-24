@@ -249,3 +249,4 @@ Notes:
 - Recommended: make view layout hot; state clearly that identity changes apply after restart.
 - L62: Cell content fixed: icon centered, `#N` order badge, local count badge, no text pushed off-card; apparel row tooltips now include description, footprint, armor/insulation, count/order and actions.
 - L63: Empty-cell interaction: hover-only dim highlight, selected cell stays green, empty tooltip names body part/layer and actions.
+- L64: Empty cells now show body-part + official layer inside the square using tiny ellipsized text; tooltip remains the full explanation.

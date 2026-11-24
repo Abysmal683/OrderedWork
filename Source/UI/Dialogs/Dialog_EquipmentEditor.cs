@@ -252,7 +252,17 @@ namespace OrderedWork.UI
             }
             else if (first == null && count == 0)
             {
-                Widgets.Label(rect, "—");
+                Text.Font = GameFont.Tiny;
+                Text.Anchor = TextAnchor.MiddleCenter;
+                Color old = GUI.color;
+                GUI.color = UiColors.DisabledText;
+                Rect partRect = new Rect(rect.x + 2f, rect.y + 3f, Mathf.Max(0f, rect.width - 4f), 14f);
+                Rect layerRect = new Rect(rect.x + 2f, rect.y + 17f, Mathf.Max(0f, rect.width - 4f), 14f);
+                Widgets.LabelEllipses(partRect, RowLabel(cell.BodyPartGroupDefName));
+                Widgets.LabelEllipses(layerRect, LayerLabel(cell.ApparelLayerDefName));
+                GUI.color = old;
+                Text.Anchor = TextAnchor.UpperLeft;
+                Text.Font = GameFont.Small;
             }
 
             if (ruleOrder > 0)
