@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using OrderedWork.Data;
@@ -81,6 +82,26 @@ namespace OrderedWork.UI
                     }
                 }
 
+                DrawSectionTitle(rows, OrderedWork.Localization.OrderedWorkText.T("OrderedWork.Overrides.Equipment", "Equipment overrides"));
+                rowIndex = 0;
+                if (entry.equipmentOverrides.Count == 0)
+                {
+                    Widgets.Label(rows.Next(), OrderedWork.Localization.OrderedWorkText.T("OrderedWork.Common.None", "None."));
+                }
+                else
+                {
+                    foreach (PawnEquipmentOverride value in entry.equipmentOverrides)
+                    {
+                        string state = value.forbidden
+                            ? OrderedWork.Localization.OrderedWorkText.T("OrderedWork.Equipment.Forbidden", "forbidden")
+                            : value.count.ToString();
+                        string cell = string.Equals(value.kind, "forced_apparel", StringComparison.Ordinal)
+                            ? " | " + value.bodyPartGroupDefName + " · " + value.apparelLayerDefName
+                            : "";
+                        DrawRow(rows, value.kind + " | " + value.defName + " | " + state + cell, rowIndex++);
+                    }
+                }
+
             }
             finally
             {
@@ -97,7 +118,8 @@ namespace OrderedWork.UI
             }
             return entry.workOverrides.Count
                 + entry.scheduleOverrides.Count
-                + entry.hourFocusOverrides.Count;
+                + entry.hourFocusOverrides.Count
+                + entry.equipmentOverrides.Count;
         }
 
         private static void DrawSectionTitle(UiRows rows, string title)

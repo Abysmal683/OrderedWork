@@ -50,3 +50,9 @@ Right-click a drawn WorkType chip in the palette:
 A WorkType owns one set. Deleting an equipment set clears every `WorkTypeConfig.EquipmentSetId` that points to it.
 
 Related: `../explanation/clothing-equipment-design.md`, `../how-to/edit-equipment-sets.md`, `../how-to/use-work-control.md`.
+
+## Overrides view
+
+The Equipment tab's Overrides view lists the current pawn's equipment overrides. Right-click a row to remove it; Clear all removes every equipment override. Switching pawns resets the equipment tab state, so the list always belongs to the visible pawn.
+
+The plan builder and the current-gear badges share `EquipmentOverridesMapper` and `EquipmentPlanBuilder`; there is no second override mapping path.

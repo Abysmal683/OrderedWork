@@ -25,7 +25,27 @@ namespace OrderedWork.UI
         private EquipmentCatalogSnapshot? equipmentCatalogCache;
         private List<EquipmentSet>? equipmentSetsCache;
         private int equipmentSetsLoadedTick = -1;
+        private int equipmentBadgeTick = -1;
+        private int equipmentBadgeOrderVersion = -1;
+        private Pawn? equipmentBadgePawn;
+        private Dictionary<string, EquipmentSelectionSource>? equipmentBadgeCache;
         private bool equipmentOverridesView;
+
+        private void ResetEquipmentViewState()
+        {
+            selectedEquipmentSetId = null;
+            equipmentLeftScroll = Vector2.zero;
+            equipmentRightScroll = Vector2.zero;
+            equipmentOverrideScroll = Vector2.zero;
+            dragEquipmentSetId = null;
+            dragEquipmentRole = null;
+            equipmentMetadata = new EquipmentMetadataState();
+            equipmentCatalogCache = null;
+            equipmentSetsCache = null;
+            equipmentSetsLoadedTick = -1;
+            equipmentOverridesView = false;
+            InvalidateEquipmentBadges();
+        }
 
         private void DrawEquipmentTab(Rect content)
         {
@@ -66,7 +86,7 @@ namespace OrderedWork.UI
             int tick = Find.TickManager != null ? Find.TickManager.TicksGame : 0;
             if (equipmentSetsCache == null || tick - equipmentSetsLoadedTick > 250)
             {
-                equipmentSetsCache = EquipmentSetStore.LoadAll();
+                equipmentSetsCache = EquipmentSetStore.LoadCached();
                 equipmentSetsLoadedTick = tick;
             }
             return equipmentSetsCache;
@@ -147,41 +167,24 @@ namespace OrderedWork.UI
             EquipmentCatalogSnapshot catalog,
             List<EquipmentSet> sets)
         {
-            Dictionary<string, EquipmentSelectionSource> result = new Dictionary<string, EquipmentSelectionSource>(StringComparer.Ordinal);
+            Dictionary<string, EquipmentSelectionSource> result =
+                new Dictionary<string, EquipmentSelectionSource>(StringComparer.Ordinal);
             if (entry == null)
             {
                 return result;
             }
 
+            int tick = Find.TickManager != null ? Find.TickManager.TicksGame : 0;
+            if (equipmentBadgeCache != null && equipmentBadgePawn == pawn
+                && equipmentBadgeOrderVersion == entry.orderVersion
+                && tick - equipmentBadgeTick < 60)
+            {
+                return equipmentBadgeCache;
+            }
+
             try
             {
-                Dictionary<string, EquipmentSet> byId = sets.ToDictionary(value => value.Id, StringComparer.Ordinal);
-                List<EquipmentSet> active = new List<EquipmentSet>();
-                AddAssignedSets(entry, EquipmentSetRole.Mandatory, byId, active);
-                AddAssignedSets(entry, EquipmentSetRole.Emergency, byId, active);
-                AddAssignedSets(entry, EquipmentSetRole.Principal, byId, active);
-
-                WorkTypeDef? activeWork = ActiveWorkService.GetActiveWorkType(pawn);
-                if (activeWork != null)
-                {
-                    WorkConfigProfile? profile = WorkConfigStore.LoadCachedActive().Profile;
-                    if (profile != null && profile.WorkTypes.TryGetValue(activeWork.defName, out WorkTypeConfig? config)
-                        && config != null && !string.IsNullOrWhiteSpace(config.EquipmentSetId)
-                        && byId.TryGetValue(config.EquipmentSetId, out EquipmentSet? workSet))
-                    {
-                        active.Add(workSet);
-                    }
-                }
-
-                EquipmentOverrides overrides = BuildOverrides(entry);
-                EquipmentResolutionContext context = new EquipmentResolutionContext(
-                    catalog.Footprints,
-                    catalog.AllowedApparel,
-                    active,
-                    ActiveWorkService.GetActiveWorkType(pawn)?.defName,
-                    pawn.Drafted,
-                    overrides);
-                EquipmentPlan plan = EquipmentResolver.Resolve(context);
+                EquipmentPlan plan = EquipmentPlanBuilder.BuildPlan(pawn, entry, catalog, sets);
                 foreach (EquipmentSelection selection in plan.Selections)
                 {
                     if (!result.ContainsKey(selection.DefName))
@@ -189,8 +192,10 @@ namespace OrderedWork.UI
                         result[selection.DefName] = selection.Source;
                     }
                 }
-                OrderedWorkMod.DebugLog("Equipment plan for " + pawn.LabelShort + ": " + plan.Selections.Count
-                    + " selections, " + plan.Conflicts.Count + " conflicts.", OrderedWorkLogCategory.Equipment);
+                equipmentBadgePawn = pawn;
+                equipmentBadgeOrderVersion = entry.orderVersion;
+                equipmentBadgeTick = tick;
+                equipmentBadgeCache = result;
             }
             catch (Exception exception)
             {
@@ -199,50 +204,12 @@ namespace OrderedWork.UI
             return result;
         }
 
-        private static void AddAssignedSets(
-            PawnWorkOrder entry,
-            EquipmentSetRole role,
-            Dictionary<string, EquipmentSet> byId,
-            List<EquipmentSet> active)
+        private void InvalidateEquipmentBadges()
         {
-            List<string>? ids = GetAssignedIds(entry, role);
-            if (ids == null)
-            {
-                return;
-            }
-            foreach (string id in ids)
-            {
-                if (byId.TryGetValue(id, out EquipmentSet? set) && set != null)
-                {
-                    active.Add(set);
-                }
-            }
-        }
-
-        private static EquipmentOverrides BuildOverrides(PawnWorkOrder entry)
-        {
-            EquipmentOverrides result = new EquipmentOverrides();
-            foreach (PawnEquipmentOverride value in entry.equipmentOverrides)
-            {
-                if (value == null)
-                {
-                    continue;
-                }
-                switch (value.kind)
-                {
-                    case "forced_apparel":
-                        result.ForcedApparel[new ApparelSlotKey(
-                            value.bodyDefName, value.bodyPartGroupDefName, value.apparelLayerDefName)] = value.defName;
-                        break;
-                    case "primary_equipment":
-                        result.PrimaryEquipmentDefName = value.defName;
-                        break;
-                    case "inventory":
-                        result.Inventory[value.defName] = value.forbidden ? -1 : value.count;
-                        break;
-                }
-            }
-            return result;
+            equipmentBadgePawn = null;
+            equipmentBadgeOrderVersion = -1;
+            equipmentBadgeTick = -1;
+            equipmentBadgeCache = null;
         }
         private void DrawEquipmentSets(Rect area, PawnWorkOrder? entry, List<EquipmentSet> sets, EquipmentCatalogSnapshot catalog)
         {
@@ -318,6 +285,7 @@ namespace OrderedWork.UI
                         if (Event.current.type == EventType.MouseDown && Event.current.button == 1 && row.Contains(Event.current.mousePosition))
                         {
                             ToggleAssignment(entry, role, item.Id);
+                            InvalidateEquipmentBadges();
                             Event.current.Use();
                         }
                         if (assigned && role != EquipmentSetRole.WorkType)
@@ -332,6 +300,7 @@ namespace OrderedWork.UI
                                 && Mouse.IsOver(row) && !string.Equals(dragEquipmentSetId, item.Id, StringComparison.Ordinal))
                             {
                                 MoveAssignedSet(entry, role, dragEquipmentSetId, item.Id);
+                                InvalidateEquipmentBadges();
                                 dragEquipmentSetId = item.Id;
                                 Event.current.Use();
                             }
@@ -365,6 +334,7 @@ namespace OrderedWork.UI
             {
                 entry.equipmentOverrides.Clear();
                 entry.NormalizePolicy();
+                InvalidateEquipmentBadges();
                 OrderedWorkMod.DebugLog("Cleared all equipment overrides for " + pawn.LabelShort, OrderedWorkLogCategory.Equipment);
             }
 
@@ -384,14 +354,15 @@ namespace OrderedWork.UI
                     string tip = string.Format(
                         OrderedWorkText.T("OrderedWork.Equipment.OverrideCell", "{0} · {1}"),
                         value.bodyPartGroupDefName, value.apparelLayerDefName);
-                    UiCard.Draw(row, label, sub, false, null, tip);
                     if (Event.current.type == EventType.MouseDown && Event.current.button == 1 && row.Contains(Event.current.mousePosition))
                     {
                         entry.equipmentOverrides.Remove(value);
                         entry.NormalizePolicy();
+                        InvalidateEquipmentBadges();
                         Event.current.Use();
                         break;
                     }
+                    UiCard.Draw(row, label, sub, false, null, tip + "\n" + OrderedWorkText.T("OrderedWork.Equipment.OverrideRemoveHint", "Right-click to remove this override."));
                 }
             });
         }

@@ -25,9 +25,10 @@ Actions:
 - `Open editor` opens it.
 - Right-click a Mandatory/Emergency/Principal set to assign/remove.
 - Drag assigned sets in the same role to reorder.
-- `Overrides` opens the equipment override list.
+- `Overrides` opens the current pawn equipment override list.
 - Right-click an override to remove it.
-- `Clear all overrides`.
+- `Clear all overrides` removes every equipment override.
+- Switching pawns resets the Equipment tab state so no stale set or override list remains.
 
 Metadata now uses the real worn item for material and quality when available. The neutral editor still uses defaults.
 

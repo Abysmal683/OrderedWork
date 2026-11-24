@@ -286,4 +286,6 @@
   <OrderedWork.Palette.EquipmentNone>No WorkType equipment sets.</OrderedWork.Palette.EquipmentNone>
   <OrderedWork.Palette.EquipmentMissing>Equipment set not found.</OrderedWork.Palette.EquipmentMissing>
   <OrderedWork.Equipment.Editor.SaveFailed>The equipment set could not be saved.</OrderedWork.Equipment.Editor.SaveFailed>  <OrderedWork.Palette.EquipmentReassign>Reassign equipment set...</OrderedWork.Palette.EquipmentReassign>
+  <OrderedWork.Overrides.Equipment>Equipment overrides</OrderedWork.Overrides.Equipment>
+  <OrderedWork.Equipment.OverrideRemoveHint>Right-click to remove this override.</OrderedWork.Equipment.OverrideRemoveHint>
 </LanguageData>

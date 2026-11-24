@@ -286,4 +286,6 @@
   <OrderedWork.Palette.EquipmentNone>No hay conjuntos de equipo para este tipo de trabajo.</OrderedWork.Palette.EquipmentNone>
   <OrderedWork.Palette.EquipmentMissing>No se encontró el conjunto de equipo.</OrderedWork.Palette.EquipmentMissing>
   <OrderedWork.Equipment.Editor.SaveFailed>No se pudo guardar el conjunto de equipo.</OrderedWork.Equipment.Editor.SaveFailed>  <OrderedWork.Palette.EquipmentReassign>Reasignar conjunto de equipo...</OrderedWork.Palette.EquipmentReassign>
+  <OrderedWork.Overrides.Equipment>Overrides de equipo</OrderedWork.Overrides.Equipment>
+  <OrderedWork.Equipment.OverrideRemoveHint>Clic derecho para quitar este override.</OrderedWork.Equipment.OverrideRemoveHint>
 </LanguageData>

@@ -40,7 +40,7 @@ namespace OrderedWork.Services
                 active.Add(workSet);
             }
 
-            EquipmentOverrides overrides = BuildOverrides(entry);
+            EquipmentOverrides overrides = EquipmentOverridesMapper.Build(entry);
             EquipmentResolutionContext context = new EquipmentResolutionContext(
                 catalog.Footprints,
                 catalog.AllowedApparel,
@@ -79,33 +79,5 @@ namespace OrderedWork.Services
             }
         }
 
-        private static EquipmentOverrides BuildOverrides(PawnWorkOrder entry)
-        {
-            EquipmentOverrides result = new EquipmentOverrides();
-            foreach (PawnEquipmentOverride value in entry.equipmentOverrides)
-            {
-                if (value == null)
-                {
-                    continue;
-                }
-
-                switch (value.kind)
-                {
-                    case "forced_apparel":
-                        result.ForcedApparel[new ApparelSlotKey(
-                            value.bodyDefName,
-                            value.bodyPartGroupDefName,
-                            value.apparelLayerDefName)] = value.defName;
-                        break;
-                    case "primary_equipment":
-                        result.PrimaryEquipmentDefName = value.defName;
-                        break;
-                    case "inventory":
-                        result.Inventory[value.defName] = value.forbidden ? -1 : value.count;
-                        break;
-                }
-            }
-            return result;
-        }
     }
 }

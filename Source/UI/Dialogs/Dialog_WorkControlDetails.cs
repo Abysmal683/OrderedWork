@@ -264,6 +264,7 @@ namespace OrderedWork.UI
             workPanel = null;
             ResetScheduleEditor();
             ResetFocusEditor();
+            ResetEquipmentViewState();
             detailZoneMap = null;
             detailZoneArea = null;
             detailZoneInitialized = false;

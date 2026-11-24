@@ -206,3 +206,4 @@ Baseline: build 0/0; 39 tests passing; no code changes yet.
 - L39: T12 refactor slice: extracted EquipmentStockService and EquipmentPlanBuilder; no behavior changes; 55 tests, 0 warnings. Runtime in-game validation for Harmony hooks still pending.
 - L40: Lot 1 cleanup: removed legacy clothing code/models/store/fields/tests/keys; renamed ClothingIconResolver to ApparelIconResolver; 47 tests pass. Overview tab removal is lot 2.
 - L41: Lot 2 cleanup: removed DetailTab.Overview, its file, scroll state and localization keys; detail tabs are now Work, Schedule, Zone, Overrides, Equipment; 47 tests pass.
+- L42: Lot 3 cleanup: added single EquipmentOverridesMapper, badge plan now uses EquipmentPlanBuilder, equipment overrides appear in Overrides tab, pawn switch resets Equipment tab state, and override removal/clear invalidates the badge plan. 47 tests pass.
