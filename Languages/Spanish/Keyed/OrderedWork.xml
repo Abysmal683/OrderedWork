@@ -69,17 +69,6 @@
   <OrderedWork.Overrides.Work>Anulaciones de trabajo</OrderedWork.Overrides.Work>
   <OrderedWork.Overrides.Schedule>Anulaciones de horario</OrderedWork.Overrides.Schedule>
   <OrderedWork.Overrides.Hourly>Anulaciones de trabajo por hora</OrderedWork.Overrides.Hourly>
-  <OrderedWork.Overview.TopSkills>Mejores habilidades</OrderedWork.Overview.TopSkills>
-  <OrderedWork.Overview.NoSkills>Sin habilidades.</OrderedWork.Overview.NoSkills>
-  <OrderedWork.Overview.WorkOrder>Orden de trabajo</OrderedWork.Overview.WorkOrder>
-  <OrderedWork.Overview.WorkType>Tipo de trabajo</OrderedWork.Overview.WorkType>
-  <OrderedWork.Overview.Skill>Habilidad</OrderedWork.Overview.Skill>
-  <OrderedWork.Overview.Status>Estado</OrderedWork.Overview.Status>
-  <OrderedWork.Overview.Policy>Política</OrderedWork.Overview.Policy>
-  <OrderedWork.Overview.WorkPreset>Trabajo predefinido: </OrderedWork.Overview.WorkPreset>
-  <OrderedWork.Overview.SchedulePreset>Horario predefinido: </OrderedWork.Overview.SchedulePreset>
-  <OrderedWork.Overview.Overrides>Anulaciones: </OrderedWork.Overview.Overrides>
-  <OrderedWork.Overview.Zones>Zonas: </OrderedWork.Overview.Zones>
   <OrderedWork.Main.PawnUnavailable>Peón no disponible.</OrderedWork.Main.PawnUnavailable>
   <OrderedWork.Main.Find>Buscar</OrderedWork.Main.Find>
   <OrderedWork.Main.Previous>Colono anterior</OrderedWork.Main.Previous>
@@ -149,7 +138,6 @@
   <OrderedWork.Status.Ok>OK</OrderedWork.Status.Ok>
   <OrderedWork.Tab.Clothing>Ropa</OrderedWork.Tab.Clothing>
   <OrderedWork.Tab.Overrides>Anulaciones</OrderedWork.Tab.Overrides>
-  <OrderedWork.Tab.Overview>Resumen</OrderedWork.Tab.Overview>
   <OrderedWork.Tab.Work>Trabajo</OrderedWork.Tab.Work>
   <OrderedWork.Work.SelectType>Selecciona un tipo de trabajo.</OrderedWork.Work.SelectType>
   <OrderedWork.WorkControl.Age>Edad: </OrderedWork.WorkControl.Age>
@@ -195,9 +183,6 @@
   <OrderedWork.WorkControl.Matches> coincidencias</OrderedWork.WorkControl.Matches>
   <OrderedWork.WorkControl.IncapableSuffix> - Incapaz</OrderedWork.WorkControl.IncapableSuffix>
   <OrderedWork.Common.YearsShort>a</OrderedWork.Common.YearsShort>
-  <OrderedWork.Overview.WorkSuffix> trabajos, </OrderedWork.Overview.WorkSuffix>
-  <OrderedWork.Overview.ScheduleSuffix> horarios, </OrderedWork.Overview.ScheduleSuffix>
-  <OrderedWork.Overview.HourlySuffix> por hora, </OrderedWork.Overview.HourlySuffix>
   <OrderedWork.Passion.Major>mayor</OrderedWork.Passion.Major>
   <OrderedWork.Passion.Minor>menor</OrderedWork.Passion.Minor>
   <OrderedWork.Passion.None>ninguna</OrderedWork.Passion.None>

@@ -19,7 +19,6 @@ namespace OrderedWork.UI
         private enum DetailTab
         {
             Work,
-            Overview,
             Schedule,
             Zone,
             Overrides,
@@ -30,7 +29,6 @@ namespace OrderedWork.UI
         private List<Pawn> detailPawns = new List<Pawn>();
         private int detailPawnIndex;
         private DetailTab detailTab;
-        private Vector2 overviewScroll;
         private Vector2 detailTabScroll;
         private WorkPanel? workPanel;
 
@@ -122,7 +120,6 @@ namespace OrderedWork.UI
             List<DetailTab> tabs = new List<DetailTab>
             {
                 DetailTab.Work,
-                DetailTab.Overview,
                 DetailTab.Schedule,
                 DetailTab.Zone,
                 DetailTab.Overrides
@@ -138,7 +135,6 @@ namespace OrderedWork.UI
             string[] tabLabels = tabs.Select(tab => tab switch
             {
                 DetailTab.Work => OrderedWork.Localization.OrderedWorkText.T("OrderedWork.Tab.Work", "Work"),
-                DetailTab.Overview => OrderedWork.Localization.OrderedWorkText.T("OrderedWork.Tab.Overview", "Overview"),
                 DetailTab.Schedule => OrderedWork.Localization.OrderedWorkText.T("OrderedWork.Schedule.Title", "Schedule"),
                 DetailTab.Zone => OrderedWork.Localization.OrderedWorkText.T("OrderedWork.Zone.Title", "Zone"),
                 DetailTab.Overrides => OrderedWork.Localization.OrderedWorkText.T("OrderedWork.Tab.Overrides", "Overrides"),
@@ -172,7 +168,7 @@ namespace OrderedWork.UI
                     DrawEquipmentTab(content);
                     break;
                 default:
-                    DrawOverview(content);
+                    workPanel?.Draw(content);
                     break;
             }
         }
@@ -273,7 +269,6 @@ namespace OrderedWork.UI
             detailZoneInitialized = false;
             detailZoneMissing = false;
             detailTabScroll = Vector2.zero;
-            overviewScroll = Vector2.zero;
             Find.Selector.ClearSelection();
             Find.Selector.Select(pawn, true, false);
         }

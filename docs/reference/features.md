@@ -42,7 +42,7 @@ With **Verbose diagnostics in Player.log** enabled, startup emits one line:
 
 Use it when testing with VSE/Alpha Skills enabled, disabled or removed. Without verbose diagnostics, only failures emit warnings.
 ## Limitations (0.3.0-alpha.338)
-- Profiles and basic schedule presets exist; Details has Overview, Schedule, Zone, Overrides and the editable Equipment tab. Equipment sets, assignments, pre-work dressing and cancellation are implemented. Bulk zone and multi-pawn editing remain pending. `Reset config mod all` clears UI settings, passion weights and drafts, then rebuilds the active profile from `reference.json`; other profile/pending/reference files remain.
+- Profiles and basic schedule presets exist; Details has Work, Schedule, Zone, Overrides and the editable Equipment tab. Equipment sets, assignments, pre-work dressing and cancellation are implemented. Bulk zone and multi-pawn editing remain pending. `Reset config mod all` clears UI settings, passion weights and drafts, then rebuilds the active profile from `reference.json`; other profile/pending/reference files remain.
 - Hidden WorkTypes are Config-only: they are excluded from Work tab and Work Control and run through a fixed priority overlay. Incapable pawns skip them.
 - The Work tab column order is applied once at `PawnColumnDefGenerator` generation time from the profile `naturalPriority`; the previous per-frame `PawnTable.get_Columns`/`PawnTableOnGUI` hooks were removed. Alternate Work-tab replacements still need runtime compatibility verification.
 - Pawn order follows the colonist bar; if the bar is unavailable or returns no visible free colonists, the map's `FreeColonists` order is used. Dead pawns are filtered out.
@@ -55,7 +55,7 @@ Use it when testing with VSE/Alpha Skills enabled, disabled or removed. Without 
 - Passion icons depend on the installed mods: VSE/Alpha Skills is discovered by soft reflection (no compile-time dependency), and without it the resolver falls back to vanilla textures. If neither the colored nor the gray texture is available for a custom passion, no icon is drawn.
 - The vanilla **View: Draw** button is an overlay at the top-right of the vanilla Work tab and may cover part of the last column header (usually the remaining-space filler).
 - **Auto recommend new colony** and **Auto-hide scrollbars** are global Mod Settings toggles. The old per-save `viewMode` field is kept only for save compatibility and is ignored.
-- `Dialog_WorkControlDetails` has Work, Overview, Schedule, Zone, Overrides and Equipment tabs. The Equipment tab edits assignments and overrides.
+- `Dialog_WorkControlDetails` has Work, Schedule, Zone, Overrides and Equipment tabs. The Equipment tab edits assignments and overrides.
 - The >4 cell applies only in manual mode (`useWorkPriorities`) and only to capable free colonists; simple mode and incapable/non-free-colonist pawns stay vanilla.
 - If another mod also prefixes `WidgetsWork.DrawWorkBoxFor`, Harmony ordering may let that mod win, leaving the cell vanilla; the rest of the mod keeps working.
 - The dynamic max falls back to 99 when the count fails; the fallback is logged.

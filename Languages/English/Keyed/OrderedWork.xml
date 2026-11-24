@@ -69,17 +69,6 @@
   <OrderedWork.Overrides.Work>Work overrides</OrderedWork.Overrides.Work>
   <OrderedWork.Overrides.Schedule>Schedule overrides</OrderedWork.Overrides.Schedule>
   <OrderedWork.Overrides.Hourly>Hourly work overrides</OrderedWork.Overrides.Hourly>
-  <OrderedWork.Overview.TopSkills>Top skills</OrderedWork.Overview.TopSkills>
-  <OrderedWork.Overview.NoSkills>No skills.</OrderedWork.Overview.NoSkills>
-  <OrderedWork.Overview.WorkOrder>Work order</OrderedWork.Overview.WorkOrder>
-  <OrderedWork.Overview.WorkType>Work type</OrderedWork.Overview.WorkType>
-  <OrderedWork.Overview.Skill>Skill</OrderedWork.Overview.Skill>
-  <OrderedWork.Overview.Status>Status</OrderedWork.Overview.Status>
-  <OrderedWork.Overview.Policy>Policy</OrderedWork.Overview.Policy>
-  <OrderedWork.Overview.WorkPreset>Work preset: </OrderedWork.Overview.WorkPreset>
-  <OrderedWork.Overview.SchedulePreset>Schedule preset: </OrderedWork.Overview.SchedulePreset>
-  <OrderedWork.Overview.Overrides>Overrides: </OrderedWork.Overview.Overrides>
-  <OrderedWork.Overview.Zones>Zones: </OrderedWork.Overview.Zones>
   <OrderedWork.Main.PawnUnavailable>Pawn unavailable.</OrderedWork.Main.PawnUnavailable>
   <OrderedWork.Main.Find>Find</OrderedWork.Main.Find>
   <OrderedWork.Main.Previous>Previous colonist</OrderedWork.Main.Previous>
@@ -149,7 +138,6 @@
   <OrderedWork.Status.Ok>OK</OrderedWork.Status.Ok>
   <OrderedWork.Tab.Clothing>Clothing</OrderedWork.Tab.Clothing>
   <OrderedWork.Tab.Overrides>Overrides</OrderedWork.Tab.Overrides>
-  <OrderedWork.Tab.Overview>Overview</OrderedWork.Tab.Overview>
   <OrderedWork.Tab.Work>Work</OrderedWork.Tab.Work>
   <OrderedWork.Work.SelectType>Select a WorkType.</OrderedWork.Work.SelectType>
   <OrderedWork.WorkControl.Age>Age: </OrderedWork.WorkControl.Age>
@@ -195,9 +183,6 @@
   <OrderedWork.WorkControl.Matches> matches</OrderedWork.WorkControl.Matches>
   <OrderedWork.WorkControl.IncapableSuffix> - Incapable</OrderedWork.WorkControl.IncapableSuffix>
   <OrderedWork.Common.YearsShort>y</OrderedWork.Common.YearsShort>
-  <OrderedWork.Overview.WorkSuffix> work, </OrderedWork.Overview.WorkSuffix>
-  <OrderedWork.Overview.ScheduleSuffix> schedule, </OrderedWork.Overview.ScheduleSuffix>
-  <OrderedWork.Overview.HourlySuffix> hourly, </OrderedWork.Overview.HourlySuffix>
   <OrderedWork.Passion.Major>major</OrderedWork.Passion.Major>
   <OrderedWork.Passion.Minor>minor</OrderedWork.Passion.Minor>
   <OrderedWork.Passion.None>none</OrderedWork.Passion.None>
