@@ -84,6 +84,7 @@ Rows are `BodyPartGroupDef` values. A row contains the cells for that body-part 
 - Each module has its own established background color and 6px inner padding via `UiPanel`.
 - Metadata sits below the three modules.
 - The editor window is 5% shorter at its maximum height.
+- Scroll tracks are reserved only when content actually overflows; short lists keep the full module width.
 - The cells panel has horizontal scrolling; Added and Available have horizontal scrolling when squeezed.
 - The cell grid uses a dynamic cell size to fit its 4/3 column.
 - Configured cells show the first apparel icon, `#N` order badge and local count badge; `#N` follows `EquipmentSet.Cells` order, the same order used for dressing.

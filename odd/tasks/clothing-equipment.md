@@ -250,3 +250,4 @@ Notes:
 - L62: Cell content fixed: icon centered, `#N` order badge, local count badge, no text pushed off-card; apparel row tooltips now include description, footprint, armor/insulation, count/order and actions.
 - L63: Empty-cell interaction: hover-only dim highlight, selected cell stays green, empty tooltip names body part/layer and actions.
 - L64: Empty cells now show body-part + official layer inside the square using tiny ellipsized text; tooltip remains the full explanation.
+- L65: Scroll panes now reserve vertical/horizontal tracks only when content overflows, removing the phantom width and anchor shift in short lists.
