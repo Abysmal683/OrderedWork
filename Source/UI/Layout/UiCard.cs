@@ -15,10 +15,18 @@ namespace OrderedWork.UI.Layout
             string? subLabel = null,
             bool selected = false,
             Texture2D? icon = null,
-            string? tooltip = null)
+            string? tooltip = null,
+            Color? outline = null)
         {
             Widgets.DrawBoxSolid(rect, selected ? UiColors.CardSelected : UiColors.Card);
             Widgets.DrawBox(rect, selected ? 2 : 1);
+            if (outline.HasValue)
+            {
+                Color previous = GUI.color;
+                GUI.color = outline.Value;
+                Widgets.DrawBox(rect, 2);
+                GUI.color = previous;
+            }
             if (!string.IsNullOrEmpty(tooltip))
             {
                 TooltipHandler.TipRegion(rect, tooltip);

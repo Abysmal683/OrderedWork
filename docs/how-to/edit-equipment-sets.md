@@ -5,9 +5,9 @@ Last reviewed: **2026-11-24**.
 
 1. Open `Work Control → Equipment`.
 2. Open the equipment editor.
-3. Select a cell to filter `Available`, or skip this step to work globally.
-4. Pick a candidate under `Available`. It is added to every cell in its footprint.
-5. Right-click an added alternative to remove it.
+3. Select a cell to filter `Available`, or skip this step to work globally. Shift-click a cell to toggle it in a multi-cell selection.
+4. Right-click a candidate under `Available` to add it to every covered cell.
+5. In `Added`, left-click selects metadata; drag reorders local priority; right-click removes the footprint.
 6. Use the top actions:
    - the set-name button opens the equipment-set list and loads an existing set;
    - `New set...` creates an empty set from zero;

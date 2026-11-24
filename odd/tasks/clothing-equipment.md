@@ -222,3 +222,4 @@ Baseline: build 0/0; 39 tests passing; no code changes yet.
 - L53: Visual/scroll polish: all editor modules use EmptyColumn; tab strip base moved below the header; dirty prompt is a centered styled card; Shift-wheel horizontal reverse fixed; carousel arrow changes log under Equipment.
 - L54: Dirty prompt now draws after the editor modules, so the panels stay visible behind the modal card instead of disappearing.
 - L55: Content foundation: adding/removing apparel now uses its footprint across every local cell list; no-cell adding is allowed; hover preview order fixed; Added rows show apparel icons; 50 tests.
+- L56: Interaction pass: right-click adds/removes, left-click selects and drag-reorders, shift-click toggles cells with OR filtering, hover outlines green/yellow, cell first-item icon persists, and metadata follows hover/selection. 50 tests.

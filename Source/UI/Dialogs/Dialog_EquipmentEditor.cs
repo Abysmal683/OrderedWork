@@ -23,7 +23,8 @@ namespace OrderedWork.UI
         private EquipmentViewLayout? layout;
         private int selectedTab;
         private int tabStart;
-        private ApparelSlotKey? selectedCell;
+        private readonly HashSet<ApparelSlotKey> selectedCells = new HashSet<ApparelSlotKey>();
+        private string? dragAddedDefName;
         private string search = "";
         private Vector2 bodyScroll;
         private Vector2 gridScroll;
@@ -154,7 +155,7 @@ namespace OrderedWork.UI
             UiTabBar.DrawScrollable(new Rect(0f, TabBaseY, inRect.width, 30f), labels, selectedTab, delegate(int index)
             {
                 selectedTab = index;
-                selectedCell = null;
+                selectedCells.Clear();
                 metadataState.SelectedDefName = null;
             }, ref tabStart);
         }
@@ -192,37 +193,55 @@ namespace OrderedWork.UI
 
         private void DrawCell(Rect rect, ApparelSlotKey cell)
         {
-            bool selected = selectedCell.HasValue && selectedCell.Value == cell;
+            bool selected = selectedCells.Contains(cell);
             CellRule? rule = set?.Cells.FirstOrDefault(value => value.Cell == cell);
             int count = rule?.Alternatives.Count ?? 0;
-            string label = LayerLabel(cell.ApparelLayerDefName);
+            CellAlternative? first = rule?.Alternatives.OrderBy(value => value.Priority).FirstOrDefault();
+            string label = RowLabel(cell.BodyPartGroupDefName);
             string subLabel = count == 0 ? "—" : count.ToString();
             bool preview = previewCells != null && previewCells.Contains(cell);
-            if (UiCard.Draw(rect, label, subLabel, selected, null,
-                T("OrderedWork.Equipment.Editor.CellTooltip", "Select this cell.")))
+            Color? outline = preview
+                ? (count > 0 ? UiColors.WarningText : UiColors.AvailableHighlight)
+                : null;
+            string cellName = RowLabel(cell.BodyPartGroupDefName) + " · " + LayerLabel(cell.ApparelLayerDefName);
+            string tooltip = cellName + "\n" + T("OrderedWork.Equipment.Editor.CellTooltip", "Select this cell.");
+            if (first != null)
             {
-                selectedCell = cell;
-                metadataState.SelectedDefName = null;
+                tooltip += "\n" + T("OrderedWork.Equipment.Editor.CellFirst", "First: ") + DefLabel(first.DefName);
+            }
+
+            if (Mouse.IsOver(rect) && first != null)
+            {
+                metadataState.SelectedDefName = first.DefName;
+            }
+
+            if (UiCard.Draw(rect, label, subLabel, selected, first == null
+                    ? null
+                    : ApparelIconResolver.IconOf(first.DefName), tooltip, outline))
+            {
+                if (Event.current.shift)
+                {
+                    if (!selectedCells.Add(cell))
+                    {
+                        selectedCells.Remove(cell);
+                    }
+                }
+                else
+                {
+                    selectedCells.Clear();
+                    selectedCells.Add(cell);
+                }
+
+                metadataState.SelectedDefName = first?.DefName;
                 search = "";
             }
 
-            if (!preview)
+            if (!preview || count > 0 || string.IsNullOrWhiteSpace(previewDefName))
             {
                 return;
             }
 
-            Widgets.DrawBox(rect, 2);
-            if (count > 0 || string.IsNullOrWhiteSpace(previewDefName))
-            {
-                return;
-            }
-
-            string previewDef = previewDefName ?? "";
-            if (string.IsNullOrWhiteSpace(previewDef))
-            {
-                return;
-            }
-            Texture2D? icon = ApparelIconResolver.IconOf(previewDef);
+            Texture2D? icon = ApparelIconResolver.IconOf(previewDefName);
             if (icon == null)
             {
                 return;
@@ -234,29 +253,30 @@ namespace OrderedWork.UI
             GUI.DrawTexture(iconRect, icon, ScaleMode.ScaleToFit);
             GUI.color = previous;
         }
-
-        private void DrawMetadata(Rect area)
-        {
-            EquipmentMetadataPanel.Draw(area, set, catalog, metadataState);
-        }
         private void DrawAdded(Rect area)
         {
             Widgets.Label(new Rect(area.x, area.y, area.width, 20f), T("OrderedWork.Equipment.Editor.Added", "Added"));
             Rect list = new Rect(area.x, area.y + 24f, area.width, area.height - 24f);
-            if (!selectedCell.HasValue)
+            if (selectedCells.Count == 0)
             {
                 Widgets.Label(list, T("OrderedWork.Equipment.Editor.SelectCell", "Select a cell."));
                 return;
             }
 
-            CellRule? rule = set?.Cells.FirstOrDefault(value => value.Cell == selectedCell.Value);
-            if (rule == null || rule.Alternatives.Count == 0)
+            List<CellRule> rules = SelectedRules();
+            List<CellAlternative> alternatives = rules
+                .SelectMany(rule => rule.Alternatives)
+                .GroupBy(value => value.DefName, StringComparer.Ordinal)
+                .Select(group => group.OrderBy(value => value.Priority).First())
+                .OrderBy(value => value.Priority)
+                .ThenBy(value => value.DefName, StringComparer.Ordinal)
+                .ToList();
+            if (alternatives.Count == 0)
             {
                 Widgets.Label(list, T("OrderedWork.Equipment.Editor.NoAdded", "No alternatives for this cell."));
                 return;
             }
 
-            List<CellAlternative> alternatives = rule.Alternatives.OrderBy(value => value.Priority).ToList();
             UiScrollPane.Draw(list, ref addedScroll, Mathf.Max(list.height, alternatives.Count * 32f + 4f), this, delegate(Rect view)
             {
                 UiRows rows = new UiRows(view, 28f, 4f);
@@ -268,36 +288,96 @@ namespace OrderedWork.UI
                     if (Mouse.IsOver(row))
                     {
                         previewDefName = alternative.DefName;
+                        metadataState.SelectedDefName = alternative.DefName;
                         if (catalog.Footprints.TryGetValue(alternative.DefName, out ApparelFootprint? footprint))
                         {
                             previewCells = new HashSet<ApparelSlotKey>(footprint.Cells);
                         }
                     }
-                    if (UiCard.Draw(row, sub, null, false, ApparelIconResolver.IconOf(alternative.DefName),
-                        T("OrderedWork.Equipment.Editor.RemoveHint", "Right-click to remove.")))
-                    {
-                        metadataState.SelectedDefName = alternative.DefName;
-                    }
+
                     if (Event.current.type == EventType.MouseDown && Event.current.button == 1 && row.Contains(Event.current.mousePosition))
                     {
                         if (catalog.Footprints.TryGetValue(alternative.DefName, out ApparelFootprint? footprint))
                         {
-                            if (EquipmentSetEditing.RemoveByFootprint(set, alternative.DefName, footprint))
-                            {
-                                dirty = true;
-                            }
+                            EquipmentSetEditing.RemoveByFootprint(set, alternative.DefName, footprint);
                         }
                         else
                         {
-                            rule.Alternatives.Remove(alternative);
-                            NormalizePriorities(rule);
-                            dirty = true;
+                            foreach (CellRule rule in rules)
+                            {
+                                rule.Alternatives.RemoveAll(value =>
+                                    string.Equals(value.DefName, alternative.DefName, StringComparison.Ordinal));
+                                EquipmentSetEditing.NormalizePriorities(rule);
+                            }
                         }
+                        dirty = true;
+                        dragAddedDefName = null;
                         Event.current.Use();
                         break;
                     }
+
+                    if (Event.current.type == EventType.MouseDown && Event.current.button == 0 && row.Contains(Event.current.mousePosition))
+                    {
+                        dragAddedDefName = alternative.DefName;
+                        metadataState.SelectedDefName = alternative.DefName;
+                    }
+                    else if (dragAddedDefName != null && Event.current.type == EventType.MouseDrag
+                        && row.Contains(Event.current.mousePosition)
+                        && !string.Equals(dragAddedDefName, alternative.DefName, StringComparison.Ordinal))
+                    {
+                        MoveAlternative(dragAddedDefName, i);
+                        Event.current.Use();
+                        break;
+                    }
+                    else if (Event.current.type == EventType.MouseUp)
+                    {
+                        dragAddedDefName = null;
+                    }
+
+                    if (UiCard.Draw(row, sub, null, false, ApparelIconResolver.IconOf(alternative.DefName),
+                        T("OrderedWork.Equipment.Editor.RemoveHint", "Left-click select or drag; right-click remove.")))
+                    {
+                        metadataState.SelectedDefName = alternative.DefName;
+                    }
                 }
             }, true, Mathf.Max(list.width, 240f));
+        }
+
+        private List<CellRule> SelectedRules()
+        {
+            if (set == null)
+            {
+                return new List<CellRule>();
+            }
+            return set.Cells.Where(rule => selectedCells.Contains(rule.Cell)).ToList();
+        }
+
+        private void MoveAlternative(string movingDefName, int targetIndex)
+        {
+            foreach (CellRule rule in SelectedRules())
+            {
+                List<CellAlternative> ordered = rule.Alternatives.OrderBy(value => value.Priority).ToList();
+                int current = ordered.FindIndex(value =>
+                    string.Equals(value.DefName, movingDefName, StringComparison.Ordinal));
+                if (current < 0)
+                {
+                    continue;
+                }
+                int target = Mathf.Clamp(targetIndex, 0, ordered.Count - 1);
+                if (target == current)
+                {
+                    continue;
+                }
+                CellAlternative moving = ordered[current];
+                ordered.RemoveAt(current);
+                ordered.Insert(target, moving);
+                for (int index = 0; index < ordered.Count; index++)
+                {
+                    ordered[index].Priority = index;
+                }
+                rule.Alternatives = ordered;
+                dirty = true;
+            }
         }
 
         private void DrawAvailable(Rect area)
@@ -307,20 +387,14 @@ namespace OrderedWork.UI
             search = UiSearchField.Draw(searchRect, search, T("OrderedWork.Equipment.Editor.SearchTip", "Search apparel."));
             Rect list = new Rect(area.x, area.y + 50f, area.width, area.height - 50f);
 
-            ApparelSlotKey? selected = selectedCell;
-            bool hasCell = selected.HasValue;
-            CellRule? rule = null;
-            if (set != null && selected.HasValue)
-            {
-                ApparelSlotKey cell = selected.Value;
-                rule = set.Cells.FirstOrDefault(value => value.Cell == cell);
-            }
+            bool hasCell = selectedCells.Count > 0;
+            List<CellRule> rules = SelectedRules();
             HashSet<string> added = new HashSet<string>(
-                (rule?.Alternatives ?? new List<CellAlternative>()).Select(value => value.DefName),
+                rules.SelectMany(rule => rule.Alternatives).Select(value => value.DefName),
                 StringComparer.Ordinal);
             string term = (search ?? "").Trim();
             List<ThingDef> candidates = catalog.Footprints.Values
-                .Where(footprint => !hasCell || (selected.HasValue && footprint.Cells.Contains(selected.Value)))
+                .Where(footprint => !hasCell || footprint.Cells.Any(selectedCells.Contains))
                 .Where(footprint => catalog.AllowedApparel.Contains(footprint.DefName))
                 .Where(footprint => !added.Contains(footprint.DefName))
                 .Select(footprint => DefDatabase<ThingDef>.GetNamedSilentFail(footprint.DefName))
@@ -342,21 +416,32 @@ namespace OrderedWork.UI
                     if (Mouse.IsOver(row))
                     {
                         previewDefName = def.defName;
+                        metadataState.SelectedDefName = def.defName;
                         if (catalog.Footprints.TryGetValue(def.defName, out ApparelFootprint? footprint))
                         {
                             previewCells = new HashSet<ApparelSlotKey>(footprint.Cells);
                         }
                     }
+
+                    if (Event.current.type == EventType.MouseDown && Event.current.button == 1 && row.Contains(Event.current.mousePosition))
+                    {
+                        AddAlternative(def.defName);
+                        Event.current.Use();
+                        break;
+                    }
+
                     if (UiCard.Draw(row, def.LabelCap, null, false, ApparelIconResolver.IconOf(def.defName),
                         T("OrderedWork.Equipment.Editor.AddHint", "Click to add to every covered cell.")))
                     {
-                        AddAlternative(def.defName);
-                        break;
+                        metadataState.SelectedDefName = def.defName;
                     }
                 }
             }, true, Mathf.Max(list.width, 280f));
         }
-
+        private void DrawMetadata(Rect area)
+        {
+            EquipmentMetadataPanel.Draw(area, set, catalog, metadataState);
+        }
         private void AddAlternative(string defName)
         {
             if (set == null || !catalog.Footprints.TryGetValue(defName, out ApparelFootprint? footprint))
@@ -366,7 +451,14 @@ namespace OrderedWork.UI
 
             if (EquipmentSetEditing.AddByFootprint(set, footprint))
             {
-                selectedCell ??= footprint.Cells.FirstOrDefault();
+                if (selectedCells.Count == 0)
+                {
+                    ApparelSlotKey? first = footprint.Cells.FirstOrDefault();
+                    if (first.HasValue)
+                    {
+                        selectedCells.Add(first.Value);
+                    }
+                }
                 dirty = true;
                 search = "";
             }
@@ -402,7 +494,7 @@ namespace OrderedWork.UI
                 set = new EquipmentSet { Name = "New equipment", Role = EquipmentSetRole.Principal };
                 EquipmentSetStore.Save(set);
             }
-            selectedCell = null;
+            selectedCells.Clear();
             selectedTab = 0;
             dirty = false;
         }
@@ -440,7 +532,7 @@ namespace OrderedWork.UI
                     }
 
                     set = created;
-                    selectedCell = null;
+                    selectedCells.Clear();
                     selectedTab = 0;
                     tabStart = 0;
                     search = "";
