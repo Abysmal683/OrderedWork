@@ -20,6 +20,7 @@ namespace OrderedWork.UI.Layout
         public static readonly Color CompareBlue = new Color(0.38f, 0.70f, 1f, 1f);
         public static readonly Color PinnedGreen = new Color(0.25f, 0.62f, 0.34f, 0.55f);
         public static readonly Color RowZebra = new Color(1f, 1f, 1f, 0.035f);
+        public static readonly Color CellHover = new Color(0.22f, 0.27f, 0.32f, 0.75f);
         public static readonly Color ConfirmDanger = new Color(0.86f, 0.30f, 0.26f, 1f);
         public static readonly Color EmptyColumn = new Color(0.18f, 0.18f, 0.20f, 1f);
         public static readonly Color SectionSeparator = new Color(0.60f, 0.63f, 0.68f, 0.95f);

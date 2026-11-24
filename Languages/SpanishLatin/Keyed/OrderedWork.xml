@@ -311,4 +311,5 @@
   <OrderedWork.Equipment.Editor.LocalCount>Alternativas: </OrderedWork.Equipment.Editor.LocalCount>
   <OrderedWork.Equipment.Editor.AddedActions>Click izquierdo fija; arrastra ≡ para ordenar; click derecho o doble click elimina.</OrderedWork.Equipment.Editor.AddedActions>
   <OrderedWork.Equipment.Editor.AvailableActions>Click izquierdo fija; click derecho o doble click agrega a todas las celdas cubiertas.</OrderedWork.Equipment.Editor.AvailableActions>
+  <OrderedWork.Equipment.Editor.EmptyActions>Click para seleccionar; click derecho o doble click para agregar desde Disponibles.</OrderedWork.Equipment.Editor.EmptyActions>
 </LanguageData>

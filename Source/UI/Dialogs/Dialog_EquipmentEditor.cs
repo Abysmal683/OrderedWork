@@ -221,15 +221,17 @@ namespace OrderedWork.UI
                     string.Equals(value.DefName, previewDefName, StringComparison.Ordinal));
             bool previewIsFirst = preview && first != null
                 && string.Equals(first.DefName, previewDefName, StringComparison.Ordinal);
+            bool hovered = Mouse.IsOver(rect);
             Color? outline = preview
                 ? (previewIsFirst || (!previewContains && count == 0)
                     ? UiColors.AvailableHighlight
                     : UiColors.WarningText)
                 : (selected ? UiColors.SelectionGreen : null);
+            Color fill = selected ? UiColors.PinnedGreen : (hovered ? UiColors.CellHover : UiColors.Card);
             string cellName = RowLabel(cell.BodyPartGroupDefName) + " · " + LayerLabel(cell.ApparelLayerDefName);
             string tooltip = BuildApparelTooltip(first?.DefName, cellName, count, ruleOrder);
 
-            Widgets.DrawBoxSolid(rect, selected ? UiColors.CardSelected : UiColors.Card);
+            Widgets.DrawBoxSolid(rect, fill);
             Widgets.DrawBox(rect, selected ? 2 : 1);
             if (outline.HasValue)
             {
@@ -307,7 +309,9 @@ namespace OrderedWork.UI
         {
             if (string.IsNullOrWhiteSpace(defName))
             {
-                return (cellName ?? "") + "\n" + T("OrderedWork.Equipment.Editor.CellEmpty", "No apparel in this cell.");
+                return (cellName ?? "") + "\n"
+                    + T("OrderedWork.Equipment.Editor.CellEmpty", "No apparel in this cell.") + "\n"
+                    + T("OrderedWork.Equipment.Editor.EmptyActions", "Click to select; right-click or double-click to add from Available.");
             }
 
             ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail(defName);
