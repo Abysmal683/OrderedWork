@@ -7,6 +7,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 - Work palette right-click suppresses active tooltips; tooltip delay is slightly longer.
+- Equipment editor header separates Load from New set; body uses 4:3:3 Cells/Added/Available modules with shared panel frames and horizontal scroll.
 - Equipment editor uses a screen-aware initial size and proportional sections; no hard-coded 1080×980 geometry.
 - Equip now and WorkType assign/unassign report basic results; the Equipment gizmo alerts only when there is no active plan.
 - Removed the legacy clothing layer: models, resolver, store, fields, tests and localization keys.

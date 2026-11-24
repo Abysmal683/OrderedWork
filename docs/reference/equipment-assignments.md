@@ -77,3 +77,13 @@ EyeCover eyes
 Modded layers remain separate tabs after the vanilla six; they are not folded into invented Body/Head/Accessory groups.
 
 Rows are `BodyPartGroupDef` values. A row contains the cells for that body-part group within the selected layer.
+## Editor layout pass
+
+- Header: set-name button loads; `New set...` creates an empty set; Save/Save As unchanged.
+- Body: `Cells / Added / Available` in 4:3:3 columns with 8px gaps.
+- Each module has its own established background color and 6px inner padding via `UiPanel`.
+- Metadata sits below the three modules.
+- The editor window is 5% shorter at its maximum height.
+- The cells panel has horizontal scrolling; Added and Available have horizontal scrolling when squeezed.
+- The cell grid uses a dynamic cell size to fit its 4/3 column.
+- A body-level vertical scroll appears only when the editor is squeezed below the minimum module height.

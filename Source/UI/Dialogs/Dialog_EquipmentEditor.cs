@@ -24,6 +24,7 @@ namespace OrderedWork.UI
         private int selectedTab;
         private ApparelSlotKey? selectedCell;
         private string search = "";
+        private Vector2 bodyScroll;
         private Vector2 gridScroll;
         private Vector2 addedScroll;
         private Vector2 availableScroll;
@@ -48,7 +49,7 @@ namespace OrderedWork.UI
 
         public override Vector2 InitialSize => new Vector2(
             Mathf.Min(1040f, Mathf.Max(760f, Screen.width - 80f)),
-            Mathf.Clamp(Screen.height - 120f, 640f, 880f));
+            Mathf.Clamp(Screen.height - 120f, 620f, 836f));
 
         public override bool OnCloseRequest()
         {
@@ -90,14 +91,28 @@ namespace OrderedWork.UI
             const float gap = 8f;
             float bodyHeight = Mathf.Max(0f, inRect.height - bodyTop);
             float rowHeight = Mathf.Clamp(bodyHeight * 0.54f, 240f, 420f);
-            Rect row = new Rect(0f, bodyTop, inRect.width, rowHeight);
-            Rect[] columns = UiFlex.Columns(row, 8f, 1.2f, 0.9f, 1.1f);
-            DrawGrid(columns[0]);
-            DrawAdded(columns[1]);
-            DrawAvailable(columns[2]);
-            Rect metadataArea = new Rect(0f, row.yMax + gap, inRect.width,
-                Mathf.Max(120f, inRect.height - row.yMax - gap));
-            DrawMetadata(metadataArea);
+            float metadataHeight = Mathf.Max(120f, bodyHeight - rowHeight - gap);
+            float contentHeight = rowHeight + gap + metadataHeight;
+            Action<Rect> drawBody = view =>
+            {
+                Rect row = new Rect(view.x, view.y, view.width, rowHeight);
+                Rect[] columns = UiFlex.Columns(row, 8f, 4f, 3f, 3f);
+                UiPanel.Draw(columns[0], UiColors.ColumnBackground, DrawGrid);
+                UiPanel.Draw(columns[1], UiColors.CardMuted, DrawAdded);
+                UiPanel.Draw(columns[2], UiColors.PanelBody, DrawAvailable);
+                Rect metadataArea = new Rect(view.x, row.yMax + gap, view.width, metadataHeight);
+                UiPanel.Draw(metadataArea, UiColors.ColumnBackground, DrawMetadata);
+            };
+            Rect body = new Rect(0f, bodyTop, inRect.width, bodyHeight);
+            if (contentHeight > bodyHeight + 0.1f)
+            {
+                UiScrollPane.Draw(body, ref bodyScroll, contentHeight, this, drawBody);
+            }
+            else
+            {
+                bodyScroll = Vector2.zero;
+                drawBody(new Rect(0f, 0f, inRect.width, bodyHeight));
+            }
         }
 
         private void DrawHeader(Rect inRect)
@@ -151,10 +166,10 @@ namespace OrderedWork.UI
             }
 
             EquipmentViewTab tab = layout.Tabs[Mathf.Clamp(selectedTab, 0, layout.Tabs.Count - 1)];
-            Widgets.DrawBoxSolid(area, UiColors.ColumnBackground);
             int maxCells = tab.Rows.Count == 0 ? 1 : tab.Rows.Max(row => row.Cells.Count);
             float cellSize = Mathf.Clamp((area.width - 116f) / Mathf.Max(1, maxCells) - 6f, 30f, 54f);
             float contentHeight = Mathf.Max(area.height, tab.Rows.Count * (cellSize + 12f) + 6f);
+            float contentWidth = 110f + maxCells * (cellSize + 6f);
             UiScrollPane.Draw(area, ref gridScroll, contentHeight, this, delegate(Rect view)
             {
                 UiRows rows = new UiRows(new Rect(0f, 4f, view.width, view.height - 4f), cellSize, 12f);
@@ -171,7 +186,7 @@ namespace OrderedWork.UI
                         DrawCell(cellRect, cell);
                     }
                 }
-            });
+            }, true, contentWidth);
         }
 
         private void DrawCell(Rect rect, ApparelSlotKey cell)
@@ -271,7 +286,7 @@ namespace OrderedWork.UI
                         break;
                     }
                 }
-            });
+            }, true, Mathf.Max(list.width, 240f));
         }
 
         private void DrawAvailable(Rect area)
@@ -333,7 +348,7 @@ namespace OrderedWork.UI
                         }
                     }
                 }
-            });
+            }, true, Mathf.Max(list.width, 280f));
         }
 
         private void AddAlternative(string defName)
