@@ -24,6 +24,29 @@ namespace OrderedWork.UI
                 tabs.Add(new TabRecord(labels[i], delegate { onSelect?.Invoke(index); }, i == selected));
             }
             TabDrawer.DrawTabs(rect, tabs, 200f);
+            AddTooltips(rect, labels, 0, labels.Length);
+        }
+
+        private static void AddTooltips(Rect rect, string[] labels, int startIndex, int count)
+        {
+            if (labels == null || labels.Length == 0 || count <= 0)
+            {
+                return;
+            }
+
+            float tabWidth = rect.width / count;
+            for (int i = 0; i < count; i++)
+            {
+                int index = startIndex + i;
+                if (index < 0 || index >= labels.Length)
+                {
+                    continue;
+                }
+
+                Rect tabRect = new Rect(rect.x + tabWidth * i, rect.y, tabWidth, rect.height);
+                TooltipHandler.TipRegion(tabRect,
+                    new TipSignal(labels[index], labels[index].GetHashCode()) { delay = 0.35f });
+            }
         }
 
         public static void DrawScrollable(
@@ -89,13 +112,7 @@ namespace OrderedWork.UI
             }
             TabDrawer.DrawTabs(tabsRect, tabs, 200f);
 
-            float tabWidth = tabsRect.width / visibleCount;
-            for (int i = 0; i < visibleCount; i++)
-            {
-                Rect tabRect = new Rect(tabsRect.x + tabWidth * i, tabsRect.y, tabWidth, tabsRect.height);
-                TooltipHandler.TipRegion(tabRect,
-                    new TipSignal(labels[startIndex + i], labels[startIndex + i].GetHashCode()) { delay = 0.35f });
-            }
+            AddTooltips(tabsRect, labels, startIndex, visibleCount);
         }
     }
 }

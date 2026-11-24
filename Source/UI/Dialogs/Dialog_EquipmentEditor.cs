@@ -42,7 +42,7 @@ namespace OrderedWork.UI
             doCloseButton = false;
             resizeable = true;
             draggable = true;
-            absorbInputAroundWindow = true;
+            absorbInputAroundWindow = false;
             closeOnClickedOutside = false;
             LoadCatalog();
             LoadSet(initialSetId);
@@ -77,12 +77,6 @@ namespace OrderedWork.UI
                 return;
             }
 
-            if (pendingAction != null)
-            {
-                DrawDirtyPrompt(inRect);
-                return;
-            }
-
             previewDefName = null;
             previewCells = null;
             DrawHeader(inRect);
@@ -113,7 +107,12 @@ namespace OrderedWork.UI
             else
             {
                 bodyScroll = Vector2.zero;
-                drawBody(new Rect(0f, 0f, inRect.width, bodyHeight));
+                drawBody(new Rect(0f, bodyTop, inRect.width, bodyHeight));
+            }
+
+            if (pendingAction != null)
+            {
+                DrawDirtyPrompt(inRect);
             }
         }
 
@@ -497,7 +496,7 @@ namespace OrderedWork.UI
 
         private void DrawDirtyPrompt(Rect inRect)
         {
-            Widgets.DrawBoxSolid(inRect, new Color(0f, 0f, 0f, 0.45f));
+            Widgets.DrawBoxSolid(inRect, new Color(0f, 0f, 0f, 0.25f));
             Rect panel = new Rect(
                 Mathf.Max(0f, (inRect.width - 460f) * 0.5f),
                 Mathf.Max(0f, (inRect.height - 190f) * 0.5f),
