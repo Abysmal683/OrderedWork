@@ -69,6 +69,10 @@ namespace OrderedWork.Tests
             Run("Equipment view layout keeps slot identity through rename and reorder", TestEquipmentViewLayout);
             Run("Equipment assignment rules normalize ids and override keys", TestEquipmentAssignmentRules);
             Run("Equipment pre-work allowlist excludes forced and utility jobs", TestEquipmentPreWorkRules);
+            Run("Equipment editor context starts empty", TestEquipmentEditorContextStartsEmpty);
+            Run("Equipment editor context cell selection clears weapon and inventory", TestEquipmentEditorContextCellClearsPickers);
+            Run("Equipment editor context keeps modes exclusive", TestEquipmentEditorContextModesExclusive);
+            Run("Equipment editor context toggles and reset", TestEquipmentEditorContextTogglesAndReset);
 
             Console.WriteLine(failures == 0 ? "All tests passed." : failures + " test(s) failed.");
             return failures == 0 ? 0 : 1;
@@ -1095,6 +1099,84 @@ namespace OrderedWork.Tests
             Assert(!EquipmentPreWorkRules.ShouldPrepare("Mine", "Mine", false, true), "queue replay is excluded");
             Assert(!EquipmentPreWorkRules.ShouldPrepare("Mine", "Wear", false, false), "dress job is excluded");
             Assert(!EquipmentPreWorkRules.ShouldPrepare("", "Mine", false, false), "missing work giver is excluded");
+        }
+
+        private static void TestEquipmentEditorContextStartsEmpty()
+        {
+            EquipmentEditorContext context = new EquipmentEditorContext();
+            Assert(context.Kind == EquipmentEditorContextKind.None, "starts with no context");
+            Assert(context.GlobalEntryKey == null, "starts without a global entry");
+            Assert(context.AddedGlobal, "starts in the global added scope");
+            Assert(!context.IsCell && !context.IsWeapon && !context.IsInventory, "no exclusive flag is active");
+        }
+
+        private static void TestEquipmentEditorContextCellClearsPickers()
+        {
+            EquipmentEditorContext context = new EquipmentEditorContext();
+            context.SelectWeapon("Rifle");
+            Assert(context.IsWeapon, "weapon context active");
+
+            context.SelectCell(true);
+            Assert(context.IsCell, "cell takes over the context");
+            Assert(context.GlobalEntryKey == null, "cell selection clears the stale global entry");
+            Assert(!context.AddedGlobal, "cell selection switches added to local");
+            Assert(!context.IsWeapon, "cell selection clears the weapon picker");
+
+            context.SelectInventory("Meal");
+            Assert(context.IsInventory, "inventory context active");
+
+            context.SelectCell(false);
+            Assert(context.Kind == EquipmentEditorContextKind.None, "empty cell selection returns to no context");
+            Assert(context.GlobalEntryKey == null, "empty cell selection clears the global entry");
+            Assert(context.AddedGlobal, "empty cell selection returns added to global");
+            Assert(!context.IsInventory, "empty cell selection clears the inventory picker");
+        }
+
+        private static void TestEquipmentEditorContextModesExclusive()
+        {
+            EquipmentEditorContext context = new EquipmentEditorContext();
+            context.SelectWeapon("Rifle");
+            context.SelectInventory("Meal");
+            Assert(context.IsInventory && !context.IsWeapon, "inventory replaces weapon");
+
+            context.SelectWeapon("Knife");
+            Assert(context.IsWeapon && !context.IsInventory, "weapon replaces inventory");
+            Assert(context.GlobalEntryKey == "Knife", "weapon keeps its entry key");
+
+            context.SelectGlobalEntry(EquipmentEditorContextKind.Cell, null);
+            Assert(context.IsCell && !context.IsWeapon && !context.IsInventory, "global cell entry selects the cell context");
+            Assert(context.GlobalEntryKey == null, "global cell entry has no global key");
+
+            context.SelectGlobalEntry(EquipmentEditorContextKind.Weapon, "Bow");
+            Assert(context.IsWeapon && context.GlobalEntryKey == "Bow", "global weapon entry keeps its key");
+
+            context.SelectGlobalEntry(EquipmentEditorContextKind.Inventory, "Food");
+            Assert(context.IsInventory && context.GlobalEntryKey == "Food", "global inventory entry keeps its key");
+        }
+
+        private static void TestEquipmentEditorContextTogglesAndReset()
+        {
+            EquipmentEditorContext context = new EquipmentEditorContext();
+            Assert(context.ToggleWeapon("Rifle"), "toggle weapon turns the picker on");
+            Assert(context.IsWeapon && context.GlobalEntryKey == "Rifle" && !context.AddedGlobal, "weapon toggle state");
+            Assert(!context.ToggleWeapon("Ignored"), "toggle weapon turns the picker off");
+            Assert(context.Kind == EquipmentEditorContextKind.None && context.GlobalEntryKey == null && context.AddedGlobal,
+                "weapon toggle off clears the context");
+
+            Assert(context.ToggleInventory(), "toggle inventory turns the picker on");
+            Assert(context.IsInventory && !context.AddedGlobal && context.GlobalEntryKey == null, "inventory toggle state");
+            Assert(!context.ToggleInventory(), "toggle inventory turns the picker off");
+            Assert(context.Kind == EquipmentEditorContextKind.None && context.AddedGlobal, "inventory toggle off clears the context");
+
+            context.SelectInventory("Meal");
+            context.ResetForTabChange();
+            Assert(context.Kind == EquipmentEditorContextKind.None && context.GlobalEntryKey == null,
+                "tab change clears the exclusive context");
+
+            context.SelectWeapon("Rifle");
+            context.Reset();
+            Assert(context.Kind == EquipmentEditorContextKind.None && context.GlobalEntryKey == null && context.AddedGlobal,
+                "reset returns to the empty state");
         }
 
         private static void AssertSequence(IEnumerable<string> expected, IEnumerable<string> actual)

@@ -3,10 +3,11 @@
 All notable changes to Ordered Work are documented here.
 This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased] - 2026-11-24
+## [Unreleased] - 2026-11-25
 
 ### Changed
 - Work palette right-click suppresses active tooltips; tooltip delay is slightly longer.
+- Equipment editor now has one exclusive selection context (cell, weapon or inventory); selecting a cell clears any stale weapon/inventory entry. Backed by a pure `EquipmentEditorContext` with four Core tests.
 - Equipment editor adds/removes apparel across every footprint cell and allows adding without a selected cell; preview hover order fixed.
 - Right-click and double-click add/remove, left-click pins metadata, shift-click toggles cells, hover uses green/yellow outlines, cell first-item icons persist, and metadata can unpin.
 - Equipment editor header separates Load from New set; body uses 4:3:3 Cells/Added/Available modules with shared backgrounds and horizontal scroll; Ctrl+wheel scrolls the global body. Tab strips expose tooltips and a carousel above seven tabs.
@@ -24,7 +25,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Verification
 - Build: 0 warnings / 0 errors.
-- Tests: 47/47.
+- Tests: 61/61.
 - Localization: 0 errors / 0 warnings.
 
 ## [0.3.0-alpha.338] - 2026-11-19

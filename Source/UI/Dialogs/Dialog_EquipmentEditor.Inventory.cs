@@ -13,7 +13,6 @@ namespace OrderedWork.UI
 {
     public sealed partial class Dialog_EquipmentEditor
     {
-        private bool inventoryPicker;
         private string inventorySearch = "";
         private Vector2 inventoryScroll;
         private Vector2 inventoryLocalScroll;
@@ -95,14 +94,9 @@ namespace OrderedWork.UI
             }
             if (Widgets.ButtonInvisible(card))
             {
-                selectedCells.Clear();
-                weaponPicker = false;
-                inventoryPicker = true;
                 EquipmentEntry? entry = set?.ExecutionOrder?.FirstOrDefault(value =>
                     value.Kind == EquipmentEntryKind.InventoryItem && value.DefName == target.DefName);
-                selectedGlobalEntryKey = entry?.Key;
-                addedGlobal = false;
-                metadataState.SelectedDefName = target.DefName;
+                EnterInventoryContext(entry, target.DefName);
             }
         }
 
@@ -112,10 +106,7 @@ namespace OrderedWork.UI
             if (UiCard.Draw(card, "+", null,
                 false, null, T("OrderedWork.Equipment.Editor.InventoryAddTip", "Add an item to this set's inventory.")))
             {
-                inventoryPicker = !inventoryPicker;
-                weaponPicker = false;
-                addedGlobal = !inventoryPicker;
-                inventorySearch = "";
+                ToggleInventoryContext();
             }
         }
 

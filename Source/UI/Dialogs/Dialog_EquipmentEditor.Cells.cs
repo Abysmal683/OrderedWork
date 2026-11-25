@@ -162,7 +162,8 @@ namespace OrderedWork.UI
 
             if (Widgets.ButtonInvisible(rect))
             {
-                if (Event.current.shift || selectedCells.Contains(cell))
+                bool additive = Event.current.shift || selectedCells.Contains(cell);
+                if (additive)
                 {
                     if (!selectedCells.Remove(cell))
                     {
@@ -175,10 +176,7 @@ namespace OrderedWork.UI
                     selectedCells.Add(cell);
                 }
 
-                weaponPicker = false;
-                metadataState.SelectedDefName = first?.DefName;
-                addedGlobal = selectedCells.Count == 0;
-                search = "";
+                EnterCellContext(first?.DefName);
             }
         }
     }

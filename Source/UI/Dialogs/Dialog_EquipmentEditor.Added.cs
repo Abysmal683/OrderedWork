@@ -23,7 +23,7 @@ namespace OrderedWork.UI
                     ? T("OrderedWork.Equipment.Editor.Global", "Global")
                     : T("OrderedWork.Equipment.Editor.Local", "Local")))
             {
-                addedGlobal = !addedGlobal;
+                context.SetAddedGlobal(!context.AddedGlobal);
             }
             if (addedGlobal && set != null)
             {
@@ -262,37 +262,7 @@ namespace OrderedWork.UI
 
         private void SelectGlobalEntry(EquipmentEntry entry)
         {
-            if (entry.Kind == EquipmentEntryKind.ApparelCell)
-            {
-                selectedCells.Clear();
-                selectedCells.Add(entry.Cell);
-                selectedGlobalEntryKey = entry.Key;
-                weaponPicker = false;
-                inventoryPicker = false;
-                selectedGlobalEntryKey = entry.Key;
-                addedGlobal = false;
-                SelectTabForCell(entry.Cell);
-                CellRule? rule = set?.Cells.FirstOrDefault(value => value.Cell == entry.Cell);
-                metadataState.SelectedDefName = rule?.Alternatives.OrderBy(value => value.Priority).FirstOrDefault()?.DefName;
-            }
-            else if (entry.Kind == EquipmentEntryKind.Weapon)
-            {
-                selectedCells.Clear();
-                weaponPicker = true;
-                inventoryPicker = false;
-                selectedGlobalEntryKey = entry.Key;
-                addedGlobal = false;
-                metadataState.SelectedDefName = set?.PrimaryEquipmentAlternatives?.FirstOrDefault();
-            }
-            else
-            {
-                selectedCells.Clear();
-                weaponPicker = false;
-                inventoryPicker = true;
-                selectedGlobalEntryKey = entry.Key;
-                addedGlobal = false;
-                metadataState.SelectedDefName = entry.DefName;
-            }
+            EnterGlobalEntryContext(entry);
         }
         private void ConfirmRemoveWeapon()
         {
@@ -307,9 +277,7 @@ namespace OrderedWork.UI
                     set.PrimaryEquipmentAlternatives?.Clear();
                     set.PrimaryEquipmentDefName = null;
                     set.ExecutionOrder?.RemoveAll(entry => entry.Kind == EquipmentEntryKind.Weapon);
-                    weaponPicker = false;
-                    addedGlobal = true;
-                    metadataState.SelectedDefName = null;
+                    ClearWeaponContextAfterRemoval();
                     dirty = true;
                 },
                 true,
@@ -353,10 +321,7 @@ namespace OrderedWork.UI
                 {
                     int removed = EquipmentSetEditing.RemoveTargetAndSharedItems(set, rule.Cell);
                     selectedCells.RemoveWhere(cell => !set.Cells.Any(value => value.Cell == cell));
-                    if (selectedCells.Count == 0)
-                    {
-                        addedGlobal = true;
-                    }
+                    SyncCellContextAfterRemoval();
                     dirty = true;
                     if (removed > 0)
                     {

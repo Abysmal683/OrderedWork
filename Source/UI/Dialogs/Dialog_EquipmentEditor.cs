@@ -25,12 +25,9 @@ namespace OrderedWork.UI
         private int selectedTab;
         private int tabStart;
         private readonly HashSet<ApparelSlotKey> selectedCells = new HashSet<ApparelSlotKey>();
-        private bool addedGlobal = true;
         private string addedSearch = "";
-        private bool weaponPicker;
         private string weaponSearch = "";
         private string? dragEntryKey;
-        private string? selectedGlobalEntryKey;
         private int dragEntryTargetIndex = -1;
         private string? dragAddedDefName;
         private int dragAddedTargetIndex = -1;
@@ -173,9 +170,7 @@ namespace OrderedWork.UI
             {
                 selectedTab = index;
                 selectedCells.Clear();
-                weaponPicker = false;
-                inventoryPicker = false;
-                selectedGlobalEntryKey = null;
+                ResetContextForTabChange();
                 metadataState.SelectedDefName = null;
             }, ref tabStart, 7, highlights);
         }
@@ -299,14 +294,11 @@ namespace OrderedWork.UI
             }
             selectedCells.Clear();
             selectedTab = 0;
-            weaponPicker = false;
-            selectedGlobalEntryKey = null;
             weaponSearch = "";
-            inventoryPicker = false;
             inventorySearch = "";
             inventoryScroll = Vector2.zero;
-            addedGlobal = true;
             addedSearch = "";
+            ResetContextForSetLoad();
             dirty = false;
         }
 
@@ -331,15 +323,13 @@ namespace OrderedWork.UI
                     };
                     dirty = false;
                     selectedCells.Clear();
-                    weaponPicker = false;
-                    selectedGlobalEntryKey = null;
                     selectedTab = 0;
                     tabStart = 0;
-                    addedGlobal = true;
                     addedSearch = "";
                     search = "";
                     metadataState.SelectedDefName = null;
                     metadataState.HoverDefName = null;
+                    ResetContextForSetLoad();
                 }
             }));
         }
@@ -367,13 +357,9 @@ namespace OrderedWork.UI
                     selectedCells.Clear();
                     selectedTab = 0;
                     tabStart = 0;
-                    weaponPicker = false;
-                    selectedGlobalEntryKey = null;
                     weaponSearch = "";
-                    inventoryPicker = false;
                     inventorySearch = "";
                     inventoryScroll = Vector2.zero;
-                    addedGlobal = true;
                     addedSearch = "";
                     search = "";
                     dirty = false;
@@ -382,6 +368,7 @@ namespace OrderedWork.UI
                     gridScroll = Vector2.zero;
                     addedScroll = Vector2.zero;
                     availableScroll = Vector2.zero;
+                    ResetContextForSetLoad();
                 },
                 name => !EquipmentSetStore.LoadAll().Any(item =>
                     string.Equals(item.Name, name, StringComparison.OrdinalIgnoreCase))));

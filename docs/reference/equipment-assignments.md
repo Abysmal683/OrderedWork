@@ -79,7 +79,7 @@ When inventory is selected, `Added → Local` lists inventory entries with `+` /
 The `Added` module has `Global` and `Local` modes and its own search.
 
 - `Global` lists ordered execution entries: apparel cells, the primary weapon and inventory targets. Each row shows its display name, `#N` and count.
-- A single global click selects the entry and switches `Added` to Local; `Available` follows the selected context.
+- A single global click selects the entry and switches `Added` to Local; `Available` follows the selected context. Exactly one context (cell, weapon or inventory) is active; selecting another clears the previous one.
 - Double-click is not a scope action in Global.
 - Right-click an apparel row removes the cell and shared apparel; right-click a weapon/inventory row removes that entry after confirmation.
 - `Group` reorders cells by primary apparel, keeping the first occurrence as the group anchor and preserving order inside each group.

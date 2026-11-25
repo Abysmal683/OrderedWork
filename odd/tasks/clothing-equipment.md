@@ -1,6 +1,6 @@
 # Clothing / Equipment — v1 implementation batches
 
-Branch: `feat/clothing-stack` (current; create `feat/equipment-v1` when starting)
+Branch: `feat/equipment-v1` (current)
 Source of truth: `docs/explanation/clothing-equipment-design.md`
 Test runner: `scripts/verify.ps1` and `Tests/OrderedWork.Tests`
 Baseline: build 0/0; 39 tests passing; no code changes yet.
@@ -280,3 +280,4 @@ Notes:
 - L92: Inventory/local polish: item cards hide names but local rows keep them, quantity buttons and Ctrl/Shift steps work, inventory column layout reserves vertical gutter, weapon module width reduced, and click context is centralized for global entries.
 - L93: Added docs/how-to/change-safety.md as the mandatory before/after module checklist and linked it from the documentation map and README.
 - L94: Context and metadata polish: exclusive selection contexts, single-click Local for all global entries, local inventory names restored, quantity modifiers, inventory gutter-aware layout, vanilla InfoCard for weapons, and project AGENTS.md entrypoint.
+- L95: Exclusive editor context extracted to `EquipmentEditorContext` (Core) with 4 tests; `Dialog_EquipmentEditor.Context.cs` centralizes transitions and fixes `DrawCell` not clearing the stale inventory/global entry; 61 tests, build 0/0, localization 0/0.

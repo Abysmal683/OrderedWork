@@ -46,9 +46,7 @@ namespace OrderedWork.UI
                 }
                 set.PrimaryEquipmentDefName = null;
                 set.ExecutionOrder?.RemoveAll(entry => entry.Kind == EquipmentEntryKind.Weapon);
-                weaponPicker = false;
-                addedGlobal = true;
-                metadataState.SelectedDefName = null;
+                ClearWeaponContextAfterRemoval();
                 dirty = true;
                 Event.current.Use();
                 return;
@@ -64,23 +62,9 @@ namespace OrderedWork.UI
                 weaponPicker ? UiColors.SelectionGreen : null,
                 weaponPicker ? UiColors.PinnedGreen : null))
             {
-                weaponPicker = !weaponPicker;
-                inventoryPicker = false;
-                if (weaponPicker)
-                {
-                    EquipmentEntry? weaponEntry = set?.ExecutionOrder?.FirstOrDefault(entry =>
-                        entry.Kind == EquipmentEntryKind.Weapon);
-                    selectedGlobalEntryKey = weaponEntry?.Key;
-                    selectedCells.Clear();
-                    addedGlobal = false;
-                    weaponSearch = "";
-                    metadataState.SelectedDefName = primary;
-                }
-                else
-                {
-                    selectedGlobalEntryKey = null;
-                    addedGlobal = true;
-                }
+                EquipmentEntry? weaponEntry = set?.ExecutionOrder?.FirstOrDefault(entry =>
+                    entry.Kind == EquipmentEntryKind.Weapon);
+                ToggleWeaponContext(weaponEntry, primary);
                 Event.current.Use();
             }
         }
@@ -157,8 +141,7 @@ namespace OrderedWork.UI
             {
                 set.ExecutionOrder.Add(new EquipmentEntry { Kind = EquipmentEntryKind.Weapon });
             }
-            weaponPicker = true;
-            addedGlobal = false;
+            context.SelectWeapon(context.GlobalEntryKey);
             weaponSearch = "";
             metadataState.SelectedDefName = defName;
             dirty = true;
