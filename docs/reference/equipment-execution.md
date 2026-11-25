@@ -46,11 +46,8 @@ Last reviewed: **2026-11-24**.
   - do not fight the interrupting job;
   - cancel untaken dress jobs;
   - leave the work plan valid for a later retry.
-- Execution order:
-  1. apparel;
-  2. primary equipment;
-  3. inventory last.
-- Inventory is not part of the first execution slice; it waits for apparel/primary to settle.
+- Execution order is controlled by `EquipmentSet.ExecutionOrder`; apparel, weapon and inventory entries are interleaved.
+- There is no fixed apparel → weapon → inventory order.
 ## Gizmo
 
 One compact Equipment gizmo is added to the first selected colonist. It applies the action to all selected colonists and offers current radius, 100, 200, whole map, and Open Equipment.
@@ -71,7 +68,7 @@ One compact Equipment gizmo is added to the first selected colonist. It applies 
 
 ## Inventory execution
 
-Inventory targets are queued after apparel and primary equipment.
+Each inventory entry runs when its position in `EquipmentSet.ExecutionOrder` is reached.
 
 - Existing carried count is subtracted from the expected count.
 - Only the remaining amount is taken.

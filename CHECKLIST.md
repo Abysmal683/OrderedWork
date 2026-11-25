@@ -16,7 +16,10 @@ This checklist is current scope only. Historical alpha-by-alpha checklists are a
 - [x] Catalog/set caches have documented invalidation.
 - [x] `GetEntry` contract is nullable; normalization moved to load/create boundaries.
 - [x] Work Control lane cache uses `ConditionalWeakTable`; `manualMaxCache` is documented as tick-scoped.
-- [x] Added Global/Local, search, cell jump and global dressing-order drag.
+- [x] Added Global/Local, search, cell jump and global execution-order drag.
+- [x] Unified EquipmentEntry/ExecutionOrder for cells, weapon and inventory.
+- [x] Removed the legacy pawn Profile inspect tab.
+- [x] Removed diagnostic resize/tab logs.
 
 ## Completed cleanup
 
@@ -49,6 +52,9 @@ Use [validate-equipment-runtime.md](docs/how-to/validate-equipment-runtime.md) f
 - [ ] Non-urgent doctor allowlist.
 - [ ] Growing cooldown.
 - [ ] Bulk zone and multi-pawn editing.
+- [ ] Inventory editor UI: add/remove items, quantity controls, search, weapon reserve items.
+- [ ] Weight summary in the editor metadata.
+- [ ] Horizontal Arma | Inventario layout.
 - [ ] Advanced equipment layout, material/quality pickers, custom reservations.
 - [ ] Assigned-workbench priority and `Sort by WorkType`.
 - [ ] Shared Core extraction for medicine.

@@ -272,3 +272,4 @@ Notes:
 - L84: Cleanup: removed diagnostic [Resize]/[Tabs] logs and synchronized current documentation to 55 tests and removed stale temporary-scroll wording.
 - L85: Removed the legacy pawn Profile inspect tab, its summary panel, Harmony injector and OrderedWork.Profile localization keys. 55 tests.
 - L86: Added EquipmentEntry/ExecutionOrder as the single ordered entry model for cells, weapon and inventory; plan carries the order and execution jobs follow it. 57 tests.
+- L87: Updated current pending lists in STATUS/CHECKLIST and current reference docs; removed stale fixed-order wording; documented ExecutionOrder and remaining inventory/weight/layout work.

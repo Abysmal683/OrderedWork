@@ -12,7 +12,7 @@ Automated state: build **0 warnings / 0 errors**, tests **57/57**, localization 
 - Equipment sets with neutral editor, body/head/accessory/cape/exosuit/other tabs, metadata and source icons.
 - Pawn Equipment tab with current gear, role assignment, drag order, overrides and metadata.
 - WorkType palette equipment assignment: Assign/Reassign, Unassign, Create, Open editor.
-- Equipment execution: `Equip now`, availability-based coverage repair, vanilla `Wear`/`Equip`, inventory last, search radius and whole-map override.
+- Equipment execution: `Equip now`, availability-based coverage repair, vanilla `Wear`/`Equip`, ordered inventory, search radius and whole-map override.
 - Pre-work dressing through `StartJob` and cancellation through `EndCurrentJob`.
 - Single `EquipmentOverridesMapper`; UI badges and execution share `EquipmentPlanBuilder`.
 - Catalog and equipment-set caches with explicit invalidation.
@@ -40,6 +40,9 @@ Pending in-game checks:
 - Non-urgent doctor allowlist.
 - Growing with cooldown.
 - Bulk zone and multi-pawn editing.
+- Inventory editor UI: add/remove items, quantity controls, search and weapon reserve items.
+- Weight summary in editor metadata.
+- Horizontal Arma | Inventario layout.
 - Advanced equipment layout, material/quality pickers and custom reservations.
 - Assigned-workbench priority and `Sort by WorkType`.
 - Shared Core extraction for a future medicine mod.

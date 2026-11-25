@@ -61,9 +61,11 @@ The `Added` module has `Global` and `Local` modes and its own search.
 
 - `Global` lists ordered execution entries: apparel cells, the primary weapon and inventory targets. Each row shows its display name, `#N` and count.
 - A single global click selects the cell without leaving Global; a double click switches `Added` to Local and opens the cell tab.
-- Right-clicking a global row removes that cell completely and removes matching apparel from other cells; cells left empty disappear, while non-matching items and their order remain.\n- `Group` reorders cells by primary apparel, keeping the first occurrence as the group anchor and preserving order inside each group.
+- Right-clicking a global row removes that cell completely and removes matching apparel from other cells; cells left empty disappear, while non-matching items and their order remain.
+- `Group` reorders cells by primary apparel, keeping the first occurrence as the group anchor and preserving order inside each group.
 - Dragging a global row changes `EquipmentSet.ExecutionOrder`, which is the dressing order and the `#N` source. Apparel Cell order is kept synchronized when cells are added or removed.
-- `Local` lists one cell editably; with multiple cells it shows grouped cell blocks in `EquipmentSet.Cells` order and local priority, and clicking a block focuses that cell.\n- Shift-click selects multiple global rows; hover marks the row in green without changing selection.
+- `Local` lists one cell editably; with multiple cells it shows grouped cell blocks in `EquipmentSet.Cells` order and local priority, and clicking a block focuses that cell.
+- Shift-click selects multiple global rows; hover marks the row in green without changing selection.
 
 ## Overrides view
 
@@ -112,7 +114,9 @@ The editor has one large primary-equipment card below the cell grid.
 - Left-click the card opens primary-equipment candidates in `Available`.
 - Right-click the card clears the slot.
 - Candidates are `ThingDef.equipmentType == Primary` items; click or right-click adds an alternative.
-- The weapon slot is selected in the cell module; `Agregados Local` lists its ordered alternatives.\n- Execution tries the first available weapon and stops after one succeeds.\n- Clicking another apparel cell or toggling the weapon card leaves the weapon picker.
+- The weapon slot is selected in the cell module; `Agregados Local` lists its ordered alternatives.
+- Execution tries the first available weapon and stops after one succeeds.
+- Clicking another apparel cell or toggling the weapon card leaves the weapon picker.
 - The local weapon list is the shared `Added → Local` list, using one name row per alternative.
 - The card tooltip shows range, damage, penetration, burst, warmup, cooldown, accuracy, and melee tool values.
 - Two-column dual-wield rendering is a future adapter; the model stores one ordered primary slot list.
