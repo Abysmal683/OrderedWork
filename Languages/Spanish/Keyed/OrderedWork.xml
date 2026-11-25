@@ -222,7 +222,6 @@
   <OrderedWork.Equipment.Metadata.Section.Features>Características</OrderedWork.Equipment.Metadata.Section.Features>
   <OrderedWork.Equipment.Metadata.Section.Body>Partes del cuerpo</OrderedWork.Equipment.Metadata.Section.Body>
   <OrderedWork.Equipment.Metadata.Charges>Cargas</OrderedWork.Equipment.Metadata.Charges>
-  <OrderedWork.Equipment.Metadata.WeaponFeature>Arma</OrderedWork.Equipment.Metadata.WeaponFeature>
   <OrderedWork.Equipment.Metadata.DestroyOnEmpty>se destruye al vaciarse</OrderedWork.Equipment.Metadata.DestroyOnEmpty>
   <OrderedWork.Equipment.Metadata.Detail>Detalle</OrderedWork.Equipment.Metadata.Detail>
   <OrderedWork.Equipment.Metadata.NoSet>Sin conjunto.</OrderedWork.Equipment.Metadata.NoSet>

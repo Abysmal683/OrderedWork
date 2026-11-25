@@ -8,7 +8,7 @@ Mounted in the neutral equipment editor and the pawn Equipment tab.
 ## Sections
 
 - General benefits: expected total weight (apparel + weapon + inventory) as one single-line row, then the summed `equippedStatOffsets` of the effective apparel, with contributing icons.
-- Features: a weapon/verb row from `EquipmentWeaponInfo` (range, warmup, damage) for items with verbs or tools, plus one compact row per comp; reloadable/charged comps show max charges, ammo/refill and destroy on empty; other comps show their first special entry and put all entries in the tooltip.
+- Features: one compact card per item (the item icon and name) that gathers its verb/tool stats, reloadable/charged charges and other comp special entries in the tooltip.
 - Body parts: one compact row per body part group; the first effective piece (execution order) contributes its icon and S/B/H, and source icons plus `+N` show the other pieces; the tooltip lists every piece's S/B/H (no temperature).
 - No weapon or inventory rows.
 - Detail / Compare: filtered stat sections per item type (weapon / melee / ranged, apparel, basics, equipped stat offsets, drug / addiction), no description; quality and material preview buttons.

@@ -39,6 +39,7 @@ Automated state: build **0 warnings / 0 errors**, tests **64/64**, localization 
 - Compact equipment grid; Features covers integrated verbs/tools (range) and DLC charged packs.
 - Effective plan falls back through alternatives; group move keeps a piece's cells together.
 - Fixed summary crash on non-damaging verb projectiles; plan uses the catalog body; WorkType execution order preserved.
+- Features is one compact card per item; blocked alternatives keep their red cells under the fallback.
 
 ## Runtime validation still required
 

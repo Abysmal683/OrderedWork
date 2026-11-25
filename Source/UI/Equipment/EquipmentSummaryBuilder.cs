@@ -141,58 +141,67 @@ namespace OrderedWork.UI
         {
             foreach (EquipmentEffectivePlan.Item item in items)
             {
-                List<string> weaponLines = EquipmentWeaponInfo.Lines(item.Def);
-                if (weaponLines.Count > 0)
+                List<string> lines = new List<string>(EquipmentWeaponInfo.Lines(item.Def));
+                if (item.Def.comps != null)
                 {
-                    AddFeatureRow(rows, item,
-                        OrderedWorkText.T("OrderedWork.Equipment.Metadata.WeaponFeature", "Weapon"),
-                        weaponLines[0], string.Join("\n", weaponLines));
+                    StatRequest request = StatRequest.For(item.Def, item.Stuff, QualityCategory.Normal);
+                    foreach (CompProperties comp in item.Def.comps)
+                    {
+                        IEnumerable<StatDrawEntry> source = comp.SpecialDisplayStats(request)
+                            ?? Enumerable.Empty<StatDrawEntry>();
+                        List<StatDrawEntry> entries = source.Where(entry => entry != null).ToList();
+                        if (comp is CompProperties_ApparelReloadable apparelReloadable)
+                        {
+                            lines.Add(ChargeLine(apparelReloadable.chargeNoun, apparelReloadable.maxCharges,
+                                apparelReloadable.destroyOnEmpty, apparelReloadable.ammoDef,
+                                apparelReloadable.ammoCountToRefill, apparelReloadable.ammoCountPerCharge));
+                        }
+                        else if (comp is CompProperties_EquippableAbilityReloadable abilityReloadable)
+                        {
+                            lines.Add(ChargeLine(abilityReloadable.chargeNoun, abilityReloadable.maxCharges,
+                                false, abilityReloadable.ammoDef,
+                                abilityReloadable.ammoCountToRefill, abilityReloadable.ammoCountPerCharge));
+                        }
+                        else if (comp is CompProperties_ApparelVerbOwnerCharged charged)
+                        {
+                            string label = string.IsNullOrWhiteSpace(charged.chargeNoun)
+                                ? OrderedWorkText.T("OrderedWork.Equipment.Metadata.Charges", "Charges")
+                                : charged.chargeNoun.CapitalizeFirst();
+                            string value = charged.maxCharges.ToString();
+                            if (charged.destroyOnEmpty)
+                            {
+                                value += " · " + OrderedWorkText.T("OrderedWork.Equipment.Metadata.DestroyOnEmpty", "destroy on empty");
+                            }
+                            lines.Add(label + " " + value);
+                        }
+                        else
+                        {
+                            foreach (StatDrawEntry entry in entries)
+                            {
+                                lines.Add(entry.LabelCap + ": " + entry.ValueString);
+                            }
+                        }
+                    }
                 }
-                if (item.Def.comps == null)
+                if (lines.Count == 0)
                 {
                     continue;
                 }
-                StatRequest request = StatRequest.For(item.Def, item.Stuff, QualityCategory.Normal);
-                foreach (CompProperties comp in item.Def.comps)
+                rows.Add(new EquipmentSummaryRow
                 {
-                    IEnumerable<StatDrawEntry> source = comp.SpecialDisplayStats(request)
-                        ?? Enumerable.Empty<StatDrawEntry>();
-                    List<StatDrawEntry> entries = source.Where(entry => entry != null).ToList();
-                    if (comp is CompProperties_ApparelReloadable apparelReloadable)
-                    {
-                        AddFeature(rows, item, apparelReloadable.chargeNoun, apparelReloadable.maxCharges,
-                            apparelReloadable.destroyOnEmpty, apparelReloadable.ammoDef,
-                            apparelReloadable.ammoCountToRefill, apparelReloadable.ammoCountPerCharge, entries);
-                    }
-                    else if (comp is CompProperties_EquippableAbilityReloadable abilityReloadable)
-                    {
-                        AddFeature(rows, item, abilityReloadable.chargeNoun, abilityReloadable.maxCharges,
-                            false, abilityReloadable.ammoDef,
-                            abilityReloadable.ammoCountToRefill, abilityReloadable.ammoCountPerCharge, entries);
-                    }
-                    else if (comp is CompProperties_ApparelVerbOwnerCharged charged)
-                    {
-                        string label = string.IsNullOrWhiteSpace(charged.chargeNoun)
-                            ? OrderedWorkText.T("OrderedWork.Equipment.Metadata.Charges", "Charges")
-                            : charged.chargeNoun.CapitalizeFirst();
-                        string value = charged.maxCharges.ToString();
-                        if (charged.destroyOnEmpty)
-                        {
-                            value += " · " + OrderedWorkText.T("OrderedWork.Equipment.Metadata.DestroyOnEmpty", "destroy on empty");
-                        }
-                        AddFeatureRow(rows, item, label, value, "");
-                    }
-                    else if (entries.Count > 0)
-                    {
-                        AddGenericFeature(rows, item, entries);
-                    }
-                }
+                    Section = "Features",
+                    Label = item.Def.LabelCap.ToString(),
+                    SubLabel = lines[0],
+                    Tooltip = string.Join("\n", lines),
+                    DefName = item.DefName,
+                    IconDefName = item.DefName,
+                    Sources = new List<string>()
+                });
             }
         }
 
-        private static void AddFeature(List<EquipmentSummaryRow> rows, EquipmentEffectivePlan.Item item, string? chargeNoun,
-            int maxCharges, bool destroyOnEmpty, ThingDef? ammoDef, int ammoCountToRefill, int ammoCountPerCharge,
-            List<StatDrawEntry> entries)
+        private static string ChargeLine(string? chargeNoun, int maxCharges, bool destroyOnEmpty,
+            ThingDef? ammoDef, int ammoCountToRefill, int ammoCountPerCharge)
         {
             string label = string.IsNullOrWhiteSpace(chargeNoun)
                 ? OrderedWorkText.T("OrderedWork.Equipment.Metadata.Charges", "Charges")
@@ -207,33 +216,7 @@ namespace OrderedWork.UI
             {
                 value += " · " + OrderedWorkText.T("OrderedWork.Equipment.Metadata.DestroyOnEmpty", "destroy on empty");
             }
-            AddFeatureRow(rows, item, label, value, JoinEntries(entries));
-        }
-
-        private static void AddGenericFeature(List<EquipmentSummaryRow> rows, EquipmentEffectivePlan.Item item,
-            List<StatDrawEntry> entries)
-        {
-            AddFeatureRow(rows, item, entries[0].LabelCap, entries[0].ValueString, JoinEntries(entries));
-        }
-
-        private static string JoinEntries(List<StatDrawEntry> entries)
-        {
-            return string.Join("\n", entries.Select(entry => entry.LabelCap + ": " + entry.ValueString));
-        }
-
-        private static void AddFeatureRow(List<EquipmentSummaryRow> rows, EquipmentEffectivePlan.Item item,
-            string label, string value, string tooltip)
-        {
-            rows.Add(new EquipmentSummaryRow
-            {
-                Section = "Features",
-                Label = label,
-                SubLabel = value,
-                DefName = item.DefName,
-                IconDefName = item.DefName,
-                Tooltip = tooltip,
-                Sources = new List<string>()
-            });
+            return label + " " + value;
         }
 
         private static void AddBodyGroups(List<EquipmentSummaryRow> rows, List<EquipmentEffectivePlan.Item> items)

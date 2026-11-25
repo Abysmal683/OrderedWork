@@ -222,7 +222,6 @@
   <OrderedWork.Equipment.Metadata.Section.Features>Features</OrderedWork.Equipment.Metadata.Section.Features>
   <OrderedWork.Equipment.Metadata.Section.Body>Body parts</OrderedWork.Equipment.Metadata.Section.Body>
   <OrderedWork.Equipment.Metadata.Charges>Charges</OrderedWork.Equipment.Metadata.Charges>
-  <OrderedWork.Equipment.Metadata.WeaponFeature>Weapon</OrderedWork.Equipment.Metadata.WeaponFeature>
   <OrderedWork.Equipment.Metadata.DestroyOnEmpty>destroy on empty</OrderedWork.Equipment.Metadata.DestroyOnEmpty>
   <OrderedWork.Equipment.Metadata.Detail>Detail</OrderedWork.Equipment.Metadata.Detail>
   <OrderedWork.Equipment.Metadata.NoSet>No set.</OrderedWork.Equipment.Metadata.NoSet>

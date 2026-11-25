@@ -88,6 +88,7 @@ namespace OrderedWork.UI
                         !ApparelUtility.CanWearTogether(def, value, body));
                     if (blocker != null)
                     {
+                        MarkConflict(plan, footprint, defName, blocker.defName);
                         if (blockedDef == null)
                         {
                             blockedDef = defName;
@@ -101,6 +102,7 @@ namespace OrderedWork.UI
                         .FirstOrDefault(state => state != null && state.Kind == EquipmentCellStateKind.Direct);
                     if (occupant != null)
                     {
+                        MarkConflict(plan, footprint, defName, occupant.DefName);
                         if (blockedDef == null)
                         {
                             blockedDef = defName;
@@ -159,6 +161,25 @@ namespace OrderedWork.UI
                 }
             }
             return plan;
+        }
+
+        private static void MarkConflict(EquipmentEffectivePlan plan, ApparelFootprint footprint,
+            string defName, string blocker)
+        {
+            foreach (ApparelSlotKey cell in footprint.Cells)
+            {
+                if (plan.Cells.TryGetValue(cell, out EquipmentCellState? existing)
+                    && existing != null && existing.Kind == EquipmentCellStateKind.Conflict)
+                {
+                    continue;
+                }
+                plan.Cells[cell] = new EquipmentCellState
+                {
+                    Kind = EquipmentCellStateKind.Conflict,
+                    DefName = defName,
+                    Blocker = blocker
+                };
+            }
         }
 
         private static List<CellRule> OrderedRules(EquipmentSet set)

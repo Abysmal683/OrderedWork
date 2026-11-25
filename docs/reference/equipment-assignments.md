@@ -84,7 +84,7 @@ The `Added` module has `Global` and `Local` modes and its own search.
 - Adding apparel with no cell selected selects the first footprint cell in layout order, switches to its tab and previews the footprint.
 - Footprints keep direct coverage for placement and summary; the interfering groups are blocked-cell hints for the preview and tabs. Compatibility uses `ApparelUtility.CanWearTogether`, so a scarf and cap that are naturally compatible do not false-conflict.
 - Cell colors are persistent from the effective plan: green direct, yellow interference, red conflict (tooltip names the blocking piece).
-- The effective plan tries a cell's alternatives in priority order; the first compatible one wins and a cell is red only when no alternative can be placed.
+- The effective plan tries a cell's alternatives in priority order; the first compatible one wins, and the blocked alternative's cells stay red while a fallback is selected. A cell is red only when no alternative can be placed.
 - Dragging a piece in the global execution order moves all its cells together; dragging a cell inside its own group reorders that cell only.
 - Hovering Local, Global or Available temporarily hides the persistent colors and shows only the affected cells of the hovered piece. Right-click a cell to remove the piece from every cell it occupies, with a confirmation.
 - Double-click is not a scope action in Global.
