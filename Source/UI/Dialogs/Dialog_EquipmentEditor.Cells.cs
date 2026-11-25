@@ -1,0 +1,182 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using OrderedWork.Core;
+using OrderedWork.Localization;
+using OrderedWork.Services;
+using OrderedWork.UI.Layout;
+using RimWorld;
+using UnityEngine;
+using Verse;
+
+namespace OrderedWork.UI
+{
+    public sealed partial class Dialog_EquipmentEditor
+    {        private void SelectTabForCell(ApparelSlotKey cell)
+        {
+            if (layout == null || !layout.TryGetCell(cell, out EquipmentViewCell? view) || view == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < layout.Tabs.Count; i++)
+            {
+                if (string.Equals(layout.Tabs[i].Id, view.TabId, StringComparison.Ordinal))
+                {
+                    selectedTab = i;
+                    return;
+                }
+            }
+        }
+
+        private void DrawGrid(Rect area)
+        {
+            if (layout == null || layout.Tabs.Count == 0)
+            {
+                return;
+            }
+
+            EquipmentViewTab tab = layout.Tabs[Mathf.Clamp(selectedTab, 0, layout.Tabs.Count - 1)];
+            int maxCells = tab.Rows.Count == 0 ? 1 : tab.Rows.Max(row => row.Cells.Count);
+            float cellSize = Mathf.Clamp((area.width - 116f) / Mathf.Max(1, maxCells) - 6f, 30f, 54f);
+            float contentHeight = Mathf.Max(area.height, tab.Rows.Count * (cellSize + 12f) + 6f);
+            float contentWidth = 110f + maxCells * (cellSize + 6f);
+            UiScrollPane.Draw(area, ref gridScroll, contentHeight, gridScrollOwner, delegate(Rect view)
+            {
+                UiRows rows = new UiRows(new Rect(0f, 4f, view.width, view.height - 4f), cellSize, 12f);
+                int rowIndex = 0;
+                foreach (EquipmentViewRow row in tab.Rows)
+                {
+                    Rect rowRect = rows.Next();
+                    if ((rowIndex++ & 1) == 1)
+                    {
+                        Widgets.DrawBoxSolid(rowRect, UiColors.RowZebra);
+                    }
+                    Rect labelRect = new Rect(rowRect.x + 6f, rowRect.y + 14f, 96f, 24f);
+                    Widgets.Label(labelRect, RowLabel(row.Id));
+                    Rect cellsArea = new Rect(rowRect.x + 106f, rowRect.y, Mathf.Max(0f, rowRect.width - 110f), cellSize);
+                    for (int i = 0; i < row.Cells.Count; i++)
+                    {
+                        ApparelSlotKey cell = row.Cells[i];
+                        Rect cellRect = UiGrid.Cell(cellsArea, i, cellSize, 6f);
+                        DrawCell(cellRect, cell);
+                    }
+                }
+            }, true, contentWidth);
+        }
+
+        private void DrawCell(Rect rect, ApparelSlotKey cell)
+        {
+            bool selected = selectedCells.Contains(cell);
+            CellRule? rule = set?.Cells.FirstOrDefault(value => value.Cell == cell);
+            int count = rule?.Alternatives.Count ?? 0;
+            CellAlternative? first = rule?.Alternatives.OrderBy(value => value.Priority).FirstOrDefault();
+            int ruleOrder = rule == null || set == null ? 0 : set.Cells.IndexOf(rule) + 1;
+            bool preview = previewCells != null && previewCells.Contains(cell);
+            bool previewContains = preview && !string.IsNullOrWhiteSpace(previewDefName)
+                && rule != null
+                && rule.Alternatives.Any(value =>
+                    string.Equals(value.DefName, previewDefName, StringComparison.Ordinal));
+            bool previewIsFirst = preview && first != null
+                && string.Equals(first.DefName, previewDefName, StringComparison.Ordinal);
+            Color? outline = preview
+                ? (previewIsFirst || (!previewContains && count == 0)
+                    ? UiColors.AvailableHighlight
+                    : UiColors.WarningText)
+                : (selected ? UiColors.SelectionGreen : null);
+            bool hovered = Mouse.IsOver(rect);
+            Color fill = selected ? UiColors.PinnedGreen : (hovered ? UiColors.CellHover : UiColors.Card);
+            string cellName = RowLabel(cell.BodyPartGroupDefName) + " · " + LayerLabel(cell.ApparelLayerDefName);
+            string? tooltip = hovered ? BuildApparelTooltip(first?.DefName, cellName, count, ruleOrder) : null;
+
+            Widgets.DrawBoxSolid(rect, fill);
+            Widgets.DrawBox(rect, selected ? 2 : 1);
+            if (outline.HasValue)
+            {
+                Color previous = GUI.color;
+                GUI.color = outline.Value;
+                Widgets.DrawBox(rect, 2);
+                GUI.color = previous;
+            }
+            if (!string.IsNullOrEmpty(tooltip))
+            {
+                TooltipHandler.TipRegion(rect, tooltip);
+            }
+
+            Texture2D? icon = first == null ? null : ApparelIconResolver.IconOf(first.DefName);
+            if (icon != null)
+            {
+                float iconSize = Mathf.Max(12f, Mathf.Min(rect.width, rect.height) - 14f);
+                GUI.DrawTexture(new Rect(rect.x + (rect.width - iconSize) * 0.5f,
+                    rect.y + (rect.height - iconSize) * 0.5f, iconSize, iconSize), icon,
+                    ScaleMode.ScaleToFit, true);
+            }
+            else if (first == null && count == 0)
+            {
+                Text.Font = GameFont.Tiny;
+                Text.Anchor = TextAnchor.MiddleCenter;
+                Color old = GUI.color;
+                GUI.color = UiColors.DisabledText;
+                Rect partRect = new Rect(rect.x + 2f, rect.y + 3f, Mathf.Max(0f, rect.width - 4f), 14f);
+                Rect layerRect = new Rect(rect.x + 2f, rect.y + 17f, Mathf.Max(0f, rect.width - 4f), 14f);
+                Widgets.LabelEllipses(partRect, RowLabel(cell.BodyPartGroupDefName));
+                Widgets.LabelEllipses(layerRect, LayerLabel(cell.ApparelLayerDefName));
+                GUI.color = old;
+                Text.Anchor = TextAnchor.UpperLeft;
+                Text.Font = GameFont.Small;
+            }
+
+            if (ruleOrder > 0)
+            {
+                Text.Font = GameFont.Tiny;
+                Color old = GUI.color;
+                GUI.color = UiColors.DisabledText;
+                Widgets.Label(new Rect(rect.x + 3f, rect.y + 1f, 32f, 14f), "#" + ruleOrder);
+                GUI.color = old;
+                Text.Font = GameFont.Small;
+            }
+            if (count > 0)
+            {
+                Text.Font = GameFont.Tiny;
+                Color old = GUI.color;
+                GUI.color = UiColors.WarningText;
+                Widgets.Label(new Rect(rect.xMax - 26f, rect.yMax - 16f, 23f, 14f), count.ToString());
+                GUI.color = old;
+                Text.Font = GameFont.Small;
+            }
+
+            if (preview && count == 0 && !string.IsNullOrWhiteSpace(previewDefName))
+            {
+                Texture2D? ghost = ApparelIconResolver.IconOf(previewDefName);
+                if (ghost != null)
+                {
+                    Color old = GUI.color;
+                    GUI.color = new Color(1f, 1f, 1f, 0.5f);
+                    GUI.DrawTexture(UiInset.All(rect, 14f), ghost, ScaleMode.ScaleToFit);
+                    GUI.color = old;
+                }
+            }
+
+            if (Widgets.ButtonInvisible(rect))
+            {
+                if (Event.current.shift || selectedCells.Contains(cell))
+                {
+                    if (!selectedCells.Remove(cell))
+                    {
+                        selectedCells.Add(cell);
+                    }
+                }
+                else
+                {
+                    selectedCells.Clear();
+                    selectedCells.Add(cell);
+                }
+
+                weaponPicker = false;
+                metadataState.SelectedDefName = first?.DefName;
+                addedGlobal = selectedCells.Count == 0;
+                search = "";
+            }
+        }
+    }
+}
