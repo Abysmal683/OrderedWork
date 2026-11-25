@@ -14,8 +14,11 @@ namespace OrderedWork.UI.Layout
 
         public static void Draw(Rect outer, Color background, Action<Rect> body)
         {
+            Color previous = GUI.color;
+            GUI.color = Color.white;
             Widgets.DrawBoxSolid(outer, background);
             Widgets.DrawBox(outer, 1);
+            GUI.color = previous;
             Rect content = UiInset.All(outer, Padding);
             if (content.width > 0f && content.height > 0f)
             {

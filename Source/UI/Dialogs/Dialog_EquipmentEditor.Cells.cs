@@ -98,7 +98,7 @@ namespace OrderedWork.UI
             {
                 Color previous = GUI.color;
                 GUI.color = outline.Value;
-                Widgets.DrawBox(rect, 2);
+                Widgets.DrawBox(UiInset.All(rect, 2f), 2);
                 GUI.color = previous;
             }
             if (!string.IsNullOrEmpty(tooltip))

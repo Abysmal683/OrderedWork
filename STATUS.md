@@ -29,6 +29,7 @@ Automated state: build **0 warnings / 0 errors**, tests **64/64**, localization 
 - Renamed `PawnWorkOrder.order` to `workTypeOrder` (policy schema 4).
 - Shared candidate-card and local-row renderer (<code>Dialog_EquipmentEditor.Rows.cs</code>).
 - Detail shows equipped stat offsets; adding apparel without a cell selects the first footprint cell and its tab.
+- Compare panes: blue target left, current selection right; values colored yellow/green/red. Hover preview border artifact fixed.
 
 ## Runtime validation still required
 

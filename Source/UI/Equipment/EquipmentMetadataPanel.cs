@@ -185,61 +185,124 @@ namespace OrderedWork.UI
             if (state.Compare)
             {
                 Rect[] panes = UiFlex.Columns(body, 8f, 1f, 1f);
-                DrawItemPane(panes[0], displayed, pawn, state.PreviewA);
-                DrawItemPane(panes[1], state.CompareDefName, pawn, state.PreviewB);
+                PaneData? left = BuildPane(state.CompareDefName, pawn, state.PreviewB);
+                PaneData? right = BuildPane(displayed, pawn, state.PreviewA);
+                Dictionary<string, string> leftValues = Flatten(left);
+                Dictionary<string, string> rightValues = Flatten(right);
+                DrawPane(panes[0], left, UiColors.CompareBlue,
+                    label => ValueColor(label, leftValues, rightValues));
+                DrawPane(panes[1], right, UiColors.SelectionGreen,
+                    label => ValueColor(label, rightValues, leftValues));
             }
             else
             {
-                DrawItemPane(body, displayed, pawn, state.PreviewA);
+                DrawPane(body, BuildPane(displayed, pawn, state.PreviewA), null, null);
             }
         }
 
-        private static void DrawItemPane(Rect area, string? selectedDefName, Pawn? pawn, EquipmentItemPreview preview)
+        private sealed class PaneData
         {
-            if (string.IsNullOrWhiteSpace(selectedDefName))
+            public ThingDef Def = null!;
+            public EquipmentItemPreview Preview = null!;
+            public List<EquipmentItemDetails.Section> Sections = new List<EquipmentItemDetails.Section>();
+        }
+
+        private static PaneData? BuildPane(string? defName, Pawn? pawn, EquipmentItemPreview preview)
+        {
+            if (string.IsNullOrWhiteSpace(defName))
+            {
+                return null;
+            }
+            ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail(defName);
+            if (def == null)
+            {
+                return null;
+            }
+            preview.Ensure(def, pawn);
+            ThingDef? stuff = preview.StuffDefName != null
+                ? DefDatabase<ThingDef>.GetNamedSilentFail(preview.StuffDefName)
+                : null;
+            return new PaneData
+            {
+                Def = def,
+                Preview = preview,
+                Sections = EquipmentItemDetails.Build(def, stuff, preview.Quality)
+            };
+        }
+
+        private static Dictionary<string, string> Flatten(PaneData? pane)
+        {
+            Dictionary<string, string> values = new Dictionary<string, string>(StringComparer.Ordinal);
+            if (pane == null)
+            {
+                return values;
+            }
+            foreach (EquipmentItemDetails.Section section in pane.Sections)
+            {
+                foreach (EquipmentItemDetails.Line line in section.Lines)
+                {
+                    values[line.Label] = line.Value;
+                }
+            }
+            return values;
+        }
+
+        private static Color? ValueColor(string label, Dictionary<string, string> own,
+            Dictionary<string, string> other)
+        {
+            if (!own.TryGetValue(label, out string? value))
+            {
+                return null;
+            }
+            if (!other.TryGetValue(label, out string? otherValue))
+            {
+                return UiColors.ConfirmDanger;
+            }
+            return string.Equals(value, otherValue, StringComparison.Ordinal)
+                ? UiColors.WarningText
+                : UiColors.SelectionGreen;
+        }
+
+        private static void DrawPane(Rect area, PaneData? pane, Color? accent, Func<string, Color?>? valueColor)
+        {
+            if (pane == null)
             {
                 Widgets.Label(area, OrderedWorkText.T("OrderedWork.Equipment.Metadata.Select", "Select an item."));
                 return;
             }
 
-            ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail(selectedDefName);
-            if (def == null)
-            {
-                Widgets.Label(area, selectedDefName);
-                return;
-            }
-
-            preview.Ensure(def, pawn);
-            ThingDef? stuff = preview.StuffDefName != null
-                ? DefDatabase<ThingDef>.GetNamedSilentFail(preview.StuffDefName)
-                : null;
-
             Text.Font = GameFont.Small;
             UiRows rows = new UiRows(area, 24f, 6f);
             Rect header = rows.Next(28f);
             Rect[] headerCols = UiFlex.Columns(header, 6f, 3f, 1f, 1f, 1f);
-            Widgets.Label(headerCols[0], def.LabelCap.ToString());
-            if (def.HasComp(typeof(CompQuality))
+            Color previous = GUI.color;
+            if (accent.HasValue)
+            {
+                GUI.color = accent.Value;
+            }
+            Widgets.Label(headerCols[0], pane.Def.LabelCap.ToString());
+            GUI.color = previous;
+            if (pane.Def.HasComp(typeof(CompQuality))
                 && UiButtonBar.Button(headerCols[1],
                     OrderedWorkText.T("OrderedWork.Equipment.Metadata.Quality", "Quality"), true,
                     OrderedWorkText.T("OrderedWork.Equipment.Metadata.ChooseQuality", "Choose the preview quality.")))
             {
-                OpenQualityMenu(preview);
+                OpenQualityMenu(pane.Preview);
             }
-            if (def.MadeFromStuff
+            if (pane.Def.MadeFromStuff
                 && UiButtonBar.Button(headerCols[2],
                     OrderedWorkText.T("OrderedWork.Equipment.Metadata.Material", "Material"), true,
                     OrderedWorkText.T("OrderedWork.Equipment.Metadata.ChooseMaterial", "Choose the preview material.")))
             {
-                OpenStuffMenu(def, preview);
+                OpenStuffMenu(pane.Def, pane.Preview);
             }
             if (UiButtonBar.Button(headerCols[3],
                 OrderedWorkText.T("OrderedWork.Equipment.Metadata.InfoCard", "Info card")))
             {
-                OpenInfoCard(def, preview);
+                OpenInfoCard(pane.Def, pane.Preview);
             }
 
-            List<EquipmentItemDetails.Section> sections = EquipmentItemDetails.Build(def, stuff, preview.Quality);
+            List<EquipmentItemDetails.Section> sections = pane.Sections;
             Rect body = rows.Remaining;
             float contentHeight = 6f;
             float contentWidth = Mathf.Max(body.width, 120f);
@@ -253,31 +316,47 @@ namespace OrderedWork.UI
                 }
             }
 
-            UiScrollPane.Draw(body, ref preview.Scroll, Mathf.Max(body.height, contentHeight), preview, delegate(Rect view)
-            {
-                Text.Font = GameFont.Small;
-                UiRows listRows = new UiRows(view, 22f, 2f);
-                foreach (EquipmentItemDetails.Section section in sections)
+            UiScrollPane.Draw(body, ref pane.Preview.Scroll, Mathf.Max(body.height, contentHeight),
+                pane.Preview, delegate(Rect view)
                 {
-                    Widgets.Label(listRows.Next(20f), section.Title);
-                    bool zebra = false;
-                    foreach (EquipmentItemDetails.Line line in section.Lines)
+                    Text.Font = GameFont.Small;
+                    UiRows listRows = new UiRows(view, 22f, 2f);
+                    foreach (EquipmentItemDetails.Section section in sections)
                     {
-                        Rect row = listRows.Next();
-                        if (zebra)
+                        Widgets.Label(listRows.Next(20f), section.Title);
+                        bool zebra = false;
+                        foreach (EquipmentItemDetails.Line line in section.Lines)
                         {
-                            Widgets.DrawBoxSolid(row, UiColors.RowZebra);
+                            Rect row = listRows.Next();
+                            if (zebra)
+                            {
+                                Widgets.DrawBoxSolid(row, UiColors.RowZebra);
+                            }
+                            zebra = !zebra;
+                            DrawLine(row, line, valueColor);
+                            if (!string.IsNullOrWhiteSpace(line.Tooltip))
+                            {
+                                TooltipHandler.TipRegion(row, line.Tooltip);
+                            }
                         }
-                        zebra = !zebra;
-                        Widgets.Label(row, line.Label + ": " + line.Value);
-                        if (!string.IsNullOrWhiteSpace(line.Tooltip))
-                        {
-                            TooltipHandler.TipRegion(row, line.Tooltip);
-                        }
+                        listRows.Next(8f);
                     }
-                    listRows.Next(8f);
-                }
-            }, true, contentWidth, false);
+                }, true, contentWidth, false);
+        }
+
+        private static void DrawLine(Rect row, EquipmentItemDetails.Line line, Func<string, Color?>? valueColor)
+        {
+            string label = line.Label + ": ";
+            float labelWidth = Mathf.Min(Text.CalcSize(label).x, row.width);
+            Widgets.Label(new Rect(row.x, row.y, labelWidth, row.height), label);
+            Color? color = valueColor?.Invoke(line.Label);
+            Color previous = GUI.color;
+            if (color.HasValue)
+            {
+                GUI.color = color.Value;
+            }
+            Widgets.Label(new Rect(row.x + labelWidth, row.y, Mathf.Max(0f, row.width - labelWidth), row.height), line.Value);
+            GUI.color = previous;
         }
 
         private static void OpenQualityMenu(EquipmentItemPreview preview)

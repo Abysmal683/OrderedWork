@@ -1,3 +1,4 @@
+using System;
 using OrderedWork.Services;
 using OrderedWork.UI.Layout;
 using UnityEngine;
@@ -34,7 +35,11 @@ namespace OrderedWork.UI
             {
                 metadataState.HoverDefName = defName;
             }
-            Color? outline = dragging ? UiColors.SelectionGreen : ItemOutline(defName);
+            Color? outline = dragging
+                ? UiColors.SelectionGreen
+                : (metadataState.Compare && string.Equals(metadataState.CompareDefName, defName, StringComparison.Ordinal)
+                    ? UiColors.CompareBlue
+                    : (hovered ? UiColors.AvailableHighlight : null));
             bool clicked = UiCard.Draw(row, label, null, false,
                 ApparelIconResolver.IconOf(defName), tooltip, outline, ItemFill(defName), interactive);
             if (showDragHandle)
