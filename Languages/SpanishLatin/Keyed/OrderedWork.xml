@@ -264,6 +264,13 @@
   <OrderedWork.Equipment.Metadata.Weight>Peso esperado</OrderedWork.Equipment.Metadata.Weight>
   <OrderedWork.Equipment.Metadata.WeightTip>Peso aproximado del equipo (ropa, arma e inventario). No bloquea el equipamiento; en amarillo indica que supera la capacidad de carga del pawn.</OrderedWork.Equipment.Metadata.WeightTip>
   <OrderedWork.Equipment.Metadata.WeightTipReference>Peso aproximado del equipo (ropa, arma e inventario). No bloquea el equipamiento; en amarillo indica que supera la capacidad de carga de un colono de referencia.</OrderedWork.Equipment.Metadata.WeightTipReference>
+  <OrderedWork.Equipment.Metadata.Layers>Capas</OrderedWork.Equipment.Metadata.Layers>
+  <OrderedWork.Equipment.Metadata.BodyParts>Partes del cuerpo</OrderedWork.Equipment.Metadata.BodyParts>
+  <OrderedWork.Equipment.Metadata.Effect>Efecto</OrderedWork.Equipment.Metadata.Effect>
+  <OrderedWork.Equipment.Metadata.ChooseQuality>Elige la calidad de la vista previa.</OrderedWork.Equipment.Metadata.ChooseQuality>
+  <OrderedWork.Equipment.Metadata.ChooseMaterial>Elige el material de la vista previa.</OrderedWork.Equipment.Metadata.ChooseMaterial>
+  <OrderedWork.Equipment.Metadata.MaterialSearch>Buscar materiales.</OrderedWork.Equipment.Metadata.MaterialSearch>
+  <OrderedWork.Equipment.Metadata.NoMaterials>Sin materiales.</OrderedWork.Equipment.Metadata.NoMaterials>
   <OrderedWork.Equipment.Metadata.Inventory>Inventario</OrderedWork.Equipment.Metadata.Inventory>  <OrderedWork.Equipment.EquipNow>Equipar ahora</OrderedWork.Equipment.EquipNow>
   <OrderedWork.Config.General.EquipmentSection>Sistema de equipo</OrderedWork.Config.General.EquipmentSection>
   <OrderedWork.Config.General.EquipmentEnabled>Activar sistema de equipo</OrderedWork.Config.General.EquipmentEnabled>

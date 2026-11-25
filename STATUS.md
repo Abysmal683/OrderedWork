@@ -23,6 +23,7 @@ Automated state: build **0 warnings / 0 errors**, tests **64/64**, localization 
 - Inventory editor with card grid, add/remove, quantity controls and search.
 - Expected weight summary (approximate, non-blocking) with over-capacity warning; neutral editor uses a baseline colono reference.
 - Metadata summary and detail separated into framed panels (40/60); expected-weight row is single-line.
+- Detail sections per item type with quality/material preview selectors (StatRequest, no weapon Thing).
 
 ## Runtime validation still required
 

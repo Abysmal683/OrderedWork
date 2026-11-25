@@ -1,0 +1,179 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using OrderedWork.Localization;
+using RimWorld;
+using Verse;
+
+namespace OrderedWork.UI
+{
+    /// <summary>
+    /// Builds the equipment detail sections from stat categories. It reads defs and
+    /// StatRequests only, so weapons never need a Thing and UniqueWeapon comps cannot spawn.
+    /// </summary>
+    internal static class EquipmentItemDetails
+    {
+        internal sealed class Section
+        {
+            public string Title = "";
+            public List<Line> Lines = new List<Line>();
+        }
+
+        internal sealed class Line
+        {
+            public string Label = "";
+            public string Value = "";
+            public string Tooltip = "";
+            public int Priority;
+        }
+
+        public static List<Section> Build(ThingDef def, ThingDef? stuff, QualityCategory quality)
+        {
+            List<Section> sections = new List<Section>();
+            if (def == null)
+            {
+                return sections;
+            }
+
+            List<StatCategoryDef> order = CategoryOrder(def);
+            Dictionary<StatCategoryDef, Section> map = new Dictionary<StatCategoryDef, Section>();
+            foreach (StatCategoryDef category in order)
+            {
+                map[category] = new Section { Title = category.LabelCap.ToString() };
+            }
+
+            ThingDef? effectiveStuff = def.MadeFromStuff ? stuff : null;
+            StatRequest request = StatRequest.For(def, effectiveStuff, quality);
+            AddCustomLines(map, order, def, quality, effectiveStuff);
+
+            foreach (StatDef stat in DefDatabase<StatDef>.AllDefs)
+            {
+                if (stat?.category == null || !map.TryGetValue(stat.category, out Section? section) || section == null)
+                {
+                    continue;
+                }
+                if (!stat.Worker.ShouldShowFor(request))
+                {
+                    continue;
+                }
+
+                StatDrawEntry entry = new StatDrawEntry(stat.category, stat, stat.Worker.GetValue(request), request);
+                if (!entry.ShouldDisplay())
+                {
+                    continue;
+                }
+                section.Lines.Add(new Line
+                {
+                    Label = entry.LabelCap,
+                    Value = entry.ValueString,
+                    Tooltip = stat.description,
+                    Priority = entry.DisplayPriorityWithinCategory
+                });
+            }
+
+            foreach (StatDrawEntry special in def.SpecialDisplayStats(request))
+            {
+                if (special?.category == null
+                    || !map.TryGetValue(special.category, out Section? specialSection)
+                    || specialSection == null)
+                {
+                    continue;
+                }
+                specialSection.Lines.Add(new Line
+                {
+                    Label = special.LabelCap,
+                    Value = special.ValueString,
+                    Tooltip = special.stat?.description ?? "",
+                    Priority = special.DisplayPriorityWithinCategory
+                });
+            }
+
+            foreach (StatCategoryDef category in order)
+            {
+                Section section = map[category];
+                if (section.Lines.Count == 0)
+                {
+                    continue;
+                }
+                section.Lines = section.Lines
+                    .OrderByDescending(line => line.Priority)
+                    .ThenBy(line => line.Label, StringComparer.OrdinalIgnoreCase)
+                    .ToList();
+                sections.Add(section);
+            }
+            return sections;
+        }
+
+        private static List<StatCategoryDef> CategoryOrder(ThingDef def)
+        {
+            List<StatCategoryDef> order = new List<StatCategoryDef>
+            {
+                StatCategoryDefOf.BasicsImportant
+            };
+            if (def.IsWeapon || def.equipmentType == EquipmentType.Primary)
+            {
+                order.Add(StatCategoryDefOf.Weapon);
+                order.Add(StatCategoryDefOf.Weapon_Melee);
+                order.Add(StatCategoryDefOf.Weapon_Ranged);
+            }
+            if (def.IsApparel)
+            {
+                order.Add(StatCategoryDefOf.Apparel);
+                order.Add(StatCategoryDefOf.StuffStatFactors);
+                order.Add(StatCategoryDefOf.StuffStatOffsets);
+            }
+            if (def.IsDrug)
+            {
+                order.Add(StatCategoryDefOf.Drug);
+                order.Add(StatCategoryDefOf.DrugAddiction);
+            }
+            order.Add(StatCategoryDefOf.Basics);
+            return order;
+        }
+
+        private static void AddCustomLines(
+            Dictionary<StatCategoryDef, Section> map,
+            List<StatCategoryDef> order,
+            ThingDef def,
+            QualityCategory quality,
+            ThingDef? stuff)
+        {
+            if (def.HasComp(typeof(CompQuality)))
+            {
+                Add(map, StatCategoryDefOf.BasicsImportant,
+                    T("OrderedWork.Equipment.Metadata.Quality", "Quality"),
+                    quality.GetLabel().CapitalizeFirst(), 99999);
+            }
+            if (def.MadeFromStuff)
+            {
+                Add(map, StatCategoryDefOf.BasicsImportant,
+                    T("OrderedWork.Equipment.Metadata.Material", "Material"),
+                    stuff?.LabelCap.ToString() ?? T("OrderedWork.Equipment.Metadata.NoMaterial", "none"), 99998);
+            }
+            if (def.IsApparel && def.apparel != null)
+            {
+                Add(map, StatCategoryDefOf.Apparel,
+                    T("OrderedWork.Equipment.Metadata.Layers", "Layers"),
+                    string.Join(", ", def.apparel.layers.Select(layer => layer.LabelCap.ToString())), 99999);
+                Add(map, StatCategoryDefOf.Apparel,
+                    T("OrderedWork.Equipment.Metadata.BodyParts", "Body parts"),
+                    string.Join(", ", def.apparel.bodyPartGroups.Select(group => group.LabelCap.ToString())), 99998);
+            }
+        }
+
+        private static void Add(Dictionary<StatCategoryDef, Section> map, StatCategoryDef category,
+            string label, string value, int priority)
+        {
+            if (!map.TryGetValue(category, out Section? section) || section == null)
+            {
+                return;
+            }
+            section.Lines.Add(new Line { Label = label, Value = value, Priority = priority });
+        }
+
+        private static string T(string key, string fallback)
+        {
+            return OrderedWorkText.T(key, fallback);
+        }
+    }
+}

@@ -33,6 +33,7 @@ This checklist is current scope only. Historical alpha-by-alpha checklists are a
 - [x] Inventory editor UI with add/remove, quantity controls and search.
 - [x] Expected weight summary with over-capacity warning; neutral editor uses a baseline colono reference.
 - [x] Metadata summary and detail separated into framed panels; expected-weight row is single-line.
+- [x] Detail sections per item type with quality/material preview selectors (StatRequest, no weapon Thing).
 - [x] Removed stale clothing/Overview references from current guides.
 - [x] Archived historical clothing and policy design docs.
 

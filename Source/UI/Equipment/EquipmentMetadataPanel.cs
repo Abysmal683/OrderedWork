@@ -17,6 +17,42 @@ namespace OrderedWork.UI
         public string? HoverDefName;
         public string? CompareDefName;
         public bool Compare;
+        public EquipmentItemPreview PreviewA = new EquipmentItemPreview();
+        public EquipmentItemPreview PreviewB = new EquipmentItemPreview();
+    }
+
+    internal sealed class EquipmentItemPreview
+    {
+        public string? DefName;
+        public QualityCategory Quality = QualityCategory.Normal;
+        public string? StuffDefName;
+        public Vector2 Scroll;
+
+        public void Ensure(ThingDef def, Pawn? pawn)
+        {
+            if (def == null || string.Equals(DefName, def.defName, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            DefName = def.defName;
+            Quality = QualityCategory.Normal;
+            StuffDefName = def.MadeFromStuff ? GenStuff.DefaultStuffFor(def)?.defName : null;
+            Apparel? worn = pawn?.apparel?.WornApparel?.FirstOrDefault(value =>
+                value != null && value.def == def);
+            if (worn != null)
+            {
+                if (worn.TryGetQuality(out QualityCategory quality))
+                {
+                    Quality = quality;
+                }
+                if (worn.Stuff != null)
+                {
+                    StuffDefName = worn.Stuff.defName;
+                }
+            }
+            Scroll = Vector2.zero;
+        }
     }
 
     /// <summary>
@@ -39,7 +75,7 @@ namespace OrderedWork.UI
         {
             try
             {
-                Rect[] cols = UiFlex.Columns(rect, 8f, 0.4f, 0.6f);
+                Rect[] cols = UiFlex.Columns(rect, 8f, 0.3f, 0.7f);
                 UiPanel.Draw(cols[0], UiColors.EmptyColumn, body => DrawSummary(body, set, catalog, pawn));
                 UiPanel.Draw(cols[1], UiColors.EmptyColumn, body => DrawDetail(body, state, catalog, pawn));
             }
@@ -138,16 +174,16 @@ namespace OrderedWork.UI
             if (state.Compare)
             {
                 Rect[] panes = UiFlex.Columns(body, 8f, 1f, 1f);
-                DrawItemPane(panes[0], displayed, pawn);
-                DrawItemPane(panes[1], state.CompareDefName, pawn);
+                DrawItemPane(panes[0], displayed, pawn, state.PreviewA);
+                DrawItemPane(panes[1], state.CompareDefName, pawn, state.PreviewB);
             }
             else
             {
-                DrawItemPane(body, displayed, pawn);
+                DrawItemPane(body, displayed, pawn, state.PreviewA);
             }
         }
 
-        private static void DrawItemPane(Rect area, string? selectedDefName, Pawn? pawn)
+        private static void DrawItemPane(Rect area, string? selectedDefName, Pawn? pawn, EquipmentItemPreview preview)
         {
             if (string.IsNullOrWhiteSpace(selectedDefName))
             {
@@ -162,58 +198,108 @@ namespace OrderedWork.UI
                 return;
             }
 
-            bool isWeapon = def.IsWeapon || def.equipmentType == EquipmentType.Primary;
-            Thing? thing = isWeapon ? null : GetThing(def, pawn);
+            preview.Ensure(def, pawn);
+            ThingDef? stuff = preview.StuffDefName != null
+                ? DefDatabase<ThingDef>.GetNamedSilentFail(preview.StuffDefName)
+                : null;
+
+            Text.Font = GameFont.Small;
             UiRows rows = new UiRows(area, 24f, 6f);
             Rect header = rows.Next(28f);
-            Rect[] headerCols = UiFlex.Columns(header, 6f, 3f, 1f);
+            Rect[] headerCols = UiFlex.Columns(header, 6f, 3f, 1f, 1f, 1f);
             Widgets.Label(headerCols[0], def.LabelCap.ToString());
-            if (UiButtonBar.Button(headerCols[1], OrderedWorkText.T("OrderedWork.Equipment.Metadata.InfoCard", "Info card")))
+            if (def.HasComp(typeof(CompQuality))
+                && UiButtonBar.Button(headerCols[1],
+                    OrderedWorkText.T("OrderedWork.Equipment.Metadata.Quality", "Quality"), true,
+                    OrderedWorkText.T("OrderedWork.Equipment.Metadata.ChooseQuality", "Choose the preview quality.")))
             {
-                if (thing != null)
+                OpenQualityMenu(preview);
+            }
+            if (def.MadeFromStuff
+                && UiButtonBar.Button(headerCols[2],
+                    OrderedWorkText.T("OrderedWork.Equipment.Metadata.Material", "Material"), true,
+                    OrderedWorkText.T("OrderedWork.Equipment.Metadata.ChooseMaterial", "Choose the preview material.")))
+            {
+                OpenStuffMenu(def, preview);
+            }
+            if (UiButtonBar.Button(headerCols[3],
+                OrderedWorkText.T("OrderedWork.Equipment.Metadata.InfoCard", "Info card")))
+            {
+                OpenInfoCard(def, pawn);
+            }
+
+            List<EquipmentItemDetails.Section> sections = EquipmentItemDetails.Build(def, stuff, preview.Quality);
+            Rect body = rows.Remaining;
+            float contentHeight = 6f;
+            float contentWidth = Mathf.Max(body.width, 120f);
+            foreach (EquipmentItemDetails.Section section in sections)
+            {
+                contentHeight += 22f + section.Lines.Count * 24f + 10f;
+                contentWidth = Mathf.Max(contentWidth, Text.CalcSize(section.Title).x + 12f);
+                foreach (EquipmentItemDetails.Line line in section.Lines)
                 {
-                    Find.WindowStack.Add(new Dialog_InfoCard(thing));
-                }
-                else if (isWeapon)
-                {
-                    Find.WindowStack.Add(new Dialog_InfoCard(def, null, null));
+                    contentWidth = Mathf.Max(contentWidth, Text.CalcSize(line.Label + ": " + line.Value).x + 16f);
                 }
             }
 
-            if (isWeapon)
+            UiScrollPane.Draw(body, ref preview.Scroll, Mathf.Max(body.height, contentHeight), preview, delegate(Rect view)
             {
-                if (!string.IsNullOrWhiteSpace(def.description))
+                Text.Font = GameFont.Small;
+                UiRows listRows = new UiRows(view, 22f, 2f);
+                foreach (EquipmentItemDetails.Section section in sections)
                 {
-                    Widgets.Label(rows.Next(44f), def.description);
+                    Widgets.Label(listRows.Next(20f), section.Title);
+                    foreach (EquipmentItemDetails.Line line in section.Lines)
+                    {
+                        Rect row = listRows.Next();
+                        Widgets.Label(row, line.Label + ": " + line.Value);
+                        if (!string.IsNullOrWhiteSpace(line.Tooltip))
+                        {
+                            TooltipHandler.TipRegion(row, line.Tooltip);
+                        }
+                    }
+                    listRows.Next(8f);
                 }
-                DrawWeaponStats(rows.Remaining, def);
-                return;
-            }
-            if (thing == null)
-            {
-                Widgets.Label(rows.Remaining, def.LabelCap.ToString());
-                return;
-            }
-
-            string material = def.MadeFromStuff
-                ? (thing.Stuff?.LabelCap.ToString() ?? OrderedWorkText.T("OrderedWork.Equipment.Metadata.NoMaterial", "none"))
-                : OrderedWorkText.T("OrderedWork.Equipment.Metadata.NoMaterial", "none");
-            Widgets.Label(rows.Next(20f), OrderedWorkText.T("OrderedWork.Equipment.Metadata.Material", "Material") + ": " + material);
-            if (QualityUtility.TryGetQuality(thing, out QualityCategory quality))
-            {
-                Widgets.Label(rows.Next(20f), OrderedWorkText.T("OrderedWork.Equipment.Metadata.Quality", "Quality") + ": "
-                    + QualityUtility.GetLabel(quality));
-            }
-
-            Rect statsRect = rows.Remaining;
-            StatsReportUtility.DrawStatsReport(statsRect, thing);
+            }, true, contentWidth, false);
         }
-        private static void DrawWeaponStats(Rect area, ThingDef def)
+
+        private static void OpenQualityMenu(EquipmentItemPreview preview)
         {
-            UiRows rows = new UiRows(area, 20f, 4f);
-            foreach (string line in EquipmentWeaponInfo.Lines(def))
+            List<FloatMenuOption> options = new List<FloatMenuOption>();
+            foreach (QualityCategory quality in Enum.GetValues(typeof(QualityCategory)))
             {
-                Widgets.Label(rows.Next(), line);
+                QualityCategory captured = quality;
+                options.Add(new FloatMenuOption(QualityUtility.GetLabel(captured).CapitalizeFirst(),
+                    delegate { preview.Quality = captured; }));
+            }
+            Find.WindowStack.Add(new FloatMenu(options));
+        }
+
+        private static void OpenStuffMenu(ThingDef def, EquipmentItemPreview preview)
+        {
+            List<ThingDef> stuffs = GenStuff.AllowedStuffsFor(def)
+                .Where(stuff => stuff != null)
+                .OrderBy(stuff => stuff.LabelCap.ToString(), StringComparer.OrdinalIgnoreCase)
+                .ThenBy(stuff => stuff.defName, StringComparer.Ordinal)
+                .ToList();
+            Find.WindowStack.Add(new Dialog_SearchableStuff(stuffs, selected =>
+            {
+                preview.StuffDefName = selected;
+            }));
+        }
+
+        private static void OpenInfoCard(ThingDef def, Pawn? pawn)
+        {
+            if (def.IsWeapon || def.equipmentType == EquipmentType.Primary)
+            {
+                Find.WindowStack.Add(new Dialog_InfoCard(def, null, null));
+                return;
+            }
+
+            Thing? thing = GetThing(def, pawn);
+            if (thing != null)
+            {
+                Find.WindowStack.Add(new Dialog_InfoCard(thing));
             }
         }
         private static List<SummaryRow> BuildSummary(EquipmentSet set, EquipmentCatalogSnapshot catalog, Pawn? pawn)
