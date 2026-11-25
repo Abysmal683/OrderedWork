@@ -44,7 +44,7 @@ It does not delete WorkTypes or WorkGivers.
 - The Work tab column order is applied from the profile at generation time; per-frame hooks are removed. Alternate Work-tab replacements still need compatibility checks.
 - Equipment search starts at the current worktable when one exists; otherwise at the pawn. Remote work has no workstation/home anchor yet.
 - Doctor non-urgent work, Growing cooldown, bulk zone, multi-pawn editing and assigned-workbench priority remain deferred.
-- Custom equipment reservations, advanced layout and material/quality pickers are not implemented.
+- Custom equipment reservations and advanced layout are not implemented.
 - Equipment mannequin preview is deferred: dressed-pawn and hologram footprint modes need a body-part rendering adapter.
 - The color registry has no picker.
 - The `Sort by WorkType` header button is not implemented.

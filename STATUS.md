@@ -50,10 +50,10 @@ Pending in-game checks:
 - Non-urgent doctor allowlist.
 - Growing with cooldown.
 - Bulk zone and multi-pawn editing.
-- Weight summary in editor metadata.
-- Advanced equipment layout, material/quality pickers and custom reservations.
+- Advanced equipment layout and custom reservations.
 - Assigned-workbench priority and `Sort by WorkType`.
 - Shared Core extraction for a future medicine mod.
+- Equipment mannequin preview: dressed pawn and hologram footprint overlay.
 
 ## Architecture direction
 
