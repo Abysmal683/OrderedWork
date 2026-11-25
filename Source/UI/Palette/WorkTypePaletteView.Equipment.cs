@@ -12,7 +12,7 @@ namespace OrderedWork.UI
     {
         private static void OpenWorkTypeEquipmentMenu(WorkTypeDef type)
         {
-            if (type == null || IsDebugPaletteType(type))
+            if (type == null)
             {
                 return;
             }

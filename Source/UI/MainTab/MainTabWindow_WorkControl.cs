@@ -25,7 +25,6 @@ namespace OrderedWork.UI
         private const float HeaderHeight = 18f;
         private const float LeftColumnMin = 160f;
         private const float LeftColumnMax = 260f;
-        private const int DebugPaletteTypeCount = 60;
         private const float MinPanelHeight = 360f; // top UI + 4 pawn rows
         private const float DefaultPanelHeightFactor = 0.5f;
 
@@ -118,10 +117,6 @@ namespace OrderedWork.UI
             List<WorkTypeDef> paletteTypes = GetPaletteOrder(available)
                 .Where(MatchesPaletteFilter)
                 .ToList();
-            if (OrderedWorkMod.Settings != null && OrderedWorkMod.Settings.paletteStressTest)
-            {
-                paletteTypes.AddRange(WorkTypePaletteView.BuildDebugPaletteTypes(DebugPaletteTypeCount));
-            }
             bool autoHide = OrderedWorkMod.Settings == null || OrderedWorkMod.Settings.autoHideScrollbars;
             bool showPaletteScrollbar = !autoHide
                 || Mouse.IsOver(paletteRect)

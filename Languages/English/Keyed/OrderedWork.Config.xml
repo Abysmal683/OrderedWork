@@ -11,8 +11,6 @@
   <OrderedWork.Config.General.KeepDestroyedTip>Off: remove the pawn entry when the game no longer remembers it. On: keep it for mods that can return fully deleted pawns.</OrderedWork.Config.General.KeepDestroyedTip>
   <OrderedWork.Config.General.ProfilesSection>Profiles</OrderedWork.Config.General.ProfilesSection>
   <OrderedWork.Config.General.DiagnosticsSection>Diagnostics</OrderedWork.Config.General.DiagnosticsSection>
-  <OrderedWork.Config.General.PaletteStress>Palette stress test (debug)</OrderedWork.Config.General.PaletteStress>
-  <OrderedWork.Config.General.PaletteStressTip>Adds 60 visual-only WorkTypes to test the palette focus.</OrderedWork.Config.General.PaletteStressTip>
   <OrderedWork.Config.General.DenseInfo>Technical spike: writes dense rank 1..N to free colonists and logs the result.</OrderedWork.Config.General.DenseInfo>
   <OrderedWork.Config.General.LoadColony>Load a colony to run the dense-rank test.</OrderedWork.Config.General.LoadColony>
   <OrderedWork.Config.General.DenseButton>Test dense rank on colonists (log)</OrderedWork.Config.General.DenseButton>

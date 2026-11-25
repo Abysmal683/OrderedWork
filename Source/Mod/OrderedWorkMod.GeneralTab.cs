@@ -98,10 +98,6 @@ namespace OrderedWork
             if (DrawCollapsibleSection(list, "general-diagnostics",
                 ConfigText("OrderedWork.Config.General.DiagnosticsSection", "Diagnostics")))
             {
-                list.CheckboxLabeled(
-                    ConfigText("OrderedWork.Config.General.PaletteStress", "Palette stress test (debug)"),
-                    ref Settings.paletteStressTest,
-                    ConfigText("OrderedWork.Config.General.PaletteStressTip", "Adds 60 visual-only WorkTypes to test the palette focus."));
                 list.Label(ConfigText("OrderedWork.Config.General.LogCategories", "Log categories (Player.log):"));
                 DrawLogCategory(list, "OrderedWork.Config.General.LogWorkControl", "Work Control", OrderedWorkLogCategory.WorkControl);
                 DrawLogCategory(list, "OrderedWork.Config.General.LogSchedule", "Schedule / focus", OrderedWorkLogCategory.Schedule);

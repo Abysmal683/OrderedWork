@@ -11,8 +11,6 @@
   <OrderedWork.Config.General.KeepDestroyedTip>Desactivado: elimina la entrada cuando el juego ya no recuerda al peón. Activado: la conserva para mods que pueden devolver peones eliminados.</OrderedWork.Config.General.KeepDestroyedTip>
   <OrderedWork.Config.General.ProfilesSection>Perfiles</OrderedWork.Config.General.ProfilesSection>
   <OrderedWork.Config.General.DiagnosticsSection>Diagnóstico</OrderedWork.Config.General.DiagnosticsSection>
-  <OrderedWork.Config.General.PaletteStress>Prueba de estrés de la paleta (debug)</OrderedWork.Config.General.PaletteStress>
-  <OrderedWork.Config.General.PaletteStressTip>Añade 60 tipos de trabajo visuales para probar el foco de la paleta.</OrderedWork.Config.General.PaletteStressTip>
   <OrderedWork.Config.General.DenseInfo>Prueba técnica: escribe rango denso 1..N en los colonos libres y registra el resultado.</OrderedWork.Config.General.DenseInfo>
   <OrderedWork.Config.General.LoadColony>Carga una colonia para ejecutar la prueba de rango denso.</OrderedWork.Config.General.LoadColony>
   <OrderedWork.Config.General.DenseButton>Probar rango denso en colonos (log)</OrderedWork.Config.General.DenseButton>

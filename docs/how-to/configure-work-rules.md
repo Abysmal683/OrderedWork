@@ -14,5 +14,5 @@ Last reviewed: **2026-11-24**.
 7. Order mode: pick a WorkType and drag its Giver list. `Apply giver order` saves the sequence; `Cancel giver order` restores the editor draft.
 8. Order candidates are listed below the editor. Select a row to review it, or use `Revert` with confirmation to restore the reference order.
 9. Candidate lists and Order columns show 10 rows at a time. Use the scrollbar or `Ctrl+wheel` over that area; a plain wheel scrolls the settings page.
-10. The **General** tab holds `Auto recommend new colony`, `Auto-hide scrollbars`, `Palette stress test (debug)`, the dense-rank spike, and `Reset config mod all` (two-step confirmation; pawn priorities are untouched).
+10. The **General** tab holds `Auto recommend new colony`, `Auto-hide scrollbars`, the dense-rank spike, and `Reset config mod all` (two-step confirmation; pawn priorities are untouched).
 11. Restart RimWorld as a safe boundary. Saved actions also apply through the startup pipeline immediately where possible.

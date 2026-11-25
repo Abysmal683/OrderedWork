@@ -41,46 +41,6 @@ namespace OrderedWork.UI
             public Color Tint;
         }
 
-        /// <summary>
-        /// Visual-only palette entries for the debug scroll stress test. They are never
-        /// registered in DefDatabase and must not be draggable or assignable.
-        /// </summary>
-        internal static bool IsDebugPaletteType(WorkTypeDef type)
-        {
-            return type != null
-                && !string.IsNullOrEmpty(type.defName)
-                && type.defName.StartsWith("OWDebugPalette_", StringComparison.Ordinal);
-        }
-
-        private static List<WorkTypeDef> debugPaletteTypes = new List<WorkTypeDef>();
-        private static int debugPaletteTypeCount;
-
-        internal static List<WorkTypeDef> BuildDebugPaletteTypes(int count)
-        {
-            // Called every frame while the stress setting is on; build the visual-only
-            // defs once so the debug toggle cannot allocate 60 objects per repaint.
-            if (debugPaletteTypes != null && debugPaletteTypeCount == count)
-            {
-                return debugPaletteTypes;
-            }
-
-            debugPaletteTypes = new List<WorkTypeDef>();
-            debugPaletteTypeCount = count;
-            for (int i = 1; i <= count; i++)
-            {
-                debugPaletteTypes.Add(new WorkTypeDef
-                {
-                    defName = "OWDebugPalette_" + i,
-                    label = "Debug Work " + i,
-                    labelShort = "Debug " + i,
-                    description = "Visual-only palette stress entry; not assignable.",
-                    naturalPriority = 0,
-                    visible = true
-                });
-            }
-            return debugPaletteTypes;
-        }
-
         internal static string DisplayName(WorkTypeDef type)
         {
             if (type == null)
@@ -162,8 +122,7 @@ namespace OrderedWork.UI
                     Widgets.LabelEllipses(new Rect(chip.x + 5f, chip.y, chip.width - 9f, chip.height), DisplayName(type));
                     Text.WordWrap = previousWrap;
 
-                    bool rightClick = !IsDebugPaletteType(type)
-                        && draggingType == null
+                    bool rightClick = draggingType == null
                         && Event.current.type == EventType.MouseDown
                         && Event.current.button == 1
                         && chip.Contains(Event.current.mousePosition);
@@ -184,8 +143,7 @@ namespace OrderedWork.UI
                         Event.current.Use();
                     }
 
-                    if (!IsDebugPaletteType(type)
-                        && Event.current.type == EventType.MouseDown
+                    if (Event.current.type == EventType.MouseDown
                         && Event.current.button == 0
                         && chip.Contains(Event.current.mousePosition))
                     {

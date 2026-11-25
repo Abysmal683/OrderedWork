@@ -9,6 +9,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Work palette right-click suppresses active tooltips; tooltip delay is slightly longer.
 - Equipment editor now has one exclusive selection context (cell, weapon or inventory); selecting a cell clears any stale weapon/inventory entry. Backed by a pure `EquipmentEditorContext` with four Core tests.
 - Equipment editor visual consistency: hover on the weapon card, cells and weapon-local rows; selected highlight in grouped and inventory-local lists; the inventory module deselects from any inventory card; weapon alternatives drag-reorder; Group disables when the set is already grouped.
+- Removed the debug palette stress-test setting and its 60 synthetic WorkTypes.
 - Equipment editor adds/removes apparel across every footprint cell and allows adding without a selected cell; preview hover order fixed.
 - Right-click and double-click add/remove, left-click pins metadata, shift-click toggles cells, hover uses green/yellow outlines, cell first-item icons persist, and metadata can unpin.
 - Equipment editor header separates Load from New set; body uses 4:3:3 Cells/Added/Available modules with shared backgrounds and horizontal scroll; Ctrl+wheel scrolls the global body. Tab strips expose tooltips and a carousel above seven tabs.

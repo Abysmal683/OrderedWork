@@ -173,7 +173,6 @@ namespace OrderedWork
             {
                 Settings.autoRecommendNewColony = true;
                 Settings.autoHideScrollbars = true;
-                Settings.paletteStressTest = false;
                 Settings.keepDestroyedPawnOrders = false;
                 Settings.allowEmptyOrigin = false;
                 Settings.workControlHeight = 0f;

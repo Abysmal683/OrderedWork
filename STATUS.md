@@ -19,6 +19,7 @@ Automated state: build **0 warnings / 0 errors**, tests **62/62**, localization 
 - Honest nullable `GetEntry`/`GetOrCreateEntry`, no normalize-on-read.
 - Work Control lane cache uses a weak pawn table; `manualMaxCache` is tick-scoped.
 - Legacy clothing code, fields, tests and keys removed.
+- Debug palette stress-test setting and synthetic WorkTypes removed.
 
 ## Runtime validation still required
 

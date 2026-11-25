@@ -29,6 +29,7 @@ This checklist is current scope only. Historical alpha-by-alpha checklists are a
 - [x] Unified equipment override mapping.
 - [x] Equipment badges use `EquipmentPlanBuilder`.
 - [x] Equipment overrides appear in Overrides and refresh on pawn switch.
+- [x] Removed the debug palette stress-test setting and synthetic WorkTypes.
 - [x] Removed stale clothing/Overview references from current guides.
 - [x] Archived historical clothing and policy design docs.
 
