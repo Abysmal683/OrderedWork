@@ -29,7 +29,7 @@ Equipment sets are stored under `Config/OrderedWork/EquipmentSets`. Legacy `Clot
 - `Local` lists the selected cell alternatives.
 - The search field filters the active scope.
 - A single global click selects the cell; double-click switches to local.
-- Right-click a global row to remove that cell and every cell sharing any of its apparel, after confirmation.
+- Right-click a global row to remove that cell completely and matching apparel from the other cells, after confirmation.
 - Use `Group` to keep cells with the same primary apparel together.
 - Drag a global row to change the dressing order.
 

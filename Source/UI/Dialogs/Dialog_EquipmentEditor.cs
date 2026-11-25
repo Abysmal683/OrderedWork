@@ -565,11 +565,11 @@ namespace OrderedWork.UI
 
             string cellName = RowLabel(rule.Cell.BodyPartGroupDefName) + " · " + LayerLabel(rule.Cell.ApparelLayerDefName);
             Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(
-                T("OrderedWork.Equipment.Editor.RemoveItemConfirm", "Remove this cell and every cell that shares any of its apparel?") + "\n"
+                T("OrderedWork.Equipment.Editor.RemoveItemConfirm", "Remove this cell and the matching apparel from other cells?") + "\n"
                     + cellName,
                 delegate
                 {
-                    int removed = EquipmentSetEditing.RemoveCellsSharing(set, rule.Cell);
+                    int removed = EquipmentSetEditing.RemoveTargetAndSharedItems(set, rule.Cell);
                     selectedCells.RemoveWhere(cell => !set.Cells.Any(value => value.Cell == cell));
                     if (selectedCells.Count == 0)
                     {
@@ -578,7 +578,7 @@ namespace OrderedWork.UI
                     dirty = true;
                     if (removed > 0)
                     {
-                        OrderedWorkMod.DebugLog("Removed " + removed + " equipment cell(s) sharing "
+                        OrderedWorkMod.DebugLog("Removed " + removed + " equipment cell(s) for target "
                             + primary.DefName + ".", OrderedWorkLogCategory.Equipment);
                     }
                 },

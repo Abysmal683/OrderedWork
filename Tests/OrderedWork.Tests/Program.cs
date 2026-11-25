@@ -50,7 +50,7 @@ namespace OrderedWork.Tests
             Run("Equipment set editing removes every footprint cell", TestEquipmentSetEditingRemovesFootprint);
             Run("Equipment set editing moves local priority", TestEquipmentSetEditingMovesAlternative);
             Run("Equipment set editing moves global cell order", TestEquipmentSetEditingMovesCell);
-            Run("Equipment set editing removes cells sharing apparel", TestEquipmentSetEditingRemovesSharedCells);
+            Run("Equipment set editing removes target and matching items", TestEquipmentSetEditingRemovesSharedCells);
             Run("Equipment set editing groups by primary apparel", TestEquipmentSetEditingGroupsByPrimary);
             Run("Equipment resolver keeps mandatory over lower sets", TestEquipmentResolverMandatoryWins);
             Run("Equipment resolver allows the same apparel in different sets", TestEquipmentResolverDuplicateAcrossSets);
@@ -916,13 +916,15 @@ namespace OrderedWork.Tests
                 Cell = new ApparelSlotKey("Human", "Head", "Shell"),
                 Alternatives = new List<CellAlternative>
                 {
-                    new CellAlternative { DefName = "Helmet", Priority = 0 }
+                    new CellAlternative { DefName = "Helmet", Priority = 0 },
+                    new CellAlternative { DefName = "Duster", Priority = 1 }
                 }
             });
 
-            AssertEqual(2, EquipmentSetEditing.RemoveCellsSharing(set, torso));
+            AssertEqual(2, EquipmentSetEditing.RemoveTargetAndSharedItems(set, torso));
             AssertEqual(1, set.Cells.Count);
-            Assert(set.Cells[0].Alternatives[0].DefName == "Helmet", "unrelated cell remains");
+            AssertEqual(1, set.Cells[0].Alternatives.Count);
+            Assert(set.Cells[0].Alternatives[0].DefName == "Helmet", "non-matching item survives");
         }
 
         private static void TestEquipmentSetEditingGroupsByPrimary()

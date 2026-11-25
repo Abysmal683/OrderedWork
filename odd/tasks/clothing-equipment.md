@@ -256,3 +256,4 @@ Notes:
 - L68: Row height now derives from text line height for Summary/Global; fixed missing Local key; Global selection uses green fill only for selected cells; Global single-click selects, double-click enters Local, right-click confirms removal.
 - L69: Global right-click now removes the row primary apparel from every cell containing it, matching local footprint removal; confirmation text updated.
 - L70: Global semantics corrected: deletion removes the target cell and every cell sharing any of its apparel, leaving unrelated cells in order. Added Group action (stable primary grouping), global hover/shift selection, and grouped read-only Local for multi-cell selection. 54 tests.
+- L71: Corrected global deletion: target cell is removed whole; other cells lose only matching defs and become empty if nothing remains. Updated test and confirmation copy.

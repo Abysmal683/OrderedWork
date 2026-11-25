@@ -84,7 +84,7 @@ namespace OrderedWork.Core
             return changed;
         }
 
-        public static int RemoveCellsSharing(EquipmentSet? set, ApparelSlotKey targetCell)
+        public static int RemoveTargetAndSharedItems(EquipmentSet? set, ApparelSlotKey targetCell)
         {
             if (set == null)
             {
@@ -101,12 +101,15 @@ namespace OrderedWork.Core
                 target.Alternatives.Select(value => value.DefName),
                 StringComparer.Ordinal);
             int before = set.Cells.Count;
-            set.Cells.RemoveAll(value =>
-                value != null && value.Alternatives.Any(alternative =>
-                    removedDefs.Contains(alternative.DefName)));
+            set.Cells.Remove(target);
+            foreach (CellRule rule in set.Cells)
+            {
+                rule.Alternatives.RemoveAll(value => removedDefs.Contains(value.DefName));
+                NormalizePriorities(rule);
+            }
+            set.Cells.RemoveAll(rule => rule.Alternatives.Count == 0);
             return before - set.Cells.Count;
         }
-
         public static bool GroupByPrimary(EquipmentSet? set)
         {
             if (set == null || set.Cells.Count < 2)
