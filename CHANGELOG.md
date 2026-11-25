@@ -23,6 +23,8 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Detail now includes the equipped stat offsets (modifiers applied while worn); adding apparel with no cell selected switches to the first footprint cell's tab and previews it.
 - Compare shows the fixed blue target on the left and the current green selection on the right; values are yellow when equal, green when different and red when only one side has them.
 - Fixed the green border artifact from hover previews (panel color reset, selected local rows use fill only, cell preview outline inset).
+- Equipment summary rebuilt around the effective plan: expected total weight and general stat offsets first, then body-part groups with the first piece's S/B/H and per-piece tooltips; no weapon/inventory rows.
+- The summary now uses the execution order, first alternative per cell and first-wins on footprint conflicts; it rebuilds without ThingMaker or stale cache, and the hover preview is a tinted fill.
 - Removed the unused `workPresetId` placeholder.
 - Equipment editor adds/removes apparel across every footprint cell and allows adding without a selected cell; preview hover order fixed.
 - Right-click and double-click add/remove, left-click pins metadata, shift-click toggles cells, hover uses green/yellow outlines, cell first-item icons persist, and metadata can unpin.

@@ -61,10 +61,6 @@ namespace OrderedWork.UI
     internal static class EquipmentMetadataPanel
     {
         private static Vector2 summaryScroll;
-        private static List<SummaryRow>? cachedSummary;
-        private static EquipmentSet? cachedSummarySet;
-        private static Pawn? cachedSummaryPawn;
-        private static int cachedSummaryTick;
 
         public static void Draw(
             Rect rect,
@@ -97,20 +93,11 @@ namespace OrderedWork.UI
                 return;
             }
 
-            int tick = Find.TickManager != null ? Find.TickManager.TicksGame : 0;
-            if (cachedSummary == null || !ReferenceEquals(cachedSummarySet, set)
-                || !ReferenceEquals(cachedSummaryPawn, pawn) || tick - cachedSummaryTick > 15)
-            {
-                cachedSummary = BuildSummary(set, catalog, pawn);
-                cachedSummarySet = set;
-                cachedSummaryPawn = pawn;
-                cachedSummaryTick = tick;
-            }
-            List<SummaryRow> summary = cachedSummary;
+            List<EquipmentSummaryRow> summary = EquipmentSummaryBuilder.Build(set, catalog, pawn);
             float summaryRowHeight = UiCard.RowHeight(true);
             float summaryContentHeight = 4f;
             string contentSection = "";
-            foreach (SummaryRow item in summary)
+            foreach (EquipmentSummaryRow item in summary)
             {
                 if (!string.Equals(contentSection, item.Section, StringComparison.Ordinal))
                 {
@@ -123,7 +110,7 @@ namespace OrderedWork.UI
             {
                 UiRows listRows = new UiRows(view, summaryRowHeight, 4f);
                 string section = "";
-                foreach (SummaryRow item in summary)
+                foreach (EquipmentSummaryRow item in summary)
                 {
                     if (!string.Equals(section, item.Section, StringComparison.Ordinal))
                     {
@@ -421,205 +408,20 @@ namespace OrderedWork.UI
             }
             return thing;
         }
-        private static List<SummaryRow> BuildSummary(EquipmentSet set, EquipmentCatalogSnapshot catalog, Pawn? pawn)
-        {
-            List<SummaryRow> result = new List<SummaryRow>();
-            foreach (CellRule rule in set.Cells)
-            {
-                if (rule.Alternatives.Count == 0)
-                {
-                    continue;
-                }
-                string defName = rule.Alternatives.OrderBy(value => value.Priority).First().DefName;
-                if (!catalog.Footprints.TryGetValue(defName, out ApparelFootprint? footprint))
-                {
-                    continue;
-                }
-                foreach (ApparelSlotKey cell in footprint.Cells)
-                {
-                    BodyPartGroupDef? group = DefDatabase<BodyPartGroupDef>.GetNamedSilentFail(cell.BodyPartGroupDefName);
-                    ApparelLayerDef? layer = DefDatabase<ApparelLayerDef>.GetNamedSilentFail(cell.ApparelLayerDefName);
-                    string armor = ArmorLine(defName, pawn);
-                    result.Add(new SummaryRow
-                    {
-                        Section = "Body",
-                        Label = (group == null ? cell.BodyPartGroupDefName : group.LabelCap.ToString())
-                            + " · " + (layer == null ? cell.ApparelLayerDefName : layer.LabelCap.ToString()),
-                        SubLabel = DefLabel(defName) + " · " + armor,
-                        DefName = defName,
-                        Tooltip = armor,
-                        Sources = new List<string> { defName }
-                    });
-                }
-            }
-
-            HashSet<string> activeDefs = new HashSet<string>(
-                result.Select(row => row.DefName), StringComparer.Ordinal);
-            foreach (string defName in activeDefs)
-            {
-                ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail(defName);
-                Thing? thing = def == null ? null : GetThing(def, pawn);
-                if (thing == null)
-                {
-                    continue;
-                }
-                result.Add(new SummaryRow
-                {
-                    Section = "Global",
-                    Label = OrderedWorkText.T("OrderedWork.Equipment.Metadata.Insulation", "Insulation"),
-                    SubLabel = (def?.LabelCap.ToString() ?? defName) + " · "
-                        + OrderedWorkText.T("OrderedWork.Equipment.Metadata.Cold", "Cold") + " "
-                        + thing.GetStatValue(StatDefOf.Insulation_Cold).ToStringTemperature()
-                        + " · " + OrderedWorkText.T("OrderedWork.Equipment.Metadata.Heat", "Heat") + " "
-                        + thing.GetStatValue(StatDefOf.Insulation_Heat).ToStringTemperature(),
-                    DefName = defName,
-                    Tooltip = defName,
-                    Sources = new List<string> { defName }
-                });
-            }
-
-            string? primary = pawn?.equipment?.Primary?.def.defName ?? set.PrimaryEquipmentAlternatives?.FirstOrDefault();
-            if (!string.IsNullOrWhiteSpace(primary))
-            {
-                result.Add(new SummaryRow
-                {
-                    Section = "Equipment",
-                    Label = OrderedWorkText.T("OrderedWork.Equipment.Metadata.Primary", "Primary"),
-                    SubLabel = DefLabel(primary),
-                    DefName = primary,
-                    Tooltip = primary,
-                    Sources = new List<string> { primary }
-                });
-            }
-
-            float expectedWeight = EquipmentWeightCalculator.ExpectedWeight(set, MassOf);
-            float capacity = pawn != null ? pawn.GetStatValue(StatDefOf.CarryingCapacity) : ReferenceCapacity();
-            bool over = capacity > 0f && expectedWeight > capacity;
-            string weightText = "≈ " + expectedWeight.ToString("0.#") + " kg";
-            if (capacity > 0f)
-            {
-                weightText += " / " + capacity.ToString("0.#") + " kg";
-            }
-            result.Add(new SummaryRow
-            {
-                Section = "Equipment",
-                Label = OrderedWorkText.T("OrderedWork.Equipment.Metadata.Weight", "Expected weight") + "  " + weightText,
-                SubLabel = "",
-                Tooltip = pawn != null
-                    ? OrderedWorkText.T("OrderedWork.Equipment.Metadata.WeightTip",
-                        "Approximate gear weight (apparel, weapon and inventory). It never blocks equipment; yellow means it exceeds the pawn's carrying capacity.")
-                    : OrderedWorkText.T("OrderedWork.Equipment.Metadata.WeightTipReference",
-                        "Approximate gear weight (apparel, weapon and inventory). It never blocks equipment; yellow means it exceeds a baseline colono's carrying capacity."),
-                TextColor = over ? UiColors.WarningText : (Color?)null,
-                SingleLine = true
-            });
-
-            if (pawn?.inventory?.innerContainer != null)
-            {
-                foreach (IGrouping<string, Thing> group in pawn.inventory.innerContainer
-                    .Where(value => value != null)
-                    .GroupBy(value => value.def.defName, StringComparer.Ordinal))
-                {
-                    result.Add(new SummaryRow
-                    {
-                        Section = "Inventory",
-                        Label = OrderedWorkText.T("OrderedWork.Equipment.Metadata.Inventory", "Inventory"),
-                        SubLabel = DefLabel(group.Key) + " x" + group.Sum(value => value.stackCount),
-                        DefName = group.Key,
-                        Tooltip = group.Key,
-                        Sources = new List<string> { group.Key }
-                    });
-                }
-            }
-            else
-            {
-                foreach (InventoryTarget target in set.Inventory)
-                {
-                    result.Add(new SummaryRow
-                    {
-                        Section = "Inventory",
-                        Label = OrderedWorkText.T("OrderedWork.Equipment.Metadata.Inventory", "Inventory"),
-                        SubLabel = DefLabel(target.DefName) + " x" + target.Expected,
-                        DefName = target.DefName,
-                        Tooltip = target.DefName,
-                        Sources = new List<string> { target.DefName }
-                    });
-                }
-            }
-
-            return result;
-        }
-
-        private static float MassOf(string defName)
-        {
-            ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail(defName);
-            return def == null ? 0f : def.GetStatValueAbstract(StatDefOf.Mass);
-        }
-
-        private static float ReferenceCapacity()
-        {
-            return ThingDefOf.Human != null
-                ? ThingDefOf.Human.GetStatValueAbstract(StatDefOf.CarryingCapacity)
-                : StatDefOf.CarryingCapacity.defaultBaseValue;
-        }
-
-        private static Thing? GetThing(ThingDef def, Pawn? pawn)
-        {
-            Apparel? worn = pawn?.apparel?.WornApparel?.FirstOrDefault(value =>
-                value != null && string.Equals(value.def.defName, def.defName, StringComparison.Ordinal));
-            if (worn != null)
-            {
-                return worn;
-            }
-            ThingDef? stuff = def.MadeFromStuff ? GenStuff.DefaultStuffFor(def) : null;
-            return ThingMaker.MakeThing(def, stuff);
-        }
-
-        private static float SummaryRowHeight(SummaryRow item)
+        private static float SummaryRowHeight(EquipmentSummaryRow item)
         {
             return UiCard.RowHeight(!item.SingleLine);
-        }
-
-        private static string ArmorLine(string defName, Pawn? pawn)
-        {
-            ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail(defName);
-            Thing? thing = def == null ? null : GetThing(def, pawn);
-            if (thing == null)
-            {
-                return "-";
-            }
-            return "S " + thing.GetStatValue(StatDefOf.ArmorRating_Sharp).ToStringPercent()
-                + " · B " + thing.GetStatValue(StatDefOf.ArmorRating_Blunt).ToStringPercent()
-                + " · H " + thing.GetStatValue(StatDefOf.ArmorRating_Heat).ToStringPercent();
         }
 
         private static string SectionLabel(string section)
         {
             return section switch
             {
-                "Body" => OrderedWorkText.T("OrderedWork.Equipment.Metadata.Section.Body", "Body"),
-                "Global" => OrderedWorkText.T("OrderedWork.Equipment.Metadata.Section.Global", "Global"),
-                "Equipment" => OrderedWorkText.T("OrderedWork.Equipment.Metadata.Section.Equipment", "Equipment"),
-                "Inventory" => OrderedWorkText.T("OrderedWork.Equipment.Metadata.Section.Inventory", "Inventory"),
+                "General" => OrderedWorkText.T("OrderedWork.Equipment.Metadata.Section.General", "General benefits"),
+                "Body" => OrderedWorkText.T("OrderedWork.Equipment.Metadata.Section.Body", "Body parts"),
                 _ => section
             };
         }
 
-        private static string DefLabel(string defName)
-        {
-            ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail(defName);
-            return def == null ? defName : def.LabelCap.ToString();
-        }
-        private sealed class SummaryRow
-        {
-            public string Section = "";
-            public string Label = "";
-            public string SubLabel = "";
-            public string DefName = "";
-            public string Tooltip = "";
-            public List<string> Sources = new List<string>();
-            public Color? TextColor;
-            public bool SingleLine;
-        }
     }
 }

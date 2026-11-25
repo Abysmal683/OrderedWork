@@ -75,7 +75,7 @@ namespace OrderedWork.Tests
             Run("Equipment editor context cell selection clears weapon and inventory", TestEquipmentEditorContextCellClearsPickers);
             Run("Equipment editor context keeps modes exclusive", TestEquipmentEditorContextModesExclusive);
             Run("Equipment editor context toggles and reset", TestEquipmentEditorContextTogglesAndReset);
-            Run("Equipment weight sums first alternatives and inventory", TestEquipmentWeightCalculatorSumsExpectedGear);
+            Run("Equipment weight sums effective apparel and inventory", TestEquipmentWeightCalculatorSumsExpectedGear);
             Run("Equipment weight ignores unknown defs and null sets", TestEquipmentWeightCalculatorIgnoresUnknown);
 
             Console.WriteLine(failures == 0 ? "All tests passed." : failures + " test(s) failed.");
@@ -1231,21 +1231,6 @@ namespace OrderedWork.Tests
 
         private static void TestEquipmentWeightCalculatorSumsExpectedGear()
         {
-            ApparelSlotKey torso = TorsoShell();
-            EquipmentSet set = new EquipmentSet
-            {
-                PrimaryEquipmentAlternatives = new List<string> { "Rifle", "Knife" },
-                Inventory = new List<InventoryTarget> { new InventoryTarget { DefName = "Food", Expected = 4 } }
-            };
-            set.Cells.Add(new CellRule
-            {
-                Cell = torso,
-                Alternatives = new List<CellAlternative>
-                {
-                    new CellAlternative { DefName = "Duster", Priority = 0 },
-                    new CellAlternative { DefName = "Parka", Priority = 1 }
-                }
-            });
             Dictionary<string, float> masses = new Dictionary<string, float>(StringComparer.Ordinal)
             {
                 { "Duster", 2f },
@@ -1255,18 +1240,22 @@ namespace OrderedWork.Tests
                 { "Food", 0.5f }
             };
 
-            float total = EquipmentWeightCalculator.ExpectedWeight(set,
+            float total = EquipmentWeightCalculator.ExpectedWeight(
+                new[] { "Duster" },
+                "Rifle",
+                new List<InventoryTarget> { new InventoryTarget { DefName = "Food", Expected = 4 } },
                 name => masses.TryGetValue(name, out float mass) ? mass : 0f);
 
             Assert(Math.Abs(total - 7.5f) < 0.001f,
-                "first alternatives plus inventory expected count must sum to 7.5");
+                "effective apparel, first weapon and inventory expected count must sum to 7.5");
         }
 
         private static void TestEquipmentWeightCalculatorIgnoresUnknown()
         {
-            EquipmentSet set = new EquipmentSet();
-            Assert(Math.Abs(EquipmentWeightCalculator.ExpectedWeight(set, _ => 0f)) < 0.001f, "empty set is zero");
-            Assert(Math.Abs(EquipmentWeightCalculator.ExpectedWeight(null, _ => 1f)) < 0.001f, "null set is zero");
+            Assert(Math.Abs(EquipmentWeightCalculator.ExpectedWeight(
+                Array.Empty<string>(), null, null, _ => 0f)) < 0.001f, "empty gear is zero");
+            Assert(Math.Abs(EquipmentWeightCalculator.ExpectedWeight(
+                null, null, null, _ => 1f)) < 0.001f, "null gear is zero");
         }
 
         private static void AssertSequence(IEnumerable<string> expected, IEnumerable<string> actual)

@@ -40,6 +40,7 @@ This checklist is current scope only. Historical alpha-by-alpha checklists are a
 - [x] Shared candidate-card and local-row renderer.
 - [x] Detail shows equipped stat offsets; adding apparel without a cell selects the first footprint cell and its tab.
 - [x] Compare panes blue-left/green-right with value diff colors; hover preview border artifact fixed.
+- [x] Summary rebuilt around the effective plan with general benefits first and body-part groups with per-piece tooltips.
 - [x] Removed stale clothing/Overview references from current guides.
 - [x] Archived historical clothing and policy design docs.
 

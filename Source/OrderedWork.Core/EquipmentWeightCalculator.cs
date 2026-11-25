@@ -5,36 +5,34 @@ using System.Linq;
 namespace OrderedWork.Core
 {
     /// <summary>
-    /// Approximate expected gear weight. It is intentionally approximate and never
-    /// blocks equipment: first alternative per cell, first weapon and inventory counts.
+    /// Approximate expected gear weight. The caller passes the effective apparel
+    /// defNames (already resolved by the summary plan), the first weapon and the
+    /// planned inventory; every unique apparel item counts once.
     /// </summary>
     public static class EquipmentWeightCalculator
     {
-        public static float ExpectedWeight(EquipmentSet? set, Func<string, float> massOf)
+        public static float ExpectedWeight(IEnumerable<string>? apparelDefNames, string? weaponDefName,
+            IEnumerable<InventoryTarget>? inventory, Func<string, float> massOf)
         {
-            if (set == null || massOf == null)
+            if (massOf == null)
             {
                 return 0f;
             }
 
             float total = 0f;
-            foreach (CellRule rule in set.Cells ?? new List<CellRule>())
+            foreach (string defName in (apparelDefNames ?? Enumerable.Empty<string>())
+                .Where(value => !string.IsNullOrWhiteSpace(value))
+                .Distinct(StringComparer.Ordinal))
             {
-                if (rule?.Alternatives == null || rule.Alternatives.Count == 0)
-                {
-                    continue;
-                }
-                CellAlternative first = rule.Alternatives.OrderBy(value => value.Priority).First();
-                total += Math.Max(0f, massOf(first.DefName));
+                total += Math.Max(0f, massOf(defName));
             }
 
-            string? weapon = (set.PrimaryEquipmentAlternatives ?? new List<string>()).FirstOrDefault();
-            if (!string.IsNullOrWhiteSpace(weapon))
+            if (!string.IsNullOrWhiteSpace(weaponDefName))
             {
-                total += Math.Max(0f, massOf(weapon));
+                total += Math.Max(0f, massOf(weaponDefName));
             }
 
-            foreach (InventoryTarget target in set.Inventory ?? new List<InventoryTarget>())
+            foreach (InventoryTarget target in inventory ?? Enumerable.Empty<InventoryTarget>())
             {
                 if (target == null || string.IsNullOrWhiteSpace(target.DefName) || target.Expected <= 0)
                 {
