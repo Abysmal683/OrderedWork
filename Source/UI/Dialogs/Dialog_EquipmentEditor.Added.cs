@@ -362,11 +362,6 @@ namespace OrderedWork.UI
                         string defName = alternatives[i];
                         Rect row = rows.Next();
                         bool hovered = Mouse.IsOver(row);
-                        if (hovered)
-                        {
-                            metadataState.HoverDefName = defName;
-                        }
-
                         if ((Event.current.type == EventType.MouseDown && Event.current.button == 1
                                 || Event.current.type == EventType.MouseDown && Event.current.button == 0
                                 && Event.current.clickCount >= 2)
@@ -409,20 +404,12 @@ namespace OrderedWork.UI
                             dragAddedTargetIndex = -1;
                         }
 
-                        Color? outline = dragAddedTargetIndex == i && dragAddedDefName != null
-                            ? UiColors.SelectionGreen
-                            : ItemOutline(defName);
-                        if (UiCard.Draw(row, DefLabel(defName), null, false,
-                            ApparelIconResolver.IconOf(defName),
-                            hovered ? BuildWeaponTooltip(defName) : null,
-                            outline, ItemFill(defName)))
+                        bool dragging = dragAddedTargetIndex == i && dragAddedDefName != null;
+                        if (DrawLocalRow(row, defName, DefLabel(defName),
+                            hovered ? BuildWeaponTooltip(defName) : null, hovered, dragging, true))
                         {
                             metadataState.SelectedDefName = defName;
                         }
-                        Color oldColor = GUI.color;
-                        GUI.color = UiColors.DisabledText;
-                        Widgets.Label(new Rect(row.xMax - 18f, row.y + 4f, 14f, 20f), "≡");
-                        GUI.color = oldColor;
                     }
                 }, true, Mathf.Max(list.width, 240f));
         }
@@ -540,18 +527,13 @@ namespace OrderedWork.UI
                         dragAddedTargetIndex = -1;
                     }
 
-                    Color? outline = dragAddedTargetIndex == i && dragAddedDefName != null
-                        ? UiColors.SelectionGreen
-                        : ItemOutline(alternative.DefName);
-                    if (UiCard.Draw(row, sub, null, false, ApparelIconResolver.IconOf(alternative.DefName),
-                        Mouse.IsOver(row) ? BuildApparelTooltip(alternative.DefName, null, alternatives.Count, 0, true) : null, outline, ItemFill(alternative.DefName)))
+                    bool dragging = dragAddedTargetIndex == i && dragAddedDefName != null;
+                    if (DrawLocalRow(row, alternative.DefName, sub,
+                        Mouse.IsOver(row) ? BuildApparelTooltip(alternative.DefName, null, alternatives.Count, 0, true) : null,
+                        Mouse.IsOver(row), dragging, true))
                     {
                         metadataState.SelectedDefName = alternative.DefName;
                     }
-                    Color oldColor = GUI.color;
-                    GUI.color = UiColors.DisabledText;
-                    Widgets.Label(new Rect(row.xMax - 18f, row.y + 4f, 14f, 20f), "≡");
-                    GUI.color = oldColor;
                 }
             }, true, Mathf.Max(list.width, 240f));
         }
@@ -640,10 +622,9 @@ namespace OrderedWork.UI
                         {
                             metadataState.HoverDefName = alternative.DefName;
                         }
-                        if (UiCard.Draw(row, DefLabel(alternative.DefName), null, false,
-                            ApparelIconResolver.IconOf(alternative.DefName),
+                        if (DrawLocalRow(row, alternative.DefName, DefLabel(alternative.DefName),
                             hovered ? BuildApparelTooltip(alternative.DefName, null, 0, 0, true) : null,
-                            ItemOutline(alternative.DefName), ItemFill(alternative.DefName)))
+                            hovered, false, false))
                         {
                             selectedCells.Clear();
                             selectedCells.Add(rule.Cell);

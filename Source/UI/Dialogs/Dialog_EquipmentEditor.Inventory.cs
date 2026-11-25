@@ -240,15 +240,8 @@ namespace OrderedWork.UI
                             dragEntryKey = null;
                         }
 
-                        if (hovered)
-                        {
-                            metadataState.HoverDefName = entry.DefName;
-                        }
-                        UiCard.Draw(row, DefLabel(entry.DefName), null, false,
-                            ApparelIconResolver.IconOf(entry.DefName),
-                            hovered ? BuildInventoryTooltip(entry.DefName) : null,
-                            ItemOutline(entry.DefName), ItemFill(entry.DefName),
-                            false);
+                        DrawLocalRow(row, entry.DefName, DefLabel(entry.DefName),
+                            hovered ? BuildInventoryTooltip(entry.DefName) : null, hovered, false, false, false);
                         Text.Font = GameFont.Tiny;
                         Color old = GUI.color;
                         GUI.color = UiColors.WarningText;
@@ -303,10 +296,6 @@ namespace OrderedWork.UI
                     {
                         Rect row = rows.Next();
                         bool hovered = Mouse.IsOver(row);
-                        if (hovered)
-                        {
-                            metadataState.HoverDefName = def.defName;
-                        }
                         if (Event.current.type == EventType.MouseDown && Event.current.button == 1
                             && row.Contains(Event.current.mousePosition))
                         {
@@ -321,9 +310,8 @@ namespace OrderedWork.UI
                             Event.current.Use();
                             break;
                         }
-                        if (UiCard.Draw(row, def.LabelCap, null, false, ApparelIconResolver.IconOf(def.defName),
-                            hovered ? BuildInventoryTooltip(def.defName) : null,
-                            ItemOutline(def.defName), ItemFill(def.defName)))
+                        if (DrawCandidateCard(row, def.defName, def.LabelCap.ToString(),
+                            hovered ? BuildInventoryTooltip(def.defName) : null, hovered))
                         {
                             metadataState.SelectedDefName = def.defName;
                         }

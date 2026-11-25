@@ -37,6 +37,7 @@ This checklist is current scope only. Historical alpha-by-alpha checklists are a
 - [x] Compare gated by pin, fixed blue previous-pin target, zebra detail/material rows, info card inherits preview quality/material.
 - [x] Removed the legacy `scheduleWorkOverrides` migration and model.
 - [x] Renamed `PawnWorkOrder.order` to `workTypeOrder` (policy schema 4).
+- [x] Shared candidate-card and local-row renderer.
 - [x] Removed stale clothing/Overview references from current guides.
 - [x] Archived historical clothing and policy design docs.
 

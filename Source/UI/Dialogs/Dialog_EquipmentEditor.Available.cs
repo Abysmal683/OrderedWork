@@ -84,8 +84,8 @@ namespace OrderedWork.UI
                         break;
                     }
 
-                    if (UiCard.Draw(row, def.LabelCap, null, false, ApparelIconResolver.IconOf(def.defName),
-                        Mouse.IsOver(row) ? BuildApparelTooltip(def.defName, null, 0, 0) : null, ItemOutline(def.defName), ItemFill(def.defName)))
+                    if (DrawCandidateCard(row, def.defName, def.LabelCap.ToString(),
+                        Mouse.IsOver(row) ? BuildApparelTooltip(def.defName, null, 0, 0) : null, Mouse.IsOver(row)))
                     {
                         metadataState.SelectedDefName = def.defName;
                     }

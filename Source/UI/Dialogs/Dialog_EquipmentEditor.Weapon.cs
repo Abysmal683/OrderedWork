@@ -96,11 +96,7 @@ namespace OrderedWork.UI
                     foreach (ThingDef def in candidates)
                     {
                         Rect row = rows.Next();
-                        if (Mouse.IsOver(row))
-                        {
-                            metadataState.HoverDefName = def.defName;
-                        }
-
+                        bool hovered = Mouse.IsOver(row);
                         if ((Event.current.type == EventType.MouseDown && Event.current.button == 1
                                 || Event.current.type == EventType.MouseDown && Event.current.button == 0
                                 && Event.current.clickCount >= 2)
@@ -111,9 +107,8 @@ namespace OrderedWork.UI
                             break;
                         }
 
-                        if (UiCard.Draw(row, def.LabelCap, null, false, ApparelIconResolver.IconOf(def.defName),
-                            Mouse.IsOver(row) ? BuildWeaponTooltip(def.defName) : null,
-                            ItemOutline(def.defName), ItemFill(def.defName)))
+                        if (DrawCandidateCard(row, def.defName, def.LabelCap.ToString(),
+                            hovered ? BuildWeaponTooltip(def.defName) : null, hovered))
                         {
                             metadataState.SelectedDefName = def.defName;
                         }
