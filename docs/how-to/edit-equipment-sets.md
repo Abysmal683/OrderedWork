@@ -13,7 +13,7 @@ Last reviewed: **2026-11-24**.
    - `New set...` creates an empty set from zero;
    - `Save` overwrites the current set by Id;
    - `Save As...` creates a renamed copy with a new Id.
-7. Delete remains inside the load manager.
+7. Delete remains inside the load manager. Deleting the current set clears the editor and shows Load/New actions.
 8. If the editor has unsaved changes, closing/load/new asks:
    - `Save`
    - `Discard`

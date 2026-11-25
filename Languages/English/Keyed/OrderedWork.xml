@@ -331,4 +331,13 @@
 
   <OrderedWork.Equipment.Editor.WeaponTooltipChoose>Click to choose this primary equipment.</OrderedWork.Equipment.Editor.WeaponTooltipChoose>
   <OrderedWork.Equipment.Editor.WeaponTooltipClear>Left-click choose; right-click clear.</OrderedWork.Equipment.Editor.WeaponTooltipClear>
+  <OrderedWork.Equipment.Editor.WeaponRanged>Ranged</OrderedWork.Equipment.Editor.WeaponRanged>
+  <OrderedWork.Equipment.Editor.WeaponMelee>Melee </OrderedWork.Equipment.Editor.WeaponMelee>
+  <OrderedWork.Equipment.Editor.WeaponRange>Range </OrderedWork.Equipment.Editor.WeaponRange>
+  <OrderedWork.Equipment.Editor.WeaponWarmup>Warmup </OrderedWork.Equipment.Editor.WeaponWarmup>
+  <OrderedWork.Equipment.Editor.WeaponCooldown>Cooldown </OrderedWork.Equipment.Editor.WeaponCooldown>
+  <OrderedWork.Equipment.Editor.WeaponBurst>Burst </OrderedWork.Equipment.Editor.WeaponBurst>
+  <OrderedWork.Equipment.Editor.WeaponDamage>Damage </OrderedWork.Equipment.Editor.WeaponDamage>
+  <OrderedWork.Equipment.Editor.WeaponPenetration>Penetration </OrderedWork.Equipment.Editor.WeaponPenetration>
+  <OrderedWork.Equipment.Editor.WeaponAccuracy>Accuracy T </OrderedWork.Equipment.Editor.WeaponAccuracy>
 </LanguageData>

@@ -262,3 +262,4 @@ Notes:
 - L74: Paso E: Weapon/Tool module below Cells with a large primary-equipment card, Choose/Clear, primary-equipment candidate search, and description tooltip. Removed temporary shift-wheel debug log.
 - L75: Weapon card is mouse-driven: left-click opens the primary-equipment filter, right-click clears. Tooltip now reports ranged and melee characteristics.
 - L76: E.1 weapon alternatives: PrimaryEquipmentAlternatives list, resolver plan list, execution fallback to first available, local weapon list UI; 55 tests.
+- L77: Weapon alternatives now use the local weapon module list; weapon module grew to avoid clipped cards; deleting the active set clears selection and shows empty Load/New state; weapon tooltip labels localized.

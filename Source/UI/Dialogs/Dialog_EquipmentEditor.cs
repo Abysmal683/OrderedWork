@@ -995,21 +995,21 @@ namespace OrderedWork.UI
             if (ranged != null)
             {
                 text.AppendLine();
-                text.AppendLine("Ranged");
-                text.AppendLine("Range " + ranged.range.ToString("0.#")
-                    + " · Warmup " + ranged.warmupTime.ToString("0.00") + "s"
-                    + " · Cooldown " + ranged.defaultCooldownTime.ToString("0.00") + "s");
-                text.AppendLine("Burst " + ranged.burstShotCount
+                text.AppendLine(T("OrderedWork.Equipment.Editor.WeaponRanged", "Ranged"));
+                text.AppendLine(T("OrderedWork.Equipment.Editor.WeaponRange", "Range ") + ranged.range.ToString("0.#")
+                    + " · " + T("OrderedWork.Equipment.Editor.WeaponWarmup", "Warmup ") + ranged.warmupTime.ToString("0.00") + "s"
+                    + " · " + T("OrderedWork.Equipment.Editor.WeaponCooldown", "Cooldown ") + ranged.defaultCooldownTime.ToString("0.00") + "s");
+                text.AppendLine(T("OrderedWork.Equipment.Editor.WeaponBurst", "Burst ") + ranged.burstShotCount
                     + " / " + (ranged.ticksBetweenBurstShots / 60f).ToString("0.00") + "s");
                 ProjectileProperties? projectile = ranged.defaultProjectile?.projectile;
                 if (projectile != null)
                 {
                     Thing? weapon = null;
-                    text.AppendLine("Damage " + projectile.GetDamageAmount(weapon!, null)
-                        + " · Penetration " + projectile.GetArmorPenetration(null).ToStringPercent()
+                    text.AppendLine(T("OrderedWork.Equipment.Editor.WeaponDamage", "Damage ") + projectile.GetDamageAmount(weapon!, null)
+                        + " · " + T("OrderedWork.Equipment.Editor.WeaponPenetration", "Penetration ") + projectile.GetArmorPenetration(null).ToStringPercent()
                         + " · " + (projectile.damageDef?.LabelCap.ToString() ?? ""));
                 }
-                text.AppendLine("Accuracy T " + ranged.accuracyTouch.ToStringPercent()
+                text.AppendLine(T("OrderedWork.Equipment.Editor.WeaponAccuracy", "Accuracy T ") + ranged.accuracyTouch.ToStringPercent()
                     + " · S " + ranged.accuracyShort.ToStringPercent()
                     + " · M " + ranged.accuracyMedium.ToStringPercent()
                     + " · L " + ranged.accuracyLong.ToStringPercent());
@@ -1020,10 +1020,10 @@ namespace OrderedWork.UI
                 foreach (Tool tool in def.tools)
                 {
                     text.AppendLine();
-                    text.AppendLine("Melee " + tool.LabelCap);
-                    text.AppendLine("Damage " + tool.power.ToString("0.#")
-                        + " · Penetration " + tool.armorPenetration.ToStringPercent()
-                        + " · Cooldown " + tool.cooldownTime.ToString("0.00") + "s");
+                    text.AppendLine(T("OrderedWork.Equipment.Editor.WeaponMelee", "Melee ") + tool.LabelCap);
+                    text.AppendLine(T("OrderedWork.Equipment.Editor.WeaponDamage", "Damage ") + tool.power.ToString("0.#")
+                        + " · " + T("OrderedWork.Equipment.Editor.WeaponPenetration", "Penetration ") + tool.armorPenetration.ToStringPercent()
+                        + " · " + T("OrderedWork.Equipment.Editor.WeaponCooldown", "Cooldown ") + tool.cooldownTime.ToString("0.00") + "s");
                 }
             }
 

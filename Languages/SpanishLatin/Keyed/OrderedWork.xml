@@ -331,4 +331,13 @@
 
   <OrderedWork.Equipment.Editor.WeaponTooltipChoose>Click para elegir este equipo principal.</OrderedWork.Equipment.Editor.WeaponTooltipChoose>
   <OrderedWork.Equipment.Editor.WeaponTooltipClear>Click izquierdo elige; click derecho quita.</OrderedWork.Equipment.Editor.WeaponTooltipClear>
+  <OrderedWork.Equipment.Editor.WeaponRanged>Distancia</OrderedWork.Equipment.Editor.WeaponRanged>
+  <OrderedWork.Equipment.Editor.WeaponMelee>Cuerpo a cuerpo </OrderedWork.Equipment.Editor.WeaponMelee>
+  <OrderedWork.Equipment.Editor.WeaponRange>Alcance </OrderedWork.Equipment.Editor.WeaponRange>
+  <OrderedWork.Equipment.Editor.WeaponWarmup>Calentamiento </OrderedWork.Equipment.Editor.WeaponWarmup>
+  <OrderedWork.Equipment.Editor.WeaponCooldown>Enfriamiento </OrderedWork.Equipment.Editor.WeaponCooldown>
+  <OrderedWork.Equipment.Editor.WeaponBurst>Ráfaga </OrderedWork.Equipment.Editor.WeaponBurst>
+  <OrderedWork.Equipment.Editor.WeaponDamage>Daño </OrderedWork.Equipment.Editor.WeaponDamage>
+  <OrderedWork.Equipment.Editor.WeaponPenetration>Penetración </OrderedWork.Equipment.Editor.WeaponPenetration>
+  <OrderedWork.Equipment.Editor.WeaponAccuracy>Precisión T </OrderedWork.Equipment.Editor.WeaponAccuracy>
 </LanguageData>

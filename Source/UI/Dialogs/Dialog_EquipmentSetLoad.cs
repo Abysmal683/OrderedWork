@@ -17,13 +17,15 @@ namespace OrderedWork.UI
     public sealed class Dialog_EquipmentSetLoad : Window
     {
         private readonly Action<EquipmentSet> onLoad;
+        private readonly Action<string>? onDeleted;
         private List<EquipmentSet> sets;
         private EquipmentSet? pendingDelete;
         private Vector2 scroll;
 
-        public Dialog_EquipmentSetLoad(Action<EquipmentSet> onLoad)
+        public Dialog_EquipmentSetLoad(Action<EquipmentSet> onLoad, Action<string>? onDeleted = null)
         {
             this.onLoad = onLoad;
+            this.onDeleted = onDeleted;
             sets = EquipmentSetStore.LoadAll();
             doCloseX = true;
             doCloseButton = false;
@@ -135,6 +137,7 @@ namespace OrderedWork.UI
                     {
                         EquipmentSetStore.Delete(deleting.Id);
                     }
+                    onDeleted?.Invoke(deleting.Id);
                 }
                 pendingDelete = null;
                 sets = EquipmentSetStore.LoadAll();
