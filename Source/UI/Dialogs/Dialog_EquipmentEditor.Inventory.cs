@@ -16,7 +16,9 @@ namespace OrderedWork.UI
         private bool inventoryPicker;
         private string inventorySearch = "";
         private Vector2 inventoryScroll;
+        private Vector2 inventoryLocalScroll;
         private readonly object inventoryScrollOwner = new object();
+        private readonly object inventoryLocalScrollOwner = new object();
 
         private void DrawInventory(Rect area)
         {
@@ -56,23 +58,34 @@ namespace OrderedWork.UI
                 return;
             }
 
-            if (UiCard.Draw(card, label, "x" + target.Expected, false,
+            UiCard.Draw(card, label, null, false,
                 ApparelIconResolver.IconOf(target.DefName),
                 hovered ? BuildInventoryTooltip(target.DefName) : null,
-                hovered ? UiColors.AvailableHighlight : null))
-            {
-                metadataState.SelectedDefName = target.DefName;
-            }
+                hovered ? UiColors.AvailableHighlight : null,
+                null, false);
+
+            Text.Font = GameFont.Tiny;
+            Color oldColor = GUI.color;
+            GUI.color = UiColors.WarningText;
+            Widgets.Label(new Rect(card.xMax - 25f, card.y + 2f, 22f, 14f), target.Expected.ToString());
+            GUI.color = oldColor;
+            Text.Font = GameFont.Small;
 
             Rect minus = new Rect(card.x + 3f, card.yMax - 20f, 20f, 17f);
             Rect plus = new Rect(card.xMax - 23f, card.yMax - 20f, 20f, 17f);
             if (Widgets.ButtonText(minus, "−"))
             {
                 ChangeInventory(target.DefName, -1);
+                return;
             }
             if (Widgets.ButtonText(plus, "+"))
             {
                 ChangeInventory(target.DefName, 1);
+                return;
+            }
+            if (Widgets.ButtonInvisible(card))
+            {
+                metadataState.SelectedDefName = target.DefName;
             }
         }
 
@@ -84,6 +97,7 @@ namespace OrderedWork.UI
             {
                 inventoryPicker = !inventoryPicker;
                 weaponPicker = false;
+                addedGlobal = !inventoryPicker;
                 inventorySearch = "";
             }
         }
@@ -143,6 +157,96 @@ namespace OrderedWork.UI
             }
             metadataState.SelectedDefName = defName;
             dirty = true;
+        }
+
+        private void DrawAddedLocalInventory(Rect list)
+        {
+            if (set == null)
+            {
+                return;
+            }
+            string term = (addedSearch ?? "").Trim();
+            List<EquipmentEntry> entries = set.ExecutionOrder
+                .Where(entry => entry?.Kind == EquipmentEntryKind.InventoryItem)
+                .Where(entry =>
+                {
+                    InventoryTarget? target = set.Inventory.FirstOrDefault(value => value.DefName == entry.DefName);
+                    if (target == null)
+                    {
+                        return false;
+                    }
+                    return string.IsNullOrEmpty(term)
+                        || entry.DefName.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0
+                        || DefLabel(entry.DefName).IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0;
+                })
+                .ToList();
+            if (entries.Count == 0)
+            {
+                Widgets.Label(list, T("OrderedWork.Equipment.Editor.NoInventory", "No inventory items."));
+                return;
+            }
+
+            UiScrollPane.Draw(list, ref inventoryLocalScroll, Mathf.Max(list.height, entries.Count * 34f + 4f), inventoryLocalScrollOwner,
+                delegate(Rect view)
+                {
+                    UiRows rows = new UiRows(view, 30f, 4f);
+                    for (int i = 0; i < entries.Count; i++)
+                    {
+                        EquipmentEntry entry = entries[i];
+                        InventoryTarget? target = set.Inventory.FirstOrDefault(value => value.DefName == entry.DefName);
+                        if (target == null)
+                        {
+                            continue;
+                        }
+                        Rect row = rows.Next();
+                        bool hovered = Mouse.IsOver(row);
+                        if (Event.current.type == EventType.MouseDown && Event.current.button == 1
+                            && row.Contains(Event.current.mousePosition))
+                        {
+                            RemoveInventoryTarget(entry.DefName);
+                            Event.current.Use();
+                            break;
+                        }
+                        if (Event.current.type == EventType.MouseDown && Event.current.button == 0
+                            && row.Contains(Event.current.mousePosition))
+                        {
+                            dragEntryKey = entry.Key;
+                        }
+                        else if (dragEntryKey != null && Event.current.type == EventType.MouseDrag
+                            && row.Contains(Event.current.mousePosition) && dragEntryKey != entry.Key)
+                        {
+                            EquipmentSetEditing.MoveExecutionEntry(set, dragEntryKey, set.ExecutionOrder.IndexOf(entry));
+                            dirty = true;
+                            Event.current.Use();
+                        }
+                        else if (Event.current.type == EventType.MouseUp)
+                        {
+                            dragEntryKey = null;
+                        }
+
+                        UiCard.Draw(row, DefLabel(entry.DefName), "x" + target.Expected, false,
+                            ApparelIconResolver.IconOf(entry.DefName),
+                            hovered ? BuildInventoryTooltip(entry.DefName) : null,
+                            hovered ? UiColors.AvailableHighlight : null,
+                            null, false);
+                        Rect minus = new Rect(row.xMax - 42f, row.y + 5f, 18f, 18f);
+                        Rect plus = new Rect(row.xMax - 21f, row.y + 5f, 18f, 18f);
+                        if (Widgets.ButtonText(minus, "−"))
+                        {
+                            ChangeInventory(entry.DefName, -1);
+                            break;
+                        }
+                        if (Widgets.ButtonText(plus, "+"))
+                        {
+                            ChangeInventory(entry.DefName, 1);
+                            break;
+                        }
+                        if (Widgets.ButtonInvisible(row))
+                        {
+                            metadataState.SelectedDefName = entry.DefName;
+                        }
+                    }
+                }, true, Mathf.Max(list.width, 220f));
         }
 
         private void DrawInventoryCandidates(Rect area)

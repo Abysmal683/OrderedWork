@@ -23,7 +23,8 @@ namespace OrderedWork.UI.Layout
             Texture2D? icon = null,
             string? tooltip = null,
             Color? outline = null,
-            Color? fill = null)
+            Color? fill = null,
+            bool interactive = true)
         {
             Widgets.DrawBoxSolid(rect, fill ?? (selected ? UiColors.CardSelected : UiColors.Card));
             Widgets.DrawBox(rect, selected ? 2 : 1);
@@ -59,7 +60,7 @@ namespace OrderedWork.UI.Layout
                 Widgets.LabelEllipses(new Rect(x, content.y + content.height / 2f, textWidth, content.height / 2f), subLabel);
             }
 
-            return Widgets.ButtonInvisible(rect);
+            return interactive && Widgets.ButtonInvisible(rect);
         }
     }
 }

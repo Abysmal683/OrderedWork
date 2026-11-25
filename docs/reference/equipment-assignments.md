@@ -63,7 +63,11 @@ Related: `../explanation/clothing-equipment-design.md`, `../how-to/edit-equipmen
 - Each card has `+` and `-` quantity controls; reaching zero removes it.
 - Inventory accepts any haulable non-corpse item, including reserve weapons.
 - Inventory entries participate in `ExecutionOrder`.
+- Selecting an inventory entry switches `Added` to Local and shows quantity controls there; drag reorders the inventory execution entries.
 
+## Inventory local list
+
+When inventory is selected, `Added → Local` lists inventory entries with `+` / `-` controls and drag reordering. Global remains the full execution order.
 ## Added scopes
 
 The `Added` module has `Global` and `Local` modes and its own search.

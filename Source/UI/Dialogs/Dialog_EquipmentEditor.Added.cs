@@ -287,7 +287,7 @@ namespace OrderedWork.UI
                 weaponPicker = false;
                 inventoryPicker = true;
                 selectedGlobalEntryKey = entry.Key;
-                addedGlobal = true;
+                addedGlobal = false;
                 metadataState.SelectedDefName = entry.DefName;
             }
         }
@@ -421,6 +421,11 @@ namespace OrderedWork.UI
 
         private void DrawAddedLocal(Rect list)
         {
+            if (inventoryPicker)
+            {
+                DrawAddedLocalInventory(list);
+                return;
+            }
             if (weaponPicker)
             {
                 DrawAddedLocalWeapon(list);

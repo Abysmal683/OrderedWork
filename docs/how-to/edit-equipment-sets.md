@@ -34,6 +34,7 @@ Closing or loading while dirty opens a modal window. The editor stays visible be
 - Use `+` / `-` on a card to change count.
 - Reaching zero removes the item.
 - Inventory can hold reserve weapons.
+- Select an inventory entry to see the local list with quantity controls.
 
 ## Added scopes
 

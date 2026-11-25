@@ -275,3 +275,4 @@ Notes:
 - L87: Updated current pending lists in STATUS/CHECKLIST and current reference docs; removed stale fixed-order wording; documented ExecutionOrder and remaining inventory/weight/layout work.
 - L88: Inventory module: responsive square-card flow, add card, quantity controls, inventory candidate search, reserve weapons, ExecutionOrder integration. Weapon/inventory global right-click removes entries with confirmation.
 - L89: Global selection fixed: weapon/inventory entries stay in Global on single click, selected entries are green, Available follows the selected context, and double-click scope switching was removed.
+- L90: Inventory UX refinement: quantity badge top-right, functional +/- buttons, local inventory list with drag, context switches when selecting a different cell, selected inventory/weapon rows stay green in Global.
