@@ -97,7 +97,7 @@ namespace OrderedWork.UI
                     }
                     Rect row = listRows.Next();
                     string sub = item.SubLabel;
-                    UiCard.Draw(row, item.Label, sub, false, null, item.Tooltip);
+                    UiCard.Draw(row, item.Label, sub, false, null, item.Tooltip, null, null, true, item.TextColor);
                     UiSourceIcons.Draw(new Rect(row.xMax - 78f, row.y, 72f, row.height), item.Sources);
                 }
             });
@@ -288,6 +288,24 @@ namespace OrderedWork.UI
                 });
             }
 
+            float expectedWeight = EquipmentWeightCalculator.ExpectedWeight(set, MassOf);
+            float capacity = pawn != null ? pawn.GetStatValue(StatDefOf.CarryingCapacity) : 0f;
+            bool over = pawn != null && capacity > 0f && expectedWeight > capacity;
+            string weightText = "≈ " + expectedWeight.ToString("0.#") + " kg";
+            if (pawn != null && capacity > 0f)
+            {
+                weightText += " / " + capacity.ToString("0.#") + " kg";
+            }
+            result.Add(new SummaryRow
+            {
+                Section = "Equipment",
+                Label = OrderedWorkText.T("OrderedWork.Equipment.Metadata.Weight", "Expected weight"),
+                SubLabel = weightText,
+                Tooltip = OrderedWorkText.T("OrderedWork.Equipment.Metadata.WeightTip",
+                    "Approximate gear weight (apparel, weapon and inventory). It never blocks equipment; yellow means it exceeds the pawn's carrying capacity."),
+                TextColor = over ? UiColors.WarningText : (Color?)null
+            });
+
             if (pawn?.inventory?.innerContainer != null)
             {
                 foreach (IGrouping<string, Thing> group in pawn.inventory.innerContainer
@@ -323,6 +341,13 @@ namespace OrderedWork.UI
 
             return result;
         }
+
+        private static float MassOf(string defName)
+        {
+            ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail(defName);
+            return def == null ? 0f : def.GetStatValueAbstract(StatDefOf.Mass);
+        }
+
         private static Thing? GetThing(ThingDef def, Pawn? pawn)
         {
             Apparel? worn = pawn?.apparel?.WornApparel?.FirstOrDefault(value =>
@@ -373,6 +398,7 @@ namespace OrderedWork.UI
             public string DefName = "";
             public string Tooltip = "";
             public List<string> Sources = new List<string>();
+            public Color? TextColor;
         }
     }
 }

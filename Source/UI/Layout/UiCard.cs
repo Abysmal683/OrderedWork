@@ -24,7 +24,8 @@ namespace OrderedWork.UI.Layout
             string? tooltip = null,
             Color? outline = null,
             Color? fill = null,
-            bool interactive = true)
+            bool interactive = true,
+            Color? labelColor = null)
         {
             Widgets.DrawBoxSolid(rect, fill ?? (selected ? UiColors.CardSelected : UiColors.Card));
             Widgets.DrawBox(rect, selected ? 2 : 1);
@@ -50,6 +51,12 @@ namespace OrderedWork.UI.Layout
             }
 
             float textWidth = Mathf.Max(0f, content.xMax - x);
+            Color? previousLabelColor = null;
+            if (labelColor.HasValue)
+            {
+                previousLabelColor = GUI.color;
+                GUI.color = labelColor.Value;
+            }
             if (string.IsNullOrEmpty(subLabel))
             {
                 Widgets.LabelEllipses(new Rect(x, content.y, textWidth, content.height), label);
@@ -58,6 +65,10 @@ namespace OrderedWork.UI.Layout
             {
                 Widgets.LabelEllipses(new Rect(x, content.y, textWidth, content.height / 2f), label);
                 Widgets.LabelEllipses(new Rect(x, content.y + content.height / 2f, textWidth, content.height / 2f), subLabel);
+            }
+            if (previousLabelColor.HasValue)
+            {
+                GUI.color = previousLabelColor.Value;
             }
 
             return interactive && Widgets.ButtonInvisible(rect);

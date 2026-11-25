@@ -2,14 +2,14 @@
 
 Last updated: **2026-11-25**
 Version: `0.3.0-alpha.338`
-Automated state: build **0/0**, tests **62/62**, localization **0/0**.
+Automated state: build **0/0**, tests **64/64**, localization **0/0**.
 
 This checklist is current scope only. Historical alpha-by-alpha checklists are archived at [archive/checklist-through-alpha338.md](docs/explanation/archive/checklist-through-alpha338.md).
 
 ## Automated verification
 
 - [x] Core/profile build clean.
-- [x] 62 tests pass.
+- [x] 64 tests pass.
 - [x] EN/ES/ES-LatAm key parity.
 - [x] No live clothing code, fields or tests.
 - [x] Equipment plan, coverage repair and pre-work rules covered by Core tests.
@@ -31,6 +31,7 @@ This checklist is current scope only. Historical alpha-by-alpha checklists are a
 - [x] Equipment overrides appear in Overrides and refresh on pawn switch.
 - [x] Removed the debug palette stress-test setting and synthetic WorkTypes.
 - [x] Inventory editor UI with add/remove, quantity controls and search.
+- [x] Expected weight summary with over-capacity warning.
 - [x] Removed stale clothing/Overview references from current guides.
 - [x] Archived historical clothing and policy design docs.
 

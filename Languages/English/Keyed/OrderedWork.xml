@@ -261,6 +261,8 @@
   <OrderedWork.Equipment.Metadata.Section.Equipment>Equipment</OrderedWork.Equipment.Metadata.Section.Equipment>
   <OrderedWork.Equipment.Metadata.Section.Inventory>Inventory</OrderedWork.Equipment.Metadata.Section.Inventory>
   <OrderedWork.Equipment.Metadata.Primary>Primary</OrderedWork.Equipment.Metadata.Primary>
+  <OrderedWork.Equipment.Metadata.Weight>Expected weight</OrderedWork.Equipment.Metadata.Weight>
+  <OrderedWork.Equipment.Metadata.WeightTip>Approximate gear weight (apparel, weapon and inventory). It never blocks equipment; yellow means it exceeds the pawn's carrying capacity.</OrderedWork.Equipment.Metadata.WeightTip>
   <OrderedWork.Equipment.Metadata.Inventory>Inventory</OrderedWork.Equipment.Metadata.Inventory>  <OrderedWork.Equipment.EquipNow>Equip now</OrderedWork.Equipment.EquipNow>
   <OrderedWork.Config.General.EquipmentSection>Equipment system</OrderedWork.Config.General.EquipmentSection>
   <OrderedWork.Config.General.EquipmentEnabled>Enable equipment system</OrderedWork.Config.General.EquipmentEnabled>
