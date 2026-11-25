@@ -36,6 +36,7 @@ namespace OrderedWork.UI
                 return;
             }
 
+            effectivePlan = EquipmentEffectivePlan.Build(set, catalog);
             EquipmentViewTab tab = layout.Tabs[Mathf.Clamp(selectedTab, 0, layout.Tabs.Count - 1)];
             int maxCells = tab.Rows.Count == 0 ? 1 : tab.Rows.Max(row => row.Cells.Count);
             float cellSize = Mathf.Clamp((area.width - 116f) / Mathf.Max(1, maxCells) - 6f, 30f, 54f);
@@ -87,6 +88,12 @@ namespace OrderedWork.UI
                 && previewFootprint != null
                 && previewFootprint.BlockedCells.Contains(cell)
                 && !previewFootprint.Cells.Contains(cell);
+            EquipmentCellState? persistent = null;
+            if (effectivePlan != null && effectivePlan.Cells.TryGetValue(cell, out EquipmentCellState? found)
+                && found != null)
+            {
+                persistent = found;
+            }
             bool hovered = Mouse.IsOver(rect);
             Color? outline = preview
                 ? null
@@ -97,9 +104,22 @@ namespace OrderedWork.UI
                     ? (previewBlocked || (!previewIsFirst && (previewContains || count > 0))
                         ? UiColors.PreviewWarningFill
                         : UiColors.PreviewFill)
-                    : (hovered ? UiColors.CellHover : UiColors.Card));
+                    : (persistent != null
+                        ? (persistent.Kind == EquipmentCellStateKind.Direct
+                            ? UiColors.PreviewFill
+                            : persistent.Kind == EquipmentCellStateKind.Interference
+                                ? UiColors.PreviewWarningFill
+                                : persistent.Kind == EquipmentCellStateKind.Conflict
+                                    ? UiColors.PreviewDangerFill
+                                    : (hovered ? UiColors.CellHover : UiColors.Card))
+                        : (hovered ? UiColors.CellHover : UiColors.Card)));
             string cellName = RowLabel(cell.BodyPartGroupDefName) + " · " + LayerLabel(cell.ApparelLayerDefName);
             string? tooltip = hovered ? BuildApparelTooltip(first?.DefName, cellName, count, ruleOrder) : null;
+            if (hovered && persistent?.Kind == EquipmentCellStateKind.Conflict)
+            {
+                tooltip = (tooltip ?? "") + "\n"
+                    + T("OrderedWork.Equipment.Editor.BlockedBy", "Blocked by") + " " + DefLabel(persistent.Blocker);
+            }
 
             Widgets.DrawBoxSolid(rect, fill);
             Widgets.DrawBox(rect, selected ? 2 : 1);

@@ -31,17 +31,9 @@ namespace OrderedWork.UI
     /// </summary>
     internal static class EquipmentSummaryBuilder
     {
-        private sealed class EffectiveItem
-        {
-            public string DefName = "";
-            public ThingDef Def = null!;
-            public ThingDef? Stuff;
-            public List<ApparelSlotKey> Cells = new List<ApparelSlotKey>();
-        }
-
         private sealed class ArmorPiece
         {
-            public EffectiveItem Item = null!;
+            public EquipmentEffectivePlan.Item Item = null!;
             public float Sharp;
             public float Blunt;
             public float Heat;
@@ -56,7 +48,7 @@ namespace OrderedWork.UI
                 return rows;
             }
 
-            List<EffectiveItem> items = EffectiveItems(set, catalog);
+            List<EquipmentEffectivePlan.Item> items = EquipmentEffectivePlan.Build(set, catalog).Items;
             AddWeight(rows, set, items, pawn);
             AddGeneralBenefits(rows, items);
             AddFeatures(rows, items);
@@ -65,7 +57,7 @@ namespace OrderedWork.UI
         }
 
         private static void AddWeight(List<EquipmentSummaryRow> rows, EquipmentSet set,
-            List<EffectiveItem> items, Pawn? pawn)
+            List<EquipmentEffectivePlan.Item> items, Pawn? pawn)
         {
             float weight = EquipmentWeightCalculator.ExpectedWeight(
                 items.Select(item => item.DefName),
@@ -94,11 +86,11 @@ namespace OrderedWork.UI
             });
         }
 
-        private static void AddGeneralBenefits(List<EquipmentSummaryRow> rows, List<EffectiveItem> items)
+        private static void AddGeneralBenefits(List<EquipmentSummaryRow> rows, List<EquipmentEffectivePlan.Item> items)
         {
             Dictionary<StatDef, float> totals = new Dictionary<StatDef, float>();
             Dictionary<StatDef, List<string>> sources = new Dictionary<StatDef, List<string>>();
-            foreach (EffectiveItem item in items)
+            foreach (EquipmentEffectivePlan.Item item in items)
             {
                 if (item.Def.equippedStatOffsets == null)
                 {
@@ -145,34 +137,43 @@ namespace OrderedWork.UI
             }
         }
 
-        private static void AddFeatures(List<EquipmentSummaryRow> rows, List<EffectiveItem> items)
+        private static void AddFeatures(List<EquipmentSummaryRow> rows, List<EquipmentEffectivePlan.Item> items)
         {
-            foreach (EffectiveItem item in items)
+            foreach (EquipmentEffectivePlan.Item item in items)
             {
                 if (item.Def.comps == null)
                 {
                     continue;
                 }
+                StatRequest request = StatRequest.For(item.Def, item.Stuff, QualityCategory.Normal);
                 foreach (CompProperties comp in item.Def.comps)
                 {
+                    IEnumerable<StatDrawEntry> source = comp.SpecialDisplayStats(request)
+                        ?? Enumerable.Empty<StatDrawEntry>();
+                    List<StatDrawEntry> entries = source.Where(entry => entry != null).ToList();
                     if (comp is CompProperties_ApparelReloadable apparelReloadable)
                     {
                         AddFeature(rows, item, apparelReloadable.chargeNoun, apparelReloadable.maxCharges,
                             apparelReloadable.destroyOnEmpty, apparelReloadable.ammoDef,
-                            apparelReloadable.ammoCountToRefill, apparelReloadable.ammoCountPerCharge);
+                            apparelReloadable.ammoCountToRefill, apparelReloadable.ammoCountPerCharge, entries);
                     }
                     else if (comp is CompProperties_EquippableAbilityReloadable abilityReloadable)
                     {
                         AddFeature(rows, item, abilityReloadable.chargeNoun, abilityReloadable.maxCharges,
                             false, abilityReloadable.ammoDef,
-                            abilityReloadable.ammoCountToRefill, abilityReloadable.ammoCountPerCharge);
+                            abilityReloadable.ammoCountToRefill, abilityReloadable.ammoCountPerCharge, entries);
+                    }
+                    else if (entries.Count > 0)
+                    {
+                        AddGenericFeature(rows, item, entries);
                     }
                 }
             }
         }
 
-        private static void AddFeature(List<EquipmentSummaryRow> rows, EffectiveItem item, string? chargeNoun,
-            int maxCharges, bool destroyOnEmpty, ThingDef? ammoDef, int ammoCountToRefill, int ammoCountPerCharge)
+        private static void AddFeature(List<EquipmentSummaryRow> rows, EquipmentEffectivePlan.Item item, string? chargeNoun,
+            int maxCharges, bool destroyOnEmpty, ThingDef? ammoDef, int ammoCountToRefill, int ammoCountPerCharge,
+            List<StatDrawEntry> entries)
         {
             string label = string.IsNullOrWhiteSpace(chargeNoun)
                 ? OrderedWorkText.T("OrderedWork.Equipment.Metadata.Charges", "Charges")
@@ -187,6 +188,18 @@ namespace OrderedWork.UI
             {
                 value += " · " + OrderedWorkText.T("OrderedWork.Equipment.Metadata.DestroyOnEmpty", "destroy on empty");
             }
+            AddFeatureRow(rows, item, label, value, entries);
+        }
+
+        private static void AddGenericFeature(List<EquipmentSummaryRow> rows, EquipmentEffectivePlan.Item item,
+            List<StatDrawEntry> entries)
+        {
+            AddFeatureRow(rows, item, entries[0].LabelCap, entries[0].ValueString, entries);
+        }
+
+        private static void AddFeatureRow(List<EquipmentSummaryRow> rows, EquipmentEffectivePlan.Item item,
+            string label, string value, List<StatDrawEntry> entries)
+        {
             rows.Add(new EquipmentSummaryRow
             {
                 Section = "Features",
@@ -194,24 +207,24 @@ namespace OrderedWork.UI
                 SubLabel = value,
                 DefName = item.DefName,
                 IconDefName = item.DefName,
-                Tooltip = "",
+                Tooltip = string.Join("\n", entries.Select(entry => entry.LabelCap + ": " + entry.ValueString)),
                 Sources = new List<string>()
             });
         }
 
-        private static void AddBodyGroups(List<EquipmentSummaryRow> rows, List<EffectiveItem> items)
+        private static void AddBodyGroups(List<EquipmentSummaryRow> rows, List<EquipmentEffectivePlan.Item> items)
         {
-            Dictionary<string, List<EffectiveItem>> groups = new Dictionary<string, List<EffectiveItem>>(StringComparer.Ordinal);
+            Dictionary<string, List<EquipmentEffectivePlan.Item>> groups = new Dictionary<string, List<EquipmentEffectivePlan.Item>>(StringComparer.Ordinal);
             List<string> order = new List<string>();
-            foreach (EffectiveItem item in items)
+            foreach (EquipmentEffectivePlan.Item item in items)
             {
                 foreach (string key in item.Cells
                     .Select(cell => cell.BodyPartGroupDefName)
                     .Distinct(StringComparer.Ordinal))
                 {
-                    if (!groups.TryGetValue(key, out List<EffectiveItem>? list) || list == null)
+                    if (!groups.TryGetValue(key, out List<EquipmentEffectivePlan.Item>? list) || list == null)
                     {
-                        list = new List<EffectiveItem>();
+                        list = new List<EquipmentEffectivePlan.Item>();
                         groups[key] = list;
                         order.Add(key);
                     }
@@ -221,12 +234,12 @@ namespace OrderedWork.UI
 
             foreach (string key in order)
             {
-                List<EffectiveItem> groupItems = groups[key];
+                List<EquipmentEffectivePlan.Item> groupItems = groups[key];
                 List<ArmorPiece> pieces = groupItems
                     .Select(ArmorOf)
                     .Where(piece => piece.HasArmor)
                     .ToList();
-                EffectiveItem first = pieces.Count > 0 ? pieces[0].Item : groupItems[0];
+                EquipmentEffectivePlan.Item first = pieces.Count > 0 ? pieces[0].Item : groupItems[0];
                 string firstArmor = pieces.Count > 0 ? FormatArmor(pieces[0]) : "—";
                 rows.Add(new EquipmentSummaryRow
                 {
@@ -247,75 +260,7 @@ namespace OrderedWork.UI
             }
         }
 
-        private static List<EffectiveItem> EffectiveItems(EquipmentSet set, EquipmentCatalogSnapshot catalog)
-        {
-            List<CellRule> rules = OrderedRules(set);
-            BodyDef body = ThingDefOf.Human.race.body;
-            HashSet<string> selected = new HashSet<string>(StringComparer.Ordinal);
-            List<ThingDef> selectedDefs = new List<ThingDef>();
-            List<EffectiveItem> result = new List<EffectiveItem>();
-            foreach (CellRule rule in rules)
-            {
-                if (rule.Alternatives.Count == 0)
-                {
-                    continue;
-                }
-                string defName = rule.Alternatives.OrderBy(value => value.Priority).First().DefName;
-                if (selected.Contains(defName)
-                    || !catalog.Footprints.TryGetValue(defName, out ApparelFootprint? footprint))
-                {
-                    continue;
-                }
-                ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail(defName);
-                if (def == null || def.apparel == null
-                    || selectedDefs.Any(value => !ApparelUtility.CanWearTogether(def, value, body)))
-                {
-                    continue;
-                }
-                EffectiveItem item = new EffectiveItem
-                {
-                    DefName = defName,
-                    Def = def,
-                    Stuff = def.MadeFromStuff ? GenStuff.DefaultStuffFor(def) : null
-                };
-                item.Cells.AddRange(footprint.Cells);
-                result.Add(item);
-                selected.Add(defName);
-                selectedDefs.Add(def);
-            }
-            return result;
-        }
-
-        private static List<CellRule> OrderedRules(EquipmentSet set)
-        {
-            List<CellRule> rules = new List<CellRule>();
-            HashSet<ApparelSlotKey> seen = new HashSet<ApparelSlotKey>();
-            if (set.ExecutionOrder != null)
-            {
-                foreach (EquipmentEntry entry in set.ExecutionOrder)
-                {
-                    if (entry == null || entry.Kind != EquipmentEntryKind.ApparelCell)
-                    {
-                        continue;
-                    }
-                    CellRule? rule = set.Cells.FirstOrDefault(value => value.Cell == entry.Cell);
-                    if (rule != null && seen.Add(rule.Cell))
-                    {
-                        rules.Add(rule);
-                    }
-                }
-            }
-            foreach (CellRule rule in set.Cells)
-            {
-                if (seen.Add(rule.Cell))
-                {
-                    rules.Add(rule);
-                }
-            }
-            return rules;
-        }
-
-        private static ArmorPiece ArmorOf(EffectiveItem item)
+        private static ArmorPiece ArmorOf(EquipmentEffectivePlan.Item item)
         {
             return new ArmorPiece
             {

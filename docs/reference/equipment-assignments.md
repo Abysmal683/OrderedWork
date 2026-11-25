@@ -83,6 +83,7 @@ The `Added` module has `Global` and `Local` modes and its own search.
 - Candidate cards and local rows share `Dialog_EquipmentEditor.Rows.cs`; the local row keeps the name, order and drag handle, and callers draw quantity buttons or match markers.
 - Adding apparel with no cell selected selects the first footprint cell in layout order, switches to its tab and previews the footprint.
 - Footprints keep direct coverage for placement and summary; the interfering groups are blocked-cell hints for the preview and tabs. Compatibility uses `ApparelUtility.CanWearTogether`, so a scarf and cap that are naturally compatible do not false-conflict.
+- Cell colors are persistent from the effective plan: green direct, yellow interference, red conflict (tooltip names the blocking piece).
 - Double-click is not a scope action in Global.
 - Right-click an apparel row removes the cell and shared apparel; right-click a weapon/inventory row removes that entry after confirmation.
 - `Group` reorders cells by primary apparel, keeping the first occurrence as the group anchor and preserving order inside each group.

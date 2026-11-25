@@ -34,6 +34,7 @@ Automated state: build **0 warnings / 0 errors**, tests **64/64**, localization 
 - Summary body cards: first piece icon + S/B/H + `+N`; compatibility via `ApparelUtility.CanWearTogether`; preview-tab highlight moved to the tab top.
 - Footprints use interfering body part groups; summary adds a Features section (charges/ammo/special) from `SpecialDisplayStats`.
 - Footprints now keep direct coverage for placement and blocked cells for the preview; Features is compact per reloadable comp.
+- Shared effective plan; persistent cell colors (green direct, yellow interference, red conflict) and feature tooltips.
 
 ## Runtime validation still required
 

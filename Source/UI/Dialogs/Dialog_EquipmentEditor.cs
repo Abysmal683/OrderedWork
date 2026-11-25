@@ -45,6 +45,7 @@ namespace OrderedWork.UI
         private readonly EquipmentMetadataState metadataState = new EquipmentMetadataState();
         private string? previewDefName;
         private HashSet<ApparelSlotKey>? previewCells;
+        private EquipmentEffectivePlan? effectivePlan;
 
         public Dialog_EquipmentEditor(OrderedWorkMod host, string? initialSetId = null)
         {

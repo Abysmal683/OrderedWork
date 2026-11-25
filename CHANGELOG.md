@@ -32,6 +32,8 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The summary adds a Features section from `SpecialDisplayStats` (max charges, reload cost, destroy on empty), covering charged belts without hardcoding a comp.
 - Footprints now separate direct coverage from interfering blocked cells: placement and summary use direct cells, while the preview shows the blocked spaces; compatible scarf/cap no longer false-conflict.
 - Features is compact: one row per reloadable comp (max charges, ammo/refill, destroy on empty).
+- The editor now shows persistent coverage colors from the shared effective plan: green direct, yellow interference and red conflict (tooltip names the blocker); hovering a candidate temporarily overrides.
+- Features rows use the comp's `SpecialDisplayStats` entries in a tooltip (charges, reload, range and other comp features).
 - Removed the unused `workPresetId` placeholder.
 - Equipment editor adds/removes apparel across every footprint cell and allows adding without a selected cell; preview hover order fixed.
 - Right-click and double-click add/remove, left-click pins metadata, shift-click toggles cells, hover uses green/yellow outlines, cell first-item icons persist, and metadata can unpin.
