@@ -259,3 +259,4 @@ Notes:
 - L71: Corrected global deletion: target cell is removed whole; other cells lose only matching defs and become empty if nothing remains. Updated test and confirmation copy.
 - L72: Summary content height now counts section headers exactly; rows no longer render under the scrollbar in the resumen module.
 - L73: Fixed vertical-scroll overlap in Added/Available by evaluating horizontal overflow against the original outer width, not the width reduced by the vertical track.
+- L74: Paso E: Weapon/Tool module below Cells with a large primary-equipment card, Choose/Clear, primary-equipment candidate search, and description tooltip. Removed temporary shift-wheel debug log.

@@ -320,4 +320,13 @@
   <OrderedWork.Equipment.Editor.RemoveItemConfirm>¿Eliminar esta celda y las prendas coincidentes de las demás?</OrderedWork.Equipment.Editor.RemoveItemConfirm>
   <OrderedWork.Equipment.Editor.RemoveItemTitle>Eliminar celdas que comparten prendas</OrderedWork.Equipment.Editor.RemoveItemTitle>
   <OrderedWork.Equipment.Editor.Group>Agrupar</OrderedWork.Equipment.Editor.Group>
+  <OrderedWork.Equipment.Editor.WeaponTitle>Arma / Herramienta</OrderedWork.Equipment.Editor.WeaponTitle>
+  <OrderedWork.Equipment.Editor.WeaponEmpty>Sin arma o herramienta principal</OrderedWork.Equipment.Editor.WeaponEmpty>
+  <OrderedWork.Equipment.Editor.WeaponHint>Elige un equipo principal.</OrderedWork.Equipment.Editor.WeaponHint>
+  <OrderedWork.Equipment.Editor.WeaponPrimary>Equipo principal</OrderedWork.Equipment.Editor.WeaponPrimary>
+  <OrderedWork.Equipment.Editor.WeaponChoose>Elegir</OrderedWork.Equipment.Editor.WeaponChoose>
+  <OrderedWork.Equipment.Editor.WeaponClear>Quitar</OrderedWork.Equipment.Editor.WeaponClear>
+  <OrderedWork.Equipment.Editor.WeaponCandidates>Elegir arma / herramienta</OrderedWork.Equipment.Editor.WeaponCandidates>
+  <OrderedWork.Equipment.Editor.WeaponSearchTip>Buscar armas y herramientas.</OrderedWork.Equipment.Editor.WeaponSearchTip>
+  <OrderedWork.Equipment.Editor.WeaponTooltip>Arma o herramienta principal. Click para asignar.</OrderedWork.Equipment.Editor.WeaponTooltip>
 </LanguageData>

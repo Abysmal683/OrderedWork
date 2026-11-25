@@ -65,7 +65,6 @@ namespace OrderedWork.UI
                 }
 
                 scroll.x = Mathf.Clamp(scroll.x + delta * 40f, 0f, maxX);
-                OrderedWorkMod.DebugLog("[Scroll] shiftWheel scrollX=" + scroll.x + " maxX=" + maxX + " delta=" + delta, OrderedWorkLogCategory.WorkControl);
             }
             else
             {

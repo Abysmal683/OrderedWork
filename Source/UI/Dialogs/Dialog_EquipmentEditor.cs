@@ -27,6 +27,8 @@ namespace OrderedWork.UI
         private readonly HashSet<ApparelSlotKey> selectedCells = new HashSet<ApparelSlotKey>();
         private bool addedGlobal = true;
         private string addedSearch = "";
+        private bool weaponPicker;
+        private string weaponSearch = "";
         private ApparelSlotKey? dragCellKey;
         private ApparelSlotKey? globalClickCell;
         private bool globalDragStarted;
@@ -110,7 +112,12 @@ namespace OrderedWork.UI
                 Rect[] columns = UiFlex.Columns(row, 8f, 4f, 3f, 3f);
                 UiPanel.Draw(columns[1], UiColors.EmptyColumn, DrawAdded);
                 UiPanel.Draw(columns[2], UiColors.EmptyColumn, DrawAvailable);
-                UiPanel.Draw(columns[0], UiColors.EmptyColumn, DrawGrid);
+                Rect left = columns[0];
+                float weaponHeight = Mathf.Clamp(left.height * 0.32f, 92f, 150f);
+                Rect cellsArea = new Rect(left.x, left.y, left.width, Mathf.Max(80f, left.height - weaponHeight - gap));
+                Rect weaponArea = new Rect(left.x, left.yMax - weaponHeight, left.width, weaponHeight);
+                UiPanel.Draw(cellsArea, UiColors.EmptyColumn, DrawGrid);
+                UiPanel.Draw(weaponArea, UiColors.EmptyColumn, DrawWeapon);
                 Rect metadataArea = new Rect(view.x, row.yMax + gap, view.width, metadataHeight);
                 UiPanel.Draw(metadataArea, UiColors.EmptyColumn, DrawMetadata);
             };
@@ -174,6 +181,7 @@ namespace OrderedWork.UI
             {
                 selectedTab = index;
                 selectedCells.Clear();
+                weaponPicker = false;
                 metadataState.SelectedDefName = null;
             }, ref tabStart, 7, highlights);
         }
@@ -796,8 +804,130 @@ namespace OrderedWork.UI
             return set.Cells.Where(rule => selectedCells.Contains(rule.Cell)).ToList();
         }
 
+        private void DrawWeapon(Rect area)
+        {
+            Widgets.Label(new Rect(area.x, area.y, area.width, 20f),
+                T("OrderedWork.Equipment.Editor.WeaponTitle", "Weapon / Tool"));
+            if (set == null)
+            {
+                Widgets.Label(new Rect(area.x, area.y + 24f, area.width, 20f),
+                    T("OrderedWork.Equipment.Editor.NoSet", "No equipment set."));
+                return;
+            }
+
+            string? primary = set.PrimaryEquipmentDefName;
+            Rect card = new Rect(area.x, area.y + 24f, area.width, Mathf.Max(42f, area.height - 78f));
+            string label = string.IsNullOrWhiteSpace(primary)
+                ? T("OrderedWork.Equipment.Editor.WeaponEmpty", "No primary weapon or tool")
+                : DefLabel(primary);
+            UiCard.Draw(card, label,
+                string.IsNullOrWhiteSpace(primary)
+                    ? T("OrderedWork.Equipment.Editor.WeaponHint", "Choose a primary equipment item.")
+                    : T("OrderedWork.Equipment.Editor.WeaponPrimary", "Primary equipment"),
+                false,
+                string.IsNullOrWhiteSpace(primary) ? null : ApparelIconResolver.IconOf(primary),
+                string.IsNullOrWhiteSpace(primary)
+                    ? null
+                    : BuildWeaponTooltip(primary));
+
+            Rect buttons = new Rect(area.x, area.yMax - 26f, area.width, 24f);
+            Rect[] cols = UiFlex.Columns(buttons, 6f, 1f, 1f);
+            if (UiButtonBar.Button(cols[0], T("OrderedWork.Equipment.Editor.WeaponChoose", "Choose")))
+            {
+                weaponPicker = true;
+                selectedCells.Clear();
+                weaponSearch = "";
+                metadataState.SelectedDefName = primary;
+            }
+            if (UiButtonBar.Button(cols[1], T("OrderedWork.Equipment.Editor.WeaponClear", "Clear"), true))
+            {
+                set.PrimaryEquipmentDefName = null;
+                weaponPicker = false;
+                dirty = true;
+            }
+        }
+
+        private void DrawWeaponCandidates(Rect area)
+        {
+            Widgets.Label(new Rect(area.x, area.y, area.width, 20f),
+                T("OrderedWork.Equipment.Editor.WeaponCandidates", "Choose weapon / tool"));
+            Rect searchRect = new Rect(area.x, area.y + 22f, area.width, 24f);
+            weaponSearch = UiSearchField.Draw(searchRect, weaponSearch,
+                T("OrderedWork.Equipment.Editor.WeaponSearchTip", "Search weapons and tools."));
+            Rect list = new Rect(area.x, area.y + 50f, area.width, area.height - 50f);
+            string term = (weaponSearch ?? "").Trim();
+            List<ThingDef> candidates = DefDatabase<ThingDef>.AllDefsListForReading
+                .Where(def => def.equipmentType == EquipmentType.Primary && def.category == ThingCategory.Item)
+                .Where(def => string.IsNullOrEmpty(term)
+                    || def.defName.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0
+                    || def.label.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0)
+                .OrderBy(def => def.label)
+                .ThenBy(def => def.defName, StringComparer.Ordinal)
+                .Take(300)
+                .ToList();
+
+            UiScrollPane.Draw(list, ref availableScroll, Mathf.Max(list.height, candidates.Count * 32f + 4f), availableScrollOwner,
+                delegate(Rect view)
+                {
+                    UiRows rows = new UiRows(view, 28f, 4f);
+                    foreach (ThingDef def in candidates)
+                    {
+                        Rect row = rows.Next();
+                        if (Mouse.IsOver(row))
+                        {
+                            metadataState.HoverDefName = def.defName;
+                        }
+
+                        if (Event.current.type == EventType.MouseDown && Event.current.button == 1
+                            && row.Contains(Event.current.mousePosition))
+                        {
+                            AssignWeapon(def.defName);
+                            Event.current.Use();
+                            break;
+                        }
+
+                        if (UiCard.Draw(row, def.LabelCap, null, false, ApparelIconResolver.IconOf(def.defName),
+                            Mouse.IsOver(row) ? BuildWeaponTooltip(def.defName) : null))
+                        {
+                            AssignWeapon(def.defName);
+                            Event.current.Use();
+                            break;
+                        }
+                    }
+                }, true, Mathf.Max(list.width, 280f));
+        }
+
+        private void AssignWeapon(string defName)
+        {
+            if (set == null)
+            {
+                return;
+            }
+            set.PrimaryEquipmentDefName = defName;
+            weaponPicker = false;
+            weaponSearch = "";
+            metadataState.SelectedDefName = defName;
+            dirty = true;
+        }
+
+        private string BuildWeaponTooltip(string defName)
+        {
+            ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail(defName);
+            if (def == null)
+            {
+                return defName;
+            }
+            return def.LabelCap + "\n\n" + def.description
+                + "\n\n" + T("OrderedWork.Equipment.Editor.WeaponTooltip", "Primary weapon or tool. Click to assign.");
+        }
         private void DrawAvailable(Rect area)
         {
+            if (weaponPicker)
+            {
+                DrawWeaponCandidates(area);
+                return;
+            }
+
             Widgets.Label(new Rect(area.x, area.y, area.width, 20f), T("OrderedWork.Equipment.Editor.Available", "Available"));
             Rect searchRect = new Rect(area.x, area.y + 22f, area.width, 24f);
             search = UiSearchField.Draw(searchRect, search, T("OrderedWork.Equipment.Editor.SearchTip", "Search apparel."));
@@ -943,6 +1073,8 @@ namespace OrderedWork.UI
             }
             selectedCells.Clear();
             selectedTab = 0;
+            weaponPicker = false;
+            weaponSearch = "";
             addedGlobal = true;
             addedSearch = "";
             dragCellKey = null;
@@ -987,6 +1119,8 @@ namespace OrderedWork.UI
                     selectedCells.Clear();
                     selectedTab = 0;
                     tabStart = 0;
+                    weaponPicker = false;
+                    weaponSearch = "";
                     addedGlobal = true;
                     addedSearch = "";
                     dragCellKey = null;

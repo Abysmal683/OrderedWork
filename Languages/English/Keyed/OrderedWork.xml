@@ -320,4 +320,13 @@
   <OrderedWork.Equipment.Editor.RemoveItemConfirm>Remove this cell and the matching apparel from other cells?</OrderedWork.Equipment.Editor.RemoveItemConfirm>
   <OrderedWork.Equipment.Editor.RemoveItemTitle>Remove sharing cells</OrderedWork.Equipment.Editor.RemoveItemTitle>
   <OrderedWork.Equipment.Editor.Group>Group</OrderedWork.Equipment.Editor.Group>
+  <OrderedWork.Equipment.Editor.WeaponTitle>Weapon / Tool</OrderedWork.Equipment.Editor.WeaponTitle>
+  <OrderedWork.Equipment.Editor.WeaponEmpty>No primary weapon or tool</OrderedWork.Equipment.Editor.WeaponEmpty>
+  <OrderedWork.Equipment.Editor.WeaponHint>Choose a primary equipment item.</OrderedWork.Equipment.Editor.WeaponHint>
+  <OrderedWork.Equipment.Editor.WeaponPrimary>Primary equipment</OrderedWork.Equipment.Editor.WeaponPrimary>
+  <OrderedWork.Equipment.Editor.WeaponChoose>Choose</OrderedWork.Equipment.Editor.WeaponChoose>
+  <OrderedWork.Equipment.Editor.WeaponClear>Clear</OrderedWork.Equipment.Editor.WeaponClear>
+  <OrderedWork.Equipment.Editor.WeaponCandidates>Choose weapon / tool</OrderedWork.Equipment.Editor.WeaponCandidates>
+  <OrderedWork.Equipment.Editor.WeaponSearchTip>Search weapons and tools.</OrderedWork.Equipment.Editor.WeaponSearchTip>
+  <OrderedWork.Equipment.Editor.WeaponTooltip>Primary weapon or tool. Click to assign.</OrderedWork.Equipment.Editor.WeaponTooltip>
 </LanguageData>
