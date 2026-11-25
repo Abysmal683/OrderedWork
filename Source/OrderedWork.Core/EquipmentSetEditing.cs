@@ -316,6 +316,63 @@ namespace OrderedWork.Core
             return true;
         }
 
+        /// <summary>
+        /// Moves the whole execution group of the dragged item (all its apparel cells)
+        /// before the target entry. Dragging a cell inside its own group reorders that
+        /// cell only, preserving the item's internal order.
+        /// </summary>
+        public static bool MoveExecutionGroup(EquipmentSet? set, string? draggedKey, int targetIndex)
+        {
+            if (set?.ExecutionOrder == null || string.IsNullOrWhiteSpace(draggedKey))
+            {
+                return false;
+            }
+
+            EquipmentEntry? dragged = set.ExecutionOrder.FirstOrDefault(entry =>
+                entry != null && string.Equals(entry.Key, draggedKey, StringComparison.Ordinal));
+            if (dragged == null)
+            {
+                return false;
+            }
+
+            string? itemDefName = ItemDefName(set, dragged);
+            if (itemDefName == null)
+            {
+                return MoveExecutionEntry(set, draggedKey, targetIndex);
+            }
+
+            List<EquipmentEntry> group = set.ExecutionOrder
+                .Where(entry => string.Equals(ItemDefName(set, entry), itemDefName, StringComparison.Ordinal))
+                .ToList();
+            if (group.Count <= 1)
+            {
+                return MoveExecutionEntry(set, draggedKey, targetIndex);
+            }
+
+            int target = Math.Clamp(targetIndex, 0, set.ExecutionOrder.Count - 1);
+            EquipmentEntry targetEntry = set.ExecutionOrder[target];
+            if (group.Any(entry => ReferenceEquals(entry, targetEntry)))
+            {
+                return MoveExecutionEntry(set, draggedKey, targetIndex);
+            }
+
+            int removedBefore = group.Count(entry => set.ExecutionOrder.IndexOf(entry) < target);
+            int insertion = Math.Clamp(target - removedBefore, 0, set.ExecutionOrder.Count - group.Count);
+            set.ExecutionOrder.RemoveAll(entry => group.Any(value => ReferenceEquals(value, entry)));
+            set.ExecutionOrder.InsertRange(insertion, group);
+            return true;
+        }
+
+        private static string? ItemDefName(EquipmentSet set, EquipmentEntry entry)
+        {
+            if (entry == null || entry.Kind != EquipmentEntryKind.ApparelCell)
+            {
+                return null;
+            }
+            CellRule? rule = set.Cells.FirstOrDefault(value => value.Cell == entry.Cell);
+            return rule?.Alternatives.OrderBy(value => value.Priority).FirstOrDefault()?.DefName;
+        }
+
         public static bool MoveCell(EquipmentSet? set, ApparelSlotKey cell, int targetIndex)
         {
             if (set == null)

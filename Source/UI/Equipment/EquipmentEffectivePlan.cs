@@ -62,63 +62,100 @@ namespace OrderedWork.UI
                 {
                     continue;
                 }
-                string defName = rule.Alternatives.OrderBy(value => value.Priority).First().DefName;
-                if (selected.Contains(defName)
-                    || !catalog.Footprints.TryGetValue(defName, out ApparelFootprint? footprint))
-                {
-                    continue;
-                }
-                ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail(defName);
-                if (def == null || def.apparel == null)
-                {
-                    continue;
-                }
 
-                ThingDef? blocker = selectedDefs.FirstOrDefault(value =>
-                    !ApparelUtility.CanWearTogether(def, value, body));
-                if (blocker != null)
+                bool covered = false;
+                string? blockedDef = null;
+                string? blockedBlocker = null;
+                foreach (CellAlternative alternative in rule.Alternatives.OrderBy(value => value.Priority))
                 {
+                    string defName = alternative.DefName;
+                    if (selected.Contains(defName))
+                    {
+                        covered = true;
+                        break;
+                    }
+                    if (!catalog.Footprints.TryGetValue(defName, out ApparelFootprint? footprint))
+                    {
+                        continue;
+                    }
+                    ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail(defName);
+                    if (def == null || def.apparel == null)
+                    {
+                        continue;
+                    }
+
+                    ThingDef? blocker = selectedDefs.FirstOrDefault(value =>
+                        !ApparelUtility.CanWearTogether(def, value, body));
+                    if (blocker != null)
+                    {
+                        if (blockedDef == null)
+                        {
+                            blockedDef = defName;
+                            blockedBlocker = blocker.defName;
+                        }
+                        continue;
+                    }
+
+                    EquipmentCellState? occupant = footprint.Cells
+                        .Select(cell => plan.Cells.TryGetValue(cell, out EquipmentCellState? state) ? state : null)
+                        .FirstOrDefault(state => state != null && state.Kind == EquipmentCellStateKind.Direct);
+                    if (occupant != null)
+                    {
+                        if (blockedDef == null)
+                        {
+                            blockedDef = defName;
+                            blockedBlocker = occupant.DefName;
+                        }
+                        continue;
+                    }
+
+                    Item item = new Item
+                    {
+                        DefName = defName,
+                        Def = def,
+                        Stuff = def.MadeFromStuff ? GenStuff.DefaultStuffFor(def) : null
+                    };
+                    item.Cells.AddRange(footprint.Cells);
+                    item.BlockedCells.AddRange(footprint.BlockedCells);
+                    plan.Items.Add(item);
+                    selected.Add(defName);
+                    selectedDefs.Add(def);
                     foreach (ApparelSlotKey cell in footprint.Cells)
                     {
+                        if (plan.Cells.TryGetValue(cell, out EquipmentCellState? existing)
+                            && existing != null && existing.Kind == EquipmentCellStateKind.Conflict)
+                        {
+                            continue;
+                        }
                         plan.Cells[cell] = new EquipmentCellState
                         {
-                            Kind = EquipmentCellStateKind.Conflict,
-                            DefName = defName,
-                            Blocker = blocker.defName
-                        };
-                    }
-                    continue;
-                }
-
-                Item item = new Item
-                {
-                    DefName = defName,
-                    Def = def,
-                    Stuff = def.MadeFromStuff ? GenStuff.DefaultStuffFor(def) : null
-                };
-                item.Cells.AddRange(footprint.Cells);
-                item.BlockedCells.AddRange(footprint.BlockedCells);
-                plan.Items.Add(item);
-                selected.Add(defName);
-                selectedDefs.Add(def);
-                foreach (ApparelSlotKey cell in footprint.Cells)
-                {
-                    plan.Cells[cell] = new EquipmentCellState
-                    {
-                        Kind = EquipmentCellStateKind.Direct,
-                        DefName = defName
-                    };
-                }
-                foreach (ApparelSlotKey cell in footprint.BlockedCells)
-                {
-                    if (!plan.Cells.ContainsKey(cell))
-                    {
-                        plan.Cells[cell] = new EquipmentCellState
-                        {
-                            Kind = EquipmentCellStateKind.Interference,
+                            Kind = EquipmentCellStateKind.Direct,
                             DefName = defName
                         };
                     }
+                    foreach (ApparelSlotKey cell in footprint.BlockedCells)
+                    {
+                        if (!plan.Cells.ContainsKey(cell))
+                        {
+                            plan.Cells[cell] = new EquipmentCellState
+                            {
+                                Kind = EquipmentCellStateKind.Interference,
+                                DefName = defName
+                            };
+                        }
+                    }
+                    covered = true;
+                    break;
+                }
+
+                if (!covered && !string.IsNullOrWhiteSpace(blockedDef))
+                {
+                    plan.Cells[rule.Cell] = new EquipmentCellState
+                    {
+                        Kind = EquipmentCellStateKind.Conflict,
+                        DefName = blockedDef,
+                        Blocker = blockedBlocker ?? ""
+                    };
                 }
             }
             return plan;

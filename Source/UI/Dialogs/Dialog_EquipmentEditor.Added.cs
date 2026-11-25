@@ -143,7 +143,7 @@ namespace OrderedWork.UI
                             && row.Contains(Event.current.mousePosition)
                             && !string.Equals(dragEntryKey, entry.Key, StringComparison.Ordinal))
                         {
-                            EquipmentSetEditing.MoveExecutionEntry(set, dragEntryKey, set.ExecutionOrder.IndexOf(entry));
+                            EquipmentSetEditing.MoveExecutionGroup(set, dragEntryKey, set.ExecutionOrder.IndexOf(entry));
                             dragEntryTargetIndex = set.ExecutionOrder.IndexOf(entry);
                             dirty = true;
                             Event.current.Use();

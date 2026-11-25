@@ -56,6 +56,7 @@ namespace OrderedWork.Tests
             Run("Equipment set editing groups by primary apparel", TestEquipmentSetEditingGroupsByPrimary);
             Run("Equipment set editing moves weapon alternatives", TestEquipmentSetEditingMovesWeaponAlternative);
             Run("Equipment set editing detects an already grouped set", TestEquipmentSetEditingDetectsGroupedByPrimary);
+            Run("Equipment set editing moves execution groups", TestEquipmentSetEditingMovesExecutionGroup);
             Run("Equipment resolver keeps mandatory over lower sets", TestEquipmentResolverMandatoryWins);
             Run("Equipment resolver allows the same apparel in different sets", TestEquipmentResolverDuplicateAcrossSets);
             Run("Equipment resolver lets WorkType replace Principal", TestEquipmentResolverWorkTypeWins);
@@ -1039,6 +1040,28 @@ namespace OrderedWork.Tests
             Assert(EquipmentSetEditing.GroupByPrimary(set), "group changes cells");
             Assert(EquipmentSetEditing.IsGroupedByPrimary(set), "grouped order detected");
             Assert(!EquipmentSetEditing.GroupByPrimary(set), "second group is a no-op");
+        }
+
+        private static void TestEquipmentSetEditingMovesExecutionGroup()
+        {
+            ApparelSlotKey torso = TorsoShell();
+            ApparelSlotKey legs = LegsShell();
+            ApparelSlotKey head = new ApparelSlotKey("Human", "UpperHead", "Overhead");
+            EquipmentSet set = new EquipmentSet();
+            set.Cells.Add(Rule(torso, "Duster"));
+            set.Cells.Add(Rule(legs, "Pants"));
+            set.Cells.Add(Rule(head, "Duster"));
+            set.Normalize();
+
+            Assert(set.ExecutionOrder.Count == 3, "three execution entries");
+            string? dusterKey = set.ExecutionOrder[0].Key;
+            Assert(EquipmentSetEditing.MoveExecutionGroup(set, dusterKey, 1), "group move runs");
+            Assert(set.ExecutionOrder[0].Cell == torso && set.ExecutionOrder[1].Cell == head
+                && set.ExecutionOrder[2].Cell == legs, "Duster group stays together before Pants");
+            Assert(EquipmentSetEditing.MoveExecutionGroup(set, set.ExecutionOrder[0].Key, 1),
+                "dragging inside the group reorders the cell");
+            Assert(set.ExecutionOrder[0].Cell == head && set.ExecutionOrder[1].Cell == torso,
+                "internal group order changed");
         }
 
         private static void TestEquipmentSetEditingMovesCell()
