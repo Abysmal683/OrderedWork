@@ -419,6 +419,7 @@ namespace OrderedWork.UI
             return section switch
             {
                 "General" => OrderedWorkText.T("OrderedWork.Equipment.Metadata.Section.General", "General benefits"),
+                "Features" => OrderedWorkText.T("OrderedWork.Equipment.Metadata.Section.Features", "Features"),
                 "Body" => OrderedWorkText.T("OrderedWork.Equipment.Metadata.Section.Body", "Body parts"),
                 _ => section
             };

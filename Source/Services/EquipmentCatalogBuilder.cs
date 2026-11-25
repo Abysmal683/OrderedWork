@@ -80,7 +80,8 @@ namespace OrderedWork.Services
                 }
 
                 ApparelFootprint footprint = new ApparelFootprint { DefName = def.defName };
-                foreach (BodyPartGroupDef group in def.apparel.bodyPartGroups ?? new List<BodyPartGroupDef>())
+                foreach (BodyPartGroupDef group in def.apparel.GetInterferingBodyPartGroups(body)
+                    ?? new BodyPartGroupDef[0])
                 {
                     foreach (ApparelLayerDef layer in def.apparel.layers ?? new List<ApparelLayerDef>())
                     {

@@ -32,6 +32,7 @@ Automated state: build **0 warnings / 0 errors**, tests **64/64**, localization 
 - Compare panes: blue target left, current selection right; values colored yellow/green/red. Hover preview border artifact fixed.
 - Summary rebuilt around the effective plan: total weight + stat offsets first, then body-part groups with per-piece tooltips.
 - Summary body cards: first piece icon + S/B/H + `+N`; compatibility via `ApparelUtility.CanWearTogether`; preview-tab highlight moved to the tab top.
+- Footprints use interfering body part groups; summary adds a Features section (charges/ammo/special) from `SpecialDisplayStats`.
 
 ## Runtime validation still required
 

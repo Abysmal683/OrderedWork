@@ -219,6 +219,7 @@
   <OrderedWork.Equipment.Editor.SearchTip>Search apparel.</OrderedWork.Equipment.Editor.SearchTip>  <OrderedWork.Equipment.Editor.Equip>equip</OrderedWork.Equipment.Editor.Equip>
   <OrderedWork.Equipment.Metadata.Summary>Summary</OrderedWork.Equipment.Metadata.Summary>
   <OrderedWork.Equipment.Metadata.Section.General>General benefits</OrderedWork.Equipment.Metadata.Section.General>
+  <OrderedWork.Equipment.Metadata.Section.Features>Features</OrderedWork.Equipment.Metadata.Section.Features>
   <OrderedWork.Equipment.Metadata.Section.Body>Body parts</OrderedWork.Equipment.Metadata.Section.Body>
   <OrderedWork.Equipment.Metadata.Detail>Detail</OrderedWork.Equipment.Metadata.Detail>
   <OrderedWork.Equipment.Metadata.NoSet>No set.</OrderedWork.Equipment.Metadata.NoSet>

@@ -28,6 +28,8 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Summary body cards show the first piece icon plus S/B/H and a `+N` overflow; the tooltip lists each piece's S/B/H (no temperature) and armor is percent-formatted.
 - Incompatibility uses `ApparelUtility.CanWearTogether`, covering full/upper helmets, teeth/mouth and similar moddable cases without hardcoding.
 - Moved the preview-tab highlight to the top edge of the tab, removing the floating green line in the body gap.
+- Footprints now use `GetInterferingBodyPartGroups` (the same rule as `ApparelUtility.CanWearTogether`), so a full helmet shows every blocked cell and preview tab.
+- The summary adds a Features section from `SpecialDisplayStats` (max charges, reload cost, destroy on empty), covering charged belts without hardcoding a comp.
 - Removed the unused `workPresetId` placeholder.
 - Equipment editor adds/removes apparel across every footprint cell and allows adding without a selected cell; preview hover order fixed.
 - Right-click and double-click add/remove, left-click pins metadata, shift-click toggles cells, hover uses green/yellow outlines, cell first-item icons persist, and metadata can unpin.

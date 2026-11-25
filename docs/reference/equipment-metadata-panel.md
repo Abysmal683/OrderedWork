@@ -8,6 +8,7 @@ Mounted in the neutral equipment editor and the pawn Equipment tab.
 ## Sections
 
 - General benefits: expected total weight (apparel + weapon + inventory) as one single-line row, then the summed `equippedStatOffsets` of the effective apparel, with contributing icons.
+- Features: def `SpecialDisplayStats` custom entries under the Apparel category (max charges, reload cost, destroy on empty), so charged belts show their ammo/charges without hardcoding a comp type.
 - Body parts: one compact row per body part group; the first effective piece (execution order) contributes its icon and S/B/H, and source icons plus `+N` show the other pieces; the tooltip lists every piece's S/B/H (no temperature).
 - No weapon or inventory rows.
 - Detail / Compare: filtered stat sections per item type (weapon / melee / ranged, apparel, basics, equipped stat offsets, drug / addiction), no description; quality and material preview buttons.
@@ -24,6 +25,7 @@ Mounted in the neutral equipment editor and the pawn Equipment tab.
 - `Info card` inherits the preview material (and quality for non-weapons); weapons use the def-based card.
 - Expected weight is approximate and never blocks equipment; it turns yellow when it exceeds the pawn's carrying capacity. The neutral editor uses a baseline colono capacity as reference.
 - The summary plan uses the execution order, the first alternative per cell and first-wins on incompatibilities via `ApparelUtility.CanWearTogether`; it rebuilds every frame from abstract stats (no ThingMaker, no stale cache).
+- Footprints use `GetInterferingBodyPartGroups`, the same interference `CanWearTogether` uses; a full helmet therefore occupies every cell it blocks, and the preview tabs light those tabs.
 - Hover preview on cells is a tinted fill, not an outline.
 - No static game-object caches.
 - Draw failures are bounded by `Log.ErrorOnce`.

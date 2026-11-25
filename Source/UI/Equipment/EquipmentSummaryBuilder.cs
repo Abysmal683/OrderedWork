@@ -59,6 +59,7 @@ namespace OrderedWork.UI
             List<EffectiveItem> items = EffectiveItems(set, catalog);
             AddWeight(rows, set, items, pawn);
             AddGeneralBenefits(rows, items);
+            AddFeatures(rows, items);
             AddBodyGroups(rows, items);
             return rows;
         }
@@ -141,6 +142,32 @@ namespace OrderedWork.UI
                         ? list.Distinct(StringComparer.Ordinal).ToList()
                         : new List<string>()
                 });
+            }
+        }
+
+        private static void AddFeatures(List<EquipmentSummaryRow> rows, List<EffectiveItem> items)
+        {
+            foreach (EffectiveItem item in items)
+            {
+                StatRequest request = StatRequest.For(item.Def, item.Stuff, QualityCategory.Normal);
+                foreach (StatDrawEntry entry in item.Def.SpecialDisplayStats(request))
+                {
+                    if (entry == null || entry.stat != null || entry.category != StatCategoryDefOf.Apparel
+                        || string.IsNullOrWhiteSpace(entry.LabelCap))
+                    {
+                        continue;
+                    }
+                    rows.Add(new EquipmentSummaryRow
+                    {
+                        Section = "Features",
+                        Label = entry.LabelCap,
+                        SubLabel = entry.ValueString,
+                        DefName = item.DefName,
+                        IconDefName = item.DefName,
+                        Tooltip = "",
+                        Sources = new List<string>()
+                    });
+                }
             }
         }
 

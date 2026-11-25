@@ -42,6 +42,7 @@ This checklist is current scope only. Historical alpha-by-alpha checklists are a
 - [x] Compare panes blue-left/green-right with value diff colors; hover preview border artifact fixed.
 - [x] Summary rebuilt around the effective plan with general benefits first and body-part groups with per-piece tooltips.
 - [x] Summary body cards icon + S/B/H + `+N`; compatibility via `ApparelUtility.CanWearTogether`; tab highlight moved to the tab top.
+- [x] Footprints use interfering body part groups; Features section surfaces charges/ammo from `SpecialDisplayStats`.
 - [x] Removed stale clothing/Overview references from current guides.
 - [x] Archived historical clothing and policy design docs.
 
