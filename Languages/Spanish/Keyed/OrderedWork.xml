@@ -344,4 +344,6 @@
   <OrderedWork.Equipment.Editor.RemoveWeaponTitle>Eliminar slot de arma</OrderedWork.Equipment.Editor.RemoveWeaponTitle>
   <OrderedWork.Equipment.Editor.RemoveInventoryConfirm>¿Eliminar este item del inventario del set?</OrderedWork.Equipment.Editor.RemoveInventoryConfirm>
   <OrderedWork.Equipment.Editor.RemoveInventoryTitle>Eliminar item de inventario</OrderedWork.Equipment.Editor.RemoveInventoryTitle>
+  <OrderedWork.Equipment.Editor.NoInventory>No hay items en el inventario.</OrderedWork.Equipment.Editor.NoInventory>
+  <OrderedWork.Equipment.Editor.WeaponNoAlternatives>No hay alternativas de arma.</OrderedWork.Equipment.Editor.WeaponNoAlternatives>
 </LanguageData>

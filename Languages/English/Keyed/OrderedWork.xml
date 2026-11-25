@@ -344,4 +344,6 @@
   <OrderedWork.Equipment.Editor.RemoveWeaponTitle>Remove weapon slot</OrderedWork.Equipment.Editor.RemoveWeaponTitle>
   <OrderedWork.Equipment.Editor.RemoveInventoryConfirm>Remove this inventory item from the set?</OrderedWork.Equipment.Editor.RemoveInventoryConfirm>
   <OrderedWork.Equipment.Editor.RemoveInventoryTitle>Remove inventory item</OrderedWork.Equipment.Editor.RemoveInventoryTitle>
+  <OrderedWork.Equipment.Editor.NoInventory>No inventory items.</OrderedWork.Equipment.Editor.NoInventory>
+  <OrderedWork.Equipment.Editor.WeaponNoAlternatives>No weapon alternatives.</OrderedWork.Equipment.Editor.WeaponNoAlternatives>
 </LanguageData>
