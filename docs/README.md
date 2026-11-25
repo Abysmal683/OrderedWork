@@ -15,6 +15,7 @@ Last reviewed: **2026-11-24**.
 | Configure hourly focus | [schedule-focus.md](how-to/schedule-focus.md) |
 | Build, test and install a dev build | [develop.md](how-to/develop.md) |
 | Prepare a feature or extension | [prepare-change.md](how-to/prepare-change.md) |
+| Before touching a module | [change-safety.md](how-to/change-safety.md) |
 | Validate Equipment in game | [validate-equipment-runtime.md](how-to/validate-equipment-runtime.md) |
 
 ## Reference

@@ -278,3 +278,4 @@ Notes:
 - L90: Inventory UX refinement: quantity badge top-right, functional +/- buttons, local inventory list with drag, context switches when selecting a different cell, selected inventory/weapon rows stay green in Global.
 - L91: Inventory polish: icon/count/buttons only in cards, top-right count, functional quantity buttons with Ctrl/Shift steps, local inventory list, green module frame, weapon metadata InfoCard without ThingMaker, and cell/context resets for Available.
 - L92: Inventory/local polish: item cards hide names but local rows keep them, quantity buttons and Ctrl/Shift steps work, inventory column layout reserves vertical gutter, weapon module width reduced, and click context is centralized for global entries.
+- L93: Added docs/how-to/change-safety.md as the mandatory before/after module checklist and linked it from the documentation map and README.

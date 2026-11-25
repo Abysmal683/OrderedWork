@@ -20,6 +20,7 @@ It does not delete WorkTypes or WorkGivers.
 | Configure hourly focus | [How to configure hourly focus](docs/how-to/schedule-focus.md) |
 | Build, test or install a dev build | [How to build and test](docs/how-to/develop.md) |
 | Prepare a feature or extension | [How to prepare a change](docs/how-to/prepare-change.md) |
+| Before touching a module | [Change safety checklist](docs/how-to/change-safety.md) |
 | Look up current behavior | [Features and limitations](docs/reference/features.md) |
 | Understand Equipment behavior | [Equipment assignments](docs/reference/equipment-assignments.md) · [Execution](docs/reference/equipment-execution.md) · [Settings](docs/reference/equipment-settings.md) |
 | Understand the architecture | [Architecture](docs/reference/architecture.md) |
