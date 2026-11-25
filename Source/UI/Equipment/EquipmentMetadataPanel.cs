@@ -17,8 +17,6 @@ namespace OrderedWork.UI
         public string? HoverDefName;
         public string? CompareDefName;
         public bool Compare;
-        public string? LastPinnedDefName;
-        public string? PreviousPinnedDefName;
         public EquipmentItemPreview PreviewA = new EquipmentItemPreview();
         public EquipmentItemPreview PreviewB = new EquipmentItemPreview();
     }
@@ -146,11 +144,6 @@ namespace OrderedWork.UI
             Rect header = rows.Next(28f);
             Rect[] headerCols = UiFlex.Columns(header, 6f, 2f, 1f, 1f, 1f);
             Widgets.Label(headerCols[0], OrderedWorkText.T("OrderedWork.Equipment.Metadata.Detail", "Detail"));
-            if (!string.Equals(state.LastPinnedDefName, state.SelectedDefName, StringComparison.Ordinal))
-            {
-                state.PreviousPinnedDefName = state.LastPinnedDefName;
-                state.LastPinnedDefName = state.SelectedDefName;
-            }
             bool canCompare = !string.IsNullOrWhiteSpace(state.SelectedDefName);
             if (UiButtonBar.Button(headerCols[1],
                 OrderedWorkText.T("OrderedWork.Equipment.Metadata.Compare", "Compare"), canCompare,
@@ -158,9 +151,7 @@ namespace OrderedWork.UI
                 state.Compare ? UiColors.WarningText : null))
             {
                 state.Compare = !state.Compare;
-                state.CompareDefName = state.Compare
-                    ? (state.PreviousPinnedDefName ?? state.SelectedDefName)
-                    : null;
+                state.CompareDefName = state.Compare ? state.SelectedDefName : null;
             }
             if (!canCompare && state.Compare)
             {
@@ -175,8 +166,6 @@ namespace OrderedWork.UI
                 state.SelectedDefName = null;
                 state.Compare = false;
                 state.CompareDefName = null;
-                state.LastPinnedDefName = null;
-                state.PreviousPinnedDefName = null;
             }
             if (state.Compare && UiButtonBar.Button(headerCols[3], OrderedWorkText.T("OrderedWork.Equipment.Metadata.Pick", "Pick")))
             {
