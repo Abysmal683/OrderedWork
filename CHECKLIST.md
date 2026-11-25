@@ -50,6 +50,7 @@ This checklist is current scope only. Historical alpha-by-alpha checklists are a
 - [x] Effective plan falls back through alternatives; group move keeps a piece's cells together.
 - [x] Fixed summary crash on non-damaging verb projectiles; catalog body used; WorkType execution order preserved.
 - [x] Features is one compact card per item; blocked alternatives keep their red cells under the fallback.
+- [x] Cell alternatives count shows from 2 onward, bottom-left; execution order `#N` stays top-left.
 - [x] Removed stale clothing/Overview references from current guides.
 - [x] Archived historical clothing and policy design docs.
 

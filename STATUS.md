@@ -40,6 +40,7 @@ Automated state: build **0 warnings / 0 errors**, tests **64/64**, localization 
 - Effective plan falls back through alternatives; group move keeps a piece's cells together.
 - Fixed summary crash on non-damaging verb projectiles; plan uses the catalog body; WorkType execution order preserved.
 - Features is one compact card per item; blocked alternatives keep their red cells under the fallback.
+- Cell alternatives count shows from 2 onward, bottom-left; execution order `#N` stays top-left.
 
 ## Runtime validation still required
 

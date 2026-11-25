@@ -170,12 +170,12 @@ namespace OrderedWork.UI
                 GUI.color = old;
                 Text.Font = GameFont.Small;
             }
-            if (count > 0)
+            if (count > 1)
             {
                 Text.Font = GameFont.Tiny;
                 Color old = GUI.color;
                 GUI.color = UiColors.WarningText;
-                Widgets.Label(new Rect(rect.xMax - 26f, rect.yMax - 16f, 23f, 14f), count.ToString());
+                Widgets.Label(new Rect(rect.x + 3f, rect.yMax - 16f, 23f, 14f), count.ToString());
                 GUI.color = old;
                 Text.Font = GameFont.Small;
             }

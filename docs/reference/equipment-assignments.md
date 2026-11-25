@@ -116,6 +116,7 @@ EyeCover eyes
 Modded layers are grouped in the `Other` tab; they are not folded into invented Body/Head/Accessory groups.
 
 Rows are `BodyPartGroupDef` values. A row contains the cells for that body-part group within the selected layer.
+- Each cell shows `#N` (execution order) top-left; the alternatives count appears bottom-left only from 2 onward.
 ## Editor layout pass
 
 - Header: set-name button loads; `New set...` creates an empty set; Save/Save As unchanged.
