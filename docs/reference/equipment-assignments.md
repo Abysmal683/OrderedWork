@@ -61,7 +61,7 @@ The `Added` module has `Global` and `Local` modes and its own search.
 
 - `Global` lists only cells with at least one apparel; each row shows the primary apparel, `#N`, local count and exact cell name.
 - A single global click selects the cell without leaving Global; a double click switches `Added` to Local and opens the cell tab.
-- Right-clicking a global row removes all alternatives from that cell after confirmation.
+- Right-clicking a global row removes its primary apparel from every cell that contains it, after confirmation.
 - Dragging a global row changes `EquipmentSet.Cells` order, which is the dressing order and the `#N` source.
 - `Local` lists the selected cell alternatives by name; right-click/double-click removes, and the `≡` grip changes local priority.
 

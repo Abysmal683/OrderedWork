@@ -473,7 +473,7 @@ namespace OrderedWork.UI
                         if (Event.current.type == EventType.MouseDown && Event.current.button == 1
                             && row.Contains(Event.current.mousePosition))
                         {
-                            ConfirmRemoveCell(rule);
+                            ConfirmRemovePrimary(rule, primary);
                             Event.current.Use();
                             break;
                         }
@@ -532,19 +532,35 @@ namespace OrderedWork.UI
                 }, true, Mathf.Max(list.width, 240f));
         }
 
-        private void ConfirmRemoveCell(CellRule rule)
+        private void ConfirmRemovePrimary(CellRule rule, CellAlternative primary)
         {
-            if (set == null || rule == null)
+            if (set == null || rule == null || primary == null)
             {
                 return;
             }
 
+            string itemName = DefLabel(primary.DefName);
             string cellName = RowLabel(rule.Cell.BodyPartGroupDefName) + " · " + LayerLabel(rule.Cell.ApparelLayerDefName);
             Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(
-                T("OrderedWork.Equipment.Editor.RemoveCellConfirm", "Remove all added apparel from this cell?") + "\n" + cellName,
+                T("OrderedWork.Equipment.Editor.RemoveItemConfirm", "Remove this apparel from every cell that contains it?") + "\n"
+                    + itemName + "\n" + cellName,
                 delegate
                 {
-                    set.Cells.Remove(rule);
+                    if (catalog.Footprints.TryGetValue(primary.DefName, out ApparelFootprint? footprint))
+                    {
+                        EquipmentSetEditing.RemoveByFootprint(set, primary.DefName, footprint);
+                    }
+                    else
+                    {
+                        foreach (CellRule cellRule in set.Cells)
+                        {
+                            cellRule.Alternatives.RemoveAll(value =>
+                                string.Equals(value.DefName, primary.DefName, StringComparison.Ordinal));
+                            EquipmentSetEditing.NormalizePriorities(cellRule);
+                        }
+                        set.Cells.RemoveAll(cellRule => cellRule.Alternatives.Count == 0);
+                    }
+
                     selectedCells.Remove(rule.Cell);
                     if (selectedCells.Count == 0)
                     {
@@ -553,7 +569,7 @@ namespace OrderedWork.UI
                     dirty = true;
                 },
                 true,
-                T("OrderedWork.Equipment.Editor.RemoveCellTitle", "Remove cell contents")));
+                T("OrderedWork.Equipment.Editor.RemoveItemTitle", "Remove apparel from all cells")));
         }
         private void DrawAddedLocal(Rect list)
         {

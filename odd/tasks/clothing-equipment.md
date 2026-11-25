@@ -254,3 +254,4 @@ Notes:
 - L66: Paso D: Added module now has Global/Local scopes, search, global cell rows with primary apparel/#N/count, click-to-cell/tab switch, and global drag reorder through EquipmentSetEditing.MoveCell. 52 tests.
 - L67: Added-scope polish: Global single-click selects, double-click enters Local, right-click removes with confirmation; Local rows show only the item name; Summary/Global rows use taller cards.
 - L68: Row height now derives from text line height for Summary/Global; fixed missing Local key; Global selection uses green fill only for selected cells; Global single-click selects, double-click enters Local, right-click confirms removal.
+- L69: Global right-click now removes the row primary apparel from every cell containing it, matching local footprint removal; confirmation text updated.

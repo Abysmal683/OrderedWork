@@ -314,7 +314,9 @@
   <OrderedWork.Equipment.Editor.EmptyActions>Click to select; right-click or double-click to add from Available.</OrderedWork.Equipment.Editor.EmptyActions>
   <OrderedWork.Equipment.Editor.Global>Global</OrderedWork.Equipment.Editor.Global>
   <OrderedWork.Equipment.Editor.SearchAdded>Search added apparel.</OrderedWork.Equipment.Editor.SearchAdded>
-  <OrderedWork.Equipment.Editor.RemoveCellConfirm>Remove all added apparel from this cell?</OrderedWork.Equipment.Editor.RemoveCellConfirm>
-  <OrderedWork.Equipment.Editor.RemoveCellTitle>Remove cell contents</OrderedWork.Equipment.Editor.RemoveCellTitle>
+
+
   <OrderedWork.Equipment.Editor.Local>Local</OrderedWork.Equipment.Editor.Local>
+  <OrderedWork.Equipment.Editor.RemoveItemConfirm>Remove this apparel from every cell that contains it?</OrderedWork.Equipment.Editor.RemoveItemConfirm>
+  <OrderedWork.Equipment.Editor.RemoveItemTitle>Remove apparel from all cells</OrderedWork.Equipment.Editor.RemoveItemTitle>
 </LanguageData>
