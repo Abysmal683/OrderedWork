@@ -314,6 +314,7 @@
   <OrderedWork.Equipment.Editor.RemoveItemConfirm>¿Eliminar esta celda y las prendas coincidentes de las demás?</OrderedWork.Equipment.Editor.RemoveItemConfirm>
   <OrderedWork.Equipment.Editor.RemoveItemTitle>Eliminar celdas que comparten prendas</OrderedWork.Equipment.Editor.RemoveItemTitle>
   <OrderedWork.Equipment.Editor.Group>Agrupar</OrderedWork.Equipment.Editor.Group>
+  <OrderedWork.Equipment.Editor.GroupDone>Ya está agrupado por prenda principal.</OrderedWork.Equipment.Editor.GroupDone>
   <OrderedWork.Equipment.Editor.WeaponTitle>Arma / Herramienta</OrderedWork.Equipment.Editor.WeaponTitle>
   <OrderedWork.Equipment.Editor.WeaponEmpty>Sin arma o herramienta principal</OrderedWork.Equipment.Editor.WeaponEmpty>
   <OrderedWork.Equipment.Editor.WeaponHint>Elige un equipo principal.</OrderedWork.Equipment.Editor.WeaponHint>

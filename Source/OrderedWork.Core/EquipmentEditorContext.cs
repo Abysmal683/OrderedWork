@@ -51,6 +51,14 @@ namespace OrderedWork.Core
             GlobalEntryKey = null;
         }
 
+        /// <summary>Clears the exclusive context and sets the Added scope.</summary>
+        public void ClearSelection(bool addedGlobal)
+        {
+            Kind = EquipmentEditorContextKind.None;
+            GlobalEntryKey = null;
+            AddedGlobal = addedGlobal;
+        }
+
         /// <summary>
         /// Applies a cell selection result. Selecting a cell clears any stale weapon or
         /// inventory entry; selecting no cell falls back to the global Added scope.

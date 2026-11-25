@@ -28,7 +28,9 @@ namespace OrderedWork.UI
             if (addedGlobal && set != null)
             {
                 Rect groupButton = new Rect(area.xMax - 156f, area.y, 74f, 20f);
-                if (UiButtonBar.Button(groupButton, T("OrderedWork.Equipment.Editor.Group", "Group")))
+                bool grouped = EquipmentSetEditing.IsGroupedByPrimary(set);
+                if (UiButtonBar.Button(groupButton, T("OrderedWork.Equipment.Editor.Group", "Group"), !grouped,
+                    grouped ? T("OrderedWork.Equipment.Editor.GroupDone", "Already grouped by primary apparel.") : null))
                 {
                     if (EquipmentSetEditing.GroupByPrimary(set))
                     {
@@ -360,6 +362,12 @@ namespace OrderedWork.UI
                     {
                         string defName = alternatives[i];
                         Rect row = rows.Next();
+                        bool hovered = Mouse.IsOver(row);
+                        if (hovered)
+                        {
+                            metadataState.HoverDefName = defName;
+                        }
+
                         if ((Event.current.type == EventType.MouseDown && Event.current.button == 1
                                 || Event.current.type == EventType.MouseDown && Event.current.button == 0
                                 && Event.current.clickCount >= 2)
@@ -372,17 +380,51 @@ namespace OrderedWork.UI
                                 set.PrimaryEquipmentDefName = set.PrimaryEquipmentAlternatives.FirstOrDefault();
                             }
                             dirty = true;
+                            dragAddedDefName = null;
+                            dragAddedTargetIndex = -1;
                             metadataState.SelectedDefName = null;
                             Event.current.Use();
                             break;
                         }
+
+                        if (Event.current.type == EventType.MouseDown && Event.current.button == 0
+                            && row.Contains(Event.current.mousePosition))
+                        {
+                            dragAddedDefName = defName;
+                            dragAddedTargetIndex = i;
+                            metadataState.SelectedDefName = defName;
+                        }
+                        else if (dragAddedDefName != null && Event.current.type == EventType.MouseDrag
+                            && row.Contains(Event.current.mousePosition)
+                            && !string.Equals(dragAddedDefName, defName, StringComparison.Ordinal))
+                        {
+                            if (EquipmentSetEditing.MovePrimaryAlternative(set, dragAddedDefName, i))
+                            {
+                                dragAddedTargetIndex = i;
+                                dirty = true;
+                            }
+                            Event.current.Use();
+                        }
+                        else if (Event.current.type == EventType.MouseUp)
+                        {
+                            dragAddedDefName = null;
+                            dragAddedTargetIndex = -1;
+                        }
+
+                        Color? outline = dragAddedTargetIndex == i && dragAddedDefName != null
+                            ? UiColors.SelectionGreen
+                            : ItemOutline(defName);
                         if (UiCard.Draw(row, DefLabel(defName), null, false,
                             ApparelIconResolver.IconOf(defName),
-                            Mouse.IsOver(row) ? BuildWeaponTooltip(defName) : null,
-                            ItemOutline(defName), ItemFill(defName)))
+                            hovered ? BuildWeaponTooltip(defName) : null,
+                            outline, ItemFill(defName)))
                         {
                             metadataState.SelectedDefName = defName;
                         }
+                        Color oldColor = GUI.color;
+                        GUI.color = UiColors.DisabledText;
+                        Widgets.Label(new Rect(row.xMax - 18f, row.y + 4f, 14f, 20f), "≡");
+                        GUI.color = oldColor;
                     }
                 }, true, Mathf.Max(list.width, 240f));
         }
@@ -595,10 +637,15 @@ namespace OrderedWork.UI
                     foreach (CellAlternative alternative in items[r])
                     {
                         Rect row = new Rect(0f, y, view.width, 30f);
+                        bool hovered = Mouse.IsOver(row);
+                        if (hovered)
+                        {
+                            metadataState.HoverDefName = alternative.DefName;
+                        }
                         if (UiCard.Draw(row, DefLabel(alternative.DefName), null, false,
                             ApparelIconResolver.IconOf(alternative.DefName),
-                            Mouse.IsOver(row) ? BuildApparelTooltip(alternative.DefName, null, 0, 0, true) : null,
-                            Mouse.IsOver(row) ? UiColors.AvailableHighlight : null))
+                            hovered ? BuildApparelTooltip(alternative.DefName, null, 0, 0, true) : null,
+                            ItemOutline(alternative.DefName), ItemFill(alternative.DefName)))
                         {
                             selectedCells.Clear();
                             selectedCells.Add(rule.Cell);

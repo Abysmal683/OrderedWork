@@ -314,6 +314,7 @@
   <OrderedWork.Equipment.Editor.RemoveItemConfirm>Remove this cell and the matching apparel from other cells?</OrderedWork.Equipment.Editor.RemoveItemConfirm>
   <OrderedWork.Equipment.Editor.RemoveItemTitle>Remove sharing cells</OrderedWork.Equipment.Editor.RemoveItemTitle>
   <OrderedWork.Equipment.Editor.Group>Group</OrderedWork.Equipment.Editor.Group>
+  <OrderedWork.Equipment.Editor.GroupDone>Already grouped by primary apparel.</OrderedWork.Equipment.Editor.GroupDone>
   <OrderedWork.Equipment.Editor.WeaponTitle>Weapon / Tool</OrderedWork.Equipment.Editor.WeaponTitle>
   <OrderedWork.Equipment.Editor.WeaponEmpty>No primary weapon or tool</OrderedWork.Equipment.Editor.WeaponEmpty>
   <OrderedWork.Equipment.Editor.WeaponHint>Choose a primary equipment item.</OrderedWork.Equipment.Editor.WeaponHint>

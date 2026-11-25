@@ -94,9 +94,17 @@ namespace OrderedWork.UI
             }
             if (Widgets.ButtonInvisible(card))
             {
-                EquipmentEntry? entry = set?.ExecutionOrder?.FirstOrDefault(value =>
-                    value.Kind == EquipmentEntryKind.InventoryItem && value.DefName == target.DefName);
-                EnterInventoryContext(entry, target.DefName);
+                metadataState.SelectedDefName = target.DefName;
+                if (context.IsInventory)
+                {
+                    context.ClearSelection(true);
+                }
+                else
+                {
+                    EquipmentEntry? entry = set?.ExecutionOrder?.FirstOrDefault(value =>
+                        value.Kind == EquipmentEntryKind.InventoryItem && value.DefName == target.DefName);
+                    EnterInventoryContext(entry, target.DefName);
+                }
             }
         }
 
@@ -232,11 +240,15 @@ namespace OrderedWork.UI
                             dragEntryKey = null;
                         }
 
+                        if (hovered)
+                        {
+                            metadataState.HoverDefName = entry.DefName;
+                        }
                         UiCard.Draw(row, DefLabel(entry.DefName), null, false,
                             ApparelIconResolver.IconOf(entry.DefName),
                             hovered ? BuildInventoryTooltip(entry.DefName) : null,
-                            hovered ? UiColors.AvailableHighlight : null,
-                            null, false);
+                            ItemOutline(entry.DefName), ItemFill(entry.DefName),
+                            false);
                         Text.Font = GameFont.Tiny;
                         Color old = GUI.color;
                         GUI.color = UiColors.WarningText;
@@ -291,6 +303,10 @@ namespace OrderedWork.UI
                     {
                         Rect row = rows.Next();
                         bool hovered = Mouse.IsOver(row);
+                        if (hovered)
+                        {
+                            metadataState.HoverDefName = def.defName;
+                        }
                         if (Event.current.type == EventType.MouseDown && Event.current.button == 1
                             && row.Contains(Event.current.mousePosition))
                         {
@@ -307,7 +323,7 @@ namespace OrderedWork.UI
                         }
                         if (UiCard.Draw(row, def.LabelCap, null, false, ApparelIconResolver.IconOf(def.defName),
                             hovered ? BuildInventoryTooltip(def.defName) : null,
-                            hovered ? UiColors.AvailableHighlight : null))
+                            ItemOutline(def.defName), ItemFill(def.defName)))
                         {
                             metadataState.SelectedDefName = def.defName;
                         }

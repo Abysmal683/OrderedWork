@@ -82,12 +82,12 @@ namespace OrderedWork.UI
                     string.Equals(value.DefName, previewDefName, StringComparison.Ordinal));
             bool previewIsFirst = preview && first != null
                 && string.Equals(first.DefName, previewDefName, StringComparison.Ordinal);
+            bool hovered = Mouse.IsOver(rect);
             Color? outline = preview
                 ? (previewIsFirst || (!previewContains && count == 0)
                     ? UiColors.AvailableHighlight
                     : UiColors.WarningText)
-                : (selected ? UiColors.SelectionGreen : null);
-            bool hovered = Mouse.IsOver(rect);
+                : (selected ? UiColors.SelectionGreen : (hovered ? UiColors.AvailableHighlight : null));
             Color fill = selected ? UiColors.PinnedGreen : (hovered ? UiColors.CellHover : UiColors.Card);
             string cellName = RowLabel(cell.BodyPartGroupDefName) + " · " + LayerLabel(cell.ApparelLayerDefName);
             string? tooltip = hovered ? BuildApparelTooltip(first?.DefName, cellName, count, ruleOrder) : null;

@@ -54,6 +54,8 @@ namespace OrderedWork.Tests
             Run("Equipment set editing moves global cell order", TestEquipmentSetEditingMovesCell);
             Run("Equipment set editing removes target and matching items", TestEquipmentSetEditingRemovesSharedCells);
             Run("Equipment set editing groups by primary apparel", TestEquipmentSetEditingGroupsByPrimary);
+            Run("Equipment set editing moves weapon alternatives", TestEquipmentSetEditingMovesWeaponAlternative);
+            Run("Equipment set editing detects an already grouped set", TestEquipmentSetEditingDetectsGroupedByPrimary);
             Run("Equipment resolver keeps mandatory over lower sets", TestEquipmentResolverMandatoryWins);
             Run("Equipment resolver allows the same apparel in different sets", TestEquipmentResolverDuplicateAcrossSets);
             Run("Equipment resolver lets WorkType replace Principal", TestEquipmentResolverWorkTypeWins);
@@ -992,6 +994,49 @@ namespace OrderedWork.Tests
             Assert(EquipmentSetEditing.GroupByPrimary(set), "group changes order");
             Assert(set.Cells[0].Cell == torso && set.Cells[1].Cell == new ApparelSlotKey("Human", "Head", "Shell"), "duster group is stable");
             Assert(set.Cells[2].Cell == legs, "helmet follows");
+        }
+
+        private static void TestEquipmentSetEditingMovesWeaponAlternative()
+        {
+            EquipmentSet set = new EquipmentSet
+            {
+                PrimaryEquipmentAlternatives = new List<string> { "Rifle", "Knife", "Bow" }
+            };
+            set.Normalize();
+
+            Assert(EquipmentSetEditing.MovePrimaryAlternative(set, "Bow", 0), "move weapon alternative");
+            AssertSequence(new[] { "Bow", "Rifle", "Knife" }, set.PrimaryEquipmentAlternatives);
+            Assert(set.PrimaryEquipmentDefName == "Bow", "primary follows the move");
+            Assert(!EquipmentSetEditing.MovePrimaryAlternative(set, "Bow", 0), "same position is a no-op");
+            Assert(!EquipmentSetEditing.MovePrimaryAlternative(set, "Missing", 0), "unknown alternative is a no-op");
+        }
+
+        private static void TestEquipmentSetEditingDetectsGroupedByPrimary()
+        {
+            ApparelSlotKey torso = TorsoShell();
+            ApparelSlotKey legs = LegsShell();
+            ApparelSlotKey head = new ApparelSlotKey("Human", "UpperHead", "Overhead");
+            EquipmentSet set = new EquipmentSet();
+            set.Cells.Add(new CellRule
+            {
+                Cell = torso,
+                Alternatives = new List<CellAlternative> { new CellAlternative { DefName = "Duster", Priority = 0 } }
+            });
+            set.Cells.Add(new CellRule
+            {
+                Cell = legs,
+                Alternatives = new List<CellAlternative> { new CellAlternative { DefName = "Helmet", Priority = 0 } }
+            });
+            set.Cells.Add(new CellRule
+            {
+                Cell = head,
+                Alternatives = new List<CellAlternative> { new CellAlternative { DefName = "Duster", Priority = 0 } }
+            });
+
+            Assert(!EquipmentSetEditing.IsGroupedByPrimary(set), "ungrouped order detected");
+            Assert(EquipmentSetEditing.GroupByPrimary(set), "group changes cells");
+            Assert(EquipmentSetEditing.IsGroupedByPrimary(set), "grouped order detected");
+            Assert(!EquipmentSetEditing.GroupByPrimary(set), "second group is a no-op");
         }
 
         private static void TestEquipmentSetEditingMovesCell()
