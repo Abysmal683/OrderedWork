@@ -55,6 +55,7 @@ Use [validate-equipment-runtime.md](docs/how-to/validate-equipment-runtime.md) f
 - [ ] Equipment overrides: remove one, clear all, switch pawn.
 - [ ] Common Sense coexistence.
 - [ ] Load an old save and confirm removed clothing fields do not break loading.
+- [ ] Save/load with policy schema 4 (`workTypeOrder` rename).
 
 ## Deferred features
 

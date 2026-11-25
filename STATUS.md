@@ -42,7 +42,8 @@ Pending in-game checks:
 - Equipment gizmo and palette menus;
 - Equipment tab Overrides removal/refresh;
 - Common Sense coexistence with `Priority.Last`;
-- old-save loading after clothing fields were removed (expected data loss).
+- old-save loading after clothing fields were removed (expected data loss);
+- save/load with policy schema 4 (`workTypeOrder` rename).
 
 ## Deferred features
 
