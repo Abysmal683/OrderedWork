@@ -112,7 +112,7 @@ namespace OrderedWork.UI
                 UiPanel.Draw(bottomCols[0], UiColors.EmptyColumn, DrawWeapon);
                 UiPanel.Draw(bottomCols[1], UiColors.EmptyColumn, DrawInventory);
                 Rect metadataArea = new Rect(view.x, row.yMax + gap, view.width, metadataHeight);
-                UiPanel.Draw(metadataArea, UiColors.EmptyColumn, DrawMetadata);
+                DrawMetadata(metadataArea);
             };
             Rect body = new Rect(0f, bodyTop, inRect.width, bodyHeight);
             if (bodyHeight > 1f && contentHeight > bodyHeight + 0.1f)

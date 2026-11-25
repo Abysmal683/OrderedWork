@@ -13,6 +13,7 @@ Mounted in the neutral equipment editor and the pawn Equipment tab.
 - Inventory: actual carried stacks when pawn context exists, otherwise set targets.
 - Detail / Compare: selected item stats, material and quality.
 - Source icons: right-aligned with `+N` overflow.
+- Summary and detail render as two separate framed panels (40/60) using the shared `UiPanel` chrome; the expected-weight row is single-line.
 
 ## Behavior
 

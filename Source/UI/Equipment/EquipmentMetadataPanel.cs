@@ -39,10 +39,9 @@ namespace OrderedWork.UI
         {
             try
             {
-                Widgets.DrawBoxSolid(rect, UiColors.EmptyColumn);
-                Rect[] cols = UiFlex.Columns(UiInset.All(rect, 6f), 8f, 1f, 1f);
-                DrawSummary(cols[0], set, catalog, pawn);
-                DrawDetail(cols[1], state, catalog, pawn);
+                Rect[] cols = UiFlex.Columns(rect, 8f, 0.4f, 0.6f);
+                UiPanel.Draw(cols[0], UiColors.EmptyColumn, body => DrawSummary(body, set, catalog, pawn));
+                UiPanel.Draw(cols[1], UiColors.EmptyColumn, body => DrawDetail(body, state, catalog, pawn));
             }
             catch (Exception exception)
             {
@@ -82,7 +81,7 @@ namespace OrderedWork.UI
                     contentSection = item.Section;
                     summaryContentHeight += 20f;
                 }
-                summaryContentHeight += summaryRowHeight + 4f;
+                summaryContentHeight += SummaryRowHeight(item) + 4f;
             }
             UiScrollPane.Draw(list, ref summaryScroll, Mathf.Max(list.height, summaryContentHeight), typeof(EquipmentMetadataPanel), delegate(Rect view)
             {
@@ -95,7 +94,7 @@ namespace OrderedWork.UI
                         section = item.Section;
                         Widgets.Label(listRows.Next(20f), SectionLabel(section));
                     }
-                    Rect row = listRows.Next();
+                    Rect row = listRows.Next(SummaryRowHeight(item));
                     string sub = item.SubLabel;
                     UiCard.Draw(row, item.Label, sub, false, null, item.Tooltip, null, null, true, item.TextColor);
                     UiSourceIcons.Draw(new Rect(row.xMax - 78f, row.y, 72f, row.height), item.Sources);
@@ -299,14 +298,15 @@ namespace OrderedWork.UI
             result.Add(new SummaryRow
             {
                 Section = "Equipment",
-                Label = OrderedWorkText.T("OrderedWork.Equipment.Metadata.Weight", "Expected weight"),
-                SubLabel = weightText,
+                Label = OrderedWorkText.T("OrderedWork.Equipment.Metadata.Weight", "Expected weight") + "  " + weightText,
+                SubLabel = "",
                 Tooltip = pawn != null
                     ? OrderedWorkText.T("OrderedWork.Equipment.Metadata.WeightTip",
                         "Approximate gear weight (apparel, weapon and inventory). It never blocks equipment; yellow means it exceeds the pawn's carrying capacity.")
                     : OrderedWorkText.T("OrderedWork.Equipment.Metadata.WeightTipReference",
                         "Approximate gear weight (apparel, weapon and inventory). It never blocks equipment; yellow means it exceeds a baseline colono's carrying capacity."),
-                TextColor = over ? UiColors.WarningText : (Color?)null
+                TextColor = over ? UiColors.WarningText : (Color?)null,
+                SingleLine = true
             });
 
             if (pawn?.inventory?.innerContainer != null)
@@ -370,6 +370,11 @@ namespace OrderedWork.UI
             return ThingMaker.MakeThing(def, stuff);
         }
 
+        private static float SummaryRowHeight(SummaryRow item)
+        {
+            return UiCard.RowHeight(!item.SingleLine);
+        }
+
         private static string ArmorLine(string defName, Pawn? pawn)
         {
             ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail(defName);
@@ -409,6 +414,7 @@ namespace OrderedWork.UI
             public string Tooltip = "";
             public List<string> Sources = new List<string>();
             public Color? TextColor;
+            public bool SingleLine;
         }
     }
 }
