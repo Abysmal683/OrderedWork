@@ -324,11 +324,7 @@ namespace OrderedWork.Core
             bool primaryAssigned = false;
             foreach (EquipmentSet set in OrderedSets(context))
             {
-                List<string> alternatives = set.PrimaryEquipmentAlternatives.Count > 0
-                    ? set.PrimaryEquipmentAlternatives
-                    : (string.IsNullOrWhiteSpace(set.PrimaryEquipmentDefName)
-                        ? new List<string>()
-                        : new List<string> { set.PrimaryEquipmentDefName });
+                List<string> alternatives = set.PrimaryEquipmentAlternatives ?? new List<string>();
                 if (alternatives.Count == 0)
                 {
                     continue;

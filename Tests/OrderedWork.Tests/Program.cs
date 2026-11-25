@@ -613,7 +613,7 @@ namespace OrderedWork.Tests
                 Id = "mandatory",
                 Role = EquipmentSetRole.Mandatory,
                 Order = 1,
-                PrimaryEquipmentDefName = "Rifle",
+                PrimaryEquipmentAlternatives = new List<string> { "Rifle" },
                 Inventory = new List<InventoryTarget> { new InventoryTarget { DefName = "Food", Expected = 2 } }
             };
             EquipmentSet principal = new EquipmentSet
@@ -621,7 +621,7 @@ namespace OrderedWork.Tests
                 Id = "principal",
                 Role = EquipmentSetRole.Principal,
                 Order = 2,
-                PrimaryEquipmentDefName = "Pistol",
+                PrimaryEquipmentAlternatives = new List<string> { "Pistol" },
                 Inventory = new List<InventoryTarget> { new InventoryTarget { DefName = "Food", Expected = 3 } }
             };
             EquipmentResolutionContext context = Context(
@@ -879,7 +879,7 @@ namespace OrderedWork.Tests
                     Name = "Royal",
                     Role = EquipmentSetRole.Mandatory,
                     Order = 1,
-                    PrimaryEquipmentDefName = "Rifle",
+                    PrimaryEquipmentAlternatives = new List<string> { "Rifle" },
                     Cells = new List<CellRule> { Rule(torso, "RoyalArmor") },
                     Inventory = new List<InventoryTarget> { new InventoryTarget { DefName = "Food", Expected = 4 } }
                 };
@@ -889,7 +889,7 @@ namespace OrderedWork.Tests
                 Assert(loaded != null, "set loaded");
                 Assert(loaded.Name == "Royal", "set name roundtrip");
                 AssertEqual((int)EquipmentSet.CurrentSchemaVersion, loaded.SchemaVersion);
-                Assert(loaded.PrimaryEquipmentDefName == "Rifle", "set primary roundtrip");
+                Assert(loaded.PrimaryEquipmentAlternatives.Count == 1 && loaded.PrimaryEquipmentAlternatives[0] == "Rifle", "set primary roundtrip");
                 AssertEqual(1, loaded.Cells.Count);
                 AssertEqual(1, loaded.Inventory.Count);
 
@@ -1006,7 +1006,7 @@ namespace OrderedWork.Tests
 
             Assert(EquipmentSetEditing.MovePrimaryAlternative(set, "Bow", 0), "move weapon alternative");
             AssertSequence(new[] { "Bow", "Rifle", "Knife" }, set.PrimaryEquipmentAlternatives);
-            Assert(set.PrimaryEquipmentDefName == "Bow", "primary follows the move");
+            Assert(set.PrimaryEquipmentAlternatives[0] == "Bow", "primary follows the move");
             Assert(!EquipmentSetEditing.MovePrimaryAlternative(set, "Bow", 0), "same position is a no-op");
             Assert(!EquipmentSetEditing.MovePrimaryAlternative(set, "Missing", 0), "unknown alternative is a no-op");
         }

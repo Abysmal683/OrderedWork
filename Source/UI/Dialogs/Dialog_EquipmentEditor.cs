@@ -432,7 +432,6 @@ namespace OrderedWork.UI
                 Role = source.Role,
                 Order = source.Order,
                 WorkTypeDefName = source.WorkTypeDefName,
-                PrimaryEquipmentDefName = source.PrimaryEquipmentDefName,
                 PrimaryEquipmentAlternatives = new List<string>(source.PrimaryEquipmentAlternatives ?? new List<string>()),
                 Cells = source.Cells.Select(rule => new CellRule
                 {

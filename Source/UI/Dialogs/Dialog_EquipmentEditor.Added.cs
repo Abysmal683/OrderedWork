@@ -277,7 +277,6 @@ namespace OrderedWork.UI
                 delegate
                 {
                     set.PrimaryEquipmentAlternatives?.Clear();
-                    set.PrimaryEquipmentDefName = null;
                     set.ExecutionOrder?.RemoveAll(entry => entry.Kind == EquipmentEntryKind.Weapon);
                     ClearWeaponContextAfterRemoval();
                     dirty = true;
@@ -377,7 +376,6 @@ namespace OrderedWork.UI
                             {
                                 set.PrimaryEquipmentAlternatives.RemoveAll(value =>
                                     string.Equals(value, defName, StringComparison.Ordinal));
-                                set.PrimaryEquipmentDefName = set.PrimaryEquipmentAlternatives.FirstOrDefault();
                             }
                             dirty = true;
                             dragAddedDefName = null;

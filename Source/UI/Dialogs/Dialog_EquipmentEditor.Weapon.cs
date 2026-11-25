@@ -26,7 +26,7 @@ namespace OrderedWork.UI
             }
 
             List<string> alternatives = set.PrimaryEquipmentAlternatives ?? new List<string>();
-            string? primary = alternatives.FirstOrDefault() ?? set.PrimaryEquipmentDefName;
+            string? primary = alternatives.FirstOrDefault();
             Rect card = new Rect(area.x, area.y + 24f, area.width, Mathf.Max(48f, area.height - 28f));
             bool hovered = Mouse.IsOver(card);
             string label = string.IsNullOrWhiteSpace(primary)
@@ -44,7 +44,6 @@ namespace OrderedWork.UI
                 {
                     set.PrimaryEquipmentAlternatives.Clear();
                 }
-                set.PrimaryEquipmentDefName = null;
                 set.ExecutionOrder?.RemoveAll(entry => entry.Kind == EquipmentEntryKind.Weapon);
                 ClearWeaponContextAfterRemoval();
                 dirty = true;
@@ -136,7 +135,6 @@ namespace OrderedWork.UI
             {
                 set.PrimaryEquipmentAlternatives.Add(defName);
             }
-            set.PrimaryEquipmentDefName = set.PrimaryEquipmentAlternatives.FirstOrDefault() ?? defName;
             if (set.ExecutionOrder != null && set.ExecutionOrder.All(entry => entry.Kind != EquipmentEntryKind.Weapon))
             {
                 set.ExecutionOrder.Add(new EquipmentEntry { Kind = EquipmentEntryKind.Weapon });
@@ -149,7 +147,7 @@ namespace OrderedWork.UI
 
         private string BuildWeaponTooltip(string defName)
         {
-            string action = string.IsNullOrWhiteSpace(set?.PrimaryEquipmentDefName)
+            string action = string.IsNullOrWhiteSpace(set?.PrimaryEquipmentAlternatives?.FirstOrDefault())
                 ? T("OrderedWork.Equipment.Editor.WeaponTooltipChoose", "Click to choose this primary equipment.")
                 : T("OrderedWork.Equipment.Editor.WeaponTooltipClear", "Left-click choose; right-click clear.");
             return EquipmentWeaponInfo.Tooltip(defName, action);

@@ -274,7 +274,7 @@ namespace OrderedWork.UI
                 });
             }
 
-            string? primary = pawn?.equipment?.Primary?.def.defName ?? set.PrimaryEquipmentDefName;
+            string? primary = pawn?.equipment?.Primary?.def.defName ?? set.PrimaryEquipmentAlternatives?.FirstOrDefault();
             if (!string.IsNullOrWhiteSpace(primary))
             {
                 result.Add(new SummaryRow

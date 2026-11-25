@@ -185,7 +185,6 @@ namespace OrderedWork.Core
             string moved = set.PrimaryEquipmentAlternatives[current];
             set.PrimaryEquipmentAlternatives.RemoveAt(current);
             set.PrimaryEquipmentAlternatives.Insert(target, moved);
-            set.PrimaryEquipmentDefName = set.PrimaryEquipmentAlternatives.FirstOrDefault();
             return true;
         }
 
