@@ -50,7 +50,7 @@ namespace OrderedWork.UI
                     continue;
                 }
 
-                Widgets.DrawBoxSolid(new Rect(rect.x + tabWidth * index + 3f, rect.yMax - 3f,
+                Widgets.DrawBoxSolid(new Rect(rect.x + tabWidth * index + 3f, rect.y + 1f,
                     Mathf.Max(1f, tabWidth - 6f), 3f), UiColors.AvailableHighlight);
             }
         }

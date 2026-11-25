@@ -8,7 +8,7 @@ Mounted in the neutral equipment editor and the pawn Equipment tab.
 ## Sections
 
 - General benefits: expected total weight (apparel + weapon + inventory) as one single-line row, then the summed `equippedStatOffsets` of the effective apparel, with contributing icons.
-- Body parts: one compact row per body part group; the first effective piece (execution order) shows its S/B/H; the tooltip lists every piece's S/B/H and the summed insulation; source icons plus `+N` show how many pieces influence.
+- Body parts: one compact row per body part group; the first effective piece (execution order) contributes its icon and S/B/H, and source icons plus `+N` show the other pieces; the tooltip lists every piece's S/B/H (no temperature).
 - No weapon or inventory rows.
 - Detail / Compare: filtered stat sections per item type (weapon / melee / ranged, apparel, basics, equipped stat offsets, drug / addiction), no description; quality and material preview buttons.
 - Source icons: right-aligned with `+N` overflow.
@@ -23,7 +23,7 @@ Mounted in the neutral equipment editor and the pawn Equipment tab.
 - Detail rows and the material list use zebra striping; long values scroll horizontally and sections are spaced for readability.
 - `Info card` inherits the preview material (and quality for non-weapons); weapons use the def-based card.
 - Expected weight is approximate and never blocks equipment; it turns yellow when it exceeds the pawn's carrying capacity. The neutral editor uses a baseline colono capacity as reference.
-- The summary plan uses the execution order, the first alternative per cell and first-wins on footprint conflicts; it rebuilds every frame from abstract stats (no ThingMaker, no stale cache).
+- The summary plan uses the execution order, the first alternative per cell and first-wins on incompatibilities via `ApparelUtility.CanWearTogether`; it rebuilds every frame from abstract stats (no ThingMaker, no stale cache).
 - Hover preview on cells is a tinted fill, not an outline.
 - No static game-object caches.
 - Draw failures are bounded by `Log.ErrorOnce`.

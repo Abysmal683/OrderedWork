@@ -31,6 +31,7 @@ Automated state: build **0 warnings / 0 errors**, tests **64/64**, localization 
 - Detail shows equipped stat offsets; adding apparel without a cell selects the first footprint cell and its tab.
 - Compare panes: blue target left, current selection right; values colored yellow/green/red. Hover preview border artifact fixed.
 - Summary rebuilt around the effective plan: total weight + stat offsets first, then body-part groups with per-piece tooltips.
+- Summary body cards: first piece icon + S/B/H + `+N`; compatibility via `ApparelUtility.CanWearTogether`; preview-tab highlight moved to the tab top.
 
 ## Runtime validation still required
 

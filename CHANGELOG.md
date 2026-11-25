@@ -25,6 +25,9 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Fixed the green border artifact from hover previews (panel color reset, selected local rows use fill only, cell preview outline inset).
 - Equipment summary rebuilt around the effective plan: expected total weight and general stat offsets first, then body-part groups with the first piece's S/B/H and per-piece tooltips; no weapon/inventory rows.
 - The summary now uses the execution order, first alternative per cell and first-wins on footprint conflicts; it rebuilds without ThingMaker or stale cache, and the hover preview is a tinted fill.
+- Summary body cards show the first piece icon plus S/B/H and a `+N` overflow; the tooltip lists each piece's S/B/H (no temperature) and armor is percent-formatted.
+- Incompatibility uses `ApparelUtility.CanWearTogether`, covering full/upper helmets, teeth/mouth and similar moddable cases without hardcoding.
+- Moved the preview-tab highlight to the top edge of the tab, removing the floating green line in the body gap.
 - Removed the unused `workPresetId` placeholder.
 - Equipment editor adds/removes apparel across every footprint cell and allows adding without a selected cell; preview hover order fixed.
 - Right-click and double-click add/remove, left-click pins metadata, shift-click toggles cells, hover uses green/yellow outlines, cell first-item icons persist, and metadata can unpin.

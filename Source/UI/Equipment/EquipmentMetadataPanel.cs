@@ -119,7 +119,8 @@ namespace OrderedWork.UI
                     }
                     Rect row = listRows.Next(SummaryRowHeight(item));
                     string sub = item.SubLabel;
-                    UiCard.Draw(row, item.Label, sub, false, null, item.Tooltip, null, null, true, item.TextColor);
+                    Texture2D? icon = item.IconDefName != null ? ApparelIconResolver.IconOf(item.IconDefName) : null;
+                    UiCard.Draw(row, item.Label, sub, false, icon, item.Tooltip, null, null, true, item.TextColor);
                     UiSourceIcons.Draw(new Rect(row.xMax - 78f, row.y, 72f, row.height), item.Sources);
                 }
             });

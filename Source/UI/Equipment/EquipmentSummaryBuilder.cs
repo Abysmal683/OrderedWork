@@ -21,6 +21,7 @@ namespace OrderedWork.UI
         public List<string> Sources = new List<string>();
         public Color? TextColor;
         public bool SingleLine;
+        public string? IconDefName;
     }
 
     /// <summary>
@@ -175,10 +176,11 @@ namespace OrderedWork.UI
                 rows.Add(new EquipmentSummaryRow
                 {
                     Section = "Body",
-                    Label = GroupLabel(key) + " (" + pieces.Count + ")",
-                    SubLabel = first.Def.LabelCap + " · " + firstArmor,
+                    Label = GroupLabel(key),
+                    SubLabel = firstArmor,
+                    IconDefName = first.DefName,
                     DefName = first.DefName,
-                    Tooltip = GroupTooltip(key, pieces, groupItems),
+                    Tooltip = GroupTooltip(key, pieces),
                     Sources = (pieces.Count > 0
                             ? pieces.Select(piece => piece.Item.DefName)
                             : groupItems.Select(item => item.DefName))
@@ -191,8 +193,9 @@ namespace OrderedWork.UI
         private static List<EffectiveItem> EffectiveItems(EquipmentSet set, EquipmentCatalogSnapshot catalog)
         {
             List<CellRule> rules = OrderedRules(set);
-            HashSet<ApparelSlotKey> covered = new HashSet<ApparelSlotKey>();
+            BodyDef body = ThingDefOf.Human.race.body;
             HashSet<string> selected = new HashSet<string>(StringComparer.Ordinal);
+            List<ThingDef> selectedDefs = new List<ThingDef>();
             List<EffectiveItem> result = new List<EffectiveItem>();
             foreach (CellRule rule in rules)
             {
@@ -202,13 +205,13 @@ namespace OrderedWork.UI
                 }
                 string defName = rule.Alternatives.OrderBy(value => value.Priority).First().DefName;
                 if (selected.Contains(defName)
-                    || !catalog.Footprints.TryGetValue(defName, out ApparelFootprint? footprint)
-                    || footprint.Cells.Any(cell => covered.Contains(cell)))
+                    || !catalog.Footprints.TryGetValue(defName, out ApparelFootprint? footprint))
                 {
                     continue;
                 }
                 ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail(defName);
-                if (def == null)
+                if (def == null || def.apparel == null
+                    || selectedDefs.Any(value => !ApparelUtility.CanWearTogether(def, value, body)))
                 {
                     continue;
                 }
@@ -221,10 +224,7 @@ namespace OrderedWork.UI
                 item.Cells.AddRange(footprint.Cells);
                 result.Add(item);
                 selected.Add(defName);
-                foreach (ApparelSlotKey cell in footprint.Cells)
-                {
-                    covered.Add(cell);
-                }
+                selectedDefs.Add(def);
             }
             return result;
         }
@@ -271,22 +271,17 @@ namespace OrderedWork.UI
 
         private static string FormatArmor(ArmorPiece piece)
         {
-            return "S " + piece.Sharp.ToString("0.#") + ", B " + piece.Blunt.ToString("0.#")
-                + ", H " + piece.Heat.ToString("0.#");
+            return "S " + piece.Sharp.ToStringPercent() + ", B " + piece.Blunt.ToStringPercent()
+                + ", H " + piece.Heat.ToStringPercent();
         }
 
-        private static string GroupTooltip(string key, List<ArmorPiece> pieces, List<EffectiveItem> groupItems)
+        private static string GroupTooltip(string key, List<ArmorPiece> pieces)
         {
             List<string> lines = new List<string> { GroupLabel(key) };
             foreach (ArmorPiece piece in pieces)
             {
                 lines.Add(piece.Item.Def.LabelCap + ": " + FormatArmor(piece));
             }
-            float cold = groupItems.Sum(item => item.Def.GetStatValueAbstract(StatDefOf.Insulation_Cold, item.Stuff));
-            float heat = groupItems.Sum(item => item.Def.GetStatValueAbstract(StatDefOf.Insulation_Heat, item.Stuff));
-            lines.Add(OrderedWorkText.T("OrderedWork.Equipment.Metadata.Cold", "Cold") + " "
-                + cold.ToStringTemperature() + " · " + OrderedWorkText.T("OrderedWork.Equipment.Metadata.Heat", "Heat")
-                + " " + heat.ToStringTemperature());
             return string.Join("\n", lines);
         }
 
