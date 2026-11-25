@@ -221,6 +221,8 @@
   <OrderedWork.Equipment.Metadata.Section.General>General benefits</OrderedWork.Equipment.Metadata.Section.General>
   <OrderedWork.Equipment.Metadata.Section.Features>Features</OrderedWork.Equipment.Metadata.Section.Features>
   <OrderedWork.Equipment.Metadata.Section.Body>Body parts</OrderedWork.Equipment.Metadata.Section.Body>
+  <OrderedWork.Equipment.Metadata.Charges>Charges</OrderedWork.Equipment.Metadata.Charges>
+  <OrderedWork.Equipment.Metadata.DestroyOnEmpty>destroy on empty</OrderedWork.Equipment.Metadata.DestroyOnEmpty>
   <OrderedWork.Equipment.Metadata.Detail>Detail</OrderedWork.Equipment.Metadata.Detail>
   <OrderedWork.Equipment.Metadata.NoSet>No set.</OrderedWork.Equipment.Metadata.NoSet>
   <OrderedWork.Equipment.Metadata.Select>Select an item.</OrderedWork.Equipment.Metadata.Select>

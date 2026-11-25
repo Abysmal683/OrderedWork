@@ -66,7 +66,7 @@ namespace OrderedWork.UI
                         metadataState.HoverDefName = def.defName;
                         if (catalog.Footprints.TryGetValue(def.defName, out ApparelFootprint? footprint))
                         {
-                            previewCells = new HashSet<ApparelSlotKey>(footprint.Cells);
+                            previewCells = new HashSet<ApparelSlotKey>(footprint.AllCells);
                         }
                     }
 
@@ -110,7 +110,7 @@ namespace OrderedWork.UI
                         selectedCells.Add(first.Value);
                         SelectTabForCell(first.Value);
                         previewDefName = defName;
-                        previewCells = new HashSet<ApparelSlotKey>(footprint.Cells);
+                        previewCells = new HashSet<ApparelSlotKey>(footprint.AllCells);
                         EnterCellContext(defName);
                     }
                 }

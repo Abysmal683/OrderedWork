@@ -149,26 +149,54 @@ namespace OrderedWork.UI
         {
             foreach (EffectiveItem item in items)
             {
-                StatRequest request = StatRequest.For(item.Def, item.Stuff, QualityCategory.Normal);
-                foreach (StatDrawEntry entry in item.Def.SpecialDisplayStats(request))
+                if (item.Def.comps == null)
                 {
-                    if (entry == null || entry.stat != null || entry.category != StatCategoryDefOf.Apparel
-                        || string.IsNullOrWhiteSpace(entry.LabelCap))
+                    continue;
+                }
+                foreach (CompProperties comp in item.Def.comps)
+                {
+                    if (comp is CompProperties_ApparelReloadable apparelReloadable)
                     {
-                        continue;
+                        AddFeature(rows, item, apparelReloadable.chargeNoun, apparelReloadable.maxCharges,
+                            apparelReloadable.destroyOnEmpty, apparelReloadable.ammoDef,
+                            apparelReloadable.ammoCountToRefill, apparelReloadable.ammoCountPerCharge);
                     }
-                    rows.Add(new EquipmentSummaryRow
+                    else if (comp is CompProperties_EquippableAbilityReloadable abilityReloadable)
                     {
-                        Section = "Features",
-                        Label = entry.LabelCap,
-                        SubLabel = entry.ValueString,
-                        DefName = item.DefName,
-                        IconDefName = item.DefName,
-                        Tooltip = "",
-                        Sources = new List<string>()
-                    });
+                        AddFeature(rows, item, abilityReloadable.chargeNoun, abilityReloadable.maxCharges,
+                            false, abilityReloadable.ammoDef,
+                            abilityReloadable.ammoCountToRefill, abilityReloadable.ammoCountPerCharge);
+                    }
                 }
             }
+        }
+
+        private static void AddFeature(List<EquipmentSummaryRow> rows, EffectiveItem item, string? chargeNoun,
+            int maxCharges, bool destroyOnEmpty, ThingDef? ammoDef, int ammoCountToRefill, int ammoCountPerCharge)
+        {
+            string label = string.IsNullOrWhiteSpace(chargeNoun)
+                ? OrderedWorkText.T("OrderedWork.Equipment.Metadata.Charges", "Charges")
+                : chargeNoun.CapitalizeFirst();
+            string value = maxCharges.ToString();
+            if (ammoDef != null)
+            {
+                int amount = ammoCountToRefill > 0 ? ammoCountToRefill : ammoCountPerCharge;
+                value += " · " + ammoDef.LabelCap.ToString() + (amount > 0 ? " x" + amount : "");
+            }
+            if (destroyOnEmpty)
+            {
+                value += " · " + OrderedWorkText.T("OrderedWork.Equipment.Metadata.DestroyOnEmpty", "destroy on empty");
+            }
+            rows.Add(new EquipmentSummaryRow
+            {
+                Section = "Features",
+                Label = label,
+                SubLabel = value,
+                DefName = item.DefName,
+                IconDefName = item.DefName,
+                Tooltip = "",
+                Sources = new List<string>()
+            });
         }
 
         private static void AddBodyGroups(List<EquipmentSummaryRow> rows, List<EffectiveItem> items)

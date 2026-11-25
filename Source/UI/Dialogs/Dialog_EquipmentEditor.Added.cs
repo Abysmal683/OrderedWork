@@ -469,7 +469,7 @@ namespace OrderedWork.UI
                         metadataState.HoverDefName = alternative.DefName;
                         if (catalog.Footprints.TryGetValue(alternative.DefName, out ApparelFootprint? footprint))
                         {
-                            previewCells = new HashSet<ApparelSlotKey>(footprint.Cells);
+                            previewCells = new HashSet<ApparelSlotKey>(footprint.AllCells);
                         }
                     }
 

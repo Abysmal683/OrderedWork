@@ -30,6 +30,8 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Moved the preview-tab highlight to the top edge of the tab, removing the floating green line in the body gap.
 - Footprints now use `GetInterferingBodyPartGroups` (the same rule as `ApparelUtility.CanWearTogether`), so a full helmet shows every blocked cell and preview tab.
 - The summary adds a Features section from `SpecialDisplayStats` (max charges, reload cost, destroy on empty), covering charged belts without hardcoding a comp.
+- Footprints now separate direct coverage from interfering blocked cells: placement and summary use direct cells, while the preview shows the blocked spaces; compatible scarf/cap no longer false-conflict.
+- Features is compact: one row per reloadable comp (max charges, ammo/refill, destroy on empty).
 - Removed the unused `workPresetId` placeholder.
 - Equipment editor adds/removes apparel across every footprint cell and allows adding without a selected cell; preview hover order fixed.
 - Right-click and double-click add/remove, left-click pins metadata, shift-click toggles cells, hover uses green/yellow outlines, cell first-item icons persist, and metadata can unpin.

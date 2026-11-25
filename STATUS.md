@@ -33,6 +33,7 @@ Automated state: build **0 warnings / 0 errors**, tests **64/64**, localization 
 - Summary rebuilt around the effective plan: total weight + stat offsets first, then body-part groups with per-piece tooltips.
 - Summary body cards: first piece icon + S/B/H + `+N`; compatibility via `ApparelUtility.CanWearTogether`; preview-tab highlight moved to the tab top.
 - Footprints use interfering body part groups; summary adds a Features section (charges/ammo/special) from `SpecialDisplayStats`.
+- Footprints now keep direct coverage for placement and blocked cells for the preview; Features is compact per reloadable comp.
 
 ## Runtime validation still required
 

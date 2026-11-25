@@ -82,6 +82,11 @@ namespace OrderedWork.UI
                     string.Equals(value.DefName, previewDefName, StringComparison.Ordinal));
             bool previewIsFirst = preview && first != null
                 && string.Equals(first.DefName, previewDefName, StringComparison.Ordinal);
+            bool previewBlocked = preview && !string.IsNullOrWhiteSpace(previewDefName)
+                && catalog.Footprints.TryGetValue(previewDefName, out ApparelFootprint? previewFootprint)
+                && previewFootprint != null
+                && previewFootprint.BlockedCells.Contains(cell)
+                && !previewFootprint.Cells.Contains(cell);
             bool hovered = Mouse.IsOver(rect);
             Color? outline = preview
                 ? null
@@ -89,9 +94,9 @@ namespace OrderedWork.UI
             Color fill = selected
                 ? UiColors.PinnedGreen
                 : (preview
-                    ? (previewIsFirst || (!previewContains && count == 0)
-                        ? UiColors.PreviewFill
-                        : UiColors.PreviewWarningFill)
+                    ? (previewBlocked || (!previewIsFirst && (previewContains || count > 0))
+                        ? UiColors.PreviewWarningFill
+                        : UiColors.PreviewFill)
                     : (hovered ? UiColors.CellHover : UiColors.Card));
             string cellName = RowLabel(cell.BodyPartGroupDefName) + " · " + LayerLabel(cell.ApparelLayerDefName);
             string? tooltip = hovered ? BuildApparelTooltip(first?.DefName, cellName, count, ruleOrder) : null;

@@ -26,12 +26,20 @@ namespace OrderedWork.Core
     {
         public string DefName { get; set; } = "";
         public List<ApparelSlotKey> Cells { get; set; } = new List<ApparelSlotKey>();
+        public List<ApparelSlotKey> BlockedCells { get; set; } = new List<ApparelSlotKey>();
+
+        public IEnumerable<ApparelSlotKey> AllCells => Cells.Concat(BlockedCells);
 
         public void Normalize()
         {
             DefName = (DefName ?? "").Trim();
             Cells = (Cells ?? new List<ApparelSlotKey>())
                 .Where(cell => cell.IsValid)
+                .Distinct()
+                .ToList();
+            BlockedCells = (BlockedCells ?? new List<ApparelSlotKey>())
+                .Where(cell => cell.IsValid)
+                .Where(cell => !Cells.Contains(cell))
                 .Distinct()
                 .ToList();
         }

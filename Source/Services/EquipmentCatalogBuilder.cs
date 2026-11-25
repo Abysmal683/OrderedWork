@@ -80,8 +80,7 @@ namespace OrderedWork.Services
                 }
 
                 ApparelFootprint footprint = new ApparelFootprint { DefName = def.defName };
-                foreach (BodyPartGroupDef group in def.apparel.GetInterferingBodyPartGroups(body)
-                    ?? new BodyPartGroupDef[0])
+                foreach (BodyPartGroupDef group in def.apparel.bodyPartGroups ?? new List<BodyPartGroupDef>())
                 {
                     foreach (ApparelLayerDef layer in def.apparel.layers ?? new List<ApparelLayerDef>())
                     {
@@ -89,7 +88,18 @@ namespace OrderedWork.Services
                         if (cell.IsValid)
                         {
                             footprint.Cells.Add(cell);
-                            cells.Add(cell);
+                        }
+                    }
+                }
+                foreach (BodyPartGroupDef group in def.apparel.GetInterferingBodyPartGroups(body)
+                    ?? new BodyPartGroupDef[0])
+                {
+                    foreach (ApparelLayerDef layer in def.apparel.layers ?? new List<ApparelLayerDef>())
+                    {
+                        ApparelSlotKey cell = new ApparelSlotKey(body.defName, group.defName, layer.defName);
+                        if (cell.IsValid && !footprint.Cells.Contains(cell))
+                        {
+                            footprint.BlockedCells.Add(cell);
                         }
                     }
                 }
@@ -100,6 +110,10 @@ namespace OrderedWork.Services
                 }
 
                 footprint.Normalize();
+                foreach (ApparelSlotKey cell in footprint.AllCells)
+                {
+                    cells.Add(cell);
+                }
                 snapshot.Footprints[footprint.DefName] = footprint;
                 snapshot.AllowedApparel.Add(def.defName);
             }
