@@ -317,6 +317,7 @@
 
 
   <OrderedWork.Equipment.Editor.Local>Local</OrderedWork.Equipment.Editor.Local>
-  <OrderedWork.Equipment.Editor.RemoveItemConfirm>¿Eliminar esta prenda de todas las celdas que la contengan?</OrderedWork.Equipment.Editor.RemoveItemConfirm>
-  <OrderedWork.Equipment.Editor.RemoveItemTitle>Eliminar prenda de todas las celdas</OrderedWork.Equipment.Editor.RemoveItemTitle>
+  <OrderedWork.Equipment.Editor.RemoveItemConfirm>¿Eliminar esta celda y todas las que compartan alguna de sus prendas?</OrderedWork.Equipment.Editor.RemoveItemConfirm>
+  <OrderedWork.Equipment.Editor.RemoveItemTitle>Eliminar celdas que comparten prendas</OrderedWork.Equipment.Editor.RemoveItemTitle>
+  <OrderedWork.Equipment.Editor.Group>Agrupar</OrderedWork.Equipment.Editor.Group>
 </LanguageData>

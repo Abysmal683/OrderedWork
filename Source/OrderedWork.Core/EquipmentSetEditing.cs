@@ -84,6 +84,75 @@ namespace OrderedWork.Core
             return changed;
         }
 
+        public static int RemoveCellsSharing(EquipmentSet? set, ApparelSlotKey targetCell)
+        {
+            if (set == null)
+            {
+                return 0;
+            }
+
+            CellRule? target = set.Cells.FirstOrDefault(value => value != null && value.Cell == targetCell);
+            if (target == null || target.Alternatives.Count == 0)
+            {
+                return 0;
+            }
+
+            HashSet<string> removedDefs = new HashSet<string>(
+                target.Alternatives.Select(value => value.DefName),
+                StringComparer.Ordinal);
+            int before = set.Cells.Count;
+            set.Cells.RemoveAll(value =>
+                value != null && value.Alternatives.Any(alternative =>
+                    removedDefs.Contains(alternative.DefName)));
+            return before - set.Cells.Count;
+        }
+
+        public static bool GroupByPrimary(EquipmentSet? set)
+        {
+            if (set == null || set.Cells.Count < 2)
+            {
+                return false;
+            }
+
+            Dictionary<string, List<CellRule>> groups = new Dictionary<string, List<CellRule>>(StringComparer.Ordinal);
+            List<string> order = new List<string>();
+            foreach (CellRule rule in set.Cells)
+            {
+                string key = rule.Alternatives
+                    .OrderBy(value => value.Priority)
+                    .Select(value => value.DefName)
+                    .FirstOrDefault() ?? "";
+                if (!groups.TryGetValue(key, out List<CellRule>? group))
+                {
+                    group = new List<CellRule>();
+                    groups[key] = group;
+                    order.Add(key);
+                }
+                group.Add(rule);
+            }
+
+            List<CellRule> sorted = new List<CellRule>(set.Cells.Count);
+            foreach (string key in order)
+            {
+                sorted.AddRange(groups[key]);
+            }
+
+            bool changed = false;
+            for (int i = 0; i < sorted.Count; i++)
+            {
+                if (!ReferenceEquals(sorted[i], set.Cells[i]))
+                {
+                    changed = true;
+                    break;
+                }
+            }
+            if (changed)
+            {
+                set.Cells = sorted;
+            }
+            return changed;
+        }
+
         public static bool MoveCell(EquipmentSet? set, ApparelSlotKey cell, int targetIndex)
         {
             if (set == null)

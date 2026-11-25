@@ -317,6 +317,7 @@
 
 
   <OrderedWork.Equipment.Editor.Local>Local</OrderedWork.Equipment.Editor.Local>
-  <OrderedWork.Equipment.Editor.RemoveItemConfirm>Remove this apparel from every cell that contains it?</OrderedWork.Equipment.Editor.RemoveItemConfirm>
-  <OrderedWork.Equipment.Editor.RemoveItemTitle>Remove apparel from all cells</OrderedWork.Equipment.Editor.RemoveItemTitle>
+  <OrderedWork.Equipment.Editor.RemoveItemConfirm>Remove this cell and every cell sharing any of its apparel?</OrderedWork.Equipment.Editor.RemoveItemConfirm>
+  <OrderedWork.Equipment.Editor.RemoveItemTitle>Remove sharing cells</OrderedWork.Equipment.Editor.RemoveItemTitle>
+  <OrderedWork.Equipment.Editor.Group>Group</OrderedWork.Equipment.Editor.Group>
 </LanguageData>
