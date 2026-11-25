@@ -113,5 +113,6 @@ The editor has one large primary-equipment card below the cell grid.
 - Right-click the card clears the slot.
 - Candidates are `ThingDef.equipmentType == Primary` items; click or right-click adds an alternative.
 - The weapon slot is selected in the cell module; `Agregados Local` lists its ordered alternatives.\n- Execution tries the first available weapon and stops after one succeeds.\n- Clicking another apparel cell or toggling the weapon card leaves the weapon picker.
+- The local weapon list is the shared `Added → Local` list, using one name row per alternative.
 - The card tooltip shows range, damage, penetration, burst, warmup, cooldown, accuracy, and melee tool values.
 - Two-column dual-wield rendering is a future adapter; the model stores one ordered primary slot list.

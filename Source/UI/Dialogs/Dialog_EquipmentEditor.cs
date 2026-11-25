@@ -46,7 +46,6 @@ namespace OrderedWork.UI
         private Vector2 addedScroll;
         private Vector2 availableScroll;
         private bool dirty;
-        private Action? pendingAction;
         private const float TabBaseY = 116f;
         private readonly EquipmentMetadataState metadataState = new EquipmentMetadataState();
         private string? previewDefName;
@@ -74,10 +73,7 @@ namespace OrderedWork.UI
             {
                 return true;
             }
-            if (pendingAction == null)
-            {
-                pendingAction = delegate { dirty = false; Close(); };
-            }
+            PromptUnsaved(delegate { Close(); });
             return false;
         }
 
@@ -133,10 +129,6 @@ namespace OrderedWork.UI
                 drawBody(new Rect(0f, bodyTop, inRect.width, bodyHeight));
             }
 
-            if (pendingAction != null)
-            {
-                DrawDirtyPrompt(inRect);
-            }
         }
 
         private void DrawHeader(Rect inRect)
@@ -631,7 +623,7 @@ namespace OrderedWork.UI
                             Event.current.Use();
                             break;
                         }
-                        if (UiCard.Draw(row, DefLabel(defName), "#" + (i + 1), false,
+                        if (UiCard.Draw(row, DefLabel(defName), null, false,
                             ApparelIconResolver.IconOf(defName),
                             Mouse.IsOver(row) ? BuildWeaponTooltip(defName) : null,
                             ItemOutline(defName), ItemFill(defName)))
@@ -1217,7 +1209,7 @@ namespace OrderedWork.UI
         {
             if (dirty)
             {
-                pendingAction = delegate { dirty = false; OpenLoad(); };
+                PromptUnsaved(delegate { OpenLoad(); });
                 return;
             }
             Find.WindowStack.Add(new Dialog_EquipmentSetLoad(delegate(EquipmentSet loaded)
@@ -1303,46 +1295,20 @@ namespace OrderedWork.UI
             }
         }
 
-        private void DrawDirtyPrompt(Rect inRect)
+        private void PromptUnsaved(Action completed)
         {
-            Widgets.DrawBoxSolid(inRect, new Color(0f, 0f, 0f, 0.25f));
-            Rect panel = new Rect(
-                Mathf.Max(0f, (inRect.width - 460f) * 0.5f),
-                Mathf.Max(0f, (inRect.height - 190f) * 0.5f),
-                Mathf.Min(460f, inRect.width),
-                Mathf.Min(190f, inRect.height));
-            UiPanel.Draw(panel, UiColors.EmptyColumn, delegate(Rect content)
-            {
-                UiRows rows = new UiRows(content, 28f, 8f);
-                Text.Font = GameFont.Medium;
-                Widgets.Label(rows.Next(), T("OrderedWork.Equipment.Editor.UnsavedTitle", "Unsaved changes"));
-                Text.Font = GameFont.Small;
-                Widgets.Label(rows.Next(36f), T("OrderedWork.Equipment.Editor.UnsavedHint",
-                    "Save this set, discard the changes, or cancel."));
-                Rect buttons = rows.Next(30f);
-                Rect[] cells = UiFlex.Columns(buttons, 8f, 1f, 1f, 1f);
-                if (UiButtonBar.Button(cells[0], T("OrderedWork.Common.Save", "Save")))
+            Find.WindowStack.Add(new Dialog_EquipmentUnsaved(
+                delegate
                 {
                     SaveSet();
-                    if (!dirty)
-                    {
-                        Action? action = pendingAction;
-                        pendingAction = null;
-                        action?.Invoke();
-                    }
-                }
-                if (UiButtonBar.Button(cells[1], T("OrderedWork.Equipment.Editor.Discard", "Discard")))
+                    return !dirty;
+                },
+                delegate
                 {
                     dirty = false;
-                    Action? action = pendingAction;
-                    pendingAction = null;
-                    action?.Invoke();
-                }
-                if (UiButtonBar.Button(cells[2], T("OrderedWork.Common.Cancel", "Cancel")))
-                {
-                    pendingAction = null;
-                }
-            });
+                },
+                delegate { },
+                completed));
         }
         private static EquipmentSet CopySet(EquipmentSet source, string name)
         {

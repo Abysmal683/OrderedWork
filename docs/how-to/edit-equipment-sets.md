@@ -23,7 +23,7 @@ Names are edited only in `New` or `Save As...`. The current set name is read-onl
 
 Equipment sets are stored under `Config/OrderedWork/EquipmentSets`. Legacy `ClothingPresets` are ignored.
 
-## Added scopes
+## Unsaved prompt\n\nClosing or loading while dirty opens a modal window. The editor stays visible behind it, but the modal blocks background input.\n\n## Added scopes
 
 - `Global` lists every cell with at least one added apparel, in dressing order.
 - `Local` lists the selected cell alternatives.

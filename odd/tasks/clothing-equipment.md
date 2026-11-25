@@ -264,3 +264,4 @@ Notes:
 - L76: E.1 weapon alternatives: PrimaryEquipmentAlternatives list, resolver plan list, execution fallback to first available, local weapon list UI; 55 tests.
 - L77: Weapon alternatives now use the local weapon module list; weapon module grew to avoid clipped cards; deleting the active set clears selection and shows empty Load/New state; weapon tooltip labels localized.
 - L78: Weapon alternatives moved out of the weapon module into Added Local; card selection keeps Available in weapon mode until toggled or an apparel cell is selected.
+- L79: Weapon alternatives now use the shared Added Local list with only names; weapon module has no internal list. Dirty prompt is a modal window that blocks background input while keeping editor panels visible.
