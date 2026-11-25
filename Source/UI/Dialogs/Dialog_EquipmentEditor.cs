@@ -245,15 +245,15 @@ namespace OrderedWork.UI
                     string.Equals(value.DefName, previewDefName, StringComparison.Ordinal));
             bool previewIsFirst = preview && first != null
                 && string.Equals(first.DefName, previewDefName, StringComparison.Ordinal);
-            bool hovered = Mouse.IsOver(rect);
             Color? outline = preview
                 ? (previewIsFirst || (!previewContains && count == 0)
                     ? UiColors.AvailableHighlight
                     : UiColors.WarningText)
                 : (selected ? UiColors.SelectionGreen : null);
+            bool hovered = Mouse.IsOver(rect);
             Color fill = selected ? UiColors.PinnedGreen : (hovered ? UiColors.CellHover : UiColors.Card);
             string cellName = RowLabel(cell.BodyPartGroupDefName) + " · " + LayerLabel(cell.ApparelLayerDefName);
-            string tooltip = BuildApparelTooltip(first?.DefName, cellName, count, ruleOrder);
+            string? tooltip = hovered ? BuildApparelTooltip(first?.DefName, cellName, count, ruleOrder) : null;
 
             Widgets.DrawBoxSolid(rect, fill);
             Widgets.DrawBox(rect, selected ? 2 : 1);
@@ -264,7 +264,10 @@ namespace OrderedWork.UI
                 Widgets.DrawBox(rect, 2);
                 GUI.color = previous;
             }
-            TooltipHandler.TipRegion(rect, tooltip);
+            if (!string.IsNullOrEmpty(tooltip))
+            {
+                TooltipHandler.TipRegion(rect, tooltip);
+            }
 
             Texture2D? icon = first == null ? null : ApparelIconResolver.IconOf(first.DefName);
             if (icon != null)
@@ -514,7 +517,7 @@ namespace OrderedWork.UI
 
                         UiCard.Draw(row, DefLabel(primary.DefName), sub, selected,
                             ApparelIconResolver.IconOf(primary.DefName),
-                            BuildApparelTooltip(primary.DefName, cellName, rule.Alternatives.Count, order, true),
+                            Mouse.IsOver(row) ? BuildApparelTooltip(primary.DefName, cellName, rule.Alternatives.Count, order, true) : null,
                             outline, ItemFill(primary.DefName));
 
                         if (dragCellKey.HasValue && dragCellTargetIndex == set.Cells.IndexOf(rule))
@@ -653,7 +656,7 @@ namespace OrderedWork.UI
                         ? UiColors.SelectionGreen
                         : ItemOutline(alternative.DefName);
                     if (UiCard.Draw(row, sub, null, false, ApparelIconResolver.IconOf(alternative.DefName),
-                        BuildApparelTooltip(alternative.DefName, null, alternatives.Count, 0, true), outline, ItemFill(alternative.DefName)))
+                        Mouse.IsOver(row) ? BuildApparelTooltip(alternative.DefName, null, alternatives.Count, 0, true) : null, outline, ItemFill(alternative.DefName)))
                     {
                         metadataState.SelectedDefName = alternative.DefName;
                     }
@@ -743,7 +746,7 @@ namespace OrderedWork.UI
                     }
 
                     if (UiCard.Draw(row, def.LabelCap, null, false, ApparelIconResolver.IconOf(def.defName),
-                        BuildApparelTooltip(def.defName, null, 0, 0), ItemOutline(def.defName), ItemFill(def.defName)))
+                        Mouse.IsOver(row) ? BuildApparelTooltip(def.defName, null, 0, 0) : null, ItemOutline(def.defName), ItemFill(def.defName)))
                     {
                         metadataState.SelectedDefName = def.defName;
                     }
