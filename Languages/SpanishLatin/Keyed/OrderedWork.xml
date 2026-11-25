@@ -314,4 +314,6 @@
   <OrderedWork.Equipment.Editor.EmptyActions>Click para seleccionar; click derecho o doble click para agregar desde Disponibles.</OrderedWork.Equipment.Editor.EmptyActions>
   <OrderedWork.Equipment.Editor.Global>Global</OrderedWork.Equipment.Editor.Global>
   <OrderedWork.Equipment.Editor.SearchAdded>Buscar ropa agregada.</OrderedWork.Equipment.Editor.SearchAdded>
+  <OrderedWork.Equipment.Editor.RemoveCellConfirm>¿Eliminar toda la ropa agregada de esta celda?</OrderedWork.Equipment.Editor.RemoveCellConfirm>
+  <OrderedWork.Equipment.Editor.RemoveCellTitle>Eliminar contenido de la celda</OrderedWork.Equipment.Editor.RemoveCellTitle>
 </LanguageData>

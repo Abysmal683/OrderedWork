@@ -28,7 +28,8 @@ Equipment sets are stored under `Config/OrderedWork/EquipmentSets`. Legacy `Clot
 - `Global` lists every cell with at least one added apparel, in dressing order.
 - `Local` lists the selected cell alternatives.
 - The search field filters the active scope.
-- Clicking a global row selects that cell and switches to local.
+- A single global click selects the cell; double-click switches to local.
+- Right-click a global row to remove its alternatives after confirmation.
 - Drag a global row to change the dressing order.
 
 ## Editor layout

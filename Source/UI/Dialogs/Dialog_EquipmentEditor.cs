@@ -30,6 +30,7 @@ namespace OrderedWork.UI
         private ApparelSlotKey? dragCellKey;
         private ApparelSlotKey? globalClickCell;
         private bool globalDragStarted;
+        private bool globalDoubleClick;
         private int dragCellTargetIndex = -1;
         private string? dragAddedDefName;
         private int dragAddedTargetIndex = -1;
@@ -335,6 +336,7 @@ namespace OrderedWork.UI
                 }
 
                 metadataState.SelectedDefName = first?.DefName;
+                addedGlobal = selectedCells.Count == 0;
                 search = "";
             }
         }
@@ -448,10 +450,10 @@ namespace OrderedWork.UI
                 return;
             }
 
-            UiScrollPane.Draw(list, ref addedScroll, Mathf.Max(list.height, rules.Count * 32f + 4f), addedScrollOwner,
+            UiScrollPane.Draw(list, ref addedScroll, Mathf.Max(list.height, rules.Count * 38f + 4f), addedScrollOwner,
                 delegate(Rect view)
                 {
-                    UiRows rows = new UiRows(view, 28f, 4f);
+                    UiRows rows = new UiRows(view, 34f, 4f);
                     for (int i = 0; i < rules.Count; i++)
                     {
                         CellRule rule = rules[i];
@@ -464,11 +466,20 @@ namespace OrderedWork.UI
                         bool target = dragCellKey.HasValue && dragCellTargetIndex == set.Cells.IndexOf(rule)
                             && dragCellKey.Value != rule.Cell;
                         Color? outline = target ? UiColors.SelectionGreen : (selected ? UiColors.SelectionGreen : null);
+                        if (Event.current.type == EventType.MouseDown && Event.current.button == 1
+                            && row.Contains(Event.current.mousePosition))
+                        {
+                            ConfirmRemoveCell(rule);
+                            Event.current.Use();
+                            break;
+                        }
+
                         if (Event.current.type == EventType.MouseDown && Event.current.button == 0 && row.Contains(Event.current.mousePosition))
                         {
                             dragCellKey = rule.Cell;
                             globalClickCell = rule.Cell;
                             globalDragStarted = false;
+                            globalDoubleClick = Event.current.clickCount >= 2;
                             dragCellTargetIndex = set.Cells.IndexOf(rule);
                         }
                         else if (dragCellKey.HasValue && Event.current.type == EventType.MouseDrag
@@ -489,11 +500,15 @@ namespace OrderedWork.UI
                                 selectedCells.Add(globalClickCell.Value);
                                 SelectTabForCell(globalClickCell.Value);
                                 metadataState.SelectedDefName = primary.DefName;
-                                addedGlobal = false;
+                                if (globalDoubleClick)
+                                {
+                                    addedGlobal = false;
+                                }
                             }
                             dragCellKey = null;
                             globalClickCell = null;
                             globalDragStarted = false;
+                            globalDoubleClick = false;
                             dragCellTargetIndex = -1;
                         }
 
@@ -513,6 +528,29 @@ namespace OrderedWork.UI
                 }, true, Mathf.Max(list.width, 240f));
         }
 
+        private void ConfirmRemoveCell(CellRule rule)
+        {
+            if (set == null || rule == null)
+            {
+                return;
+            }
+
+            string cellName = RowLabel(rule.Cell.BodyPartGroupDefName) + " · " + LayerLabel(rule.Cell.ApparelLayerDefName);
+            Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(
+                T("OrderedWork.Equipment.Editor.RemoveCellConfirm", "Remove all added apparel from this cell?") + "\n" + cellName,
+                delegate
+                {
+                    set.Cells.Remove(rule);
+                    selectedCells.Remove(rule.Cell);
+                    if (selectedCells.Count == 0)
+                    {
+                        addedGlobal = true;
+                    }
+                    dirty = true;
+                },
+                true,
+                T("OrderedWork.Equipment.Editor.RemoveCellTitle", "Remove cell contents")));
+        }
         private void DrawAddedLocal(Rect list)
         {
             if (selectedCells.Count == 0)
@@ -546,7 +584,7 @@ namespace OrderedWork.UI
                 {
                     CellAlternative alternative = alternatives[i];
                     Rect row = rows.Next();
-                    string sub = T("OrderedWork.Equipment.Editor.Equip", "equip") + " · " + alternative.Priority + " · " + DefLabel(alternative.DefName);
+                    string sub = DefLabel(alternative.DefName);
                     if (Mouse.IsOver(row))
                     {
                         previewDefName = alternative.DefName;

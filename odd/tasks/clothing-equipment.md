@@ -252,3 +252,4 @@ Notes:
 - L64: Empty cells now show body-part + official layer inside the square using tiny ellipsized text; tooltip remains the full explanation.
 - L65: Scroll panes now reserve vertical/horizontal tracks only when content overflows, removing the phantom width and anchor shift in short lists.
 - L66: Paso D: Added module now has Global/Local scopes, search, global cell rows with primary apparel/#N/count, click-to-cell/tab switch, and global drag reorder through EquipmentSetEditing.MoveCell. 52 tests.
+- L67: Added-scope polish: Global single-click selects, double-click enters Local, right-click removes with confirmation; Local rows show only the item name; Summary/Global rows use taller cards.
