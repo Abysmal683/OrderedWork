@@ -21,7 +21,7 @@ Automated state: build **0 warnings / 0 errors**, tests **64/64**, localization 
 - Legacy clothing code, fields, tests and keys removed.
 - Debug palette stress-test setting and synthetic WorkTypes removed.
 - Inventory editor with card grid, add/remove, quantity controls and search.
-- Expected weight summary (approximate, non-blocking) with over-capacity warning.
+- Expected weight summary (approximate, non-blocking) with over-capacity warning; neutral editor uses a baseline colono reference.
 
 ## Runtime validation still required
 

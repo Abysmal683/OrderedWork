@@ -289,10 +289,10 @@ namespace OrderedWork.UI
             }
 
             float expectedWeight = EquipmentWeightCalculator.ExpectedWeight(set, MassOf);
-            float capacity = pawn != null ? pawn.GetStatValue(StatDefOf.CarryingCapacity) : 0f;
-            bool over = pawn != null && capacity > 0f && expectedWeight > capacity;
+            float capacity = pawn != null ? pawn.GetStatValue(StatDefOf.CarryingCapacity) : ReferenceCapacity();
+            bool over = capacity > 0f && expectedWeight > capacity;
             string weightText = "≈ " + expectedWeight.ToString("0.#") + " kg";
-            if (pawn != null && capacity > 0f)
+            if (capacity > 0f)
             {
                 weightText += " / " + capacity.ToString("0.#") + " kg";
             }
@@ -301,8 +301,11 @@ namespace OrderedWork.UI
                 Section = "Equipment",
                 Label = OrderedWorkText.T("OrderedWork.Equipment.Metadata.Weight", "Expected weight"),
                 SubLabel = weightText,
-                Tooltip = OrderedWorkText.T("OrderedWork.Equipment.Metadata.WeightTip",
-                    "Approximate gear weight (apparel, weapon and inventory). It never blocks equipment; yellow means it exceeds the pawn's carrying capacity."),
+                Tooltip = pawn != null
+                    ? OrderedWorkText.T("OrderedWork.Equipment.Metadata.WeightTip",
+                        "Approximate gear weight (apparel, weapon and inventory). It never blocks equipment; yellow means it exceeds the pawn's carrying capacity.")
+                    : OrderedWorkText.T("OrderedWork.Equipment.Metadata.WeightTipReference",
+                        "Approximate gear weight (apparel, weapon and inventory). It never blocks equipment; yellow means it exceeds a baseline colono's carrying capacity."),
                 TextColor = over ? UiColors.WarningText : (Color?)null
             });
 
@@ -346,6 +349,13 @@ namespace OrderedWork.UI
         {
             ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail(defName);
             return def == null ? 0f : def.GetStatValueAbstract(StatDefOf.Mass);
+        }
+
+        private static float ReferenceCapacity()
+        {
+            return ThingDefOf.Human != null
+                ? ThingDefOf.Human.GetStatValueAbstract(StatDefOf.CarryingCapacity)
+                : StatDefOf.CarryingCapacity.defaultBaseValue;
         }
 
         private static Thing? GetThing(ThingDef def, Pawn? pawn)

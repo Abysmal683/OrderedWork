@@ -263,6 +263,7 @@
   <OrderedWork.Equipment.Metadata.Primary>Principal</OrderedWork.Equipment.Metadata.Primary>
   <OrderedWork.Equipment.Metadata.Weight>Peso esperado</OrderedWork.Equipment.Metadata.Weight>
   <OrderedWork.Equipment.Metadata.WeightTip>Peso aproximado del equipo (ropa, arma e inventario). No bloquea el equipamiento; en amarillo indica que supera la capacidad de carga del pawn.</OrderedWork.Equipment.Metadata.WeightTip>
+  <OrderedWork.Equipment.Metadata.WeightTipReference>Peso aproximado del equipo (ropa, arma e inventario). No bloquea el equipamiento; en amarillo indica que supera la capacidad de carga de un colono de referencia.</OrderedWork.Equipment.Metadata.WeightTipReference>
   <OrderedWork.Equipment.Metadata.Inventory>Inventario</OrderedWork.Equipment.Metadata.Inventory>  <OrderedWork.Equipment.EquipNow>Equipar ahora</OrderedWork.Equipment.EquipNow>
   <OrderedWork.Config.General.EquipmentSection>Sistema de equipo</OrderedWork.Config.General.EquipmentSection>
   <OrderedWork.Config.General.EquipmentEnabled>Activar sistema de equipo</OrderedWork.Config.General.EquipmentEnabled>

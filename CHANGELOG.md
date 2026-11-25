@@ -11,7 +11,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Equipment editor visual consistency: hover on the weapon card, cells and weapon-local rows; selected highlight in grouped and inventory-local lists; the inventory module deselects from any inventory card; weapon alternatives drag-reorder; Group disables when the set is already grouped.
 - Removed the debug palette stress-test setting and its 60 synthetic WorkTypes.
 - Removed the redundant `EquipmentSet.PrimaryEquipmentDefName`; the first `PrimaryEquipmentAlternatives` entry is the single source in the editor, resolver and plan builder. Set files that only stored the old scalar lose the primary and must re-add it.
-- Equipment metadata summary shows the approximate expected weight (first alternative per cell, first weapon, inventory counts); it turns yellow when it exceeds the pawn's carrying capacity and never blocks equipment.
+- Equipment metadata summary shows the approximate expected weight (first alternative per cell, first weapon, inventory counts); it turns yellow when it exceeds the pawn's carrying capacity and never blocks equipment. The neutral editor compares against a baseline colono capacity.
 - Equipment editor adds/removes apparel across every footprint cell and allows adding without a selected cell; preview hover order fixed.
 - Right-click and double-click add/remove, left-click pins metadata, shift-click toggles cells, hover uses green/yellow outlines, cell first-item icons persist, and metadata can unpin.
 - Equipment editor header separates Load from New set; body uses 4:3:3 Cells/Added/Available modules with shared backgrounds and horizontal scroll; Ctrl+wheel scrolls the global body. Tab strips expose tooltips and a carousel above seven tabs.

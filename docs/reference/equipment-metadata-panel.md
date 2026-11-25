@@ -19,6 +19,6 @@ Mounted in the neutral equipment editor and the pawn Equipment tab.
 - Neutral editor uses default material and Normal quality.
 - Pawn tab uses the real worn item when available.
 - `Info card` opens `Dialog_InfoCard`.
-- Expected weight is approximate and never blocks equipment; it turns yellow when it exceeds the pawn's carrying capacity (pawn context only).
+- Expected weight is approximate and never blocks equipment; it turns yellow when it exceeds the pawn's carrying capacity. The neutral editor uses a baseline colono capacity as reference.
 - No static game-object caches.
 - Draw failures are bounded by `Log.ErrorOnce`.
