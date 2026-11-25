@@ -107,7 +107,7 @@ namespace OrderedWork.UI
                 UiPanel.Draw(columns[1], UiColors.EmptyColumn, DrawAdded);
                 UiPanel.Draw(columns[2], UiColors.EmptyColumn, DrawAvailable);
                 Rect left = columns[0];
-                float bottomHeight = Mathf.Clamp(left.height * 0.32f, 112f, 164f);
+                float bottomHeight = Mathf.Clamp(left.height * 0.30f, 100f, 148f);
                 Rect cellsArea = new Rect(left.x, left.y, left.width, Mathf.Max(80f, left.height - bottomHeight - gap));
                 Rect bottom = new Rect(left.x, left.yMax - bottomHeight, left.width, bottomHeight);
                 Rect[] bottomCols = UiFlex.Columns(bottom, gap, 0.8f, 1.2f);

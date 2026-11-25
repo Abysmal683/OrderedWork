@@ -269,6 +269,8 @@ namespace OrderedWork.UI
                 selectedGlobalEntryKey = entry.Key;
                 weaponPicker = false;
                 inventoryPicker = false;
+                selectedGlobalEntryKey = entry.Key;
+                addedGlobal = false;
                 SelectTabForCell(entry.Cell);
                 CellRule? rule = set?.Cells.FirstOrDefault(value => value.Cell == entry.Cell);
                 metadataState.SelectedDefName = rule?.Alternatives.OrderBy(value => value.Priority).FirstOrDefault()?.DefName;
@@ -279,7 +281,7 @@ namespace OrderedWork.UI
                 weaponPicker = true;
                 inventoryPicker = false;
                 selectedGlobalEntryKey = entry.Key;
-                addedGlobal = true;
+                addedGlobal = false;
                 metadataState.SelectedDefName = set?.PrimaryEquipmentAlternatives?.FirstOrDefault();
             }
             else

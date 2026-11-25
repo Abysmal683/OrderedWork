@@ -6,8 +6,8 @@ namespace OrderedWork.UI.Layout
     public static class UiFlowGrid
     {
         public const float Gap = 6f;
-        public const float MinCellSize = 54f;
-        public const float MaxCellSize = 78f;
+        public const float MinCellSize = 46f;
+        public const float MaxCellSize = 66f;
 
         public static int Columns(Rect area)
         {

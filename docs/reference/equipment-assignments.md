@@ -62,6 +62,8 @@ Related: `../explanation/clothing-equipment-design.md`, `../how-to/edit-equipmen
 - Items use square cards in a responsive flow grid: many columns when wide, one column when narrow.
 - Each inventory card shows icon, top-right count and `+`/`-` controls; the name is tooltip-only.
 - Quantity modifiers: normal 1, Ctrl 10, Shift 100.
+- Local inventory rows keep the item name, count and quantity controls.
+- The inventory grid reserves the vertical scrollbar gutter while calculating columns.
 - The inventory module gets a green frame while selected.
 - Weapon metadata opens the vanilla InfoCard when no Thing instance exists.
 - Inventory accepts any haulable non-corpse item, including reserve weapons.

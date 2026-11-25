@@ -38,8 +38,11 @@ namespace OrderedWork.UI
             }
             Rect list = new Rect(area.x, area.y + 22f, area.width, Mathf.Max(0f, area.height - 22f));
             int count = set.Inventory.Count + 1;
-            int columns = UiFlowGrid.Columns(list);
-            float size = UiFlowGrid.CellSize(list, columns);
+            // Reserve the vertical gutter while laying out cards so they never sit under the bar.
+            float gridWidth = Mathf.Max(0f, list.width - 16f);
+            Rect gridArea = new Rect(0f, 0f, gridWidth, list.height);
+            int columns = UiFlowGrid.Columns(gridArea);
+            float size = UiFlowGrid.CellSize(gridArea, columns);
             float contentHeight = UiFlowGrid.ContentHeight(count, columns, size);
             UiScrollPane.Draw(list, ref inventoryScroll, contentHeight, inventoryScrollOwner,
                 delegate(Rect view)
@@ -231,7 +234,7 @@ namespace OrderedWork.UI
                             dragEntryKey = null;
                         }
 
-                        UiCard.Draw(row, "", null, false,
+                        UiCard.Draw(row, DefLabel(entry.DefName), null, false,
                             ApparelIconResolver.IconOf(entry.DefName),
                             hovered ? BuildInventoryTooltip(entry.DefName) : null,
                             hovered ? UiColors.AvailableHighlight : null,
