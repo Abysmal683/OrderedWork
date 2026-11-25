@@ -81,7 +81,7 @@ namespace OrderedWork.UI
                         int order = set.ExecutionOrder.IndexOf(entry) + 1;
                         bool selected = entry.Kind == EquipmentEntryKind.ApparelCell
                             ? selectedCells.Contains(entry.Cell)
-                            : entry.Kind == EquipmentEntryKind.Weapon && weaponPicker;
+                            : selectedGlobalEntryKey == entry.Key;
                         Rect row = rows.Next();
                         bool hovered = Mouse.IsOver(row);
                         bool target = dragEntryKey == entry.Key;
@@ -143,10 +143,6 @@ namespace OrderedWork.UI
                             outline, fill))
                         {
                             SelectGlobalEntry(entry);
-                            if (Event.current.clickCount >= 2 && entry.Kind != EquipmentEntryKind.InventoryItem)
-                            {
-                                addedGlobal = false;
-                            }
                         }
 
                         if (target)
@@ -270,6 +266,9 @@ namespace OrderedWork.UI
             {
                 selectedCells.Clear();
                 selectedCells.Add(entry.Cell);
+                selectedGlobalEntryKey = entry.Key;
+                weaponPicker = false;
+                inventoryPicker = false;
                 SelectTabForCell(entry.Cell);
                 CellRule? rule = set?.Cells.FirstOrDefault(value => value.Cell == entry.Cell);
                 metadataState.SelectedDefName = rule?.Alternatives.OrderBy(value => value.Priority).FirstOrDefault()?.DefName;
@@ -277,11 +276,18 @@ namespace OrderedWork.UI
             else if (entry.Kind == EquipmentEntryKind.Weapon)
             {
                 selectedCells.Clear();
-                weaponPicker = false;
+                weaponPicker = true;
+                inventoryPicker = false;
+                selectedGlobalEntryKey = entry.Key;
+                addedGlobal = true;
                 metadataState.SelectedDefName = set?.PrimaryEquipmentAlternatives?.FirstOrDefault();
             }
             else
             {
+                weaponPicker = false;
+                inventoryPicker = true;
+                selectedGlobalEntryKey = entry.Key;
+                addedGlobal = true;
                 metadataState.SelectedDefName = entry.DefName;
             }
         }

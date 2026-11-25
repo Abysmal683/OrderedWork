@@ -69,8 +69,9 @@ Related: `../explanation/clothing-equipment-design.md`, `../how-to/edit-equipmen
 The `Added` module has `Global` and `Local` modes and its own search.
 
 - `Global` lists ordered execution entries: apparel cells, the primary weapon and inventory targets. Each row shows its display name, `#N` and count.
-- A single global click selects the cell without leaving Global; a double click switches `Added` to Local and opens the cell tab.
-- Right-clicking a global row removes that cell completely and removes matching apparel from other cells; cells left empty disappear, while non-matching items and their order remain.
+- A single global click selects an apparel cell, weapon or inventory entry without leaving Global. Weapon selection switches `Available` to weapon candidates; inventory selection switches it to inventory candidates.
+- Double-click no longer changes scope in Global.
+- Right-click an apparel row removes the cell and shared apparel; right-click a weapon/inventory row removes that entry after confirmation.
 - `Group` reorders cells by primary apparel, keeping the first occurrence as the group anchor and preserving order inside each group.
 - Dragging a global row changes `EquipmentSet.ExecutionOrder`, which is the dressing order and the `#N` source. Apparel Cell order is kept synchronized when cells are added or removed.
 - `Local` lists one cell editably; with multiple cells it shows grouped cell blocks in `EquipmentSet.Cells` order and local priority, and clicking a block focuses that cell.

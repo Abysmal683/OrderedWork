@@ -68,6 +68,9 @@ namespace OrderedWork.UI
                 inventoryPicker = false;
                 if (weaponPicker)
                 {
+                    EquipmentEntry? weaponEntry = set?.ExecutionOrder?.FirstOrDefault(entry =>
+                        entry.Kind == EquipmentEntryKind.Weapon);
+                    selectedGlobalEntryKey = weaponEntry?.Key;
                     selectedCells.Clear();
                     addedGlobal = false;
                     weaponSearch = "";
@@ -75,6 +78,7 @@ namespace OrderedWork.UI
                 }
                 else
                 {
+                    selectedGlobalEntryKey = null;
                     addedGlobal = true;
                 }
                 Event.current.Use();

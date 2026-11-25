@@ -30,6 +30,7 @@ namespace OrderedWork.UI
         private bool weaponPicker;
         private string weaponSearch = "";
         private string? dragEntryKey;
+        private string? selectedGlobalEntryKey;
         private int dragEntryTargetIndex = -1;
         private string? dragAddedDefName;
         private int dragAddedTargetIndex = -1;
@@ -106,11 +107,13 @@ namespace OrderedWork.UI
                 UiPanel.Draw(columns[1], UiColors.EmptyColumn, DrawAdded);
                 UiPanel.Draw(columns[2], UiColors.EmptyColumn, DrawAvailable);
                 Rect left = columns[0];
-                float weaponHeight = Mathf.Clamp(left.height * 0.32f, 92f, 150f);
-                Rect cellsArea = new Rect(left.x, left.y, left.width, Mathf.Max(80f, left.height - weaponHeight - gap));
-                Rect weaponArea = new Rect(left.x, left.yMax - weaponHeight, left.width, weaponHeight);
+                float bottomHeight = Mathf.Clamp(left.height * 0.32f, 112f, 164f);
+                Rect cellsArea = new Rect(left.x, left.y, left.width, Mathf.Max(80f, left.height - bottomHeight - gap));
+                Rect bottom = new Rect(left.x, left.yMax - bottomHeight, left.width, bottomHeight);
+                Rect[] bottomCols = UiFlex.Columns(bottom, gap, 1f, 1f);
                 UiPanel.Draw(cellsArea, UiColors.EmptyColumn, DrawGrid);
-                UiPanel.Draw(weaponArea, UiColors.EmptyColumn, DrawWeapon);
+                UiPanel.Draw(bottomCols[0], UiColors.EmptyColumn, DrawWeapon);
+                UiPanel.Draw(bottomCols[1], UiColors.EmptyColumn, DrawInventory);
                 Rect metadataArea = new Rect(view.x, row.yMax + gap, view.width, metadataHeight);
                 UiPanel.Draw(metadataArea, UiColors.EmptyColumn, DrawMetadata);
             };
@@ -172,6 +175,7 @@ namespace OrderedWork.UI
                 selectedCells.Clear();
                 weaponPicker = false;
                 inventoryPicker = false;
+                selectedGlobalEntryKey = null;
                 metadataState.SelectedDefName = null;
             }, ref tabStart, 7, highlights);
         }
@@ -296,6 +300,7 @@ namespace OrderedWork.UI
             selectedCells.Clear();
             selectedTab = 0;
             weaponPicker = false;
+            selectedGlobalEntryKey = null;
             weaponSearch = "";
             inventoryPicker = false;
             inventorySearch = "";
@@ -327,6 +332,7 @@ namespace OrderedWork.UI
                     dirty = false;
                     selectedCells.Clear();
                     weaponPicker = false;
+                    selectedGlobalEntryKey = null;
                     selectedTab = 0;
                     tabStart = 0;
                     addedGlobal = true;
@@ -362,6 +368,7 @@ namespace OrderedWork.UI
                     selectedTab = 0;
                     tabStart = 0;
                     weaponPicker = false;
+                    selectedGlobalEntryKey = null;
                     weaponSearch = "";
                     inventoryPicker = false;
                     inventorySearch = "";
