@@ -17,6 +17,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Quality and material preview selectors (quality float menu, searchable material dialog) use `StatRequest` so weapons keep quality-aware stats without creating a Thing.
 - Compare is disabled without a pinned item, marks the previous pin as the fixed blue target, and returns the selection highlight to the current pin when turned off; detail and material rows use zebra striping.
 - The info card button is shorter, inherits the preview material (and quality for non-weapons).
+- Removed the legacy `scheduleWorkOverrides` migration and its policy model; `PawnWorkOrder.order` remains the persisted per-pawn WorkType order.
 - Equipment editor adds/removes apparel across every footprint cell and allows adding without a selected cell; preview hover order fixed.
 - Right-click and double-click add/remove, left-click pins metadata, shift-click toggles cells, hover uses green/yellow outlines, cell first-item icons persist, and metadata can unpin.
 - Equipment editor header separates Load from New set; body uses 4:3:3 Cells/Added/Available modules with shared backgrounds and horizontal scroll; Ctrl+wheel scrolls the global body. Tab strips expose tooltips and a carousel above seven tabs.

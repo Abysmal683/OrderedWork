@@ -25,6 +25,7 @@ Automated state: build **0 warnings / 0 errors**, tests **64/64**, localization 
 - Metadata summary and detail separated into framed panels (40/60); expected-weight row is single-line.
 - Detail sections per item type with quality/material preview selectors (StatRequest, no weapon Thing).
 - Compare gated by pin, fixed blue previous-pin target; zebra detail/material rows; info card inherits preview material/quality.
+- Removed the legacy `scheduleWorkOverrides` migration and model.
 
 ## Runtime validation still required
 

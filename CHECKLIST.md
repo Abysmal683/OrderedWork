@@ -35,6 +35,7 @@ This checklist is current scope only. Historical alpha-by-alpha checklists are a
 - [x] Metadata summary and detail separated into framed panels; expected-weight row is single-line.
 - [x] Detail sections per item type with quality/material preview selectors (StatRequest, no weapon Thing).
 - [x] Compare gated by pin, fixed blue previous-pin target, zebra detail/material rows, info card inherits preview quality/material.
+- [x] Removed the legacy `scheduleWorkOverrides` migration and model.
 - [x] Removed stale clothing/Overview references from current guides.
 - [x] Archived historical clothing and policy design docs.
 

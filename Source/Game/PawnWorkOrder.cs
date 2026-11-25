@@ -4,8 +4,8 @@ using Verse;
 namespace OrderedWork.Data
 {
     /// <summary>
-    /// One saved per-pawn policy record. <see cref="order"/> is the legacy full
-    /// snapshot; the link fields and sparse override tables are the forward model.
+    /// One saved per-pawn policy record. <see cref="order"/> is the persisted
+    /// per-pawn WorkType order; the sparse override tables are additive.
     /// </summary>
     public class PawnWorkOrder : IExposable
     {
@@ -17,7 +17,7 @@ namespace OrderedWork.Data
         // Runtime-only revision used by UI view caches; intentionally not scribed.
         public int orderVersion;
 
-        // Legacy full snapshot. Still authoritative when no workPresetId is present.
+        // Persisted per-pawn WorkType order.
         public List<string> order = new List<string>();
         public string workPresetId = "";
         public List<PawnWorkOverride> workOverrides = new List<PawnWorkOverride>();
@@ -25,7 +25,6 @@ namespace OrderedWork.Data
 
         public string schedulePresetId = "";
         public List<PawnScheduleOverride> scheduleOverrides = new List<PawnScheduleOverride>();
-        public List<PawnScheduleWorkOverride> scheduleWorkOverrides = new List<PawnScheduleWorkOverride>();
         public List<PawnHourFocusOverride> hourFocusOverrides = new List<PawnHourFocusOverride>();
 
         public List<PawnZoneBinding> zones = new List<PawnZoneBinding>();
@@ -54,7 +53,6 @@ namespace OrderedWork.Data
             Scribe_Collections.Look(ref workGiverOrders, "workGiverOrders", LookMode.Deep);
             Scribe_Values.Look(ref schedulePresetId, "schedulePresetId", "");
             Scribe_Collections.Look(ref scheduleOverrides, "scheduleOverrides", LookMode.Deep);
-            Scribe_Collections.Look(ref scheduleWorkOverrides, "scheduleWorkOverrides", LookMode.Deep);
             Scribe_Collections.Look(ref hourFocusOverrides, "hourFocusOverrides", LookMode.Deep);
             Scribe_Collections.Look(ref zones, "zones", LookMode.Deep);
             Scribe_Collections.Look(ref mandatoryEquipmentSetIds, "mandatoryEquipmentSetIds", LookMode.Value);
@@ -68,7 +66,6 @@ namespace OrderedWork.Data
                 if (workOverrides == null) workOverrides = new List<PawnWorkOverride>();
                 if (workGiverOrders == null) workGiverOrders = new List<PawnWorkGiverOrder>();
                 if (scheduleOverrides == null) scheduleOverrides = new List<PawnScheduleOverride>();
-                if (scheduleWorkOverrides == null) scheduleWorkOverrides = new List<PawnScheduleWorkOverride>();
                 if (hourFocusOverrides == null) hourFocusOverrides = new List<PawnHourFocusOverride>();
                 if (mandatoryEquipmentSetIds == null) mandatoryEquipmentSetIds = new List<string>();
                 if (emergencyEquipmentSetIds == null) emergencyEquipmentSetIds = new List<string>();
@@ -95,7 +92,6 @@ namespace OrderedWork.Data
             if (workOverrides == null) workOverrides = new List<PawnWorkOverride>();
             if (workGiverOrders == null) workGiverOrders = new List<PawnWorkGiverOrder>();
             if (scheduleOverrides == null) scheduleOverrides = new List<PawnScheduleOverride>();
-            if (scheduleWorkOverrides == null) scheduleWorkOverrides = new List<PawnScheduleWorkOverride>();
             if (hourFocusOverrides == null) hourFocusOverrides = new List<PawnHourFocusOverride>();
             if (zones == null) zones = new List<PawnZoneBinding>();
             if (mandatoryEquipmentSetIds == null) mandatoryEquipmentSetIds = new List<string>();
@@ -105,26 +101,6 @@ namespace OrderedWork.Data
 
             PolicyValidation.Normalize(workOverrides);
             PolicyValidation.NormalizeWorkGivers(workGiverOrders);
-            if (scheduleWorkOverrides != null && scheduleWorkOverrides.Count > 0)
-            {
-                if (hourFocusOverrides.Count == 0)
-                {
-                    foreach (PawnScheduleWorkOverride legacy in scheduleWorkOverrides)
-                    {
-                        if (legacy == null || string.IsNullOrEmpty(legacy.workTypeDefName))
-                        {
-                            continue;
-                        }
-                        hourFocusOverrides.Add(new PawnHourFocusOverride
-                        {
-                            hour = legacy.hour,
-                            workTypeDefNames = new List<string> { legacy.workTypeDefName },
-                            source = legacy.source
-                        });
-                    }
-                }
-                scheduleWorkOverrides.Clear();
-            }
             PolicyValidation.Normalize(scheduleOverrides);
             PolicyValidation.NormalizeHourFocus(hourFocusOverrides);
             PolicyValidation.Normalize(zones);
