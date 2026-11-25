@@ -115,23 +115,15 @@ namespace OrderedWork.UI
             Rect tabsRect = new Rect(rect.x + arrowWidth + 4f, rect.y,
                 Mathf.Max(1f, rect.width - (arrowWidth + 4f) * 2f), rect.height);
 
-            bool moved = false;
             if (Widgets.ButtonText(previous, "◀"))
             {
                 startIndex--;
-                moved = true;
             }
             if (Widgets.ButtonText(next, "▶"))
             {
                 startIndex++;
-                moved = true;
             }
             startIndex = Mathf.Clamp(startIndex, 0, labels.Length - visibleCount);
-            if (moved)
-            {
-                OrderedWorkMod.DebugLog("[Tabs] carousel start=" + startIndex + " visible=" + visibleCount
-                    + " total=" + labels.Length, OrderedWorkLogCategory.Equipment);
-            }
 
             List<TabRecord> tabs = new List<TabRecord>(visibleCount);
             for (int i = 0; i < visibleCount; i++)

@@ -8,7 +8,7 @@ Working audit, not a user guide. It records structural findings that guide the n
 ## Snapshot
 
 - `OrderedWork.Core` has no RimWorld, Verse or Unity reference.
-- 47 automated tests pass; build is 0 warnings / 0 errors.
+- 55 automated tests pass; build is 0 warnings / 0 errors.
 - Localization parity is 0 errors / 0 warnings.
 - Legacy clothing code, fields, tests and keys are removed.
 - Current shape: modular monolith with a functional core and RimWorld-facing adapters.

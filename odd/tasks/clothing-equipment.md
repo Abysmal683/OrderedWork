@@ -269,3 +269,4 @@ Notes:
 - L81: Weapon candidates now use left-click select and double/right-click add; local weapon removal uses the saved list; deleting the active set creates an unsaved empty draft; weapon metadata no longer spawns UniqueWeapon Things and shows combat stats.
 - L82: Structural refactor: split Dialog_EquipmentEditor into Cells, Added, Available and Weapon partials. Main file reduced from 1335 to 457 lines; behavior unchanged, 55 tests.
 - L83: Extracted EquipmentWeaponInfo as the single weapon stat/tooltip source; editor and metadata now share it. No ThingMaker path. Dialog_EquipmentEditor split remains behavior-preserving; 55 tests.
+- L84: Cleanup: removed diagnostic [Resize]/[Tabs] logs and synchronized current documentation to 55 tests and removed stale temporary-scroll wording.

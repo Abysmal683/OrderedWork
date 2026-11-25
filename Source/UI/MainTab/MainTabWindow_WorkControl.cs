@@ -216,7 +216,6 @@ namespace OrderedWork.UI
                 resizingPanel = true;
                 resizeStartMouseY = Verse.UI.MousePositionOnUIInverted.y;
                 resizeStartHeight = windowRect.height;
-                OrderedWorkMod.DebugLog("[Resize] down mouse=" + current.mousePosition + " height=" + inRect.height, OrderedWorkLogCategory.WorkControl);
                 current.Use();
                 return;
             }
