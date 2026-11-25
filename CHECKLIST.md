@@ -48,6 +48,7 @@ This checklist is current scope only. Historical alpha-by-alpha checklists are a
 - [x] Hover previews hide persistent colors; right-click a cell removes the piece from all its cells with confirmation.
 - [x] Compact grid; Features covers integrated verbs/tools and DLC charged packs.
 - [x] Effective plan falls back through alternatives; group move keeps a piece's cells together.
+- [x] Fixed summary crash on non-damaging verb projectiles; catalog body used; WorkType execution order preserved.
 - [x] Removed stale clothing/Overview references from current guides.
 - [x] Archived historical clothing and policy design docs.
 

@@ -39,6 +39,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Features now shows integrated weapon/verb stats (range, warmup, damage) for items with verbs or tools (DLC packs, tool shields) and charges from `CompProperties_ApparelVerbOwnerCharged`.
 - The effective plan now falls back to the next alternative when one conflicts; a cell is red only when no alternative can be placed.
 - Dragging a piece in the execution order moves all its cells together; dragging a cell inside its own group reorders that cell only.
+- Fixed a metadata summary crash when a verb projectile spawns a thing instead of dealing damage (DLC turret/hunter packs); the effective plan now uses the catalog body and WorkType sets keep their execution order.
 - Removed the unused `workPresetId` placeholder.
 - Equipment editor adds/removes apparel across every footprint cell and allows adding without a selected cell; preview hover order fixed.
 - Right-click and double-click add/remove, left-click pins metadata, shift-click toggles cells, hover uses green/yellow outlines, cell first-item icons persist, and metadata can unpin.

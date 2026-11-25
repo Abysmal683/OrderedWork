@@ -38,6 +38,7 @@ Automated state: build **0 warnings / 0 errors**, tests **64/64**, localization 
 - Hover previews hide the persistent colors; right-click a cell clears the piece from all its cells with confirmation.
 - Compact equipment grid; Features covers integrated verbs/tools (range) and DLC charged packs.
 - Effective plan falls back through alternatives; group move keeps a piece's cells together.
+- Fixed summary crash on non-damaging verb projectiles; plan uses the catalog body; WorkType execution order preserved.
 
 ## Runtime validation still required
 

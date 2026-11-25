@@ -9,6 +9,7 @@ namespace OrderedWork.Services
 {
     internal sealed class EquipmentCatalogSnapshot
     {
+        public BodyDef Body { get; set; } = BodyDefOf.Human;
         public Dictionary<string, ApparelFootprint> Footprints { get; } =
             new Dictionary<string, ApparelFootprint>(StringComparer.Ordinal);
         public HashSet<string> AllowedApparel { get; } =
@@ -64,7 +65,7 @@ namespace OrderedWork.Services
                 return cached;
             }
 
-            EquipmentCatalogSnapshot snapshot = new EquipmentCatalogSnapshot();
+            EquipmentCatalogSnapshot snapshot = new EquipmentCatalogSnapshot { Body = body };
             HashSet<ApparelSlotKey> cells = new HashSet<ApparelSlotKey>();
 
             foreach (ThingDef def in DefDatabase<ThingDef>.AllDefsListForReading)

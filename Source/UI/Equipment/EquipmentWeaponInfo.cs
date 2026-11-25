@@ -60,7 +60,7 @@ namespace OrderedWork.UI
                 lines.Add(T("OrderedWork.Equipment.Editor.WeaponBurst", "Burst ") + ranged.burstShotCount
                     + " / " + (ranged.ticksBetweenBurstShots / 60f).ToString("0.00") + "s");
                 ProjectileProperties? projectile = ranged.defaultProjectile?.projectile;
-                if (projectile != null)
+                if (projectile != null && projectile.damageDef != null)
                 {
                     Thing? weapon = null;
                     lines.Add(T("OrderedWork.Equipment.Editor.WeaponDamage", "Damage ")

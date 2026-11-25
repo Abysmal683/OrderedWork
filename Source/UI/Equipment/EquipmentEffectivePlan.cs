@@ -52,7 +52,7 @@ namespace OrderedWork.UI
                 return plan;
             }
 
-            BodyDef body = ThingDefOf.Human.race.body;
+            BodyDef body = catalog.Body;
             List<CellRule> rules = OrderedRules(set);
             HashSet<string> selected = new HashSet<string>(StringComparer.Ordinal);
             List<ThingDef> selectedDefs = new List<ThingDef>();
