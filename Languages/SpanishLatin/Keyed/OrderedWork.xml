@@ -22,12 +22,6 @@
   <OrderedWork.Skills.Filter>Filtro</OrderedWork.Skills.Filter>
   <OrderedWork.Stats.Base>Stats base</OrderedWork.Stats.Base>
   <OrderedWork.Stats.Specialized>Stats especializados</OrderedWork.Stats.Specialized>
-  <OrderedWork.Profile.Title>Ordered Work</OrderedWork.Profile.Title>
-  <OrderedWork.Profile.Assigned>Trabajo asignado</OrderedWork.Profile.Assigned>
-  <OrderedWork.Profile.Schedule>Horario</OrderedWork.Profile.Schedule>
-  <OrderedWork.Profile.NoWorkTypes>Sin WorkTypes activos.</OrderedWork.Profile.NoWorkTypes>
-  <OrderedWork.Profile.NoTimetable>Sin horario.</OrderedWork.Profile.NoTimetable>
-  <OrderedWork.Profile.Open>Abrir detalles</OrderedWork.Profile.Open>
   <OrderedWork.Work.Recommend>Recom.</OrderedWork.Work.Recommend>
   <OrderedWork.Common.Changed>Modificado</OrderedWork.Common.Changed>
   <OrderedWork.Work.NoAddable>No hay tipos de trabajo disponibles para añadir.</OrderedWork.Work.NoAddable>
