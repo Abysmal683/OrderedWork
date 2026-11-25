@@ -453,10 +453,11 @@ namespace OrderedWork.UI
                 return;
             }
 
-            UiScrollPane.Draw(list, ref addedScroll, Mathf.Max(list.height, rules.Count * 38f + 4f), addedScrollOwner,
+            float globalRowHeight = UiCard.RowHeight(true);
+            UiScrollPane.Draw(list, ref addedScroll, Mathf.Max(list.height, rules.Count * (globalRowHeight + 4f) + 4f), addedScrollOwner,
                 delegate(Rect view)
                 {
-                    UiRows rows = new UiRows(view, 34f, 4f);
+                    UiRows rows = new UiRows(view, globalRowHeight, 4f);
                     for (int i = 0; i < rules.Count; i++)
                     {
                         CellRule rule = rules[i];
@@ -518,7 +519,7 @@ namespace OrderedWork.UI
                         UiCard.Draw(row, DefLabel(primary.DefName), sub, selected,
                             ApparelIconResolver.IconOf(primary.DefName),
                             Mouse.IsOver(row) ? BuildApparelTooltip(primary.DefName, cellName, rule.Alternatives.Count, order, true) : null,
-                            outline, ItemFill(primary.DefName));
+                            outline, selected ? UiColors.PinnedGreen : null);
 
                         if (dragCellKey.HasValue && dragCellTargetIndex == set.Cells.IndexOf(rule))
                         {

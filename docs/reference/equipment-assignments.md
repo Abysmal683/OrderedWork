@@ -98,6 +98,7 @@ Rows are `BodyPartGroupDef` values. A row contains the cells for that body-part 
 - The cells panel has horizontal scrolling; Added and Available have horizontal scrolling when squeezed.
 - The cell grid uses a dynamic cell size to fit its 4/3 column.
 - Configured cells show the first apparel icon, `#N` order badge and local count badge; `#N` follows `EquipmentSet.Cells` order, the same order used for dressing.
+- Summary and Added Global rows derive their height from the text line height instead of squeezing into a fixed card.
 - Empty cells show body part + official layer in tiny ellipsized text; only the hovered cell dim-highlights and the selected cell stays green.
 - Empty-cell tooltips include body part · layer, the empty state and the available click actions.
 - Cell rows use a subtle zebra background.

@@ -9,6 +9,12 @@ namespace OrderedWork.UI.Layout
     /// </summary>
     public static class UiCard
     {
+        public static float RowHeight(bool hasSubLabel)
+        {
+            Text.Font = GameFont.Small;
+            float lines = hasSubLabel ? 2f : 1f;
+            return Mathf.Max(hasSubLabel ? 36f : 28f, Text.LineHeight * lines + 12f);
+        }
         public static bool Draw(
             Rect rect,
             string label,

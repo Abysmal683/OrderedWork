@@ -72,9 +72,10 @@ namespace OrderedWork.UI
                 cachedSummaryTick = tick;
             }
             List<SummaryRow> summary = cachedSummary;
-            UiScrollPane.Draw(list, ref summaryScroll, Mathf.Max(list.height, summary.Count * 38f + 4f), typeof(EquipmentMetadataPanel), delegate(Rect view)
+            float summaryRowHeight = UiCard.RowHeight(true);
+            UiScrollPane.Draw(list, ref summaryScroll, Mathf.Max(list.height, summary.Count * (summaryRowHeight + 4f) + 24f), typeof(EquipmentMetadataPanel), delegate(Rect view)
             {
-                UiRows listRows = new UiRows(view, 34f, 4f);
+                UiRows listRows = new UiRows(view, summaryRowHeight, 4f);
                 string section = "";
                 foreach (SummaryRow item in summary)
                 {

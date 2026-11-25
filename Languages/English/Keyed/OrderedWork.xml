@@ -316,4 +316,5 @@
   <OrderedWork.Equipment.Editor.SearchAdded>Search added apparel.</OrderedWork.Equipment.Editor.SearchAdded>
   <OrderedWork.Equipment.Editor.RemoveCellConfirm>Remove all added apparel from this cell?</OrderedWork.Equipment.Editor.RemoveCellConfirm>
   <OrderedWork.Equipment.Editor.RemoveCellTitle>Remove cell contents</OrderedWork.Equipment.Editor.RemoveCellTitle>
+  <OrderedWork.Equipment.Editor.Local>Local</OrderedWork.Equipment.Editor.Local>
 </LanguageData>
