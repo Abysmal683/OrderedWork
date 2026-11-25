@@ -57,6 +57,7 @@ namespace OrderedWork.Tests
             Run("Equipment resolver lets WorkType replace Principal", TestEquipmentResolverWorkTypeWins);
             Run("Equipment resolver claims multi-cell footprints", TestEquipmentResolverMultiCell);
             Run("Equipment resolver unions inventory and overflows primary", TestEquipmentResolverInventory);
+            Run("Equipment resolver keeps ordered primary alternatives", TestEquipmentResolverPrimaryAlternatives);
             Run("Equipment resolver preserves forced cells", TestEquipmentResolverForced);
             Run("Equipment resolver reports mandatory coverage", TestEquipmentResolverMandatoryCoverage);
             Run("Equipment resolver repairs unavailable apparel with the next alternative", TestEquipmentResolverCoverageRepair);
@@ -575,6 +576,26 @@ namespace OrderedWork.Tests
             AssertEqual(1, plan.Selections.Count);
             Assert(plan.ByCell[torso].DefName == "Robe", "robe claims torso");
             Assert(plan.ByCell[legs].DefName == "Robe", "robe claims legs");
+        }
+
+        private static void TestEquipmentResolverPrimaryAlternatives()
+        {
+            EquipmentSet set = new EquipmentSet
+            {
+                Id = "primary",
+                Role = EquipmentSetRole.Principal,
+                PrimaryEquipmentAlternatives = new List<string> { "Rifle", "Knife" }
+            };
+            EquipmentResolutionContext context = Context(
+                new[] { set },
+                Array.Empty<string>(),
+                new Dictionary<string, ApparelFootprint>());
+
+            EquipmentPlan plan = EquipmentResolver.Resolve(context);
+
+            Assert(plan.PrimaryEquipmentDefName == "Rifle", "first alternative is primary");
+            AssertEqual(2, plan.PrimaryEquipmentAlternatives.Count);
+            Assert(plan.PrimaryEquipmentAlternatives[1] == "Knife", "second alternative is retained");
         }
 
         private static void TestEquipmentResolverInventory()

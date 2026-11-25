@@ -66,6 +66,7 @@ namespace OrderedWork.Services
                 Order = set.Order,
                 WorkTypeDefName = workTypeDefName,
                 PrimaryEquipmentDefName = set.PrimaryEquipmentDefName,
+                PrimaryEquipmentAlternatives = new List<string>(set.PrimaryEquipmentAlternatives ?? new List<string>()),
                 Cells = set.Cells,
                 Inventory = set.Inventory
             };

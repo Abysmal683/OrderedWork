@@ -111,7 +111,7 @@ The editor has one large primary-equipment card below the cell grid.
 - Reads and writes `EquipmentSet.PrimaryEquipmentDefName`.
 - Left-click the card opens primary-equipment candidates in `Available`.
 - Right-click the card clears the slot.
-- Candidates are `ThingDef.equipmentType == Primary` items; click or right-click assigns.
+- Candidates are `ThingDef.equipmentType == Primary` items; click or right-click adds an alternative.
+- The weapon module keeps a local ordered alternative list; execution tries the first available and stops after one succeeds.
 - The card tooltip shows range, damage, penetration, burst, warmup, cooldown, accuracy, and melee tool values.
-- No history list: one slot by design.
-- Two-column dual-wield rendering is a future adapter; the model still stores one primary slot.
+- Two-column dual-wield rendering is a future adapter; the model stores one ordered primary slot list.

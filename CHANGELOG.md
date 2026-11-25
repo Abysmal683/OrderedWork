@@ -11,7 +11,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Right-click and double-click add/remove, left-click pins metadata, shift-click toggles cells, hover uses green/yellow outlines, cell first-item icons persist, and metadata can unpin.
 - Equipment editor header separates Load from New set; body uses 4:3:3 Cells/Added/Available modules with shared backgrounds and horizontal scroll; Ctrl+wheel scrolls the global body. Tab strips expose tooltips and a carousel above seven tabs.
 - Added scopes now support Global/Local, search, primary-cell rows, click-to-cell and global dressing-order drag.
-- Weapon/Tool module added below Cells with a large primary-equipment card and candidate picker.
+- Weapon/Tool module added below Cells with a large primary-equipment card, ordered local alternatives, candidate picker and combat-stat tooltip.
 - Equipment editor uses a screen-aware initial size and proportional sections; no hard-coded 1080×980 geometry.
 - Equip now and WorkType assign/unassign report basic results; the Equipment gizmo alerts only when there is no active plan.
 - Removed the legacy clothing layer: models, resolver, store, fields, tests and localization keys.

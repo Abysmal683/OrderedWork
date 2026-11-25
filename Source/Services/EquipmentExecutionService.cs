@@ -123,18 +123,28 @@ namespace OrderedWork.Services
                 }
             }
 
-            if (!string.IsNullOrWhiteSpace(plan.PrimaryEquipmentDefName)
-                && (pawn.equipment?.Primary == null
-                    || pawn.equipment.Primary.def.defName != plan.PrimaryEquipmentDefName))
+            List<string> primaryAlternatives = plan.PrimaryEquipmentAlternatives.Count > 0
+                ? plan.PrimaryEquipmentAlternatives
+                : (string.IsNullOrWhiteSpace(plan.PrimaryEquipmentDefName)
+                    ? new List<string>()
+                    : new List<string> { plan.PrimaryEquipmentDefName });
+            string? currentPrimary = pawn.equipment?.Primary?.def.defName;
+            if (!string.IsNullOrWhiteSpace(currentPrimary) && primaryAlternatives.Contains(currentPrimary))
+            {
+                primaryAlternatives.Clear();
+            }
+
+            foreach (string defName in primaryAlternatives)
             {
                 ThingWithComps? equipment = EquipmentStockService.FindAvailableEquipment(
                     pawn,
-                    plan.PrimaryEquipmentDefName,
+                    defName,
                     searchRadiusOverride,
                     wholeMap);
                 if (equipment != null)
                 {
                     jobs.Add(JobMaker.MakeJob(JobDefOf.Equip, equipment));
+                    break;
                 }
             }
 

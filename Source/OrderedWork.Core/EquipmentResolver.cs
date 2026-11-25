@@ -49,6 +49,7 @@ namespace OrderedWork.Core
         public Dictionary<string, int> Inventory { get; } =
             new Dictionary<string, int>(StringComparer.Ordinal);
         public string? PrimaryEquipmentDefName { get; set; }
+        public List<string> PrimaryEquipmentAlternatives { get; set; } = new List<string>();
     }
 
     public sealed class EquipmentResolutionContext
@@ -315,24 +316,33 @@ namespace OrderedWork.Core
             if (!string.IsNullOrWhiteSpace(context.Overrides.PrimaryEquipmentDefName))
             {
                 plan.PrimaryEquipmentDefName = context.Overrides.PrimaryEquipmentDefName;
+                plan.PrimaryEquipmentAlternatives.Add(context.Overrides.PrimaryEquipmentDefName);
                 return;
             }
 
+            bool primaryAssigned = false;
             foreach (EquipmentSet set in OrderedSets(context))
             {
-                if (string.IsNullOrWhiteSpace(set.PrimaryEquipmentDefName))
+                List<string> alternatives = set.PrimaryEquipmentAlternatives.Count > 0
+                    ? set.PrimaryEquipmentAlternatives
+                    : (string.IsNullOrWhiteSpace(set.PrimaryEquipmentDefName)
+                        ? new List<string>()
+                        : new List<string> { set.PrimaryEquipmentDefName });
+                if (alternatives.Count == 0)
                 {
                     continue;
                 }
 
-                if (plan.PrimaryEquipmentDefName == null)
+                if (!primaryAssigned)
                 {
-                    plan.PrimaryEquipmentDefName = set.PrimaryEquipmentDefName;
+                    plan.PrimaryEquipmentAlternatives.AddRange(alternatives);
+                    plan.PrimaryEquipmentDefName = alternatives[0];
+                    primaryAssigned = true;
                 }
                 else
                 {
-                    plan.Inventory.TryGetValue(set.PrimaryEquipmentDefName, out int count);
-                    plan.Inventory[set.PrimaryEquipmentDefName] = count + 1;
+                    plan.Inventory.TryGetValue(alternatives[0], out int count);
+                    plan.Inventory[alternatives[0]] = count + 1;
                 }
             }
         }

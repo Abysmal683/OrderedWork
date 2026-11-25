@@ -141,6 +141,7 @@ namespace OrderedWork.Core
         public int Order { get; set; }
         public string? WorkTypeDefName { get; set; }
         public string? PrimaryEquipmentDefName { get; set; }
+        public List<string> PrimaryEquipmentAlternatives { get; set; } = new List<string>();
         public List<CellRule> Cells { get; set; } = new List<CellRule>();
         public List<InventoryTarget> Inventory { get; set; } = new List<InventoryTarget>();
 
@@ -156,9 +157,16 @@ namespace OrderedWork.Core
             }
             Name = string.IsNullOrWhiteSpace(Name) ? "new set" : Name.Trim();
             WorkTypeDefName = string.IsNullOrWhiteSpace(WorkTypeDefName) ? null : WorkTypeDefName.Trim();
-            PrimaryEquipmentDefName = string.IsNullOrWhiteSpace(PrimaryEquipmentDefName)
-                ? null
-                : PrimaryEquipmentDefName.Trim();
+            PrimaryEquipmentAlternatives = (PrimaryEquipmentAlternatives ?? new List<string>())
+                .Where(value => !string.IsNullOrWhiteSpace(value))
+                .Select(value => value.Trim())
+                .Distinct(StringComparer.Ordinal)
+                .ToList();
+            if (PrimaryEquipmentAlternatives.Count == 0 && !string.IsNullOrWhiteSpace(PrimaryEquipmentDefName))
+            {
+                PrimaryEquipmentAlternatives.Add(PrimaryEquipmentDefName.Trim());
+            }
+            PrimaryEquipmentDefName = PrimaryEquipmentAlternatives.FirstOrDefault();
 
             Cells = (Cells ?? new List<CellRule>())
                 .Where(rule => rule != null && rule.Cell.IsValid)

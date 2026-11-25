@@ -29,6 +29,8 @@ namespace OrderedWork.UI
         private string addedSearch = "";
         private bool weaponPicker;
         private string weaponSearch = "";
+        private Vector2 weaponScroll;
+        private readonly object weaponScrollOwner = new object();
         private ApparelSlotKey? dragCellKey;
         private ApparelSlotKey? globalClickCell;
         private bool globalDragStarted;
@@ -815,8 +817,10 @@ namespace OrderedWork.UI
                 return;
             }
 
-            string? primary = set.PrimaryEquipmentDefName;
-            Rect card = new Rect(area.x, area.y + 24f, area.width, Mathf.Max(48f, area.height - 30f));
+            EquipmentSet currentSet = set!;
+            List<string> alternatives = currentSet.PrimaryEquipmentAlternatives ?? new List<string>();
+            string? primary = alternatives.FirstOrDefault() ?? set.PrimaryEquipmentDefName;
+            Rect card = new Rect(area.x, area.y + 22f, area.width, 54f);
             bool hovered = Mouse.IsOver(card);
             string label = string.IsNullOrWhiteSpace(primary)
                 ? T("OrderedWork.Equipment.Editor.WeaponEmpty", "No primary weapon or tool")
@@ -829,7 +833,12 @@ namespace OrderedWork.UI
 
             if (Event.current.type == EventType.MouseDown && Event.current.button == 1 && card.Contains(Event.current.mousePosition))
             {
-                set.PrimaryEquipmentDefName = null;
+                if (currentSet.PrimaryEquipmentAlternatives == null)
+                {
+                    return;
+                }
+                currentSet.PrimaryEquipmentAlternatives.Clear();
+                currentSet.PrimaryEquipmentDefName = null;
                 weaponPicker = false;
                 metadataState.SelectedDefName = null;
                 dirty = true;
@@ -850,6 +859,49 @@ namespace OrderedWork.UI
                 metadataState.SelectedDefName = primary;
                 Event.current.Use();
             }
+
+            Rect list = new Rect(area.x, area.y + 80f, area.width, Mathf.Max(0f, area.height - 84f));
+            DrawWeaponLocal(list, alternatives);
+        }
+
+        private void DrawWeaponLocal(Rect list, List<string> alternatives)
+        {
+            if (set == null)
+            {
+                return;
+            }
+            if (alternatives.Count == 0)
+            {
+                Widgets.Label(list, T("OrderedWork.Equipment.Editor.WeaponNoAlternatives", "No weapon alternatives."));
+                return;
+            }
+
+            UiScrollPane.Draw(list, ref weaponScroll, Mathf.Max(list.height, alternatives.Count * 26f + 4f), weaponScrollOwner,
+                delegate(Rect view)
+                {
+                    UiRows rows = new UiRows(view, 24f, 2f);
+                    for (int i = 0; i < alternatives.Count; i++)
+                    {
+                        string defName = alternatives[i];
+                        Rect row = rows.Next();
+                        if (Event.current.type == EventType.MouseDown && Event.current.button == 1
+                            && row.Contains(Event.current.mousePosition))
+                        {
+                            alternatives.RemoveAt(i);
+                            set!.PrimaryEquipmentDefName = alternatives.FirstOrDefault();
+                            dirty = true;
+                            Event.current.Use();
+                            break;
+                        }
+                        if (UiCard.Draw(row, DefLabel(defName), "#" + (i + 1), false,
+                            ApparelIconResolver.IconOf(defName),
+                            Mouse.IsOver(row) ? BuildWeaponTooltip(defName) : null,
+                            ItemOutline(defName), ItemFill(defName)))
+                        {
+                            metadataState.SelectedDefName = defName;
+                        }
+                    }
+                }, true, Mathf.Max(list.width, 240f));
         }
         private void DrawWeaponCandidates(Rect area)
         {
@@ -907,7 +959,15 @@ namespace OrderedWork.UI
             {
                 return;
             }
-            set.PrimaryEquipmentDefName = defName;
+            if (set.PrimaryEquipmentAlternatives == null)
+            {
+                set.PrimaryEquipmentAlternatives = new List<string>();
+            }
+            if (!set.PrimaryEquipmentAlternatives.Contains(defName))
+            {
+                set.PrimaryEquipmentAlternatives.Add(defName);
+            }
+            set.PrimaryEquipmentDefName = set.PrimaryEquipmentAlternatives.FirstOrDefault() ?? defName;
             weaponPicker = false;
             weaponSearch = "";
             metadataState.SelectedDefName = defName;
@@ -1127,6 +1187,7 @@ namespace OrderedWork.UI
             selectedCells.Clear();
             selectedTab = 0;
             weaponPicker = false;
+            weaponScroll = Vector2.zero;
             weaponSearch = "";
             addedGlobal = true;
             addedSearch = "";
@@ -1173,6 +1234,7 @@ namespace OrderedWork.UI
                     selectedTab = 0;
                     tabStart = 0;
                     weaponPicker = false;
+                    weaponScroll = Vector2.zero;
                     weaponSearch = "";
                     addedGlobal = true;
                     addedSearch = "";
@@ -1276,6 +1338,7 @@ namespace OrderedWork.UI
                 Order = source.Order,
                 WorkTypeDefName = source.WorkTypeDefName,
                 PrimaryEquipmentDefName = source.PrimaryEquipmentDefName,
+                PrimaryEquipmentAlternatives = new List<string>(source.PrimaryEquipmentAlternatives ?? new List<string>()),
                 Cells = source.Cells.Select(rule => new CellRule
                 {
                     Cell = rule.Cell,
