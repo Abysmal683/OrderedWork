@@ -73,7 +73,18 @@ namespace OrderedWork.UI
             }
             List<SummaryRow> summary = cachedSummary;
             float summaryRowHeight = UiCard.RowHeight(true);
-            UiScrollPane.Draw(list, ref summaryScroll, Mathf.Max(list.height, summary.Count * (summaryRowHeight + 4f) + 24f), typeof(EquipmentMetadataPanel), delegate(Rect view)
+            float summaryContentHeight = 4f;
+            string contentSection = "";
+            foreach (SummaryRow item in summary)
+            {
+                if (!string.Equals(contentSection, item.Section, StringComparison.Ordinal))
+                {
+                    contentSection = item.Section;
+                    summaryContentHeight += 20f;
+                }
+                summaryContentHeight += summaryRowHeight + 4f;
+            }
+            UiScrollPane.Draw(list, ref summaryScroll, Mathf.Max(list.height, summaryContentHeight), typeof(EquipmentMetadataPanel), delegate(Rect view)
             {
                 UiRows listRows = new UiRows(view, summaryRowHeight, 4f);
                 string section = "";
