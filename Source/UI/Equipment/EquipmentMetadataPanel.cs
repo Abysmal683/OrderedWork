@@ -163,7 +163,8 @@ namespace OrderedWork.UI
                 return;
             }
 
-            Thing? thing = GetThing(def, pawn);
+            bool isWeapon = def.IsWeapon || def.equipmentType == EquipmentType.Primary;
+            Thing? thing = isWeapon ? null : GetThing(def, pawn);
             UiRows rows = new UiRows(area, 24f, 6f);
             Rect header = rows.Next(28f);
             Rect[] headerCols = UiFlex.Columns(header, 6f, 3f, 1f);
@@ -176,6 +177,11 @@ namespace OrderedWork.UI
                 }
             }
 
+            if (isWeapon)
+            {
+                Widgets.Label(rows.Remaining, def.description);
+                return;
+            }
             if (thing == null)
             {
                 Widgets.Label(rows.Remaining, def.LabelCap.ToString());

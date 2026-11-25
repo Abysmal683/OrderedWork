@@ -325,11 +325,11 @@ namespace OrderedWork.UI
 
             if (Widgets.ButtonInvisible(rect))
             {
-                if (Event.current.shift)
+                if (Event.current.shift || selectedCells.Contains(cell))
                 {
-                    if (!selectedCells.Add(cell))
+                    if (!selectedCells.Remove(cell))
                     {
-                        selectedCells.Remove(cell);
+                        selectedCells.Add(cell);
                     }
                 }
                 else
@@ -616,8 +616,12 @@ namespace OrderedWork.UI
                         if (Event.current.type == EventType.MouseDown && Event.current.button == 1
                             && row.Contains(Event.current.mousePosition))
                         {
-                            alternatives.RemoveAt(i);
-                            set.PrimaryEquipmentDefName = alternatives.FirstOrDefault();
+                            if (set.PrimaryEquipmentAlternatives != null)
+                            {
+                                set.PrimaryEquipmentAlternatives.RemoveAll(value =>
+                                    string.Equals(value, defName, StringComparison.Ordinal));
+                                set.PrimaryEquipmentDefName = set.PrimaryEquipmentAlternatives.FirstOrDefault();
+                            }
                             dirty = true;
                             metadataState.SelectedDefName = null;
                             Event.current.Use();
@@ -894,7 +898,9 @@ namespace OrderedWork.UI
                     : T("OrderedWork.Equipment.Editor.WeaponPrimary", "Primary equipment"),
                 weaponPicker,
                 string.IsNullOrWhiteSpace(primary) ? null : ApparelIconResolver.IconOf(primary),
-                tooltip))
+                tooltip,
+                weaponPicker ? UiColors.SelectionGreen : null,
+                weaponPicker ? UiColors.PinnedGreen : null))
             {
                 weaponPicker = !weaponPicker;
                 if (weaponPicker)
@@ -925,6 +931,8 @@ namespace OrderedWork.UI
                 .Where(def => string.IsNullOrEmpty(term)
                     || def.defName.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0
                     || def.label.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0)
+                .Where(def => set == null || set.PrimaryEquipmentAlternatives == null
+                    || !set.PrimaryEquipmentAlternatives.Contains(def.defName))
                 .OrderBy(def => def.label)
                 .ThenBy(def => def.defName, StringComparer.Ordinal)
                 .Take(300)
@@ -951,7 +959,8 @@ namespace OrderedWork.UI
                         }
 
                         if (UiCard.Draw(row, def.LabelCap, null, false, ApparelIconResolver.IconOf(def.defName),
-                            Mouse.IsOver(row) ? BuildWeaponTooltip(def.defName) : null))
+                            Mouse.IsOver(row) ? BuildWeaponTooltip(def.defName) : null,
+                            ItemOutline(def.defName), ItemFill(def.defName)))
                         {
                             AssignWeapon(def.defName);
                             Event.current.Use();
@@ -1070,6 +1079,8 @@ namespace OrderedWork.UI
                 .Where(def => string.IsNullOrEmpty(term)
                     || def.defName.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0
                     || def.label.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0)
+                .Where(def => set == null || set.PrimaryEquipmentAlternatives == null
+                    || !set.PrimaryEquipmentAlternatives.Contains(def.defName))
                 .OrderBy(def => def.label)
                 .ThenBy(def => def.defName, StringComparer.Ordinal)
                 .Take(200)
@@ -1215,6 +1226,17 @@ namespace OrderedWork.UI
             Find.WindowStack.Add(new Dialog_EquipmentSetLoad(delegate(EquipmentSet loaded)
             {
                 LoadSet(loaded.Id);
+            }, delegate(string deletedId)
+            {
+                if (set != null && string.Equals(set.Id, deletedId, StringComparison.Ordinal))
+                {
+                    set = null;
+                    dirty = false;
+                    selectedCells.Clear();
+                    weaponPicker = false;
+                    metadataState.SelectedDefName = null;
+                    metadataState.HoverDefName = null;
+                }
             }));
         }
 
