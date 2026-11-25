@@ -86,6 +86,23 @@ namespace OrderedWork.UI
                             : selectedGlobalEntryKey == entry.Key;
                         Rect row = rows.Next();
                         bool hovered = Mouse.IsOver(row);
+                        if (hovered)
+                        {
+                            string? hoverDef = entry.Kind == EquipmentEntryKind.ApparelCell
+                                ? set.Cells.FirstOrDefault(value => value.Cell == entry.Cell)?.Alternatives
+                                    .OrderBy(value => value.Priority).FirstOrDefault()?.DefName
+                                : entry.Kind == EquipmentEntryKind.Weapon
+                                    ? set.PrimaryEquipmentAlternatives?.FirstOrDefault()
+                                    : entry.DefName;
+                            metadataState.HoverDefName = hoverDef;
+                            if (entry.Kind == EquipmentEntryKind.ApparelCell
+                                && !string.IsNullOrWhiteSpace(hoverDef)
+                                && catalog.Footprints.TryGetValue(hoverDef!, out ApparelFootprint? hoverFootprint))
+                            {
+                                previewDefName = hoverDef;
+                                previewCells = new HashSet<ApparelSlotKey>(hoverFootprint.AllCells);
+                            }
+                        }
                         bool target = dragEntryKey == entry.Key;
                         Color? outline = selected || target ? UiColors.SelectionGreen
                             : (hovered ? UiColors.AvailableHighlight : null);
@@ -621,6 +638,11 @@ namespace OrderedWork.UI
                         if (hovered)
                         {
                             metadataState.HoverDefName = alternative.DefName;
+                            if (catalog.Footprints.TryGetValue(alternative.DefName, out ApparelFootprint? hoverFootprint))
+                            {
+                                previewDefName = alternative.DefName;
+                                previewCells = new HashSet<ApparelSlotKey>(hoverFootprint.AllCells);
+                            }
                         }
                         if (DrawLocalRow(row, alternative.DefName, DefLabel(alternative.DefName),
                             hovered ? BuildApparelTooltip(alternative.DefName, null, 0, 0, true) : null,

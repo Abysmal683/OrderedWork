@@ -26,7 +26,7 @@ Mounted in the neutral equipment editor and the pawn Equipment tab.
 - Expected weight is approximate and never blocks equipment; it turns yellow when it exceeds the pawn's carrying capacity. The neutral editor uses a baseline colono capacity as reference.
 - The summary plan uses the execution order, the first alternative per cell and first-wins on incompatibilities via `ApparelUtility.CanWearTogether`; it rebuilds every frame from abstract stats (no ThingMaker, no stale cache).
 - Footprints keep direct coverage for placement and summary; the interfering groups are stored as blocked cells for the preview warning and tabs, so compatible pieces such as scarf/cap do not false-conflict. Compatibility still comes from `ApparelUtility.CanWearTogether`.
-- The editor shows persistent cell coverage from the effective plan: green direct, yellow interference, red conflict (tooltip names the blocker). Hovering a candidate temporarily overrides it.
+- The editor shows persistent cell coverage from the effective plan: green direct, yellow interference, red conflict (tooltip names the blocker). Hovering a list item hides the persistent colors and shows only the hovered piece's affected cells.
 - Hover preview on cells is a tinted fill, not an outline.
 - No static game-object caches.
 - Draw failures are bounded by `Log.ErrorOnce`.

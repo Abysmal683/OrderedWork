@@ -45,6 +45,7 @@ This checklist is current scope only. Historical alpha-by-alpha checklists are a
 - [x] Footprints use interfering body part groups; Features section surfaces charges/ammo from `SpecialDisplayStats`.
 - [x] Footprints separate direct placement from blocked cells; Features is compact per reloadable comp.
 - [x] Shared effective plan with persistent green/yellow/red cell colors and feature tooltips.
+- [x] Hover previews hide persistent colors; right-click a cell removes the piece from all its cells with confirmation.
 - [x] Removed stale clothing/Overview references from current guides.
 - [x] Archived historical clothing and policy design docs.
 

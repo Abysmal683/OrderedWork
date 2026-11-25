@@ -332,6 +332,10 @@
   <OrderedWork.Equipment.Editor.RemoveItemTitle>Eliminar celdas que comparten prendas</OrderedWork.Equipment.Editor.RemoveItemTitle>
   <OrderedWork.Equipment.Editor.Group>Agrupar</OrderedWork.Equipment.Editor.Group>
   <OrderedWork.Equipment.Editor.BlockedBy>Bloqueado por</OrderedWork.Equipment.Editor.BlockedBy>
+  <OrderedWork.Equipment.Editor.ClearCellTitle>Quitar pieza</OrderedWork.Equipment.Editor.ClearCellTitle>
+  <OrderedWork.Equipment.Editor.ClearCellText>¿Quitar esta pieza de todas las celdas que ocupa?</OrderedWork.Equipment.Editor.ClearCellText>
+  <OrderedWork.Equipment.Editor.Remove>Quitar</OrderedWork.Equipment.Editor.Remove>
+  <OrderedWork.Equipment.Editor.Cancel>Cancelar</OrderedWork.Equipment.Editor.Cancel>
   <OrderedWork.Equipment.Editor.GroupDone>Ya está agrupado por prenda principal.</OrderedWork.Equipment.Editor.GroupDone>
   <OrderedWork.Equipment.Editor.WeaponTitle>Arma / Herramienta</OrderedWork.Equipment.Editor.WeaponTitle>
   <OrderedWork.Equipment.Editor.WeaponEmpty>Sin arma o herramienta principal</OrderedWork.Equipment.Editor.WeaponEmpty>

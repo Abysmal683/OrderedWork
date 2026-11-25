@@ -76,7 +76,8 @@ namespace OrderedWork.UI
                 ? 0
                 : set.ExecutionOrder.FindIndex(entry => entry.Kind == EquipmentEntryKind.ApparelCell
                     && entry.Cell == rule.Cell) + 1;
-            bool preview = previewCells != null && previewCells.Contains(cell);
+            bool previewActive = previewCells != null || metadataState.HoverDefName != null;
+            bool preview = previewActive && previewCells != null && previewCells.Contains(cell);
             bool previewContains = preview && !string.IsNullOrWhiteSpace(previewDefName)
                 && rule != null
                 && rule.Alternatives.Any(value =>
@@ -104,15 +105,17 @@ namespace OrderedWork.UI
                     ? (previewBlocked || (!previewIsFirst && (previewContains || count > 0))
                         ? UiColors.PreviewWarningFill
                         : UiColors.PreviewFill)
-                    : (persistent != null
-                        ? (persistent.Kind == EquipmentCellStateKind.Direct
-                            ? UiColors.PreviewFill
-                            : persistent.Kind == EquipmentCellStateKind.Interference
-                                ? UiColors.PreviewWarningFill
-                                : persistent.Kind == EquipmentCellStateKind.Conflict
-                                    ? UiColors.PreviewDangerFill
-                                    : (hovered ? UiColors.CellHover : UiColors.Card))
-                        : (hovered ? UiColors.CellHover : UiColors.Card)));
+                    : (previewActive
+                        ? (hovered ? UiColors.CellHover : UiColors.Card)
+                        : (persistent != null
+                            ? (persistent.Kind == EquipmentCellStateKind.Direct
+                                ? UiColors.PreviewFill
+                                : persistent.Kind == EquipmentCellStateKind.Interference
+                                    ? UiColors.PreviewWarningFill
+                                    : persistent.Kind == EquipmentCellStateKind.Conflict
+                                        ? UiColors.PreviewDangerFill
+                                        : (hovered ? UiColors.CellHover : UiColors.Card))
+                            : (hovered ? UiColors.CellHover : UiColors.Card))));
             string cellName = RowLabel(cell.BodyPartGroupDefName) + " · " + LayerLabel(cell.ApparelLayerDefName);
             string? tooltip = hovered ? BuildApparelTooltip(first?.DefName, cellName, count, ruleOrder) : null;
             if (hovered && persistent?.Kind == EquipmentCellStateKind.Conflict)
@@ -189,6 +192,14 @@ namespace OrderedWork.UI
                 }
             }
 
+            if (Event.current.type == EventType.MouseDown && Event.current.button == 1
+                && rect.Contains(Event.current.mousePosition))
+            {
+                ConfirmClearCellGlobal(cell);
+                Event.current.Use();
+                return;
+            }
+
             if (Widgets.ButtonInvisible(rect))
             {
                 bool additive = Event.current.shift || selectedCells.Contains(cell);
@@ -207,6 +218,66 @@ namespace OrderedWork.UI
 
                 EnterCellContext(first?.DefName);
             }
+        }
+
+        private void ConfirmClearCellGlobal(ApparelSlotKey cell)
+        {
+            if (set == null)
+            {
+                return;
+            }
+            CellRule? rule = set.Cells.FirstOrDefault(value => value.Cell == cell);
+            CellAlternative? first = rule?.Alternatives.OrderBy(value => value.Priority).FirstOrDefault();
+            if (first == null)
+            {
+                return;
+            }
+            string defName = first.DefName;
+            Find.WindowStack.Add(new Dialog_MessageBox(
+                T("OrderedWork.Equipment.Editor.ClearCellText",
+                    "Remove this piece from every cell it occupies?") + "\n\n" + DefLabel(defName),
+                T("OrderedWork.Equipment.Editor.Remove", "Remove"),
+                delegate { ClearCellGlobal(cell, defName); },
+                T("OrderedWork.Equipment.Editor.Cancel", "Cancel"), null,
+                T("OrderedWork.Equipment.Editor.ClearCellTitle", "Remove piece"),
+                true));
+        }
+
+        private void ClearCellGlobal(ApparelSlotKey cell, string defName)
+        {
+            if (set == null)
+            {
+                return;
+            }
+            ApparelFootprint? footprint = null;
+            if (catalog != null)
+            {
+                catalog.Footprints.TryGetValue(defName, out footprint);
+            }
+            if (footprint != null)
+            {
+                EquipmentSetEditing.RemoveByFootprint(set, defName, footprint);
+                foreach (ApparelSlotKey value in footprint.Cells)
+                {
+                    selectedCells.Remove(value);
+                }
+            }
+            else
+            {
+                CellRule? rule = set.Cells.FirstOrDefault(value => value.Cell == cell);
+                if (rule != null)
+                {
+                    rule.Alternatives.RemoveAll(value =>
+                        string.Equals(value.DefName, defName, StringComparison.Ordinal));
+                    EquipmentSetEditing.NormalizePriorities(rule);
+                }
+                selectedCells.Remove(cell);
+            }
+            if (metadataState.SelectedDefName == defName)
+            {
+                metadataState.SelectedDefName = null;
+            }
+            dirty = true;
         }
     }
 }

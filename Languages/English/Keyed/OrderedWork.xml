@@ -332,6 +332,10 @@
   <OrderedWork.Equipment.Editor.RemoveItemTitle>Remove sharing cells</OrderedWork.Equipment.Editor.RemoveItemTitle>
   <OrderedWork.Equipment.Editor.Group>Group</OrderedWork.Equipment.Editor.Group>
   <OrderedWork.Equipment.Editor.BlockedBy>Blocked by</OrderedWork.Equipment.Editor.BlockedBy>
+  <OrderedWork.Equipment.Editor.ClearCellTitle>Remove piece</OrderedWork.Equipment.Editor.ClearCellTitle>
+  <OrderedWork.Equipment.Editor.ClearCellText>Remove this piece from every cell it occupies?</OrderedWork.Equipment.Editor.ClearCellText>
+  <OrderedWork.Equipment.Editor.Remove>Remove</OrderedWork.Equipment.Editor.Remove>
+  <OrderedWork.Equipment.Editor.Cancel>Cancel</OrderedWork.Equipment.Editor.Cancel>
   <OrderedWork.Equipment.Editor.GroupDone>Already grouped by primary apparel.</OrderedWork.Equipment.Editor.GroupDone>
   <OrderedWork.Equipment.Editor.WeaponTitle>Weapon / Tool</OrderedWork.Equipment.Editor.WeaponTitle>
   <OrderedWork.Equipment.Editor.WeaponEmpty>No primary weapon or tool</OrderedWork.Equipment.Editor.WeaponEmpty>

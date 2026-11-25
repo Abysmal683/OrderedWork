@@ -35,6 +35,7 @@ Automated state: build **0 warnings / 0 errors**, tests **64/64**, localization 
 - Footprints use interfering body part groups; summary adds a Features section (charges/ammo/special) from `SpecialDisplayStats`.
 - Footprints now keep direct coverage for placement and blocked cells for the preview; Features is compact per reloadable comp.
 - Shared effective plan; persistent cell colors (green direct, yellow interference, red conflict) and feature tooltips.
+- Hover previews hide the persistent colors; right-click a cell clears the piece from all its cells with confirmation.
 
 ## Runtime validation still required
 
