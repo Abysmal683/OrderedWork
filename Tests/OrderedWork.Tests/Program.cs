@@ -1125,6 +1125,9 @@ namespace OrderedWork.Tests
             context.SelectInventory("Meal");
             Assert(context.IsInventory, "inventory context active");
 
+            context.SelectCell(true);
+            Assert(context.IsCell && !context.IsInventory, "selecting a cell clears the inventory context");
+
             context.SelectCell(false);
             Assert(context.Kind == EquipmentEditorContextKind.None, "empty cell selection returns to no context");
             Assert(context.GlobalEntryKey == null, "empty cell selection clears the global entry");
