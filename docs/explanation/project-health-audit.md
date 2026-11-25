@@ -18,6 +18,7 @@ Working audit, not a user guide. It records structural findings that guide the n
 - Pure Core rules for rank, recommendation, focus, equipment resolution and pre-work allowlist.
 - `EquipmentPlanBuilder`, `EquipmentStockService` and `EquipmentExecutionService` separate planning, stock lookup and job creation.
 - `EquipmentOverridesMapper` is the single persistence-to-plan translation.
+- `EquipmentWeaponInfo` is the single weapon/tool stat/tooltip source; it never creates a Thing.
 - Profile, preset and equipment stores use atomic JSON mechanics with backups.
 - Harmony entry points are thin; equipment pre-work and cancellation delegate to services.
 - UI is split into topic partials and shared gadgets.
@@ -25,7 +26,7 @@ Working audit, not a user guide. It records structural findings that guide the n
 
 ## Main debt
 
-### 1. Core is mixed
+## Editor structure\n\n`Dialog_EquipmentEditor` was split into `Cells`, `Added`, `Available` and `Weapon` partials; the main file now handles lifecycle, header, tabs and save/load.\n\n### 1. Core is mixed
 
 `OrderedWork.Core` contains domain rules, infrastructure (`AtomicJsonRecordStore`, `EquipmentSetJsonStore`) and presentation (`EquipmentViewLayout`). It is reusable only after those concerns are separated.
 

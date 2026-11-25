@@ -156,62 +156,10 @@ namespace OrderedWork.UI
 
         private string BuildWeaponTooltip(string defName)
         {
-            ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail(defName);
-            if (def == null)
-            {
-                return defName;
-            }
-
-            StringBuilder text = new StringBuilder();
-            text.AppendLine(def.LabelCap);
-            if (!string.IsNullOrWhiteSpace(def.description))
-            {
-                text.AppendLine();
-                text.AppendLine(def.description);
-            }
-
-            VerbProperties? ranged = def.Verbs?
-                .FirstOrDefault(verb => verb != null && verb.Ranged);
-            if (ranged != null)
-            {
-                text.AppendLine();
-                text.AppendLine(T("OrderedWork.Equipment.Editor.WeaponRanged", "Ranged"));
-                text.AppendLine(T("OrderedWork.Equipment.Editor.WeaponRange", "Range ") + ranged.range.ToString("0.#")
-                    + " · " + T("OrderedWork.Equipment.Editor.WeaponWarmup", "Warmup ") + ranged.warmupTime.ToString("0.00") + "s"
-                    + " · " + T("OrderedWork.Equipment.Editor.WeaponCooldown", "Cooldown ") + ranged.defaultCooldownTime.ToString("0.00") + "s");
-                text.AppendLine(T("OrderedWork.Equipment.Editor.WeaponBurst", "Burst ") + ranged.burstShotCount
-                    + " / " + (ranged.ticksBetweenBurstShots / 60f).ToString("0.00") + "s");
-                ProjectileProperties? projectile = ranged.defaultProjectile?.projectile;
-                if (projectile != null)
-                {
-                    Thing? weapon = null;
-                    text.AppendLine(T("OrderedWork.Equipment.Editor.WeaponDamage", "Damage ") + projectile.GetDamageAmount(weapon!, null)
-                        + " · " + T("OrderedWork.Equipment.Editor.WeaponPenetration", "Penetration ") + projectile.GetArmorPenetration(null).ToStringPercent()
-                        + " · " + (projectile.damageDef?.LabelCap.ToString() ?? ""));
-                }
-                text.AppendLine(T("OrderedWork.Equipment.Editor.WeaponAccuracy", "Accuracy T ") + ranged.accuracyTouch.ToStringPercent()
-                    + " · S " + ranged.accuracyShort.ToStringPercent()
-                    + " · M " + ranged.accuracyMedium.ToStringPercent()
-                    + " · L " + ranged.accuracyLong.ToStringPercent());
-            }
-
-            if (def.tools != null)
-            {
-                foreach (Tool tool in def.tools)
-                {
-                    text.AppendLine();
-                    text.AppendLine(T("OrderedWork.Equipment.Editor.WeaponMelee", "Melee ") + tool.LabelCap);
-                    text.AppendLine(T("OrderedWork.Equipment.Editor.WeaponDamage", "Damage ") + tool.power.ToString("0.#")
-                        + " · " + T("OrderedWork.Equipment.Editor.WeaponPenetration", "Penetration ") + tool.armorPenetration.ToStringPercent()
-                        + " · " + T("OrderedWork.Equipment.Editor.WeaponCooldown", "Cooldown ") + tool.cooldownTime.ToString("0.00") + "s");
-                }
-            }
-
-            text.AppendLine();
-            text.Append(string.IsNullOrWhiteSpace(set?.PrimaryEquipmentDefName)
+            string action = string.IsNullOrWhiteSpace(set?.PrimaryEquipmentDefName)
                 ? T("OrderedWork.Equipment.Editor.WeaponTooltipChoose", "Click to choose this primary equipment.")
-                : T("OrderedWork.Equipment.Editor.WeaponTooltipClear", "Left-click choose; right-click clear."));
-            return text.ToString();
+                : T("OrderedWork.Equipment.Editor.WeaponTooltipClear", "Left-click choose; right-click clear.");
+            return EquipmentWeaponInfo.Tooltip(defName, action);
         }
     }
 }
