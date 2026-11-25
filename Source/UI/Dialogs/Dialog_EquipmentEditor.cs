@@ -29,11 +29,8 @@ namespace OrderedWork.UI
         private string addedSearch = "";
         private bool weaponPicker;
         private string weaponSearch = "";
-        private ApparelSlotKey? dragCellKey;
-        private ApparelSlotKey? globalClickCell;
-        private bool globalDragStarted;
-        private bool globalDoubleClick;
-        private int dragCellTargetIndex = -1;
+        private string? dragEntryKey;
+        private int dragEntryTargetIndex = -1;
         private string? dragAddedDefName;
         private int dragAddedTargetIndex = -1;
         private readonly object bodyScrollOwner = new object();
@@ -301,9 +298,6 @@ namespace OrderedWork.UI
             weaponSearch = "";
             addedGlobal = true;
             addedSearch = "";
-            dragCellKey = null;
-            globalClickCell = null;
-            dragCellTargetIndex = -1;
             dirty = false;
         }
 
@@ -367,9 +361,6 @@ namespace OrderedWork.UI
                     weaponSearch = "";
                     addedGlobal = true;
                     addedSearch = "";
-                    dragCellKey = null;
-                    globalClickCell = null;
-                    dragCellTargetIndex = -1;
                     search = "";
                     dirty = false;
                     metadataState.SelectedDefName = null;

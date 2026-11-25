@@ -46,6 +46,8 @@ namespace OrderedWork.Tests
             Run("Apparel catalog maps cells to possible defs", TestApparelCatalog);
             Run("Cell rule normalizes alternatives by local priority", TestCellRuleNormalize);
             Run("Equipment set normalizes cells and inventory", TestEquipmentSetNormalize);
+            Run("Equipment set builds one execution order", TestEquipmentSetExecutionOrder);
+            Run("Equipment set moves execution entries", TestEquipmentSetMovesExecutionEntry);
             Run("Equipment set editing adds every footprint cell", TestEquipmentSetEditingAddsFootprint);
             Run("Equipment set editing removes every footprint cell", TestEquipmentSetEditingRemovesFootprint);
             Run("Equipment set editing moves local priority", TestEquipmentSetEditingMovesAlternative);
@@ -896,6 +898,20 @@ namespace OrderedWork.Tests
                 }
             }
         }
+        private static void TestEquipmentSetMovesExecutionEntry()
+        {
+            EquipmentSet set = new EquipmentSet
+            {
+                PrimaryEquipmentAlternatives = new List<string> { "Rifle" },
+                Cells = new List<CellRule> { Rule(TorsoShell(), "Duster") }
+            };
+            set.Normalize();
+            string weaponKey = set.ExecutionOrder.First(entry => entry.Kind == EquipmentEntryKind.Weapon).Key;
+            Assert(EquipmentSetEditing.MoveExecutionEntry(set, weaponKey, 0), "move execution entry");
+            Assert(set.ExecutionOrder[0].Kind == EquipmentEntryKind.Weapon, "weapon moved first");
+            Assert(!EquipmentSetEditing.MoveExecutionEntry(set, weaponKey, 0), "same entry position is no-op");
+        }
+
         private static void TestEquipmentSetEditingAddsFootprint()
         {
             ApparelSlotKey torso = TorsoShell();
@@ -1013,6 +1029,23 @@ namespace OrderedWork.Tests
             Assert(EquipmentSetEditing.RemoveByFootprint(set, "Robe", footprint), "remove changes set");
             AssertEqual(0, set.Cells.Count);
             Assert(!EquipmentSetEditing.RemoveByFootprint(set, "Robe", footprint), "second remove is a no-op");
+        }
+
+        private static void TestEquipmentSetExecutionOrder()
+        {
+            ApparelSlotKey torso = TorsoShell();
+            EquipmentSet set = new EquipmentSet
+            {
+                PrimaryEquipmentAlternatives = new List<string> { "Rifle" },
+                Cells = new List<CellRule> { Rule(torso, "Duster") },
+                Inventory = new List<InventoryTarget> { new InventoryTarget { DefName = "Meal", Expected = 2 } }
+            };
+            set.Normalize();
+
+            AssertEqual(3, set.ExecutionOrder.Count);
+            Assert(set.ExecutionOrder[0].Kind == EquipmentEntryKind.ApparelCell, "cell is first");
+            Assert(set.ExecutionOrder[1].Kind == EquipmentEntryKind.Weapon, "weapon follows");
+            Assert(set.ExecutionOrder[2].Kind == EquipmentEntryKind.InventoryItem, "inventory follows");
         }
 
         private static void TestEquipmentViewLayout()

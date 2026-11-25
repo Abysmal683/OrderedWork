@@ -65,6 +65,10 @@ One compact Equipment gizmo is added to the first selected colonist. It applies 
 - If no alternative is available, the cell stays uncovered and `MandatoryUncovered` is reported; the execution log names the uncovered cells.
 - If the pawn has no active set, no equipment job is created and vanilla behavior remains in control.
 
+## Execution order
+
+`EquipmentSet.ExecutionOrder` is the single order for apparel cells, the primary weapon and inventory targets. The execution service builds jobs first, then orders them by those entries. Cells, weapon and inventory defaults are synthesized for old sets during normalization.
+
 ## Inventory execution
 
 Inventory targets are queued after apparel and primary equipment.

@@ -49,7 +49,19 @@ namespace OrderedWork.Services
                 pawn.Drafted,
                 overrides,
                 isApparelAvailable);
-            return EquipmentResolver.Resolve(context);
+            EquipmentPlan plan = EquipmentResolver.Resolve(context);
+            HashSet<string> orderKeys = new HashSet<string>(StringComparer.Ordinal);
+            foreach (EquipmentSet activeSet in active)
+            {
+                foreach (EquipmentEntry executionEntry in activeSet.ExecutionOrder ?? new List<EquipmentEntry>())
+                {
+                    if (executionEntry != null && orderKeys.Add(executionEntry.Key))
+                    {
+                        plan.ExecutionOrder.Add(executionEntry);
+                    }
+                }
+            }
+            return plan;
         }
 
         private static EquipmentSet AsWorkTypeSet(EquipmentSet set, string workTypeDefName)

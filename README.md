@@ -4,7 +4,7 @@ Ordered Work is a RimWorld 1.7 work-management mod. It orders WorkTypes and Work
 
 It does not delete WorkTypes or WorkGivers.
 
-> Current build: **0.3.0-alpha.338**. Automated state: **55/55 tests**, 0 warnings, EN/ES/ES-LatAm parity. Test in a throwaway colony; do not use it in a main save.
+> Current build: **0.3.0-alpha.338**. Automated state: **57/57 tests**, 0 warnings, EN/ES/ES-LatAm parity. Test in a throwaway colony; do not use it in a main save.
 
 **Documentation reviewed:** 2026-11-24.
 

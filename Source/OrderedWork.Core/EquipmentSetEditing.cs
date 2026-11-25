@@ -44,6 +44,7 @@ namespace OrderedWork.Core
                     DefName = footprint.DefName,
                     Priority = rule.Alternatives.Count
                 });
+                EnsureExecutionEntry(set, cell);
                 changed = true;
             }
 
@@ -78,6 +79,7 @@ namespace OrderedWork.Core
                 if (rule.Alternatives.Count == 0)
                 {
                     set.Cells.Remove(rule);
+                    set.ExecutionOrder?.RemoveAll(entry => entry.Kind == EquipmentEntryKind.ApparelCell && entry.Cell == cell);
                 }
             }
 
@@ -102,6 +104,7 @@ namespace OrderedWork.Core
                 StringComparer.Ordinal);
             int before = set.Cells.Count;
             set.Cells.Remove(target);
+            set.ExecutionOrder?.RemoveAll(entry => entry.Kind == EquipmentEntryKind.ApparelCell && entry.Cell == targetCell);
             foreach (CellRule rule in set.Cells)
             {
                 rule.Alternatives.RemoveAll(value => removedDefs.Contains(value.DefName));
@@ -140,6 +143,51 @@ namespace OrderedWork.Core
                 sorted.AddRange(groups[key]);
             }
 
+            if (set.ExecutionOrder != null && set.ExecutionOrder.Count > 1)
+            {
+                Dictionary<string, List<EquipmentEntry>> entryGroups = new Dictionary<string, List<EquipmentEntry>>(StringComparer.Ordinal);
+                List<string> entryOrder = new List<string>();
+                foreach (EquipmentEntry entry in set.ExecutionOrder)
+                {
+                    if (entry == null || entry.Kind != EquipmentEntryKind.ApparelCell)
+                    {
+                        continue;
+                    }
+                    CellRule? rule = set.Cells.FirstOrDefault(value => value.Cell == entry.Cell);
+                    string key = rule?.Alternatives.OrderBy(value => value.Priority)
+                        .Select(value => value.DefName).FirstOrDefault() ?? "";
+                    if (!entryGroups.TryGetValue(key, out List<EquipmentEntry>? entries))
+                    {
+                        entries = new List<EquipmentEntry>();
+                        entryGroups[key] = entries;
+                        entryOrder.Add(key);
+                    }
+                    entries.Add(entry);
+                }
+
+                List<EquipmentEntry> groupedEntries = new List<EquipmentEntry>(set.ExecutionOrder.Count);
+                HashSet<string> emitted = new HashSet<string>(StringComparer.Ordinal);
+                foreach (EquipmentEntry entry in set.ExecutionOrder)
+                {
+                    if (entry == null || entry.Kind != EquipmentEntryKind.ApparelCell)
+                    {
+                        groupedEntries.Add(entry!);
+                        continue;
+                    }
+                    CellRule? rule = set.Cells.FirstOrDefault(value => value.Cell == entry.Cell);
+                    string key = rule?.Alternatives.OrderBy(value => value.Priority)
+                        .Select(value => value.DefName).FirstOrDefault() ?? "";
+                    if (emitted.Add(key) && entryGroups.TryGetValue(key, out List<EquipmentEntry>? group))
+                    {
+                        groupedEntries.AddRange(group);
+                    }
+                }
+                if (groupedEntries.Count == set.ExecutionOrder.Count)
+                {
+                    set.ExecutionOrder = groupedEntries;
+                }
+            }
+
             bool changed = false;
             for (int i = 0; i < sorted.Count; i++)
             {
@@ -154,6 +202,45 @@ namespace OrderedWork.Core
                 set.Cells = sorted;
             }
             return changed;
+        }
+
+        public static EquipmentEntry EnsureExecutionEntry(EquipmentSet set, ApparelSlotKey cell)
+        {
+            if (set.ExecutionOrder == null)
+            {
+                set.ExecutionOrder = new List<EquipmentEntry>();
+            }
+            EquipmentEntry? existing = set.ExecutionOrder.FirstOrDefault(entry =>
+                entry.Kind == EquipmentEntryKind.ApparelCell && entry.Cell == cell);
+            if (existing != null)
+            {
+                return existing;
+            }
+            EquipmentEntry created = new EquipmentEntry { Kind = EquipmentEntryKind.ApparelCell, Cell = cell };
+            set.ExecutionOrder.Add(created);
+            return created;
+        }
+
+        public static bool MoveExecutionEntry(EquipmentSet? set, string? key, int targetIndex)
+        {
+            if (set?.ExecutionOrder == null || string.IsNullOrWhiteSpace(key))
+            {
+                return false;
+            }
+            int current = set.ExecutionOrder.FindIndex(entry => entry != null && entry.Key == key);
+            if (current < 0)
+            {
+                return false;
+            }
+            int target = Math.Clamp(targetIndex, 0, set.ExecutionOrder.Count - 1);
+            if (current == target)
+            {
+                return false;
+            }
+            EquipmentEntry moving = set.ExecutionOrder[current];
+            set.ExecutionOrder.RemoveAt(current);
+            set.ExecutionOrder.Insert(target, moving);
+            return true;
         }
 
         public static bool MoveCell(EquipmentSet? set, ApparelSlotKey cell, int targetIndex)

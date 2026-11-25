@@ -71,7 +71,10 @@ namespace OrderedWork.UI
             CellRule? rule = set?.Cells.FirstOrDefault(value => value.Cell == cell);
             int count = rule?.Alternatives.Count ?? 0;
             CellAlternative? first = rule?.Alternatives.OrderBy(value => value.Priority).FirstOrDefault();
-            int ruleOrder = rule == null || set == null ? 0 : set.Cells.IndexOf(rule) + 1;
+            int ruleOrder = rule == null || set == null
+                ? 0
+                : set.ExecutionOrder.FindIndex(entry => entry.Kind == EquipmentEntryKind.ApparelCell
+                    && entry.Cell == rule.Cell) + 1;
             bool preview = previewCells != null && previewCells.Contains(cell);
             bool previewContains = preview && !string.IsNullOrWhiteSpace(previewDefName)
                 && rule != null

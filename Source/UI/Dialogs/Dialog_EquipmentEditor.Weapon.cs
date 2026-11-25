@@ -45,6 +45,7 @@ namespace OrderedWork.UI
                     set.PrimaryEquipmentAlternatives.Clear();
                 }
                 set.PrimaryEquipmentDefName = null;
+                set.ExecutionOrder?.RemoveAll(entry => entry.Kind == EquipmentEntryKind.Weapon);
                 weaponPicker = false;
                 addedGlobal = true;
                 metadataState.SelectedDefName = null;
@@ -147,6 +148,10 @@ namespace OrderedWork.UI
                 set.PrimaryEquipmentAlternatives.Add(defName);
             }
             set.PrimaryEquipmentDefName = set.PrimaryEquipmentAlternatives.FirstOrDefault() ?? defName;
+            if (set.ExecutionOrder != null && set.ExecutionOrder.All(entry => entry.Kind != EquipmentEntryKind.Weapon))
+            {
+                set.ExecutionOrder.Add(new EquipmentEntry { Kind = EquipmentEntryKind.Weapon });
+            }
             weaponPicker = true;
             addedGlobal = false;
             weaponSearch = "";

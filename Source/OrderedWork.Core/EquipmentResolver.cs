@@ -50,6 +50,7 @@ namespace OrderedWork.Core
             new Dictionary<string, int>(StringComparer.Ordinal);
         public string? PrimaryEquipmentDefName { get; set; }
         public List<string> PrimaryEquipmentAlternatives { get; set; } = new List<string>();
+        public List<EquipmentEntry> ExecutionOrder { get; set; } = new List<EquipmentEntry>();
     }
 
     public sealed class EquipmentResolutionContext

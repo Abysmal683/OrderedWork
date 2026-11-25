@@ -271,3 +271,4 @@ Notes:
 - L83: Extracted EquipmentWeaponInfo as the single weapon stat/tooltip source; editor and metadata now share it. No ThingMaker path. Dialog_EquipmentEditor split remains behavior-preserving; 55 tests.
 - L84: Cleanup: removed diagnostic [Resize]/[Tabs] logs and synchronized current documentation to 55 tests and removed stale temporary-scroll wording.
 - L85: Removed the legacy pawn Profile inspect tab, its summary panel, Harmony injector and OrderedWork.Profile localization keys. 55 tests.
+- L86: Added EquipmentEntry/ExecutionOrder as the single ordered entry model for cells, weapon and inventory; plan carries the order and execution jobs follow it. 57 tests.

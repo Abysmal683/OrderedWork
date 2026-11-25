@@ -144,6 +144,7 @@ namespace OrderedWork.Core
         public List<string> PrimaryEquipmentAlternatives { get; set; } = new List<string>();
         public List<CellRule> Cells { get; set; } = new List<CellRule>();
         public List<InventoryTarget> Inventory { get; set; } = new List<InventoryTarget>();
+        public List<EquipmentEntry> ExecutionOrder { get; set; } = new List<EquipmentEntry>();
 
         public void Normalize()
         {
@@ -191,11 +192,57 @@ namespace OrderedWork.Core
                 .Where(entry => entry != null && !string.IsNullOrWhiteSpace(entry.DefName))
                 .GroupBy(entry => entry.DefName.Trim(), StringComparer.Ordinal)
                 .Select(group => group.Last())
-                .OrderBy(entry => entry.DefName, StringComparer.Ordinal)
                 .ToList();
             foreach (InventoryTarget entry in Inventory)
             {
                 entry.DefName = entry.DefName.Trim();
+            }
+
+            ExecutionOrder = (ExecutionOrder ?? new List<EquipmentEntry>())
+                .Where(entry => entry != null)
+                .Select(entry => { entry.Normalize(); return entry; })
+                .Where(entry => entry.Kind == EquipmentEntryKind.ApparelCell
+                    || entry.Kind == EquipmentEntryKind.Weapon
+                    || (entry.Kind == EquipmentEntryKind.InventoryItem && !string.IsNullOrWhiteSpace(entry.DefName)))
+                .GroupBy(entry => entry.Key, StringComparer.Ordinal)
+                .Select(group => group.First())
+                .ToList();
+            HashSet<string> ordered = new HashSet<string>(ExecutionOrder.Select(entry => entry.Key), StringComparer.Ordinal);
+            foreach (CellRule rule in Cells)
+            {
+                if (rule.Alternatives.Count == 0)
+                {
+                    continue;
+                }
+                EquipmentEntry entry = new EquipmentEntry
+                {
+                    Kind = EquipmentEntryKind.ApparelCell,
+                    Cell = rule.Cell
+                };
+                if (ordered.Add(entry.Key))
+                {
+                    ExecutionOrder.Add(entry);
+                }
+            }
+            if (PrimaryEquipmentAlternatives.Count > 0)
+            {
+                EquipmentEntry weapon = new EquipmentEntry { Kind = EquipmentEntryKind.Weapon };
+                if (ordered.Add(weapon.Key))
+                {
+                    ExecutionOrder.Add(weapon);
+                }
+            }
+            foreach (InventoryTarget target in Inventory)
+            {
+                EquipmentEntry entry = new EquipmentEntry
+                {
+                    Kind = EquipmentEntryKind.InventoryItem,
+                    DefName = target.DefName
+                };
+                if (ordered.Add(entry.Key))
+                {
+                    ExecutionOrder.Add(entry);
+                }
             }
         }
     }

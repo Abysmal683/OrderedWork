@@ -149,9 +149,51 @@ namespace OrderedWork.Services
             }
 
             AddInventoryJobs(pawn, plan, searchRadiusOverride, wholeMap, jobs);
-            return jobs;
+            return OrderJobs(plan, jobs);
         }
 
+        private static List<Job> OrderJobs(EquipmentPlan plan, List<Job> jobs)
+        {
+            if (plan.ExecutionOrder.Count == 0 || jobs.Count < 2)
+            {
+                return jobs;
+            }
+
+            List<Job> ordered = new List<Job>(jobs.Count);
+            HashSet<Job> used = new HashSet<Job>();
+            foreach (EquipmentEntry entry in plan.ExecutionOrder)
+            {
+                Job? match = null;
+                if (entry.Kind == EquipmentEntryKind.ApparelCell
+                    && plan.ByCell.TryGetValue(entry.Cell, out EquipmentSelection? selection))
+                {
+                    match = jobs.FirstOrDefault(job => job.def == JobDefOf.Wear
+                        && job.targetA.Thing?.def.defName == selection.DefName);
+                }
+                else if (entry.Kind == EquipmentEntryKind.Weapon)
+                {
+                    match = jobs.FirstOrDefault(job => job.def == JobDefOf.Equip);
+                }
+                else if (entry.Kind == EquipmentEntryKind.InventoryItem)
+                {
+                    match = jobs.FirstOrDefault(job => job.def == JobDefOf.TakeInventory
+                        && job.targetA.Thing?.def.defName == entry.DefName);
+                }
+
+                if (match != null && used.Add(match))
+                {
+                    ordered.Add(match);
+                }
+            }
+            foreach (Job job in jobs)
+            {
+                if (used.Add(job))
+                {
+                    ordered.Add(job);
+                }
+            }
+            return ordered;
+        }
         private static bool CanExecute(Pawn? pawn, PawnWorkOrder? entry)
         {
             return pawn != null && entry != null && pawn.Map != null && pawn.jobs != null

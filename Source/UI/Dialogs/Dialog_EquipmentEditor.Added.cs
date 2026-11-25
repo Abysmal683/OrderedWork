@@ -54,112 +54,91 @@ namespace OrderedWork.UI
 
         private void DrawAddedGlobal(Rect list)
         {
-            if (set == null || set.Cells.Count == 0)
+            if (set == null || set.ExecutionOrder.Count == 0)
             {
                 Widgets.Label(list, T("OrderedWork.Equipment.Editor.NoAdded", "No alternatives added."));
                 return;
             }
 
             string term = (addedSearch ?? "").Trim();
-            List<CellRule> rules = set.Cells
-                .Where(rule => rule != null && rule.Alternatives.Count > 0)
-                .Where(rule =>
-                {
-                    string cellName = RowLabel(rule.Cell.BodyPartGroupDefName) + " · " + LayerLabel(rule.Cell.ApparelLayerDefName);
-                    string primary = rule.Alternatives.OrderBy(value => value.Priority).First().DefName;
-                    return string.IsNullOrEmpty(term)
-                        || cellName.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0
-                        || primary.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0
-                        || DefLabel(primary).IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0;
-                })
+            List<EquipmentEntry> entries = set.ExecutionOrder
+                .Where(entry => entry != null && IsVisibleGlobalEntry(entry, term))
                 .ToList();
-            if (rules.Count == 0)
+            if (entries.Count == 0)
             {
                 Widgets.Label(list, T("OrderedWork.Equipment.Editor.NoAdded", "No alternatives added."));
                 return;
             }
 
-            float globalRowHeight = UiCard.RowHeight(true);
-            UiScrollPane.Draw(list, ref addedScroll, Mathf.Max(list.height, rules.Count * (globalRowHeight + 4f) + 4f), addedScrollOwner,
+            float rowHeight = UiCard.RowHeight(true);
+            UiScrollPane.Draw(list, ref addedScroll, Mathf.Max(list.height, entries.Count * (rowHeight + 4f) + 4f), addedScrollOwner,
                 delegate(Rect view)
                 {
-                    UiRows rows = new UiRows(view, globalRowHeight, 4f);
-                    for (int i = 0; i < rules.Count; i++)
+                    UiRows rows = new UiRows(view, rowHeight, 4f);
+                    for (int i = 0; i < entries.Count; i++)
                     {
-                        CellRule rule = rules[i];
-                        CellAlternative primary = rule.Alternatives.OrderBy(value => value.Priority).First();
-                        int order = set.Cells.IndexOf(rule) + 1;
-                        string cellName = RowLabel(rule.Cell.BodyPartGroupDefName) + " · " + LayerLabel(rule.Cell.ApparelLayerDefName);
-                        string sub = "#" + order + " · " + rule.Alternatives.Count + " · " + cellName;
+                        EquipmentEntry entry = entries[i];
+                        int order = set.ExecutionOrder.IndexOf(entry) + 1;
+                        bool selected = entry.Kind == EquipmentEntryKind.ApparelCell
+                            ? selectedCells.Contains(entry.Cell)
+                            : entry.Kind == EquipmentEntryKind.Weapon && weaponPicker;
                         Rect row = rows.Next();
-                        bool selected = selectedCells.Contains(rule.Cell);
                         bool hovered = Mouse.IsOver(row);
-                        bool target = dragCellKey.HasValue && dragCellTargetIndex == set.Cells.IndexOf(rule)
-                            && dragCellKey.Value != rule.Cell;
-                        Color? outline = target || selected ? UiColors.SelectionGreen
+                        bool target = dragEntryKey == entry.Key;
+                        Color? outline = selected || target ? UiColors.SelectionGreen
                             : (hovered ? UiColors.AvailableHighlight : null);
+                        Color? fill = selected ? UiColors.PinnedGreen : (hovered ? UiColors.CellHover : null);
+
                         if (Event.current.type == EventType.MouseDown && Event.current.button == 1
-                            && row.Contains(Event.current.mousePosition))
+                            && row.Contains(Event.current.mousePosition) && entry.Kind == EquipmentEntryKind.ApparelCell)
                         {
-                            ConfirmRemovePrimary(rule, primary);
+                            CellRule? removeRule = set.Cells.FirstOrDefault(value => value.Cell == entry.Cell);
+                            CellAlternative? removePrimary = removeRule?.Alternatives
+                                .OrderBy(value => value.Priority).FirstOrDefault();
+                            if (removeRule != null && removePrimary != null)
+                            {
+                                ConfirmRemovePrimary(removeRule, removePrimary);
+                            }
                             Event.current.Use();
                             break;
                         }
 
-                        if (Event.current.type == EventType.MouseDown && Event.current.button == 0 && row.Contains(Event.current.mousePosition))
+                        if (Event.current.type == EventType.MouseDown && Event.current.button == 0
+                            && row.Contains(Event.current.mousePosition))
                         {
-                            dragCellKey = rule.Cell;
-                            globalClickCell = rule.Cell;
-                            globalDragStarted = false;
-                            globalDoubleClick = Event.current.clickCount >= 2;
-                            dragCellTargetIndex = set.Cells.IndexOf(rule);
+                            dragEntryKey = entry.Key;
+                            dragEntryTargetIndex = set.ExecutionOrder.IndexOf(entry);
                         }
-                        else if (dragCellKey.HasValue && Event.current.type == EventType.MouseDrag
+                        else if (dragEntryKey != null && Event.current.type == EventType.MouseDrag
                             && row.Contains(Event.current.mousePosition)
-                            && dragCellKey.Value != rule.Cell)
+                            && !string.Equals(dragEntryKey, entry.Key, StringComparison.Ordinal))
                         {
-                            globalDragStarted = true;
-                            EquipmentSetEditing.MoveCell(set, dragCellKey.Value, set.Cells.IndexOf(rule));
-                            dragCellTargetIndex = set.Cells.IndexOf(rule);
+                            EquipmentSetEditing.MoveExecutionEntry(set, dragEntryKey, set.ExecutionOrder.IndexOf(entry));
+                            dragEntryTargetIndex = set.ExecutionOrder.IndexOf(entry);
                             dirty = true;
                             Event.current.Use();
                         }
                         else if (Event.current.type == EventType.MouseUp)
                         {
-                            if (globalClickCell.HasValue && !globalDragStarted)
-                            {
-                                if (Event.current.shift)
-                                {
-                                    if (!selectedCells.Add(globalClickCell.Value))
-                                    {
-                                        selectedCells.Remove(globalClickCell.Value);
-                                    }
-                                }
-                                else
-                                {
-                                    selectedCells.Clear();
-                                    selectedCells.Add(globalClickCell.Value);
-                                    SelectTabForCell(globalClickCell.Value);
-                                }
-                                metadataState.SelectedDefName = primary.DefName;
-                                if (globalDoubleClick)
-                                {
-                                    addedGlobal = false;
-                                }
-                            }
-                            dragCellKey = null;
-                            globalClickCell = null;
-                            globalDragStarted = false;
-                            globalDoubleClick = false;
-                            dragCellTargetIndex = -1;
+                            dragEntryKey = null;
+                            dragEntryTargetIndex = -1;
                         }
 
-                        UiCard.Draw(row, DefLabel(primary.DefName), sub, selected,
-                            ApparelIconResolver.IconOf(primary.DefName),
-                            Mouse.IsOver(row) ? BuildApparelTooltip(primary.DefName, cellName, rule.Alternatives.Count, order, true) : null,
-                            outline, selected ? UiColors.PinnedGreen : (hovered ? UiColors.CellHover : null));
+                        string label = EntryLabel(entry);
+                        string sub = EntrySubLabel(entry, order);
+                        if (UiCard.Draw(row, label, sub, selected,
+                            EntryIcon(entry),
+                            hovered ? EntryTooltip(entry) : null,
+                            outline, fill))
+                        {
+                            SelectGlobalEntry(entry);
+                            if (entry.Kind == EquipmentEntryKind.ApparelCell && Event.current.clickCount >= 2)
+                            {
+                                addedGlobal = false;
+                            }
+                        }
 
-                        if (dragCellKey.HasValue && dragCellTargetIndex == set.Cells.IndexOf(rule))
+                        if (target)
                         {
                             Color old = GUI.color;
                             GUI.color = UiColors.DisabledText;
@@ -170,6 +149,132 @@ namespace OrderedWork.UI
                 }, true, Mathf.Max(list.width, 240f));
         }
 
+        private bool IsVisibleGlobalEntry(EquipmentEntry entry, string term)
+        {
+            string text;
+            if (entry.Kind == EquipmentEntryKind.ApparelCell)
+            {
+                CellRule? rule = set?.Cells.FirstOrDefault(value => value.Cell == entry.Cell);
+                if (rule == null || rule.Alternatives.Count == 0)
+                {
+                    return false;
+                }
+                CellAlternative primary = rule.Alternatives.OrderBy(value => value.Priority).First();
+                text = RowLabel(entry.Cell.BodyPartGroupDefName) + " · " + LayerLabel(entry.Cell.ApparelLayerDefName)
+                    + " " + primary.DefName + " " + DefLabel(primary.DefName);
+            }
+            else if (entry.Kind == EquipmentEntryKind.Weapon)
+            {
+                text = "weapon tool " + string.Join(" ", (set?.PrimaryEquipmentAlternatives ?? new List<string>())
+                    .Select(DefLabel));
+                if ((set?.PrimaryEquipmentAlternatives?.Count ?? 0) == 0)
+                {
+                    return false;
+                }
+            }
+            else
+            {
+                InventoryTarget? target = set?.Inventory.FirstOrDefault(value => value.DefName == entry.DefName);
+                if (target == null)
+                {
+                    return false;
+                }
+                text = entry.DefName + " " + DefLabel(entry.DefName);
+            }
+            return string.IsNullOrEmpty(term) || text.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        private string EntryLabel(EquipmentEntry entry)
+        {
+            if (entry.Kind == EquipmentEntryKind.ApparelCell)
+            {
+                CellRule? rule = set?.Cells.FirstOrDefault(value => value.Cell == entry.Cell);
+                CellAlternative? primary = rule?.Alternatives.OrderBy(value => value.Priority).FirstOrDefault();
+                return primary == null ? RowLabel(entry.Cell.BodyPartGroupDefName) : DefLabel(primary.DefName);
+            }
+            if (entry.Kind == EquipmentEntryKind.Weapon)
+            {
+                string? weapon = set?.PrimaryEquipmentAlternatives?.FirstOrDefault();
+                return weapon == null ? T("OrderedWork.Equipment.Editor.WeaponEmpty", "No primary weapon or tool") : DefLabel(weapon);
+            }
+            return DefLabel(entry.DefName);
+        }
+
+        private string EntrySubLabel(EquipmentEntry entry, int order)
+        {
+            if (entry.Kind == EquipmentEntryKind.ApparelCell)
+            {
+                CellRule? rule = set?.Cells.FirstOrDefault(value => value.Cell == entry.Cell);
+                return "#" + order + " · " + (rule?.Alternatives.Count ?? 0) + " · "
+                    + RowLabel(entry.Cell.BodyPartGroupDefName) + " · " + LayerLabel(entry.Cell.ApparelLayerDefName);
+            }
+            if (entry.Kind == EquipmentEntryKind.Weapon)
+            {
+                return "#" + order + " · " + (set?.PrimaryEquipmentAlternatives?.Count ?? 0)
+                    + " · " + T("OrderedWork.Equipment.Editor.WeaponTitle", "Weapon / Tool");
+            }
+            InventoryTarget? target = set?.Inventory.FirstOrDefault(value => value.DefName == entry.DefName);
+            return "#" + order + " · " + (target?.Expected ?? 0) + " · "
+                + T("OrderedWork.Equipment.Editor.InventoryLabel", "Inventory");
+        }
+
+        private Texture2D? EntryIcon(EquipmentEntry entry)
+        {
+            if (entry.Kind == EquipmentEntryKind.ApparelCell)
+            {
+                CellRule? rule = set?.Cells.FirstOrDefault(value => value.Cell == entry.Cell);
+                string? defName = rule?.Alternatives.OrderBy(value => value.Priority).FirstOrDefault()?.DefName;
+                return ApparelIconResolver.IconOf(defName);
+            }
+            if (entry.Kind == EquipmentEntryKind.Weapon)
+            {
+                return ApparelIconResolver.IconOf(set?.PrimaryEquipmentAlternatives?.FirstOrDefault());
+            }
+            return ApparelIconResolver.IconOf(entry.DefName);
+        }
+
+        private string? EntryTooltip(EquipmentEntry entry)
+        {
+            if (entry.Kind == EquipmentEntryKind.ApparelCell)
+            {
+                CellRule? rule = set?.Cells.FirstOrDefault(value => value.Cell == entry.Cell);
+                string? defName = rule?.Alternatives.OrderBy(value => value.Priority).FirstOrDefault()?.DefName;
+                return defName == null
+                    ? T("OrderedWork.Equipment.Editor.CellEmpty", "No apparel in this cell.")
+                    : BuildApparelTooltip(defName, RowLabel(entry.Cell.BodyPartGroupDefName) + " · "
+                        + LayerLabel(entry.Cell.ApparelLayerDefName), rule?.Alternatives.Count ?? 0,
+                        set?.ExecutionOrder.IndexOf(entry) + 1 ?? 0, true);
+            }
+            if (entry.Kind == EquipmentEntryKind.Weapon)
+            {
+                string? weapon = set?.PrimaryEquipmentAlternatives?.FirstOrDefault();
+                return weapon == null ? null : BuildWeaponTooltip(weapon);
+            }
+            return BuildApparelTooltip(entry.DefName, null, 0, 0, true);
+        }
+
+        private void SelectGlobalEntry(EquipmentEntry entry)
+        {
+            if (entry.Kind == EquipmentEntryKind.ApparelCell)
+            {
+                selectedCells.Clear();
+                selectedCells.Add(entry.Cell);
+                SelectTabForCell(entry.Cell);
+                CellRule? rule = set?.Cells.FirstOrDefault(value => value.Cell == entry.Cell);
+                metadataState.SelectedDefName = rule?.Alternatives.OrderBy(value => value.Priority).FirstOrDefault()?.DefName;
+            }
+            else if (entry.Kind == EquipmentEntryKind.Weapon)
+            {
+                selectedCells.Clear();
+                weaponPicker = true;
+                addedGlobal = false;
+                metadataState.SelectedDefName = set?.PrimaryEquipmentAlternatives?.FirstOrDefault();
+            }
+            else
+            {
+                metadataState.SelectedDefName = entry.DefName;
+            }
+        }
         private void ConfirmRemovePrimary(CellRule rule, CellAlternative primary)
         {
             if (set == null || rule == null || primary == null)
