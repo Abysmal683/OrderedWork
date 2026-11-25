@@ -20,6 +20,7 @@ Automated state: build **0 warnings / 0 errors**, tests **62/62**, localization 
 - Work Control lane cache uses a weak pawn table; `manualMaxCache` is tick-scoped.
 - Legacy clothing code, fields, tests and keys removed.
 - Debug palette stress-test setting and synthetic WorkTypes removed.
+- Inventory editor with card grid, add/remove, quantity controls and search.
 
 ## Runtime validation still required
 
@@ -41,9 +42,7 @@ Pending in-game checks:
 - Non-urgent doctor allowlist.
 - Growing with cooldown.
 - Bulk zone and multi-pawn editing.
-- Inventory editor UI: add/remove items, quantity controls, search and weapon reserve items.
 - Weight summary in editor metadata.
-- Horizontal Arma | Inventario layout.
 - Advanced equipment layout, material/quality pickers and custom reservations.
 - Assigned-workbench priority and `Sort by WorkType`.
 - Shared Core extraction for a future medicine mod.

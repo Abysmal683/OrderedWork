@@ -94,7 +94,7 @@ Baseline: build 0/0; 39 tests passing; no code changes yet.
   - Feature toggle `equipmentEnabled`: hides UI/tab and skips jobs when off; WorkType equipment is inert. Master guards search-area UI.
   - Approved: automatic bounded coverage repair; vanilla fallback when no set; compact gizmo with temporary search widening; authorized interruptions cancel dress; apparel -> primary -> inventory.
   - Inventory execution is last and deferred until apparel/primary settles.
-  - Pending: implement coverage repair/fallback/gizmo/interruption, automatic pre-work hook, workstation/home anchor model.
+  - Pending: workstation/home anchor model only; coverage repair, fallback, gizmo, interruption and the automatic pre-work hook landed in L32–L36.
   - Common Sense precedent reviewed: narrow `Pawn_JobTracker.StartJob` prefix, enqueue original before dress jobs, return false; no `TryTakeOrderedJob`.
   - No-worktable cases: use home/outfit-stand anchor for fishing/hunting/far cleaning, not pawn.
 

@@ -30,6 +30,7 @@ This checklist is current scope only. Historical alpha-by-alpha checklists are a
 - [x] Equipment badges use `EquipmentPlanBuilder`.
 - [x] Equipment overrides appear in Overrides and refresh on pawn switch.
 - [x] Removed the debug palette stress-test setting and synthetic WorkTypes.
+- [x] Inventory editor UI with add/remove, quantity controls and search.
 - [x] Removed stale clothing/Overview references from current guides.
 - [x] Archived historical clothing and policy design docs.
 
@@ -53,9 +54,7 @@ Use [validate-equipment-runtime.md](docs/how-to/validate-equipment-runtime.md) f
 - [ ] Non-urgent doctor allowlist.
 - [ ] Growing cooldown.
 - [ ] Bulk zone and multi-pawn editing.
-- [ ] Inventory editor UI: add/remove items, quantity controls, search, weapon reserve items.
 - [ ] Weight summary in the editor metadata.
-- [ ] Horizontal Arma | Inventario layout.
 - [ ] Advanced equipment layout, material/quality pickers, custom reservations.
 - [ ] Assigned-workbench priority and `Sort by WorkType`.
 - [ ] Shared Core extraction for medicine.
