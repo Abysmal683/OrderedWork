@@ -142,9 +142,9 @@ namespace OrderedWork.Services
                     // Reapply the stored order exactly once and suppress vanilla capture
                     // while the Work tab settles, so a partial state cannot overwrite it.
                     entry.captureSuppressedUntilTick = suppressUntil;
-                    Apply(pawn, Normalize(pawn, entry.order));
+                    Apply(pawn, Normalize(pawn, entry.workTypeOrder));
                     Log.Message("[Ordered Work] Reapplied stored order after spawn for " + pawn.LabelShort +
-                        " (" + (entry.order != null ? entry.order.Count : 0) + " types).");
+                        " (" + (entry.workTypeOrder != null ? entry.workTypeOrder.Count : 0) + " types).");
                 }
                 else if (!AutoRecommendNewColony)
                 {
@@ -201,9 +201,9 @@ namespace OrderedWork.Services
                 if (entry != null)
                 {
                     entry.captureSuppressedUntilTick = suppressUntil;
-                    Apply(pawn, Normalize(pawn, entry.order));
+                    Apply(pawn, Normalize(pawn, entry.workTypeOrder));
                     Log.Message("[Ordered Work] Reapplied stored order after faction change for " + pawn.LabelShort +
-                        " (" + (entry.order != null ? entry.order.Count : 0) + " types).");
+                        " (" + (entry.workTypeOrder != null ? entry.workTypeOrder.Count : 0) + " types).");
                     return;
                 }
 

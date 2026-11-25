@@ -9,7 +9,7 @@ namespace OrderedWork.Data
     /// </summary>
     public class PawnWorkOrder : IExposable
     {
-        public const int CurrentPolicySchemaVersion = 3;
+        public const int CurrentPolicySchemaVersion = 4;
 
         public Pawn pawn = null!;
         public string pawnId = "";
@@ -18,7 +18,7 @@ namespace OrderedWork.Data
         public int orderVersion;
 
         // Persisted per-pawn WorkType order.
-        public List<string> order = new List<string>();
+        public List<string> workTypeOrder = new List<string>();
         public string workPresetId = "";
         public List<PawnWorkOverride> workOverrides = new List<PawnWorkOverride>();
         public List<PawnWorkGiverOrder> workGiverOrders = new List<PawnWorkGiverOrder>();
@@ -47,7 +47,7 @@ namespace OrderedWork.Data
             Scribe_References.Look(ref pawn, "pawn");
             Scribe_Values.Look(ref pawnId, "pawnId", "");
             Scribe_Values.Look(ref policySchemaVersion, "policySchemaVersion", 1);
-            Scribe_Collections.Look(ref order, "order", LookMode.Value);
+            Scribe_Collections.Look(ref workTypeOrder, "workTypeOrder", LookMode.Value);
             Scribe_Values.Look(ref workPresetId, "workPresetId", "");
             Scribe_Collections.Look(ref workOverrides, "workOverrides", LookMode.Deep);
             Scribe_Collections.Look(ref workGiverOrders, "workGiverOrders", LookMode.Deep);
@@ -62,7 +62,7 @@ namespace OrderedWork.Data
 
             if (Scribe.mode == LoadSaveMode.LoadingVars)
             {
-                if (order == null) order = new List<string>();
+                if (workTypeOrder == null) workTypeOrder = new List<string>();
                 if (workOverrides == null) workOverrides = new List<PawnWorkOverride>();
                 if (workGiverOrders == null) workGiverOrders = new List<PawnWorkGiverOrder>();
                 if (scheduleOverrides == null) scheduleOverrides = new List<PawnScheduleOverride>();
@@ -88,7 +88,7 @@ namespace OrderedWork.Data
             {
                 policySchemaVersion = CurrentPolicySchemaVersion;
             }
-            if (order == null) order = new List<string>();
+            if (workTypeOrder == null) workTypeOrder = new List<string>();
             if (workOverrides == null) workOverrides = new List<PawnWorkOverride>();
             if (workGiverOrders == null) workGiverOrders = new List<PawnWorkGiverOrder>();
             if (scheduleOverrides == null) scheduleOverrides = new List<PawnScheduleOverride>();

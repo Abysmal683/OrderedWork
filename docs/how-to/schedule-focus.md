@@ -21,7 +21,7 @@ An unavailable WorkType is skipped; the next focus is used, then the base order'
 - Right-click an hour cell to clear the whole hour; the message lists the removed entries.
 - `Limpiar todo` removes every focus override for the pawn.
 
-Clearing focus never changes `PawnWorkOrder.order`.
+Clearing focus never changes `PawnWorkOrder.workTypeOrder`.
 
 ## Copy one hour
 

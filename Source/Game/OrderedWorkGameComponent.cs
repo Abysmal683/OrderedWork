@@ -144,7 +144,7 @@ namespace OrderedWork.Data
                 entry = new PawnWorkOrder { pawn = pawn };
                 entries.Add(entry);
             }
-            entry.order = order != null ? new List<string>(order) : new List<string>();
+            entry.workTypeOrder = order != null ? new List<string>(order) : new List<string>();
             entry.orderVersion++;
         }
 

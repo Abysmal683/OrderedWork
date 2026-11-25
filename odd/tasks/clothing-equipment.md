@@ -290,3 +290,4 @@ Notes:
 - L102: Metadata coherence: Compare is disabled without a pin, re-anchors to the current pin and turns off on unpin; detail and material rows use zebra; the material picker is an interactive text list; the info card inherits the preview material (quality for non-weapons).
 - L103: Compare marks the previous pin as the fixed blue target and returns the selection to the current pin when off; the pin button stays visible but disabled without a pin; the info card button is shorter.
 - L104: Removed the legacy `scheduleWorkOverrides` field, scribe, migration, model and normalizer. `PawnWorkOrder.order` stays because `SetOrder` writes it and `GetOrder` reads it; `workPresetId` is never resolved, so removing `order` would break per-pawn orders.
+- L105: Renamed `PawnWorkOrder.order` to `workTypeOrder` with Scribe key `workTypeOrder` and policy schema 4; call sites and docs updated. Old saves lose their per-pawn order (accepted).

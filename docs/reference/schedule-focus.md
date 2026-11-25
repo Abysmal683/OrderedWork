@@ -7,7 +7,7 @@ Last reviewed: **2026-11-24**.
 
 | Location | Field | Meaning |
 |---|---|---|
-| `PawnWorkOrder` | `order` | Stored base work order; never modified by focus |
+| `PawnWorkOrder` | `workTypeOrder` | Stored base work order; never modified by focus |
 | `PawnWorkOrder` | `hourFocusOverrides` | Sparse hour → ordered defNames; max 3 per hour |
 | `PawnHourFocusOverride` | `hour` | Local hour, 0–23 |
 | `PawnHourFocusOverride` | `workTypeDefNames` | Ordered focus entries |

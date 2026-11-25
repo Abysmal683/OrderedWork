@@ -195,7 +195,7 @@ namespace OrderedWork.Services
             PawnWorkOrder? entry = component?.GetEntry(pawn);
             if (entry != null)
             {
-                return Normalize(pawn, entry.order);
+                return Normalize(pawn, entry.workTypeOrder);
             }
 
             if (component != null && component.initialized)

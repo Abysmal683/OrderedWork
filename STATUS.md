@@ -26,6 +26,7 @@ Automated state: build **0 warnings / 0 errors**, tests **64/64**, localization 
 - Detail sections per item type with quality/material preview selectors (StatRequest, no weapon Thing).
 - Compare gated by pin, fixed blue previous-pin target; zebra detail/material rows; info card inherits preview material/quality.
 - Removed the legacy `scheduleWorkOverrides` migration and model.
+- Renamed `PawnWorkOrder.order` to `workTypeOrder` (policy schema 4).
 
 ## Runtime validation still required
 
