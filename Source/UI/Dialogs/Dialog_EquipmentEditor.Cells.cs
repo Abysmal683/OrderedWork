@@ -39,12 +39,12 @@ namespace OrderedWork.UI
             effectivePlan = EquipmentEffectivePlan.Build(set, catalog);
             EquipmentViewTab tab = layout.Tabs[Mathf.Clamp(selectedTab, 0, layout.Tabs.Count - 1)];
             int maxCells = tab.Rows.Count == 0 ? 1 : tab.Rows.Max(row => row.Cells.Count);
-            float cellSize = Mathf.Clamp((area.width - 116f) / Mathf.Max(1, maxCells) - 6f, 30f, 54f);
-            float contentHeight = Mathf.Max(area.height, tab.Rows.Count * (cellSize + 12f) + 6f);
+            float cellSize = Mathf.Clamp((area.width - 116f) / Mathf.Max(1, maxCells) - 6f, 28f, 48f);
+            float contentHeight = Mathf.Max(area.height, tab.Rows.Count * (cellSize + 10f) + 6f);
             float contentWidth = 110f + maxCells * (cellSize + 6f);
             UiScrollPane.Draw(area, ref gridScroll, contentHeight, gridScrollOwner, delegate(Rect view)
             {
-                UiRows rows = new UiRows(new Rect(0f, 4f, view.width, view.height - 4f), cellSize, 12f);
+                UiRows rows = new UiRows(new Rect(0f, 4f, view.width, view.height - 4f), cellSize, 10f);
                 int rowIndex = 0;
                 foreach (EquipmentViewRow row in tab.Rows)
                 {

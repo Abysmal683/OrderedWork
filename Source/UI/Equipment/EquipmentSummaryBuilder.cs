@@ -141,6 +141,13 @@ namespace OrderedWork.UI
         {
             foreach (EquipmentEffectivePlan.Item item in items)
             {
+                List<string> weaponLines = EquipmentWeaponInfo.Lines(item.Def);
+                if (weaponLines.Count > 0)
+                {
+                    AddFeatureRow(rows, item,
+                        OrderedWorkText.T("OrderedWork.Equipment.Metadata.WeaponFeature", "Weapon"),
+                        weaponLines[0], string.Join("\n", weaponLines));
+                }
                 if (item.Def.comps == null)
                 {
                     continue;
@@ -162,6 +169,18 @@ namespace OrderedWork.UI
                         AddFeature(rows, item, abilityReloadable.chargeNoun, abilityReloadable.maxCharges,
                             false, abilityReloadable.ammoDef,
                             abilityReloadable.ammoCountToRefill, abilityReloadable.ammoCountPerCharge, entries);
+                    }
+                    else if (comp is CompProperties_ApparelVerbOwnerCharged charged)
+                    {
+                        string label = string.IsNullOrWhiteSpace(charged.chargeNoun)
+                            ? OrderedWorkText.T("OrderedWork.Equipment.Metadata.Charges", "Charges")
+                            : charged.chargeNoun.CapitalizeFirst();
+                        string value = charged.maxCharges.ToString();
+                        if (charged.destroyOnEmpty)
+                        {
+                            value += " · " + OrderedWorkText.T("OrderedWork.Equipment.Metadata.DestroyOnEmpty", "destroy on empty");
+                        }
+                        AddFeatureRow(rows, item, label, value, "");
                     }
                     else if (entries.Count > 0)
                     {
@@ -188,17 +207,22 @@ namespace OrderedWork.UI
             {
                 value += " · " + OrderedWorkText.T("OrderedWork.Equipment.Metadata.DestroyOnEmpty", "destroy on empty");
             }
-            AddFeatureRow(rows, item, label, value, entries);
+            AddFeatureRow(rows, item, label, value, JoinEntries(entries));
         }
 
         private static void AddGenericFeature(List<EquipmentSummaryRow> rows, EquipmentEffectivePlan.Item item,
             List<StatDrawEntry> entries)
         {
-            AddFeatureRow(rows, item, entries[0].LabelCap, entries[0].ValueString, entries);
+            AddFeatureRow(rows, item, entries[0].LabelCap, entries[0].ValueString, JoinEntries(entries));
+        }
+
+        private static string JoinEntries(List<StatDrawEntry> entries)
+        {
+            return string.Join("\n", entries.Select(entry => entry.LabelCap + ": " + entry.ValueString));
         }
 
         private static void AddFeatureRow(List<EquipmentSummaryRow> rows, EquipmentEffectivePlan.Item item,
-            string label, string value, List<StatDrawEntry> entries)
+            string label, string value, string tooltip)
         {
             rows.Add(new EquipmentSummaryRow
             {
@@ -207,7 +231,7 @@ namespace OrderedWork.UI
                 SubLabel = value,
                 DefName = item.DefName,
                 IconDefName = item.DefName,
-                Tooltip = string.Join("\n", entries.Select(entry => entry.LabelCap + ": " + entry.ValueString)),
+                Tooltip = tooltip,
                 Sources = new List<string>()
             });
         }
