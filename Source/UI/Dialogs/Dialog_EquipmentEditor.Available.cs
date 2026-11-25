@@ -117,6 +117,10 @@ namespace OrderedWork.UI
 
         private Color? ItemFill(string defName)
         {
+            if (metadataState.Compare && string.Equals(metadataState.CompareDefName, defName, StringComparison.Ordinal))
+            {
+                return UiColors.CompareBlueFill;
+            }
             return string.Equals(metadataState.SelectedDefName, defName, StringComparison.Ordinal)
                 ? UiColors.PinnedGreen
                 : null;

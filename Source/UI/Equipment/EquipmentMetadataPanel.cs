@@ -18,6 +18,7 @@ namespace OrderedWork.UI
         public string? CompareDefName;
         public bool Compare;
         public string? LastPinnedDefName;
+        public string? PreviousPinnedDefName;
         public EquipmentItemPreview PreviewA = new EquipmentItemPreview();
         public EquipmentItemPreview PreviewB = new EquipmentItemPreview();
     }
@@ -147,10 +148,7 @@ namespace OrderedWork.UI
             Widgets.Label(headerCols[0], OrderedWorkText.T("OrderedWork.Equipment.Metadata.Detail", "Detail"));
             if (!string.Equals(state.LastPinnedDefName, state.SelectedDefName, StringComparison.Ordinal))
             {
-                if (state.Compare && string.Equals(state.CompareDefName, state.LastPinnedDefName, StringComparison.Ordinal))
-                {
-                    state.CompareDefName = state.SelectedDefName;
-                }
+                state.PreviousPinnedDefName = state.LastPinnedDefName;
                 state.LastPinnedDefName = state.SelectedDefName;
             }
             bool canCompare = !string.IsNullOrWhiteSpace(state.SelectedDefName);
@@ -160,19 +158,25 @@ namespace OrderedWork.UI
                 state.Compare ? UiColors.WarningText : null))
             {
                 state.Compare = !state.Compare;
-                state.CompareDefName = state.Compare ? state.SelectedDefName : null;
+                state.CompareDefName = state.Compare
+                    ? (state.PreviousPinnedDefName ?? state.SelectedDefName)
+                    : null;
             }
             if (!canCompare && state.Compare)
             {
                 state.Compare = false;
                 state.CompareDefName = null;
             }
-            if (state.SelectedDefName != null && UiButtonBar.Button(headerCols[2], OrderedWorkText.T("OrderedWork.Equipment.Metadata.Unpin", "Unpin")))
+            bool hasPin = state.SelectedDefName != null;
+            if (UiButtonBar.Button(headerCols[2],
+                OrderedWorkText.T("OrderedWork.Equipment.Metadata.Unpin", "Unpin"), hasPin,
+                hasPin ? null : OrderedWorkText.T("OrderedWork.Equipment.Metadata.NoPin", "No pinned item.")))
             {
                 state.SelectedDefName = null;
                 state.Compare = false;
                 state.CompareDefName = null;
                 state.LastPinnedDefName = null;
+                state.PreviousPinnedDefName = null;
             }
             if (state.Compare && UiButtonBar.Button(headerCols[3], OrderedWorkText.T("OrderedWork.Equipment.Metadata.Pick", "Pick")))
             {

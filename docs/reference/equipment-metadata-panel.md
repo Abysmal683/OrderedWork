@@ -19,7 +19,7 @@ Mounted in the neutral equipment editor and the pawn Equipment tab.
 
 - Neutral editor starts from Normal quality and the default material; the pawn tab starts from the worn item's quality and material.
 - Quality uses a simple float menu; material uses a searchable interactive text list.
-- Compare requires a pinned selection: the button is disabled otherwise, re-enabling re-anchors the left pane to the current pin, and unpinning turns compare off.
+- Compare requires a pinned selection; the pin button stays visible but disabled without a pin. Compare marks the previous pin blue as the fixed target; disabling compare returns the selection highlight to the current pin.
 - Detail stats come from `StatRequest` (def + stuff + quality), so weapons never need a Thing.
 - Detail rows and the material list use zebra striping; long values scroll horizontally and sections are spaced for readability.
 - `Info card` inherits the preview material (and quality for non-weapons); weapons use the def-based card.

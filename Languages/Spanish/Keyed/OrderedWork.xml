@@ -221,7 +221,7 @@
   <OrderedWork.Equipment.Metadata.Detail>Detalle</OrderedWork.Equipment.Metadata.Detail>
   <OrderedWork.Equipment.Metadata.NoSet>Sin conjunto.</OrderedWork.Equipment.Metadata.NoSet>
   <OrderedWork.Equipment.Metadata.Select>Selecciona un objeto.</OrderedWork.Equipment.Metadata.Select>
-  <OrderedWork.Equipment.Metadata.InfoCard>Ficha de información</OrderedWork.Equipment.Metadata.InfoCard>
+  <OrderedWork.Equipment.Metadata.InfoCard>Ficha</OrderedWork.Equipment.Metadata.InfoCard>
   <OrderedWork.Equipment.Metadata.Material>Material</OrderedWork.Equipment.Metadata.Material>
   <OrderedWork.Equipment.Metadata.NoMaterial>ninguno</OrderedWork.Equipment.Metadata.NoMaterial>  <OrderedWork.Equipment.Metadata.Quality>Calidad</OrderedWork.Equipment.Metadata.Quality>
   <OrderedWork.Equipment.Metadata.DefaultQuality>Normal</OrderedWork.Equipment.Metadata.DefaultQuality>  <OrderedWork.Equipment.Metadata.Compare>Comparar</OrderedWork.Equipment.Metadata.Compare>
@@ -272,6 +272,7 @@
   <OrderedWork.Equipment.Metadata.MaterialSearch>Buscar materiales.</OrderedWork.Equipment.Metadata.MaterialSearch>
   <OrderedWork.Equipment.Metadata.NoMaterials>Sin materiales.</OrderedWork.Equipment.Metadata.NoMaterials>
   <OrderedWork.Equipment.Metadata.PinFirst>Fija un ítem primero.</OrderedWork.Equipment.Metadata.PinFirst>
+  <OrderedWork.Equipment.Metadata.NoPin>No hay ítem fijado.</OrderedWork.Equipment.Metadata.NoPin>
   <OrderedWork.Equipment.Metadata.Inventory>Inventario</OrderedWork.Equipment.Metadata.Inventory>  <OrderedWork.Equipment.EquipNow>Equipar ahora</OrderedWork.Equipment.EquipNow>
   <OrderedWork.Config.General.EquipmentSection>Sistema de equipo</OrderedWork.Config.General.EquipmentSection>
   <OrderedWork.Config.General.EquipmentEnabled>Activar sistema de equipo</OrderedWork.Config.General.EquipmentEnabled>
