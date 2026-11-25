@@ -182,8 +182,10 @@ namespace OrderedWork.UI
                     DefName = first.DefName,
                     Tooltip = GroupTooltip(key, pieces),
                     Sources = (pieces.Count > 0
-                            ? pieces.Select(piece => piece.Item.DefName)
-                            : groupItems.Select(item => item.DefName))
+                            ? pieces.Select(piece => piece.Item)
+                            : groupItems)
+                        .Skip(1)
+                        .Select(item => item.DefName)
                         .Distinct(StringComparer.Ordinal)
                         .ToList()
                 });
