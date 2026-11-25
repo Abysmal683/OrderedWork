@@ -17,6 +17,7 @@ namespace OrderedWork.UI
         public string? HoverDefName;
         public string? CompareDefName;
         public bool Compare;
+        public string? LastPinnedDefName;
         public EquipmentItemPreview PreviewA = new EquipmentItemPreview();
         public EquipmentItemPreview PreviewB = new EquipmentItemPreview();
     }
@@ -144,17 +145,34 @@ namespace OrderedWork.UI
             Rect header = rows.Next(28f);
             Rect[] headerCols = UiFlex.Columns(header, 6f, 2f, 1f, 1f, 1f);
             Widgets.Label(headerCols[0], OrderedWorkText.T("OrderedWork.Equipment.Metadata.Detail", "Detail"));
-            if (UiButtonBar.Button(headerCols[1], OrderedWorkText.T("OrderedWork.Equipment.Metadata.Compare", "Compare"), true, null, state.Compare ? UiColors.WarningText : null))
+            if (!string.Equals(state.LastPinnedDefName, state.SelectedDefName, StringComparison.Ordinal))
+            {
+                if (state.Compare && string.Equals(state.CompareDefName, state.LastPinnedDefName, StringComparison.Ordinal))
+                {
+                    state.CompareDefName = state.SelectedDefName;
+                }
+                state.LastPinnedDefName = state.SelectedDefName;
+            }
+            bool canCompare = !string.IsNullOrWhiteSpace(state.SelectedDefName);
+            if (UiButtonBar.Button(headerCols[1],
+                OrderedWorkText.T("OrderedWork.Equipment.Metadata.Compare", "Compare"), canCompare,
+                canCompare ? null : OrderedWorkText.T("OrderedWork.Equipment.Metadata.PinFirst", "Pin an item first."),
+                state.Compare ? UiColors.WarningText : null))
             {
                 state.Compare = !state.Compare;
-                if (state.Compare && string.IsNullOrWhiteSpace(state.CompareDefName))
-                {
-                    state.CompareDefName = state.SelectedDefName ?? state.HoverDefName;
-                }
+                state.CompareDefName = state.Compare ? state.SelectedDefName : null;
+            }
+            if (!canCompare && state.Compare)
+            {
+                state.Compare = false;
+                state.CompareDefName = null;
             }
             if (state.SelectedDefName != null && UiButtonBar.Button(headerCols[2], OrderedWorkText.T("OrderedWork.Equipment.Metadata.Unpin", "Unpin")))
             {
                 state.SelectedDefName = null;
+                state.Compare = false;
+                state.CompareDefName = null;
+                state.LastPinnedDefName = null;
             }
             if (state.Compare && UiButtonBar.Button(headerCols[3], OrderedWorkText.T("OrderedWork.Equipment.Metadata.Pick", "Pick")))
             {
@@ -225,7 +243,7 @@ namespace OrderedWork.UI
             if (UiButtonBar.Button(headerCols[3],
                 OrderedWorkText.T("OrderedWork.Equipment.Metadata.InfoCard", "Info card")))
             {
-                OpenInfoCard(def, pawn);
+                OpenInfoCard(def, preview);
             }
 
             List<EquipmentItemDetails.Section> sections = EquipmentItemDetails.Build(def, stuff, preview.Quality);
@@ -249,9 +267,15 @@ namespace OrderedWork.UI
                 foreach (EquipmentItemDetails.Section section in sections)
                 {
                     Widgets.Label(listRows.Next(20f), section.Title);
+                    bool zebra = false;
                     foreach (EquipmentItemDetails.Line line in section.Lines)
                     {
                         Rect row = listRows.Next();
+                        if (zebra)
+                        {
+                            Widgets.DrawBoxSolid(row, UiColors.RowZebra);
+                        }
+                        zebra = !zebra;
                         Widgets.Label(row, line.Label + ": " + line.Value);
                         if (!string.IsNullOrWhiteSpace(line.Tooltip))
                         {
@@ -288,19 +312,42 @@ namespace OrderedWork.UI
             }));
         }
 
-        private static void OpenInfoCard(ThingDef def, Pawn? pawn)
+        private static void OpenInfoCard(ThingDef def, EquipmentItemPreview preview)
         {
+            ThingDef? stuff = def.MadeFromStuff && preview.StuffDefName != null
+                ? DefDatabase<ThingDef>.GetNamedSilentFail(preview.StuffDefName)
+                : null;
             if (def.IsWeapon || def.equipmentType == EquipmentType.Primary)
             {
-                Find.WindowStack.Add(new Dialog_InfoCard(def, null, null));
+                Find.WindowStack.Add(new Dialog_InfoCard(def, stuff, null));
                 return;
             }
 
-            Thing? thing = GetThing(def, pawn);
+            Thing? thing = CreatePreviewThing(def, preview);
             if (thing != null)
             {
                 Find.WindowStack.Add(new Dialog_InfoCard(thing));
             }
+        }
+
+        private static Thing? CreatePreviewThing(ThingDef def, EquipmentItemPreview preview)
+        {
+            if (def == null)
+            {
+                return null;
+            }
+            ThingDef? stuff = def.MadeFromStuff
+                ? (preview.StuffDefName != null
+                    ? DefDatabase<ThingDef>.GetNamedSilentFail(preview.StuffDefName)
+                    : GenStuff.DefaultStuffFor(def))
+                : null;
+            Thing thing = ThingMaker.MakeThing(def, stuff);
+            CompQuality? quality = thing.TryGetComp<CompQuality>();
+            if (quality != null)
+            {
+                quality.SetQuality(preview.Quality, null);
+            }
+            return thing;
         }
         private static List<SummaryRow> BuildSummary(EquipmentSet set, EquipmentCatalogSnapshot catalog, Pawn? pawn)
         {

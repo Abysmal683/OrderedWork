@@ -18,10 +18,11 @@ Mounted in the neutral equipment editor and the pawn Equipment tab.
 ## Behavior
 
 - Neutral editor starts from Normal quality and the default material; the pawn tab starts from the worn item's quality and material.
-- Quality uses a simple float menu; material uses a searchable dialog.
+- Quality uses a simple float menu; material uses a searchable interactive text list.
+- Compare requires a pinned selection: the button is disabled otherwise, re-enabling re-anchors the left pane to the current pin, and unpinning turns compare off.
 - Detail stats come from `StatRequest` (def + stuff + quality), so weapons never need a Thing.
-- Long values scroll horizontally; sections are spaced for readability.
-- `Info card` opens `Dialog_InfoCard`.
+- Detail rows and the material list use zebra striping; long values scroll horizontally and sections are spaced for readability.
+- `Info card` inherits the preview material (and quality for non-weapons); weapons use the def-based card.
 - Expected weight is approximate and never blocks equipment; it turns yellow when it exceeds the pawn's carrying capacity. The neutral editor uses a baseline colono capacity as reference.
 - No static game-object caches.
 - Draw failures are bounded by `Log.ErrorOnce`.

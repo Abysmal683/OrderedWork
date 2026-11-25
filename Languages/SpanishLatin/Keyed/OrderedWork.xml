@@ -271,6 +271,7 @@
   <OrderedWork.Equipment.Metadata.ChooseMaterial>Elige el material de la vista previa.</OrderedWork.Equipment.Metadata.ChooseMaterial>
   <OrderedWork.Equipment.Metadata.MaterialSearch>Buscar materiales.</OrderedWork.Equipment.Metadata.MaterialSearch>
   <OrderedWork.Equipment.Metadata.NoMaterials>Sin materiales.</OrderedWork.Equipment.Metadata.NoMaterials>
+  <OrderedWork.Equipment.Metadata.PinFirst>Fija un ítem primero.</OrderedWork.Equipment.Metadata.PinFirst>
   <OrderedWork.Equipment.Metadata.Inventory>Inventario</OrderedWork.Equipment.Metadata.Inventory>  <OrderedWork.Equipment.EquipNow>Equipar ahora</OrderedWork.Equipment.EquipNow>
   <OrderedWork.Config.General.EquipmentSection>Sistema de equipo</OrderedWork.Config.General.EquipmentSection>
   <OrderedWork.Config.General.EquipmentEnabled>Activar sistema de equipo</OrderedWork.Config.General.EquipmentEnabled>
