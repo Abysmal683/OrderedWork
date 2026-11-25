@@ -23,7 +23,19 @@ Names are edited only in `New` or `Save As...`. The current set name is read-onl
 
 Equipment sets are stored under `Config/OrderedWork/EquipmentSets`. Legacy `ClothingPresets` are ignored.
 
-## Unsaved prompt\n\nClosing or loading while dirty opens a modal window. The editor stays visible behind it, but the modal blocks background input.\n\n## Added scopes
+## Unsaved prompt
+
+Closing or loading while dirty opens a modal window. The editor stays visible behind it, but the modal blocks background input.
+
+## Inventory
+
+- Click the `+` card to open inventory candidates in `Available`.
+- Search, then left-click to select metadata; right-click or double-click adds.
+- Use `+` / `-` on a card to change count.
+- Reaching zero removes the item.
+- Inventory can hold reserve weapons.
+
+## Added scopes
 
 - `Global` lists every cell with at least one added apparel, in dressing order.
 - `Local` lists the selected cell alternatives.

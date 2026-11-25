@@ -65,6 +65,7 @@ namespace OrderedWork.UI
                 weaponPicker ? UiColors.PinnedGreen : null))
             {
                 weaponPicker = !weaponPicker;
+                inventoryPicker = false;
                 if (weaponPicker)
                 {
                     selectedCells.Clear();

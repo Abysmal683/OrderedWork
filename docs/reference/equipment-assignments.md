@@ -55,6 +55,15 @@ A WorkType owns one set. Deleting an equipment set clears every `WorkTypeConfig.
 
 Related: `../explanation/clothing-equipment-design.md`, `../how-to/edit-equipment-sets.md`, `../how-to/use-work-control.md`.
 
+## Inventory module
+
+- Starts with a `+` card.
+- Clicking `+` puts `Available` in inventory mode with search.
+- Items use square cards in a responsive flow grid: many columns when wide, one column when narrow.
+- Each card has `+` and `-` quantity controls; reaching zero removes it.
+- Inventory accepts any haulable non-corpse item, including reserve weapons.
+- Inventory entries participate in `ExecutionOrder`.
+
 ## Added scopes
 
 The `Added` module has `Global` and `Local` modes and its own search.

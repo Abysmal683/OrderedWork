@@ -334,4 +334,14 @@
   <OrderedWork.Equipment.Editor.WeaponDamage>Damage </OrderedWork.Equipment.Editor.WeaponDamage>
   <OrderedWork.Equipment.Editor.WeaponPenetration>Penetration </OrderedWork.Equipment.Editor.WeaponPenetration>
   <OrderedWork.Equipment.Editor.WeaponAccuracy>Accuracy T </OrderedWork.Equipment.Editor.WeaponAccuracy>
+  <OrderedWork.Equipment.Editor.InventoryTitle>Inventory</OrderedWork.Equipment.Editor.InventoryTitle>
+  <OrderedWork.Equipment.Editor.InventoryAdd>Add item</OrderedWork.Equipment.Editor.InventoryAdd>
+  <OrderedWork.Equipment.Editor.InventoryAddTip>Add an item to this set's inventory.</OrderedWork.Equipment.Editor.InventoryAddTip>
+  <OrderedWork.Equipment.Editor.InventoryCandidates>Choose inventory item</OrderedWork.Equipment.Editor.InventoryCandidates>
+  <OrderedWork.Equipment.Editor.InventorySearchTip>Search inventory items.</OrderedWork.Equipment.Editor.InventorySearchTip>
+  <OrderedWork.Equipment.Editor.InventoryTooltip>Left-click select; double-click or right-click add.</OrderedWork.Equipment.Editor.InventoryTooltip>
+  <OrderedWork.Equipment.Editor.RemoveWeaponConfirm>Remove all weapon/tool alternatives from this set?</OrderedWork.Equipment.Editor.RemoveWeaponConfirm>
+  <OrderedWork.Equipment.Editor.RemoveWeaponTitle>Remove weapon slot</OrderedWork.Equipment.Editor.RemoveWeaponTitle>
+  <OrderedWork.Equipment.Editor.RemoveInventoryConfirm>Remove this inventory item from the set?</OrderedWork.Equipment.Editor.RemoveInventoryConfirm>
+  <OrderedWork.Equipment.Editor.RemoveInventoryTitle>Remove inventory item</OrderedWork.Equipment.Editor.RemoveInventoryTitle>
 </LanguageData>

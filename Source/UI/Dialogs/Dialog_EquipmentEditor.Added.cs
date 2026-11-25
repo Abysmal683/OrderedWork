@@ -90,14 +90,25 @@ namespace OrderedWork.UI
                         Color? fill = selected ? UiColors.PinnedGreen : (hovered ? UiColors.CellHover : null);
 
                         if (Event.current.type == EventType.MouseDown && Event.current.button == 1
-                            && row.Contains(Event.current.mousePosition) && entry.Kind == EquipmentEntryKind.ApparelCell)
+                            && row.Contains(Event.current.mousePosition))
                         {
-                            CellRule? removeRule = set.Cells.FirstOrDefault(value => value.Cell == entry.Cell);
-                            CellAlternative? removePrimary = removeRule?.Alternatives
-                                .OrderBy(value => value.Priority).FirstOrDefault();
-                            if (removeRule != null && removePrimary != null)
+                            if (entry.Kind == EquipmentEntryKind.ApparelCell)
                             {
-                                ConfirmRemovePrimary(removeRule, removePrimary);
+                                CellRule? removeRule = set.Cells.FirstOrDefault(value => value.Cell == entry.Cell);
+                                CellAlternative? removePrimary = removeRule?.Alternatives
+                                    .OrderBy(value => value.Priority).FirstOrDefault();
+                                if (removeRule != null && removePrimary != null)
+                                {
+                                    ConfirmRemovePrimary(removeRule, removePrimary);
+                                }
+                            }
+                            else if (entry.Kind == EquipmentEntryKind.Weapon)
+                            {
+                                ConfirmRemoveWeapon();
+                            }
+                            else
+                            {
+                                ConfirmRemoveInventory(entry.DefName);
                             }
                             Event.current.Use();
                             break;
@@ -132,7 +143,7 @@ namespace OrderedWork.UI
                             outline, fill))
                         {
                             SelectGlobalEntry(entry);
-                            if (entry.Kind == EquipmentEntryKind.ApparelCell && Event.current.clickCount >= 2)
+                            if (Event.current.clickCount >= 2 && entry.Kind != EquipmentEntryKind.InventoryItem)
                             {
                                 addedGlobal = false;
                             }
@@ -266,14 +277,57 @@ namespace OrderedWork.UI
             else if (entry.Kind == EquipmentEntryKind.Weapon)
             {
                 selectedCells.Clear();
-                weaponPicker = true;
-                addedGlobal = false;
+                weaponPicker = false;
                 metadataState.SelectedDefName = set?.PrimaryEquipmentAlternatives?.FirstOrDefault();
             }
             else
             {
                 metadataState.SelectedDefName = entry.DefName;
             }
+        }
+        private void ConfirmRemoveWeapon()
+        {
+            if (set == null)
+            {
+                return;
+            }
+            Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(
+                T("OrderedWork.Equipment.Editor.RemoveWeaponConfirm", "Remove all weapon/tool alternatives from this set?"),
+                delegate
+                {
+                    set.PrimaryEquipmentAlternatives?.Clear();
+                    set.PrimaryEquipmentDefName = null;
+                    set.ExecutionOrder?.RemoveAll(entry => entry.Kind == EquipmentEntryKind.Weapon);
+                    weaponPicker = false;
+                    addedGlobal = true;
+                    metadataState.SelectedDefName = null;
+                    dirty = true;
+                },
+                true,
+                T("OrderedWork.Equipment.Editor.RemoveWeaponTitle", "Remove weapon slot")));
+        }
+
+        private void ConfirmRemoveInventory(string defName)
+        {
+            if (set == null)
+            {
+                return;
+            }
+            Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(
+                T("OrderedWork.Equipment.Editor.RemoveInventoryConfirm", "Remove this inventory item from the set?") + "\n" + DefLabel(defName),
+                delegate
+                {
+                    set.Inventory.RemoveAll(target => target.DefName == defName);
+                    set.ExecutionOrder?.RemoveAll(entry =>
+                        entry.Kind == EquipmentEntryKind.InventoryItem && entry.DefName == defName);
+                    if (string.Equals(metadataState.SelectedDefName, defName, StringComparison.Ordinal))
+                    {
+                        metadataState.SelectedDefName = null;
+                    }
+                    dirty = true;
+                },
+                true,
+                T("OrderedWork.Equipment.Editor.RemoveInventoryTitle", "Remove inventory item")));
         }
         private void ConfirmRemovePrimary(CellRule rule, CellAlternative primary)
         {

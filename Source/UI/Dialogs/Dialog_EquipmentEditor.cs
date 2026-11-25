@@ -171,6 +171,7 @@ namespace OrderedWork.UI
                 selectedTab = index;
                 selectedCells.Clear();
                 weaponPicker = false;
+                inventoryPicker = false;
                 metadataState.SelectedDefName = null;
             }, ref tabStart, 7, highlights);
         }
@@ -296,6 +297,9 @@ namespace OrderedWork.UI
             selectedTab = 0;
             weaponPicker = false;
             weaponSearch = "";
+            inventoryPicker = false;
+            inventorySearch = "";
+            inventoryScroll = Vector2.zero;
             addedGlobal = true;
             addedSearch = "";
             dirty = false;
@@ -359,6 +363,9 @@ namespace OrderedWork.UI
                     tabStart = 0;
                     weaponPicker = false;
                     weaponSearch = "";
+                    inventoryPicker = false;
+                    inventorySearch = "";
+                    inventoryScroll = Vector2.zero;
                     addedGlobal = true;
                     addedSearch = "";
                     search = "";

@@ -16,6 +16,11 @@ namespace OrderedWork.UI
     public sealed partial class Dialog_EquipmentEditor
     {        private void DrawAvailable(Rect area)
         {
+            if (inventoryPicker)
+            {
+                DrawInventoryCandidates(area);
+                return;
+            }
             if (weaponPicker)
             {
                 DrawWeaponCandidates(area);

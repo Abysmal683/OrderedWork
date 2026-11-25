@@ -273,3 +273,4 @@ Notes:
 - L85: Removed the legacy pawn Profile inspect tab, its summary panel, Harmony injector and OrderedWork.Profile localization keys. 55 tests.
 - L86: Added EquipmentEntry/ExecutionOrder as the single ordered entry model for cells, weapon and inventory; plan carries the order and execution jobs follow it. 57 tests.
 - L87: Updated current pending lists in STATUS/CHECKLIST and current reference docs; removed stale fixed-order wording; documented ExecutionOrder and remaining inventory/weight/layout work.
+- L88: Inventory module: responsive square-card flow, add card, quantity controls, inventory candidate search, reserve weapons, ExecutionOrder integration. Weapon/inventory global right-click removes entries with confirmation.
