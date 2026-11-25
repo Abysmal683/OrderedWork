@@ -108,7 +108,8 @@ namespace OrderedWork.UI
         {
             List<StatCategoryDef> order = new List<StatCategoryDef>
             {
-                StatCategoryDefOf.BasicsImportant
+                StatCategoryDefOf.BasicsImportant,
+                StatCategoryDefOf.EquippedStatOffsets
             };
             if (def.IsWeapon || def.equipmentType == EquipmentType.Primary)
             {

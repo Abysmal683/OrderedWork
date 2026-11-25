@@ -28,6 +28,7 @@ Automated state: build **0 warnings / 0 errors**, tests **64/64**, localization 
 - Removed the legacy `scheduleWorkOverrides` migration and model.
 - Renamed `PawnWorkOrder.order` to `workTypeOrder` (policy schema 4).
 - Shared candidate-card and local-row renderer (<code>Dialog_EquipmentEditor.Rows.cs</code>).
+- Detail shows equipped stat offsets; adding apparel without a cell selects the first footprint cell and its tab.
 
 ## Runtime validation still required
 

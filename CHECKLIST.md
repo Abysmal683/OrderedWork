@@ -38,6 +38,7 @@ This checklist is current scope only. Historical alpha-by-alpha checklists are a
 - [x] Removed the legacy `scheduleWorkOverrides` migration and model.
 - [x] Renamed `PawnWorkOrder.order` to `workTypeOrder` (policy schema 4).
 - [x] Shared candidate-card and local-row renderer.
+- [x] Detail shows equipped stat offsets; adding apparel without a cell selects the first footprint cell and its tab.
 - [x] Removed stale clothing/Overview references from current guides.
 - [x] Archived historical clothing and policy design docs.
 

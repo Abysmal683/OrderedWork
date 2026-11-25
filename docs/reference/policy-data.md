@@ -50,8 +50,7 @@ Rules:
 
 ```text
 PawnWorkOrder
-  order[]                     legacy full snapshot
-  workPresetId
+  workTypeOrder[]             persisted per-pawn work order
   workOverrides[]
   workGiverOrders[]
   schedulePresetId
@@ -66,8 +65,8 @@ PawnWorkOrder
 
 Rules:
 
-- `policySchemaVersion` is 3.
-- `order[]` remains authoritative only when no `workPresetId` is present.
+- `policySchemaVersion` is 4.
+- `workTypeOrder[]` is the persisted per-pawn order.
 - Hour focus is a sparse overlay; it never rewrites the base order.
 - Equipment roles are pawn-scoped. WorkType equipment is global profile state.
 - `equipmentOverrides` supports `forced_apparel`, `primary_equipment` and `inventory`.

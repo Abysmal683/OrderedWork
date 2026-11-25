@@ -104,15 +104,40 @@ namespace OrderedWork.UI
             {
                 if (selectedCells.Count == 0)
                 {
-                    ApparelSlotKey? first = footprint.Cells.FirstOrDefault();
+                    ApparelSlotKey? first = FirstLayoutCell(footprint);
                     if (first.HasValue)
                     {
                         selectedCells.Add(first.Value);
+                        SelectTabForCell(first.Value);
+                        previewDefName = defName;
+                        previewCells = new HashSet<ApparelSlotKey>(footprint.Cells);
+                        EnterCellContext(defName);
                     }
                 }
                 dirty = true;
                 search = "";
             }
+        }
+
+        private ApparelSlotKey? FirstLayoutCell(ApparelFootprint footprint)
+        {
+            if (layout != null)
+            {
+                foreach (EquipmentViewTab tab in layout.Tabs)
+                {
+                    foreach (EquipmentViewRow row in tab.Rows)
+                    {
+                        foreach (ApparelSlotKey cell in row.Cells)
+                        {
+                            if (footprint.Cells.Contains(cell))
+                            {
+                                return cell;
+                            }
+                        }
+                    }
+                }
+            }
+            return footprint.Cells.FirstOrDefault();
         }
 
         private Color? ItemFill(string defName)

@@ -11,7 +11,7 @@ Mounted in the neutral equipment editor and the pawn Equipment tab.
 - Global: insulation per active item.
 - Equipment: actual primary when pawn context exists, otherwise set primary; approximate expected weight (first alternative per cell, first weapon, inventory counts).
 - Inventory: actual carried stacks when pawn context exists, otherwise set targets.
-- Detail / Compare: filtered stat sections per item type (weapon / melee / ranged, apparel, basics, drug / addiction), no description; quality and material preview buttons.
+- Detail / Compare: filtered stat sections per item type (weapon / melee / ranged, apparel, basics, equipped stat offsets, drug / addiction), no description; quality and material preview buttons.
 - Source icons: right-aligned with `+N` overflow.
 - Summary and detail render as two separate framed panels (30/70) using the shared `UiPanel` chrome; compare panes are 35/35; the expected-weight row is single-line.
 

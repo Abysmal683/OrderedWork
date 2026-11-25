@@ -292,3 +292,4 @@ Notes:
 - L104: Removed the legacy `scheduleWorkOverrides` field, scribe, migration, model and normalizer. `PawnWorkOrder.order` stays because `SetOrder` writes it and `GetOrder` reads it; `workPresetId` is never resolved, so removing `order` would break per-pawn orders.
 - L105: Renamed `PawnWorkOrder.order` to `workTypeOrder` with Scribe key `workTypeOrder` and policy schema 4; call sites and docs updated. Old saves lose their per-pawn order (accepted).
 - L106: 1B shared renderer: `Dialog_EquipmentEditor.Rows.cs` exposes `DrawCandidateCard` and `DrawLocalRow`; candidate lists and local added lists share the chrome while keeping names, order, drag handles, quantity buttons and match markers.
+- L107: Detail now includes `StatCategoryDefOf.EquippedStatOffsets` (equipped modifiers). Adding apparel with no selected cell selects the first footprint cell in layout order, switches to its tab and previews the footprint. Removed the unused `workPresetId` placeholder.

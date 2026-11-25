@@ -20,6 +20,8 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Removed the legacy `scheduleWorkOverrides` migration and its policy model; `PawnWorkOrder.order` remains the persisted per-pawn WorkType order.
 - Renamed `PawnWorkOrder.order` to `workTypeOrder` (policy schema 4); old saves lose the per-pawn order, which is accepted.
 - Extracted the shared candidate-card and local-row renderer; local lists keep their names, order and drag handles.
+- Detail now includes the equipped stat offsets (modifiers applied while worn); adding apparel with no cell selected switches to the first footprint cell's tab and previews it.
+- Removed the unused `workPresetId` placeholder.
 - Equipment editor adds/removes apparel across every footprint cell and allows adding without a selected cell; preview hover order fixed.
 - Right-click and double-click add/remove, left-click pins metadata, shift-click toggles cells, hover uses green/yellow outlines, cell first-item icons persist, and metadata can unpin.
 - Equipment editor header separates Load from New set; body uses 4:3:3 Cells/Added/Available modules with shared backgrounds and horizontal scroll; Ctrl+wheel scrolls the global body. Tab strips expose tooltips and a carousel above seven tabs.

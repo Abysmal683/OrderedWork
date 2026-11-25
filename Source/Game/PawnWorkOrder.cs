@@ -19,7 +19,6 @@ namespace OrderedWork.Data
 
         // Persisted per-pawn WorkType order.
         public List<string> workTypeOrder = new List<string>();
-        public string workPresetId = "";
         public List<PawnWorkOverride> workOverrides = new List<PawnWorkOverride>();
         public List<PawnWorkGiverOrder> workGiverOrders = new List<PawnWorkGiverOrder>();
 
@@ -48,7 +47,6 @@ namespace OrderedWork.Data
             Scribe_Values.Look(ref pawnId, "pawnId", "");
             Scribe_Values.Look(ref policySchemaVersion, "policySchemaVersion", 1);
             Scribe_Collections.Look(ref workTypeOrder, "workTypeOrder", LookMode.Value);
-            Scribe_Values.Look(ref workPresetId, "workPresetId", "");
             Scribe_Collections.Look(ref workOverrides, "workOverrides", LookMode.Deep);
             Scribe_Collections.Look(ref workGiverOrders, "workGiverOrders", LookMode.Deep);
             Scribe_Values.Look(ref schedulePresetId, "schedulePresetId", "");
