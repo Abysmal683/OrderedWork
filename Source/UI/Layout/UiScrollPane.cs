@@ -24,7 +24,9 @@ namespace OrderedWork.UI.Layout
                 width -= track + gap;
             }
 
-            bool horizontal = contentWidth > 0f && contentWidth > width + 0.1f;
+            // Horizontal is determined against the full outer width. The vertical
+            // bar must reduce the viewport without inventing horizontal overflow.
+            bool horizontal = contentWidth > 0f && contentWidth > outer.width + 0.1f;
             if (horizontal)
             {
                 height -= track + gap;
@@ -32,7 +34,7 @@ namespace OrderedWork.UI.Layout
                 {
                     vertical = true;
                     width -= track + gap;
-                    horizontal = contentWidth > width + 0.1f;
+                    horizontal = contentWidth > outer.width + 0.1f;
                 }
             }
 
