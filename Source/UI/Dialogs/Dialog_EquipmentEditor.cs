@@ -613,7 +613,9 @@ namespace OrderedWork.UI
                     {
                         string defName = alternatives[i];
                         Rect row = rows.Next();
-                        if (Event.current.type == EventType.MouseDown && Event.current.button == 1
+                        if ((Event.current.type == EventType.MouseDown && Event.current.button == 1
+                                || Event.current.type == EventType.MouseDown && Event.current.button == 0
+                                && Event.current.clickCount >= 2)
                             && row.Contains(Event.current.mousePosition))
                         {
                             if (set.PrimaryEquipmentAlternatives != null)
@@ -950,7 +952,9 @@ namespace OrderedWork.UI
                             metadataState.HoverDefName = def.defName;
                         }
 
-                        if (Event.current.type == EventType.MouseDown && Event.current.button == 1
+                        if ((Event.current.type == EventType.MouseDown && Event.current.button == 1
+                                || Event.current.type == EventType.MouseDown && Event.current.button == 0
+                                && Event.current.clickCount >= 2)
                             && row.Contains(Event.current.mousePosition))
                         {
                             AssignWeapon(def.defName);
@@ -962,9 +966,7 @@ namespace OrderedWork.UI
                             Mouse.IsOver(row) ? BuildWeaponTooltip(def.defName) : null,
                             ItemOutline(def.defName), ItemFill(def.defName)))
                         {
-                            AssignWeapon(def.defName);
-                            Event.current.Use();
-                            break;
+                            metadataState.SelectedDefName = def.defName;
                         }
                     }
                 }, true, Mathf.Max(list.width, 280f));
@@ -1230,10 +1232,19 @@ namespace OrderedWork.UI
             {
                 if (set != null && string.Equals(set.Id, deletedId, StringComparison.Ordinal))
                 {
-                    set = null;
+                    set = new EquipmentSet
+                    {
+                        Name = T("OrderedWork.Equipment.Editor.NewDefaultName", "New equipment"),
+                        Role = EquipmentSetRole.Principal
+                    };
                     dirty = false;
                     selectedCells.Clear();
                     weaponPicker = false;
+                    selectedTab = 0;
+                    tabStart = 0;
+                    addedGlobal = true;
+                    addedSearch = "";
+                    search = "";
                     metadataState.SelectedDefName = null;
                     metadataState.HoverDefName = null;
                 }

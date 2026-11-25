@@ -179,7 +179,11 @@ namespace OrderedWork.UI
 
             if (isWeapon)
             {
-                Widgets.Label(rows.Remaining, def.description);
+                if (!string.IsNullOrWhiteSpace(def.description))
+                {
+                    Widgets.Label(rows.Next(44f), def.description);
+                }
+                DrawWeaponStats(rows.Remaining, def);
                 return;
             }
             if (thing == null)
@@ -200,6 +204,50 @@ namespace OrderedWork.UI
 
             Rect statsRect = rows.Remaining;
             StatsReportUtility.DrawStatsReport(statsRect, thing);
+        }
+        private static void DrawWeaponStats(Rect area, ThingDef def)
+        {
+            UiRows rows = new UiRows(area, 20f, 4f);
+            VerbProperties? ranged = def.Verbs?.FirstOrDefault(verb => verb != null && verb.Ranged);
+            if (ranged != null)
+            {
+                Widgets.Label(rows.Next(), OrderedWorkText.T("OrderedWork.Equipment.Editor.WeaponRanged", "Ranged"));
+                Widgets.Label(rows.Next(), OrderedWorkText.T("OrderedWork.Equipment.Editor.WeaponRange", "Range ")
+                    + ranged.range.ToString("0.#") + " · "
+                    + OrderedWorkText.T("OrderedWork.Equipment.Editor.WeaponWarmup", "Warmup ")
+                    + ranged.warmupTime.ToString("0.00") + "s · "
+                    + OrderedWorkText.T("OrderedWork.Equipment.Editor.WeaponCooldown", "Cooldown ")
+                    + ranged.defaultCooldownTime.ToString("0.00") + "s");
+                Widgets.Label(rows.Next(), OrderedWorkText.T("OrderedWork.Equipment.Editor.WeaponBurst", "Burst ")
+                    + ranged.burstShotCount + " / " + (ranged.ticksBetweenBurstShots / 60f).ToString("0.00") + "s");
+                ProjectileProperties? projectile = ranged.defaultProjectile?.projectile;
+                if (projectile != null)
+                {
+                    Thing? weapon = null;
+                    Widgets.Label(rows.Next(), OrderedWorkText.T("OrderedWork.Equipment.Editor.WeaponDamage", "Damage ")
+                        + projectile.GetDamageAmount(weapon!, null) + " · "
+                        + OrderedWorkText.T("OrderedWork.Equipment.Editor.WeaponPenetration", "Penetration ")
+                        + projectile.GetArmorPenetration(null).ToStringPercent() + " · "
+                        + (projectile.damageDef?.LabelCap.ToString() ?? ""));
+                }
+                Widgets.Label(rows.Next(), OrderedWorkText.T("OrderedWork.Equipment.Editor.WeaponAccuracy", "Accuracy T ")
+                    + ranged.accuracyTouch.ToStringPercent() + " · S " + ranged.accuracyShort.ToStringPercent()
+                    + " · M " + ranged.accuracyMedium.ToStringPercent() + " · L " + ranged.accuracyLong.ToStringPercent());
+            }
+
+            if (def.tools != null)
+            {
+                foreach (Tool tool in def.tools)
+                {
+                    Widgets.Label(rows.Next(), OrderedWorkText.T("OrderedWork.Equipment.Editor.WeaponMelee", "Melee ")
+                        + tool.LabelCap + " · "
+                        + OrderedWorkText.T("OrderedWork.Equipment.Editor.WeaponDamage", "Damage ") + tool.power.ToString("0.#")
+                        + " · " + OrderedWorkText.T("OrderedWork.Equipment.Editor.WeaponPenetration", "Penetration ")
+                        + tool.armorPenetration.ToStringPercent() + " · "
+                        + OrderedWorkText.T("OrderedWork.Equipment.Editor.WeaponCooldown", "Cooldown ")
+                        + tool.cooldownTime.ToString("0.00") + "s");
+                }
+            }
         }
         private static List<SummaryRow> BuildSummary(EquipmentSet set, EquipmentCatalogSnapshot catalog, Pawn? pawn)
         {
