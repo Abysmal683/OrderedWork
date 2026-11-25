@@ -324,9 +324,11 @@
   <OrderedWork.Equipment.Editor.WeaponEmpty>No primary weapon or tool</OrderedWork.Equipment.Editor.WeaponEmpty>
   <OrderedWork.Equipment.Editor.WeaponHint>Choose a primary equipment item.</OrderedWork.Equipment.Editor.WeaponHint>
   <OrderedWork.Equipment.Editor.WeaponPrimary>Primary equipment</OrderedWork.Equipment.Editor.WeaponPrimary>
-  <OrderedWork.Equipment.Editor.WeaponChoose>Choose</OrderedWork.Equipment.Editor.WeaponChoose>
-  <OrderedWork.Equipment.Editor.WeaponClear>Clear</OrderedWork.Equipment.Editor.WeaponClear>
+
+
   <OrderedWork.Equipment.Editor.WeaponCandidates>Choose weapon / tool</OrderedWork.Equipment.Editor.WeaponCandidates>
   <OrderedWork.Equipment.Editor.WeaponSearchTip>Search weapons and tools.</OrderedWork.Equipment.Editor.WeaponSearchTip>
-  <OrderedWork.Equipment.Editor.WeaponTooltip>Primary weapon or tool. Click to assign.</OrderedWork.Equipment.Editor.WeaponTooltip>
+
+  <OrderedWork.Equipment.Editor.WeaponTooltipChoose>Click to choose this primary equipment.</OrderedWork.Equipment.Editor.WeaponTooltipChoose>
+  <OrderedWork.Equipment.Editor.WeaponTooltipClear>Left-click choose; right-click clear.</OrderedWork.Equipment.Editor.WeaponTooltipClear>
 </LanguageData>

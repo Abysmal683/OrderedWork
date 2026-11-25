@@ -816,37 +816,41 @@ namespace OrderedWork.UI
             }
 
             string? primary = set.PrimaryEquipmentDefName;
-            Rect card = new Rect(area.x, area.y + 24f, area.width, Mathf.Max(42f, area.height - 78f));
+            Rect card = new Rect(area.x, area.y + 24f, area.width, Mathf.Max(48f, area.height - 30f));
+            bool hovered = Mouse.IsOver(card);
             string label = string.IsNullOrWhiteSpace(primary)
                 ? T("OrderedWork.Equipment.Editor.WeaponEmpty", "No primary weapon or tool")
                 : DefLabel(primary);
-            UiCard.Draw(card, label,
-                string.IsNullOrWhiteSpace(primary)
-                    ? T("OrderedWork.Equipment.Editor.WeaponHint", "Choose a primary equipment item.")
-                    : T("OrderedWork.Equipment.Editor.WeaponPrimary", "Primary equipment"),
-                false,
-                string.IsNullOrWhiteSpace(primary) ? null : ApparelIconResolver.IconOf(primary),
-                string.IsNullOrWhiteSpace(primary)
-                    ? null
-                    : BuildWeaponTooltip(primary));
+            string? tooltip = hovered
+                ? (string.IsNullOrWhiteSpace(primary)
+                    ? T("OrderedWork.Equipment.Editor.WeaponHint", "Click to choose a primary equipment item.")
+                    : BuildWeaponTooltip(primary))
+                : null;
 
-            Rect buttons = new Rect(area.x, area.yMax - 26f, area.width, 24f);
-            Rect[] cols = UiFlex.Columns(buttons, 6f, 1f, 1f);
-            if (UiButtonBar.Button(cols[0], T("OrderedWork.Equipment.Editor.WeaponChoose", "Choose")))
-            {
-                weaponPicker = true;
-                selectedCells.Clear();
-                weaponSearch = "";
-                metadataState.SelectedDefName = primary;
-            }
-            if (UiButtonBar.Button(cols[1], T("OrderedWork.Equipment.Editor.WeaponClear", "Clear"), true))
+            if (Event.current.type == EventType.MouseDown && Event.current.button == 1 && card.Contains(Event.current.mousePosition))
             {
                 set.PrimaryEquipmentDefName = null;
                 weaponPicker = false;
+                metadataState.SelectedDefName = null;
                 dirty = true;
+                Event.current.Use();
+                return;
+            }
+
+            if (UiCard.Draw(card, label,
+                string.IsNullOrWhiteSpace(primary)
+                    ? T("OrderedWork.Equipment.Editor.WeaponHint", "Click to choose a primary equipment item.")
+                    : T("OrderedWork.Equipment.Editor.WeaponPrimary", "Primary equipment"),
+                false,
+                string.IsNullOrWhiteSpace(primary) ? null : ApparelIconResolver.IconOf(primary),
+                tooltip))
+            {
+                weaponPicker = true;
+                weaponSearch = "";
+                metadataState.SelectedDefName = primary;
+                Event.current.Use();
             }
         }
-
         private void DrawWeaponCandidates(Rect area)
         {
             Widgets.Label(new Rect(area.x, area.y, area.width, 20f),
@@ -917,8 +921,57 @@ namespace OrderedWork.UI
             {
                 return defName;
             }
-            return def.LabelCap + "\n\n" + def.description
-                + "\n\n" + T("OrderedWork.Equipment.Editor.WeaponTooltip", "Primary weapon or tool. Click to assign.");
+
+            StringBuilder text = new StringBuilder();
+            text.AppendLine(def.LabelCap);
+            if (!string.IsNullOrWhiteSpace(def.description))
+            {
+                text.AppendLine();
+                text.AppendLine(def.description);
+            }
+
+            VerbProperties? ranged = def.Verbs?
+                .FirstOrDefault(verb => verb != null && verb.Ranged);
+            if (ranged != null)
+            {
+                text.AppendLine();
+                text.AppendLine("Ranged");
+                text.AppendLine("Range " + ranged.range.ToString("0.#")
+                    + " · Warmup " + ranged.warmupTime.ToString("0.00") + "s"
+                    + " · Cooldown " + ranged.defaultCooldownTime.ToString("0.00") + "s");
+                text.AppendLine("Burst " + ranged.burstShotCount
+                    + " / " + (ranged.ticksBetweenBurstShots / 60f).ToString("0.00") + "s");
+                ProjectileProperties? projectile = ranged.defaultProjectile?.projectile;
+                if (projectile != null)
+                {
+                    Thing? weapon = null;
+                    text.AppendLine("Damage " + projectile.GetDamageAmount(weapon!, null)
+                        + " · Penetration " + projectile.GetArmorPenetration(null).ToStringPercent()
+                        + " · " + (projectile.damageDef?.LabelCap.ToString() ?? ""));
+                }
+                text.AppendLine("Accuracy T " + ranged.accuracyTouch.ToStringPercent()
+                    + " · S " + ranged.accuracyShort.ToStringPercent()
+                    + " · M " + ranged.accuracyMedium.ToStringPercent()
+                    + " · L " + ranged.accuracyLong.ToStringPercent());
+            }
+
+            if (def.tools != null)
+            {
+                foreach (Tool tool in def.tools)
+                {
+                    text.AppendLine();
+                    text.AppendLine("Melee " + tool.LabelCap);
+                    text.AppendLine("Damage " + tool.power.ToString("0.#")
+                        + " · Penetration " + tool.armorPenetration.ToStringPercent()
+                        + " · Cooldown " + tool.cooldownTime.ToString("0.00") + "s");
+                }
+            }
+
+            text.AppendLine();
+            text.Append(string.IsNullOrWhiteSpace(set?.PrimaryEquipmentDefName)
+                ? T("OrderedWork.Equipment.Editor.WeaponTooltipChoose", "Click to choose this primary equipment.")
+                : T("OrderedWork.Equipment.Editor.WeaponTooltipClear", "Left-click choose; right-click clear."));
+            return text.ToString();
         }
         private void DrawAvailable(Rect area)
         {

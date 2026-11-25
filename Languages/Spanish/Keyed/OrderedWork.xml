@@ -324,9 +324,11 @@
   <OrderedWork.Equipment.Editor.WeaponEmpty>Sin arma o herramienta principal</OrderedWork.Equipment.Editor.WeaponEmpty>
   <OrderedWork.Equipment.Editor.WeaponHint>Elige un equipo principal.</OrderedWork.Equipment.Editor.WeaponHint>
   <OrderedWork.Equipment.Editor.WeaponPrimary>Equipo principal</OrderedWork.Equipment.Editor.WeaponPrimary>
-  <OrderedWork.Equipment.Editor.WeaponChoose>Elegir</OrderedWork.Equipment.Editor.WeaponChoose>
-  <OrderedWork.Equipment.Editor.WeaponClear>Quitar</OrderedWork.Equipment.Editor.WeaponClear>
+
+
   <OrderedWork.Equipment.Editor.WeaponCandidates>Elegir arma / herramienta</OrderedWork.Equipment.Editor.WeaponCandidates>
   <OrderedWork.Equipment.Editor.WeaponSearchTip>Buscar armas y herramientas.</OrderedWork.Equipment.Editor.WeaponSearchTip>
-  <OrderedWork.Equipment.Editor.WeaponTooltip>Arma o herramienta principal. Click para asignar.</OrderedWork.Equipment.Editor.WeaponTooltip>
+
+  <OrderedWork.Equipment.Editor.WeaponTooltipChoose>Click para elegir este equipo principal.</OrderedWork.Equipment.Editor.WeaponTooltipChoose>
+  <OrderedWork.Equipment.Editor.WeaponTooltipClear>Click izquierdo elige; click derecho quita.</OrderedWork.Equipment.Editor.WeaponTooltipClear>
 </LanguageData>

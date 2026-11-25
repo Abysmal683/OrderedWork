@@ -109,10 +109,9 @@ Rows are `BodyPartGroupDef` values. A row contains the cells for that body-part 
 The editor has one large primary-equipment card below the cell grid.
 
 - Reads and writes `EquipmentSet.PrimaryEquipmentDefName`.
-- `Choose` switches `Available` to primary-equipment candidates.
-- Candidates are `ThingDef.equipmentType == Primary` items.
-- Clicking a candidate or right-clicking it assigns the primary item.
-- `Clear` removes it.
-- Tooltip shows the item description; no apparel armor/insulation stats.
+- Left-click the card opens primary-equipment candidates in `Available`.
+- Right-click the card clears the slot.
+- Candidates are `ThingDef.equipmentType == Primary` items; click or right-click assigns.
+- The card tooltip shows range, damage, penetration, burst, warmup, cooldown, accuracy, and melee tool values.
 - No history list: one slot by design.
 - Two-column dual-wield rendering is a future adapter; the model still stores one primary slot.

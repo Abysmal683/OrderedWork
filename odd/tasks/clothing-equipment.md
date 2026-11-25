@@ -260,3 +260,4 @@ Notes:
 - L72: Summary content height now counts section headers exactly; rows no longer render under the scrollbar in the resumen module.
 - L73: Fixed vertical-scroll overlap in Added/Available by evaluating horizontal overflow against the original outer width, not the width reduced by the vertical track.
 - L74: Paso E: Weapon/Tool module below Cells with a large primary-equipment card, Choose/Clear, primary-equipment candidate search, and description tooltip. Removed temporary shift-wheel debug log.
+- L75: Weapon card is mouse-driven: left-click opens the primary-equipment filter, right-click clears. Tooltip now reports ranged and melee characteristics.
