@@ -110,7 +110,7 @@ namespace OrderedWork.UI
                 float bottomHeight = Mathf.Clamp(left.height * 0.32f, 112f, 164f);
                 Rect cellsArea = new Rect(left.x, left.y, left.width, Mathf.Max(80f, left.height - bottomHeight - gap));
                 Rect bottom = new Rect(left.x, left.yMax - bottomHeight, left.width, bottomHeight);
-                Rect[] bottomCols = UiFlex.Columns(bottom, gap, 1f, 1f);
+                Rect[] bottomCols = UiFlex.Columns(bottom, gap, 0.8f, 1.2f);
                 UiPanel.Draw(cellsArea, UiColors.EmptyColumn, DrawGrid);
                 UiPanel.Draw(bottomCols[0], UiColors.EmptyColumn, DrawWeapon);
                 UiPanel.Draw(bottomCols[1], UiColors.EmptyColumn, DrawInventory);

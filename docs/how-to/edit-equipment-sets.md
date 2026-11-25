@@ -31,7 +31,7 @@ Closing or loading while dirty opens a modal window. The editor stays visible be
 
 - Click the `+` card to open inventory candidates in `Available`.
 - Search, then left-click to select metadata; right-click or double-click adds.
-- Use `+` / `-` on a card to change count.
+- Use `+` / `-` on a card to change count: normal 1, Ctrl 10, Shift 100.
 - Reaching zero removes the item.
 - Inventory can hold reserve weapons.
 - Select an inventory entry to see the local list with quantity controls.

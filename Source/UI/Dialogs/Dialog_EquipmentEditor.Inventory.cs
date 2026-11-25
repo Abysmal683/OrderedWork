@@ -29,6 +29,13 @@ namespace OrderedWork.UI
                 return;
             }
 
+            if (inventoryPicker)
+            {
+                Color old = GUI.color;
+                GUI.color = UiColors.SelectionGreen;
+                Widgets.DrawBox(new Rect(area.x - 2f, area.y - 2f, area.width + 4f, area.height + 4f), 2);
+                GUI.color = old;
+            }
             Rect list = new Rect(area.x, area.y + 22f, area.width, Mathf.Max(0f, area.height - 22f));
             int count = set.Inventory.Count + 1;
             int columns = UiFlowGrid.Columns(list);
@@ -49,7 +56,6 @@ namespace OrderedWork.UI
         {
             Rect card = UiFlowGrid.Cell(view, index, columns, size);
             bool hovered = Mouse.IsOver(card);
-            string label = DefLabel(target.DefName);
             if (Event.current.type == EventType.MouseDown && Event.current.button == 1
                 && card.Contains(Event.current.mousePosition))
             {
@@ -58,7 +64,7 @@ namespace OrderedWork.UI
                 return;
             }
 
-            UiCard.Draw(card, label, null, false,
+            UiCard.Draw(card, "", null, false,
                 ApparelIconResolver.IconOf(target.DefName),
                 hovered ? BuildInventoryTooltip(target.DefName) : null,
                 hovered ? UiColors.AvailableHighlight : null,
@@ -73,14 +79,15 @@ namespace OrderedWork.UI
 
             Rect minus = new Rect(card.x + 3f, card.yMax - 20f, 20f, 17f);
             Rect plus = new Rect(card.xMax - 23f, card.yMax - 20f, 20f, 17f);
+            int step = Event.current.control ? 10 : (Event.current.shift ? 100 : 1);
             if (Widgets.ButtonText(minus, "−"))
             {
-                ChangeInventory(target.DefName, -1);
+                ChangeInventory(target.DefName, -step);
                 return;
             }
             if (Widgets.ButtonText(plus, "+"))
             {
-                ChangeInventory(target.DefName, 1);
+                ChangeInventory(target.DefName, step);
                 return;
             }
             if (Widgets.ButtonInvisible(card))
@@ -92,7 +99,7 @@ namespace OrderedWork.UI
         private void DrawAddInventoryCard(Rect view, int index, int columns, float size)
         {
             Rect card = UiFlowGrid.Cell(view, index, columns, size);
-            if (UiCard.Draw(card, "+", T("OrderedWork.Equipment.Editor.InventoryAdd", "Add item"),
+            if (UiCard.Draw(card, "+", null,
                 false, null, T("OrderedWork.Equipment.Editor.InventoryAddTip", "Add an item to this set's inventory.")))
             {
                 inventoryPicker = !inventoryPicker;
@@ -224,21 +231,28 @@ namespace OrderedWork.UI
                             dragEntryKey = null;
                         }
 
-                        UiCard.Draw(row, DefLabel(entry.DefName), "x" + target.Expected, false,
+                        UiCard.Draw(row, "", null, false,
                             ApparelIconResolver.IconOf(entry.DefName),
                             hovered ? BuildInventoryTooltip(entry.DefName) : null,
                             hovered ? UiColors.AvailableHighlight : null,
                             null, false);
+                        Text.Font = GameFont.Tiny;
+                        Color old = GUI.color;
+                        GUI.color = UiColors.WarningText;
+                        Widgets.Label(new Rect(row.xMax - 62f, row.y + 4f, 20f, 14f), target.Expected.ToString());
+                        GUI.color = old;
+                        Text.Font = GameFont.Small;
                         Rect minus = new Rect(row.xMax - 42f, row.y + 5f, 18f, 18f);
                         Rect plus = new Rect(row.xMax - 21f, row.y + 5f, 18f, 18f);
+                        int step = Event.current.control ? 10 : (Event.current.shift ? 100 : 1);
                         if (Widgets.ButtonText(minus, "−"))
                         {
-                            ChangeInventory(entry.DefName, -1);
+                            ChangeInventory(entry.DefName, -step);
                             break;
                         }
                         if (Widgets.ButtonText(plus, "+"))
                         {
-                            ChangeInventory(entry.DefName, 1);
+                            ChangeInventory(entry.DefName, step);
                             break;
                         }
                         if (Widgets.ButtonInvisible(row))

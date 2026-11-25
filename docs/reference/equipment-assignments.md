@@ -60,7 +60,10 @@ Related: `../explanation/clothing-equipment-design.md`, `../how-to/edit-equipmen
 - Starts with a `+` card.
 - Clicking `+` puts `Available` in inventory mode with search.
 - Items use square cards in a responsive flow grid: many columns when wide, one column when narrow.
-- Each card has `+` and `-` quantity controls; reaching zero removes it.
+- Each inventory card shows icon, top-right count and `+`/`-` controls; the name is tooltip-only.
+- Quantity modifiers: normal 1, Ctrl 10, Shift 100.
+- The inventory module gets a green frame while selected.
+- Weapon metadata opens the vanilla InfoCard when no Thing instance exists.
 - Inventory accepts any haulable non-corpse item, including reserve weapons.
 - Inventory entries participate in `ExecutionOrder`.
 - Selecting an inventory entry switches `Added` to Local and shows quantity controls there; drag reorders the inventory execution entries.
