@@ -346,4 +346,5 @@
   <OrderedWork.Equipment.Editor.RemoveInventoryTitle>Remove inventory item</OrderedWork.Equipment.Editor.RemoveInventoryTitle>
   <OrderedWork.Equipment.Editor.NoInventory>No inventory items.</OrderedWork.Equipment.Editor.NoInventory>
   <OrderedWork.Equipment.Editor.WeaponNoAlternatives>No weapon alternatives.</OrderedWork.Equipment.Editor.WeaponNoAlternatives>
+  <OrderedWork.Equipment.Editor.InventoryLabel>Inventory</OrderedWork.Equipment.Editor.InventoryLabel>
 </LanguageData>

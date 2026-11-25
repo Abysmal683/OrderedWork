@@ -95,6 +95,13 @@ namespace OrderedWork.UI
             }
             if (Widgets.ButtonInvisible(card))
             {
+                selectedCells.Clear();
+                weaponPicker = false;
+                inventoryPicker = true;
+                EquipmentEntry? entry = set?.ExecutionOrder?.FirstOrDefault(value =>
+                    value.Kind == EquipmentEntryKind.InventoryItem && value.DefName == target.DefName);
+                selectedGlobalEntryKey = entry?.Key;
+                addedGlobal = false;
                 metadataState.SelectedDefName = target.DefName;
             }
         }

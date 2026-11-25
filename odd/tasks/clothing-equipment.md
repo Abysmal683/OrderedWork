@@ -279,3 +279,4 @@ Notes:
 - L91: Inventory polish: icon/count/buttons only in cards, top-right count, functional quantity buttons with Ctrl/Shift steps, local inventory list, green module frame, weapon metadata InfoCard without ThingMaker, and cell/context resets for Available.
 - L92: Inventory/local polish: item cards hide names but local rows keep them, quantity buttons and Ctrl/Shift steps work, inventory column layout reserves vertical gutter, weapon module width reduced, and click context is centralized for global entries.
 - L93: Added docs/how-to/change-safety.md as the mandatory before/after module checklist and linked it from the documentation map and README.
+- L94: Context and metadata polish: exclusive selection contexts, single-click Local for all global entries, local inventory names restored, quantity modifiers, inventory gutter-aware layout, vanilla InfoCard for weapons, and project AGENTS.md entrypoint.

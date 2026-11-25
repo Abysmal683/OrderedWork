@@ -286,6 +286,7 @@ namespace OrderedWork.UI
             }
             else
             {
+                selectedCells.Clear();
                 weaponPicker = false;
                 inventoryPicker = true;
                 selectedGlobalEntryKey = entry.Key;

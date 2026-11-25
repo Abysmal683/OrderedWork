@@ -49,6 +49,7 @@ Right-click a drawn WorkType chip in the palette:
 - `Unassign equipment set` appears only when a set is assigned.
 - `Create equipment set...` creates a WorkType set, assigns it, and opens the editor.
 - The same apparel may appear in different sets. Only duplicate alternatives inside one cell/set are rejected.
+- Inventory cards show icon, count and quantity buttons; local inventory rows keep the name.
 - `Open editor` is always available; it opens the assigned set, or the general editor when there is none.
 
 A WorkType owns one set. Deleting an equipment set clears every `WorkTypeConfig.EquipmentSetId` that points to it.
@@ -78,8 +79,8 @@ When inventory is selected, `Added → Local` lists inventory entries with `+` /
 The `Added` module has `Global` and `Local` modes and its own search.
 
 - `Global` lists ordered execution entries: apparel cells, the primary weapon and inventory targets. Each row shows its display name, `#N` and count.
-- A single global click selects an apparel cell, weapon or inventory entry without leaving Global. Weapon selection switches `Available` to weapon candidates; inventory selection switches it to inventory candidates.
-- Double-click no longer changes scope in Global.
+- A single global click selects the entry and switches `Added` to Local; `Available` follows the selected context.
+- Double-click is not a scope action in Global.
 - Right-click an apparel row removes the cell and shared apparel; right-click a weapon/inventory row removes that entry after confirmation.
 - `Group` reorders cells by primary apparel, keeping the first occurrence as the group anchor and preserving order inside each group.
 - Dragging a global row changes `EquipmentSet.ExecutionOrder`, which is the dressing order and the `#N` source. Apparel Cell order is kept synchronized when cells are added or removed.

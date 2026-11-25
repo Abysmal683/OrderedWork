@@ -346,4 +346,5 @@
   <OrderedWork.Equipment.Editor.RemoveInventoryTitle>Eliminar item de inventario</OrderedWork.Equipment.Editor.RemoveInventoryTitle>
   <OrderedWork.Equipment.Editor.NoInventory>No hay items en el inventario.</OrderedWork.Equipment.Editor.NoInventory>
   <OrderedWork.Equipment.Editor.WeaponNoAlternatives>No hay alternativas de arma.</OrderedWork.Equipment.Editor.WeaponNoAlternatives>
+  <OrderedWork.Equipment.Editor.InventoryLabel>Inventario</OrderedWork.Equipment.Editor.InventoryLabel>
 </LanguageData>

@@ -177,7 +177,7 @@ namespace OrderedWork.UI
                 }
                 else if (isWeapon)
                 {
-                    Find.WindowStack.Add(new Dialog_InfoCard((Def)def, null));
+                    Find.WindowStack.Add(new Dialog_InfoCard(def, null, null));
                 }
             }
 
