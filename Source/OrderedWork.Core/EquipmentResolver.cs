@@ -54,6 +54,13 @@ namespace OrderedWork.Core
         public List<EquipmentEntry> ExecutionOrder { get; set; } = new List<EquipmentEntry>();
         public Dictionary<ApparelSlotKey, EquipmentCellState> CellStates { get; } =
             new Dictionary<ApparelSlotKey, EquipmentCellState>();
+
+        /// <summary>
+        /// Reservations held by blue fallbacks. They are not painted yellow, but they
+        /// still block later pieces and are reported when a hole names its cause.
+        /// </summary>
+        public Dictionary<ApparelSlotKey, string> HiddenReservations { get; } =
+            new Dictionary<ApparelSlotKey, string>();
     }
 
     public sealed class EquipmentResolutionContext
@@ -142,13 +149,6 @@ namespace OrderedWork.Core
 
                     if (occupied.Contains(rule.Cell))
                     {
-                        EquipmentSelection occupant = plan.ByCell[rule.Cell];
-                        bool satisfied = rule.Alternatives.Any(value =>
-                            string.Equals(value.DefName, occupant.DefName, StringComparison.Ordinal));
-                        if (!satisfied)
-                        {
-                            MarkRuleConflict(context, plan, rule, occupant.DefName);
-                        }
                         continue;
                     }
 
@@ -273,15 +273,21 @@ namespace OrderedWork.Core
                             {
                                 reservations[cell] = selection;
                             }
-                            if (!plan.CellStates.TryGetValue(cell, out EquipmentCellState? existingReservation) ||
-                                existingReservation == null ||
-                                existingReservation.Kind == EquipmentCellStateKind.Conflict)
+                            if (selectedKind == EquipmentCellStateKind.Direct &&
+                                (!plan.CellStates.TryGetValue(cell, out EquipmentCellState? existingReservation) ||
+                                 existingReservation == null ||
+                                 existingReservation.Kind == EquipmentCellStateKind.Conflict))
                             {
                                 plan.CellStates[cell] = new EquipmentCellState
                                 {
                                     Kind = EquipmentCellStateKind.Interference,
                                     DefName = alternative.DefName
                                 };
+                            }
+                            else if (selectedKind == EquipmentCellStateKind.Alternative &&
+                                !plan.HiddenReservations.ContainsKey(cell))
+                            {
+                                plan.HiddenReservations[cell] = alternative.DefName;
                             }
                         }
                         selected = true;
@@ -290,26 +296,35 @@ namespace OrderedWork.Core
 
                     if (!selected && placementFailure)
                     {
-                        MarkRuleConflict(context, plan, rule, blocker);
+                        MarkRuleCellConflict(plan, rule, blocker);
                     }
                 }
             }
         }
 
-        private static void MarkRuleConflict(
-            EquipmentResolutionContext context,
-            EquipmentPlan plan,
-            CellRule rule,
-            string blocker)
+        private static void MarkRuleCellConflict(EquipmentPlan plan, CellRule rule, string blocker)
         {
             CellAlternative? first = rule.Alternatives.OrderBy(value => value.Priority).FirstOrDefault();
-            if (first == null || !context.Footprints.TryGetValue(first.DefName, out ApparelFootprint? footprint))
+            if (first == null)
             {
                 return;
             }
 
-            footprint.Normalize();
-            MarkCellConflict(plan, footprint, first.DefName, blocker ?? "");
+            if (plan.CellStates.TryGetValue(rule.Cell, out EquipmentCellState? existing) &&
+                existing != null &&
+                (existing.Kind == EquipmentCellStateKind.Direct ||
+                 existing.Kind == EquipmentCellStateKind.Alternative ||
+                 existing.Kind == EquipmentCellStateKind.Interference))
+            {
+                return;
+            }
+
+            plan.CellStates[rule.Cell] = new EquipmentCellState
+            {
+                Kind = EquipmentCellStateKind.Conflict,
+                DefName = first.DefName,
+                Blocker = blocker ?? ""
+            };
         }
 
         private static EquipmentSelection? FindIncompatible(
@@ -388,32 +403,6 @@ namespace OrderedWork.Core
             }
 
             return null;
-        }
-
-        private static void MarkCellConflict(
-            EquipmentPlan plan,
-            ApparelFootprint footprint,
-            string defName,
-            string blocker)
-        {
-            foreach (ApparelSlotKey cell in footprint.Cells)
-            {
-                if (plan.CellStates.TryGetValue(cell, out EquipmentCellState? existing) &&
-                    existing != null &&
-                    (existing.Kind == EquipmentCellStateKind.Direct ||
-                     existing.Kind == EquipmentCellStateKind.Alternative ||
-                     existing.Kind == EquipmentCellStateKind.Interference))
-                {
-                    continue;
-                }
-
-                plan.CellStates[cell] = new EquipmentCellState
-                {
-                    Kind = EquipmentCellStateKind.Conflict,
-                    DefName = defName,
-                    Blocker = blocker
-                };
-            }
         }
 
         private static IEnumerable<CellRule> OrderedRules(EquipmentSet set)

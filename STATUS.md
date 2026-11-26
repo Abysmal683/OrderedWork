@@ -2,7 +2,7 @@
 
 Version: `0.3.0-alpha.338`
 Last updated: **2026-11-25**
-Automated state: build **0 warnings / 0 errors**, tests **71/71**, localization **0 errors / 0 warnings**.
+Automated state: build **0 warnings / 0 errors**, tests **73/73**, localization **0 errors / 0 warnings**.
 
 ## Implemented
 
@@ -44,7 +44,10 @@ Automated state: build **0 warnings / 0 errors**, tests **71/71**, localization 
 - Single planner: `EquipmentResolver` honors `ExecutionOrder`, `ApparelUtility.CanWearTogether` and per-cell alternative fallback, and exposes `CellStates` (direct/interference/conflict + blocker). The editor effective plan is now an adapter over that resolver, so summary, colors and real equip share one source.
 - Cell semantics: green primary, blue fallback alternative, yellow interference, red empty-but-blocked. Selection is an outline and never hides the plan fill; selecting a conflict cell shows the blocker icon.
 - Yellow is a hard reservation: selected pieces reserve their interfering cells, several reservations can share a cell, and any other piece that tries to occupy a reserved cell fails while the cell stays yellow. Green/blue are terminal; forced overrides also reserve their yellow cells.
-- Red is a failure marker, not a hard block: a later piece may fill a red cell (green/blue) or reserve it (yellow). A failed invasion keeps the yellow reservation; only the invader's other cells turn red. Conflict marking is deferred until every alternative in a rule fails, so a same-rule fallback (blue) still works.
+- Red is a failure marker, not a hard block: a later piece may fill a red cell (green/blue) or reserve it (yellow). Red is written only on the failed rule's own cell, never on green/blue/yellow. Conflict marking is deferred until every alternative in a rule fails, so a same-rule fallback (blue) still works.
+- Blue fallbacks reserve their yellow cells internally but do not paint them; only green pieces paint yellow.
+- Piece states are derived: green primary, blue fallback or fully covered, red with a hole. The editor header reports `Set ready` or `Holes: N` with the cell, wanted piece and blocker; this is the authoritative assembly answer.
+- The editor effective plan is cached and rebuilt only when the set changes, not during drawing.
 - One order: `ExecutionOrder` is the only selection/dressing order and `#N` source; `set.Cells` is layout only, and alternatives keep their local priority. Grouped Local uses execution-order numbering and supports per-cell drag; `MoveCell` was removed.
 
 ## Runtime validation still required

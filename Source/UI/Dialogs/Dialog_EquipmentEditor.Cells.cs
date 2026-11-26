@@ -53,7 +53,11 @@ namespace OrderedWork.UI
                 return;
             }
 
-            effectivePlan = EquipmentEffectivePlan.Build(set, catalog);
+            BuildEffectivePlanIfNeeded();
+            if (effectivePlan == null)
+            {
+                return;
+            }
             EquipmentViewTab tab = layout.Tabs[Mathf.Clamp(selectedTab, 0, layout.Tabs.Count - 1)];
             int maxCells = tab.Rows.Count == 0 ? 1 : tab.Rows.Max(row => row.Cells.Count);
             float cellSize = Mathf.Clamp((area.width - 116f) / Mathf.Max(1, maxCells) - 6f, 28f, 48f);

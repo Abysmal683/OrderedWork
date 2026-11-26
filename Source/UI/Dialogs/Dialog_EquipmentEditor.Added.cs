@@ -163,6 +163,10 @@ namespace OrderedWork.UI
                         {
                             SelectGlobalEntry(entry);
                         }
+                        if (entry.Kind == EquipmentEntryKind.ApparelCell)
+                        {
+                            DrawCellStateStrip(row, entry.Cell);
+                        }
 
                         if (target)
                         {

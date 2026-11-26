@@ -332,6 +332,13 @@
   <OrderedWork.Equipment.Editor.RemoveItemTitle>Eliminar celdas que comparten prendas</OrderedWork.Equipment.Editor.RemoveItemTitle>
   <OrderedWork.Equipment.Editor.Group>Agrupar</OrderedWork.Equipment.Editor.Group>
   <OrderedWork.Equipment.Editor.BlockedBy>Bloqueado por</OrderedWork.Equipment.Editor.BlockedBy>
+  <OrderedWork.Equipment.Editor.SetReady>Set listo</OrderedWork.Equipment.Editor.SetReady>
+  <OrderedWork.Equipment.Editor.SetHoles>Huecos</OrderedWork.Equipment.Editor.SetHoles>
+  <OrderedWork.Equipment.Editor.SetReadyTip>Todas las celdas tienen una pieza válida.</OrderedWork.Equipment.Editor.SetReadyTip>
+  <OrderedWork.Equipment.Editor.SetHolesTip>Algunas celdas no tienen una pieza válida. Pasa el cursor por el estado para ver el detalle.</OrderedWork.Equipment.Editor.SetHolesTip>
+  <OrderedWork.Equipment.Editor.PieceEquipped>Equipada</OrderedWork.Equipment.Editor.PieceEquipped>
+  <OrderedWork.Equipment.Editor.PieceFallback>Alternativa</OrderedWork.Equipment.Editor.PieceFallback>
+  <OrderedWork.Equipment.Editor.PieceBlocked>No se puede equipar</OrderedWork.Equipment.Editor.PieceBlocked>
   <OrderedWork.Equipment.Editor.ClearCellTitle>Quitar pieza</OrderedWork.Equipment.Editor.ClearCellTitle>
   <OrderedWork.Equipment.Editor.ClearCellText>¿Quitar esta pieza de todas las celdas que ocupa?</OrderedWork.Equipment.Editor.ClearCellText>
   <OrderedWork.Equipment.Editor.Remove>Quitar</OrderedWork.Equipment.Editor.Remove>

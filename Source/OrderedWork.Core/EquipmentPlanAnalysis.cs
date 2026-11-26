@@ -1,0 +1,188 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace OrderedWork.Core
+{
+    public enum EquipmentPieceColor
+    {
+        Gray = 0,
+        Green = 1,
+        Blue = 2,
+        Red = 3
+    }
+
+    public sealed class EquipmentPieceState
+    {
+        public string DefName { get; set; } = "";
+        public EquipmentPieceColor Color { get; set; }
+        public string Blocker { get; set; } = "";
+    }
+
+    public sealed class EquipmentHole
+    {
+        public ApparelSlotKey Cell { get; set; }
+        public string DefName { get; set; } = "";
+        public string Blocker { get; set; } = "";
+    }
+
+    public sealed class EquipmentPlanAnalysisResult
+    {
+        public List<EquipmentHole> Holes { get; } = new List<EquipmentHole>();
+
+        public Dictionary<string, EquipmentPieceState> PieceStates { get; } =
+            new Dictionary<string, EquipmentPieceState>(StringComparer.Ordinal);
+
+        public bool CanAssemble => Holes.Count == 0;
+    }
+
+    /// <summary>
+    /// Pure summary of a resolved plan: which requested cells are still holes and
+    /// what each apparel piece means in the set (green primary, blue fallback or
+    /// fully covered, red with a hole).
+    /// </summary>
+    public static class EquipmentPlanAnalysis
+    {
+        public static EquipmentPlanAnalysisResult Analyze(
+            EquipmentSet? set,
+            EquipmentPlan? plan,
+            IReadOnlyDictionary<string, ApparelFootprint>? footprints)
+        {
+            EquipmentPlanAnalysisResult result = new EquipmentPlanAnalysisResult();
+            if (set == null || plan == null)
+            {
+                return result;
+            }
+
+            foreach (CellRule rule in set.Cells)
+            {
+                if (rule == null || rule.Alternatives.Count == 0)
+                {
+                    continue;
+                }
+
+                if (IsFilled(plan, rule.Cell, out EquipmentCellState? state))
+                {
+                    continue;
+                }
+
+                CellAlternative? first = rule.Alternatives.OrderBy(value => value.Priority).FirstOrDefault();
+                result.Holes.Add(new EquipmentHole
+                {
+                    Cell = rule.Cell,
+                    DefName = first?.DefName ?? "",
+                    Blocker = BlockerOf(plan, rule.Cell, state)
+                });
+            }
+
+            HashSet<string> defs = new HashSet<string>(StringComparer.Ordinal);
+            foreach (CellRule rule in set.Cells)
+            {
+                foreach (CellAlternative alternative in rule.Alternatives)
+                {
+                    if (!string.IsNullOrWhiteSpace(alternative.DefName))
+                    {
+                        defs.Add(alternative.DefName);
+                    }
+                }
+            }
+            foreach (EquipmentSelection selection in plan.Selections)
+            {
+                if (!string.IsNullOrWhiteSpace(selection.DefName))
+                {
+                    defs.Add(selection.DefName);
+                }
+            }
+
+            foreach (string defName in defs)
+            {
+                EquipmentSelection? selection = plan.Selections.FirstOrDefault(value =>
+                    string.Equals(value.DefName, defName, StringComparison.Ordinal));
+                if (selection != null)
+                {
+                    result.PieceStates[defName] = new EquipmentPieceState
+                    {
+                        DefName = defName,
+                        Color = selection.Priority > 0 ? EquipmentPieceColor.Blue : EquipmentPieceColor.Green
+                    };
+                    continue;
+                }
+
+                if (footprints == null ||
+                    !footprints.TryGetValue(defName, out ApparelFootprint? footprint) ||
+                    footprint == null ||
+                    footprint.Cells.Count == 0)
+                {
+                    result.PieceStates[defName] = new EquipmentPieceState
+                    {
+                        DefName = defName,
+                        Color = EquipmentPieceColor.Gray
+                    };
+                    continue;
+                }
+
+                bool covered = true;
+                string blocker = "";
+                foreach (ApparelSlotKey cell in footprint.Cells)
+                {
+                    if (IsFilled(plan, cell, out EquipmentCellState? state))
+                    {
+                        continue;
+                    }
+
+                    covered = false;
+                    if (string.IsNullOrEmpty(blocker))
+                    {
+                        blocker = BlockerOf(plan, cell, state);
+                    }
+                }
+
+                result.PieceStates[defName] = new EquipmentPieceState
+                {
+                    DefName = defName,
+                    Color = covered ? EquipmentPieceColor.Blue : EquipmentPieceColor.Red,
+                    Blocker = covered ? "" : blocker
+                };
+            }
+
+            return result;
+        }
+
+        private static bool IsFilled(EquipmentPlan plan, ApparelSlotKey cell, out EquipmentCellState? state)
+        {
+            state = null;
+            if (!plan.CellStates.TryGetValue(cell, out EquipmentCellState? found) || found == null)
+            {
+                return false;
+            }
+
+            state = found;
+            return found.Kind == EquipmentCellStateKind.Direct ||
+                found.Kind == EquipmentCellStateKind.Alternative;
+        }
+
+        private static string BlockerOf(EquipmentPlan plan, ApparelSlotKey cell, EquipmentCellState? state)
+        {
+            if (state != null)
+            {
+                if (state.Kind == EquipmentCellStateKind.Conflict)
+                {
+                    return state.Blocker;
+                }
+
+                if (state.Kind == EquipmentCellStateKind.Interference)
+                {
+                    return state.DefName;
+                }
+            }
+
+            if (plan.HiddenReservations.TryGetValue(cell, out string? hidden) &&
+                !string.IsNullOrWhiteSpace(hidden))
+            {
+                return hidden;
+            }
+
+            return "";
+        }
+    }
+}

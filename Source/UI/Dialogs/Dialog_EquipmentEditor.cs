@@ -19,8 +19,19 @@ namespace OrderedWork.UI
     /// </summary>
     public sealed partial class Dialog_EquipmentEditor : Window
     {
-        private EquipmentSet? set;
+        private EquipmentSet? setField;
         private EquipmentCatalogSnapshot catalog = new EquipmentCatalogSnapshot();
+        private bool effectivePlanDirty = true;
+
+        private EquipmentSet? set
+        {
+            get => setField;
+            set
+            {
+                setField = value;
+                effectivePlanDirty = true;
+            }
+        }
         private EquipmentViewLayout? layout;
         private int selectedTab;
         private int tabStart;
@@ -40,7 +51,20 @@ namespace OrderedWork.UI
         private Vector2 gridScroll;
         private Vector2 addedScroll;
         private Vector2 availableScroll;
-        private bool dirty;
+        private bool dirtyField;
+
+        private bool dirty
+        {
+            get => dirtyField;
+            set
+            {
+                dirtyField = value;
+                if (value)
+                {
+                    effectivePlanDirty = true;
+                }
+            }
+        }
         private const float TabBaseY = 116f;
         private readonly EquipmentMetadataState metadataState = new EquipmentMetadataState();
         private string? previewDefName;
@@ -85,6 +109,7 @@ namespace OrderedWork.UI
                 return;
             }
 
+            BuildEffectivePlanIfNeeded();
             HashSet<ApparelSlotKey>? previousPreview = previewCells;
             previewDefName = null;
             previewCells = null;
@@ -129,6 +154,71 @@ namespace OrderedWork.UI
 
         }
 
+        private void BuildEffectivePlanIfNeeded()
+        {
+            if (!effectivePlanDirty && effectivePlan != null)
+            {
+                return;
+            }
+
+            effectivePlan = EquipmentEffectivePlan.Build(set, catalog);
+            effectivePlanDirty = false;
+        }
+
+        private void DrawSetStatus(Rect inRect)
+        {
+            if (effectivePlan == null)
+            {
+                return;
+            }
+
+            bool ready = effectivePlan.Analysis.CanAssemble;
+            string text = ready
+                ? T("OrderedWork.Equipment.Editor.SetReady", "Set ready")
+                : T("OrderedWork.Equipment.Editor.SetHoles", "Holes") + ": " + effectivePlan.Analysis.Holes.Count;
+            Rect rect = new Rect(Mathf.Max(0f, inRect.width - 300f), 2f, 290f, 24f);
+            TextAnchor oldAnchor = Text.Anchor;
+            Color oldColor = GUI.color;
+            Text.Anchor = TextAnchor.MiddleRight;
+            GUI.color = ready ? UiColors.SelectionGreen : UiColors.ConfirmDanger;
+            Widgets.Label(rect, text);
+            GUI.color = oldColor;
+            Text.Anchor = oldAnchor;
+            TooltipHandler.TipRegion(rect, BuildSetStatusTooltip());
+        }
+
+        private string BuildSetStatusTooltip()
+        {
+            if (effectivePlan == null)
+            {
+                return "";
+            }
+
+            if (effectivePlan.Analysis.CanAssemble)
+            {
+                return T("OrderedWork.Equipment.Editor.SetReadyTip", "Every cell has a valid piece.");
+            }
+
+            StringBuilder text = new StringBuilder();
+            text.AppendLine(T("OrderedWork.Equipment.Editor.SetHolesTip",
+                "Some cells have no valid piece. Hover the status for details."));
+            foreach (EquipmentHole hole in effectivePlan.Analysis.Holes)
+            {
+                text.AppendLine();
+                text.Append(RowLabel(hole.Cell.BodyPartGroupDefName) + " · " + LayerLabel(hole.Cell.ApparelLayerDefName));
+                if (!string.IsNullOrWhiteSpace(hole.DefName))
+                {
+                    text.Append(" — " + DefLabel(hole.DefName));
+                }
+                if (!string.IsNullOrWhiteSpace(hole.Blocker))
+                {
+                    text.AppendLine();
+                    text.Append("  " + T("OrderedWork.Equipment.Editor.BlockedBy", "Blocked by") + " " + DefLabel(hole.Blocker));
+                }
+            }
+            return text.ToString();
+        }
+
         private void DrawHeader(Rect inRect)
         {
             if (set == null)
@@ -154,6 +244,7 @@ namespace OrderedWork.UI
             {
                 OpenSaveAs();
             }
+            DrawSetStatus(inRect);
         }
 
         private void DrawTabs(Rect inRect, HashSet<ApparelSlotKey>? preview)
