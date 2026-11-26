@@ -6,6 +6,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased] - 2026-11-25
 
 ### Changed
+- Mannequin pass 12: fixed the inflated head/body. `HeadTypeDef.GetGraphic` creates the head graphic with `Vector2.one`; the mannequin was using the body scale (1.5), making the head 50% too large. Body scale is now 0.75. Only `renderUtilityAsPack` items count as back utilities; they keep a 12% downward bias (not 22.5%) so packs sit on the back, not at the feet.
 - Mannequin pass 11: extracted `EquipmentMannequinMetrics` and `EquipmentUiMetrics`; removed the blanket back-utility downward bias (the vanilla `BeltOffsetAt` already positions packs, which fixes the flash-pot belt/mini-turret pack sitting at the feet). Added the `EquipmentMetadataMode` enum so Detail/Mannequin/Compare are mutually exclusive; the existing bool API remains. Documented the constants guideline.
 - Mannequin pass 10: head lowered 2.5% of body height; back utilities lowered to 22.5% total (extra 12.5%). Both are named constants (`HeadDown`, `BackUtilityDown`) for quick tuning.
 - Mannequin pass 9: verified the decompiled vanilla render APIs. `PawnRenderer.BaseHeadOffsetAt` uses x=0 and z=`bodyType.headOffset.y` for South, so the artificial horizontal/vertical nudges were removed and the standard `Male_AverageNormal` head is used; the body center includes `DrawOffset`. Pack scale now multiplies `south.Scale * male.Scale` like `BeltScaleAt`.

@@ -203,9 +203,7 @@ namespace OrderedWork.UI
                 return true;
             }
 
-            List<ApparelLayerDef>? layers = item.Def.apparel?.layers;
-            return layers != null &&
-                layers.Any(layer => layer != null && layer.defName == "Belt");
+            return false;
         }
 
         private static bool IsHeadApparel(EquipmentEffectivePlan.Item item)
@@ -274,7 +272,7 @@ namespace OrderedWork.UI
                 {
                     BodyTypeDef body = BodyTypeDefOf.Male;
                     headGraphic = GraphicDatabase.Get<Graphic_Multi>(head.graphicPath,
-                        ShaderDatabase.CutoutComplexUI, body.bodyGraphicScale, EquipmentMannequinMetrics.HeadTint);
+                        ShaderDatabase.CutoutComplexUI, Vector2.one, EquipmentMannequinMetrics.HeadTint);
                 }
             }
             catch (Exception ex)

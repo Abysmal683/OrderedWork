@@ -8,11 +8,10 @@ namespace OrderedWork.UI
     /// </summary>
     internal static class EquipmentMannequinMetrics
     {
-        public const float BodyScale = 0.82f;
+        public const float BodyScale = 0.75f;
         public const float BodyFallbackDrawSize = 1.5f;
         public const float HeadDown = 0.025f;
-        // The vanilla BeltOffsetAt already positions packs; keep 0 unless a deliberate bias is needed.
-        public const float BackUtilityDown = 0f;
+        public const float BackUtilityDown = 0.12f;
 
         public const float TitleHeight = 20f;
         public const float ContentTop = 22f;
