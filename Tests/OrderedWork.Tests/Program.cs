@@ -62,7 +62,8 @@ namespace OrderedWork.Tests
             Run("Equipment resolver falls back after an incompatible alternative", TestEquipmentResolverFallbackAfterIncompatible);
             Run("Equipment resolver enforces yellow reservations by order", TestEquipmentResolverYellowReservationOrder);
             Run("Equipment resolver keeps blue under a later conflict", TestEquipmentResolverKeepsBlueUnderLaterConflict);
-            Run("Equipment resolver does not reuse a red cell", TestEquipmentResolverRedCellIsNotReused);
+            Run("Equipment resolver reuses a red cell when a later piece fits", TestEquipmentResolverRedCellCanBeOccupiedLater);
+            Run("Equipment resolver turns a red cell yellow when later reserved", TestEquipmentResolverRedCellCanBeReservedLater);
             Run("Equipment resolver allows the same apparel in different sets", TestEquipmentResolverDuplicateAcrossSets);
             Run("Equipment resolver lets WorkType replace Principal", TestEquipmentResolverWorkTypeWins);
             Run("Equipment resolver claims multi-cell footprints", TestEquipmentResolverMultiCell);
@@ -670,7 +671,7 @@ namespace OrderedWork.Tests
                 "a later conflict does not overwrite blue");
         }
 
-        private static void TestEquipmentResolverRedCellIsNotReused()
+        private static void TestEquipmentResolverRedCellCanBeOccupiedLater()
         {
             ApparelSlotKey torso = TorsoShell();
             ApparelSlotKey head = new ApparelSlotKey("Human", "Head", "Shell");
@@ -702,9 +703,45 @@ namespace OrderedWork.Tests
             EquipmentPlan plan = EquipmentResolver.Resolve(context);
 
             Assert(plan.ByCell[torso].DefName == "TorsoArmor", "torso selected");
-            Assert(plan.CellStates[head].Kind == EquipmentCellStateKind.Conflict, "blocked head is red");
-            Assert(!plan.ByCell.ContainsKey(neck), "a red cell is not reused by a later piece");
-            Assert(plan.CellStates[neck].Kind == EquipmentCellStateKind.Conflict, "later piece is also red");
+            Assert(plan.ByCell.ContainsKey(head), "a later piece may occupy a red cell");
+            Assert(plan.ByCell[head].DefName == "NeckPiece", "later piece takes the red cell");
+            Assert(plan.CellStates[head].Kind == EquipmentCellStateKind.Direct, "red cell becomes green");
+            Assert(plan.CellStates[neck].Kind == EquipmentCellStateKind.Direct, "later piece is placed");
+        }
+
+        private static void TestEquipmentResolverRedCellCanBeReservedLater()
+        {
+            ApparelSlotKey torso = TorsoShell();
+            ApparelSlotKey head = new ApparelSlotKey("Human", "Head", "Shell");
+            ApparelSlotKey legs = LegsShell();
+            EquipmentSet set = new EquipmentSet
+            {
+                Id = "principal",
+                Role = EquipmentSetRole.Principal,
+                Cells = new List<CellRule>
+                {
+                    Rule(torso, "TorsoArmor"),
+                    Rule(head, "HeadBlocked"),
+                    Rule(legs, "LegsGuard")
+                }
+            };
+            EquipmentResolutionContext context = Context(
+                new[] { set },
+                new[] { "TorsoArmor", "HeadBlocked", "LegsGuard" },
+                Footprints(
+                    Footprint("TorsoArmor", torso),
+                    Footprint("HeadBlocked", head),
+                    FootprintWithBlocked("LegsGuard", new[] { legs }, new[] { head })),
+                canWearTogether: (left, right) =>
+                    (left == "TorsoArmor" && right == "HeadBlocked") ||
+                    (right == "TorsoArmor" && left == "HeadBlocked")
+                        ? false
+                        : true);
+
+            EquipmentPlan plan = EquipmentResolver.Resolve(context);
+
+            Assert(plan.ByCell[legs].DefName == "LegsGuard", "legs guard selected");
+            Assert(plan.CellStates[head].Kind == EquipmentCellStateKind.Interference, "red cell becomes yellow");
         }
 
         private static void TestEquipmentResolverMandatoryWins()

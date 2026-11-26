@@ -110,14 +110,13 @@ namespace OrderedWork.Core
             HashSet<ApparelSlotKey> occupied = new HashSet<ApparelSlotKey>();
             Dictionary<ApparelSlotKey, EquipmentSelection> reservations =
                 new Dictionary<ApparelSlotKey, EquipmentSelection>();
-            Dictionary<ApparelSlotKey, string> impossible = new Dictionary<ApparelSlotKey, string>();
             ApplyForcedOverrides(context, plan, occupied, reservations);
 
-            ApplySets(context, plan, occupied, reservations, impossible, EquipmentSetRole.Mandatory);
+            ApplySets(context, plan, occupied, reservations, EquipmentSetRole.Mandatory);
             CheckMandatoryCoverage(context, plan);
-            ApplySets(context, plan, occupied, reservations, impossible, EquipmentSetRole.Emergency);
-            ApplySets(context, plan, occupied, reservations, impossible, EquipmentSetRole.WorkType);
-            ApplySets(context, plan, occupied, reservations, impossible, EquipmentSetRole.Principal);
+            ApplySets(context, plan, occupied, reservations, EquipmentSetRole.Emergency);
+            ApplySets(context, plan, occupied, reservations, EquipmentSetRole.WorkType);
+            ApplySets(context, plan, occupied, reservations, EquipmentSetRole.Principal);
             AddInventory(context, plan);
             ResolvePrimaryEquipment(context, plan);
             ApplyInventoryOverrides(context, plan);
@@ -129,7 +128,6 @@ namespace OrderedWork.Core
             EquipmentPlan plan,
             HashSet<ApparelSlotKey> occupied,
             Dictionary<ApparelSlotKey, EquipmentSelection> reservations,
-            Dictionary<ApparelSlotKey, string> impossible,
             EquipmentSetRole role)
         {
             foreach (EquipmentSet set in OrderedSets(context).Where(set => set.Role == role))
@@ -149,14 +147,8 @@ namespace OrderedWork.Core
                             string.Equals(value.DefName, occupant.DefName, StringComparison.Ordinal));
                         if (!satisfied)
                         {
-                            MarkRuleConflict(context, plan, impossible, rule, occupant.DefName);
+                            MarkRuleConflict(context, plan, rule, occupant.DefName);
                         }
-                        continue;
-                    }
-
-                    if (impossible.TryGetValue(rule.Cell, out string? impossibleBlocker))
-                    {
-                        MarkRuleConflict(context, plan, impossible, rule, impossibleBlocker ?? "");
                         continue;
                     }
 
@@ -253,18 +245,6 @@ namespace OrderedWork.Core
                             continue;
                         }
 
-                        ApparelSlotKey? impossibleCell = FindImpossibleCell(impossible, footprint);
-                        if (impossibleCell.HasValue)
-                        {
-                            placementFailure = true;
-                            if (string.IsNullOrEmpty(blocker))
-                            {
-                                impossible.TryGetValue(impossibleCell.Value, out string? owner);
-                                blocker = owner ?? "";
-                            }
-                            continue;
-                        }
-
                         EquipmentSelection selection = new EquipmentSelection
                         {
                             DefName = alternative.DefName,
@@ -293,7 +273,9 @@ namespace OrderedWork.Core
                             {
                                 reservations[cell] = selection;
                             }
-                            if (!plan.CellStates.ContainsKey(cell))
+                            if (!plan.CellStates.TryGetValue(cell, out EquipmentCellState? existingReservation) ||
+                                existingReservation == null ||
+                                existingReservation.Kind == EquipmentCellStateKind.Conflict)
                             {
                                 plan.CellStates[cell] = new EquipmentCellState
                                 {
@@ -308,7 +290,7 @@ namespace OrderedWork.Core
 
                     if (!selected && placementFailure)
                     {
-                        MarkRuleConflict(context, plan, impossible, rule, blocker);
+                        MarkRuleConflict(context, plan, rule, blocker);
                     }
                 }
             }
@@ -317,7 +299,6 @@ namespace OrderedWork.Core
         private static void MarkRuleConflict(
             EquipmentResolutionContext context,
             EquipmentPlan plan,
-            Dictionary<ApparelSlotKey, string> impossible,
             CellRule rule,
             string blocker)
         {
@@ -329,30 +310,6 @@ namespace OrderedWork.Core
 
             footprint.Normalize();
             MarkCellConflict(plan, footprint, first.DefName, blocker ?? "");
-            foreach (ApparelSlotKey cell in footprint.Cells)
-            {
-                if (plan.CellStates.TryGetValue(cell, out EquipmentCellState? state) &&
-                    state != null &&
-                    state.Kind == EquipmentCellStateKind.Conflict)
-                {
-                    impossible[cell] = blocker ?? "";
-                }
-            }
-        }
-
-        private static ApparelSlotKey? FindImpossibleCell(
-            Dictionary<ApparelSlotKey, string> impossible,
-            ApparelFootprint footprint)
-        {
-            foreach (ApparelSlotKey cell in footprint.Cells)
-            {
-                if (impossible.ContainsKey(cell))
-                {
-                    return cell;
-                }
-            }
-
-            return null;
         }
 
         private static EquipmentSelection? FindIncompatible(
@@ -536,7 +493,9 @@ namespace OrderedWork.Core
                     {
                         reservations[cell] = selection;
                     }
-                    if (!plan.CellStates.ContainsKey(cell))
+                    if (!plan.CellStates.TryGetValue(cell, out EquipmentCellState? existingForced) ||
+                        existingForced == null ||
+                        existingForced.Kind == EquipmentCellStateKind.Conflict)
                     {
                         plan.CellStates[cell] = new EquipmentCellState
                         {
