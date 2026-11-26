@@ -11,7 +11,7 @@ namespace OrderedWork.UI
         public const float BodyScale = 0.75f;
         public const float BodyFallbackDrawSize = 1.5f;
         public const float HeadDown = 0.025f;
-        public const float BackUtilityDown = 0.12f;
+
 
         public const float TitleHeight = 20f;
         public const float ContentTop = 22f;

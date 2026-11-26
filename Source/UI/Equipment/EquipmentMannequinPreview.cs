@@ -66,7 +66,7 @@ namespace OrderedWork.UI
                     EquipmentEffectivePlan.MannequinPiece piece = plan.GetMannequinPiece(item, BodyTypeDefOf.Male);
                     if (piece.Graphic != null)
                     {
-                        DrawGraphic(RectForApparel(piece.Graphic, item, center, pixelsPerCell), piece.Graphic);
+                        DrawGraphic(RectForPack(piece.Graphic, item, bodyCenter, pixelsPerCell), piece.Graphic);
                     }
                 }
             }
@@ -91,7 +91,7 @@ namespace OrderedWork.UI
                     EquipmentEffectivePlan.MannequinPiece piece = plan.GetMannequinPiece(item, BodyTypeDefOf.Male);
                     if (piece.Graphic != null)
                     {
-                        DrawGraphic(RectForApparel(piece.Graphic, item, center, pixelsPerCell), piece.Graphic);
+                        DrawGraphic(RectForGraphic(piece.Graphic, bodyCenter, pixelsPerCell), piece.Graphic);
                     }
                 }
             }
@@ -114,7 +114,7 @@ namespace OrderedWork.UI
                     EquipmentEffectivePlan.MannequinPiece piece = plan.GetMannequinPiece(item, BodyTypeDefOf.Male);
                     if (piece.Graphic != null)
                     {
-                        DrawGraphic(RectForApparel(piece.Graphic, item, headCenter, pixelsPerCell), piece.Graphic);
+                        DrawGraphic(RectForGraphic(piece.Graphic, headCenter, pixelsPerCell), piece.Graphic);
                     }
                 }
             }
@@ -131,20 +131,18 @@ namespace OrderedWork.UI
                 size.y);
         }
 
-        private static Rect RectForApparel(Graphic graphic, EquipmentEffectivePlan.Item item, Vector2 center,
+        private static Rect RectForPack(Graphic graphic, EquipmentEffectivePlan.Item item, Vector2 center,
             float pixelsPerCell)
         {
-            Vector2 scale = Vector2.one;
             Vector2 offset = Vector2.zero;
+            Vector2 scale = Vector2.one;
             WornGraphicData? data = item.Def.apparel?.wornGraphicData;
-            if (data?.south != null)
+            if (data != null)
             {
-                WornGraphicDirectionData south = data.south;
-                offset += south.offset;
-                scale = south.Scale;
-                WornGraphicBodyTypeData male = south.male;
-                offset += male.offset;
-                scale *= male.Scale;
+                WornGraphicDirectionData north = data.north;
+                offset += north.offset;
+                offset += north.male.offset;
+                scale = north.Scale * data.male.Scale;
             }
 
             Vector2 size = graphic.drawSize * pixelsPerCell * scale;
