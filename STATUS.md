@@ -50,7 +50,7 @@ Automated state: build **0 warnings / 0 errors**, tests **76/76**, localization 
 - The editor effective plan is cached and rebuilt only when the set changes, not during drawing.
 - Legacy cleanup: removed the test-only `ApparelSlotCatalog` and `MoveCell`; `EquipmentSet.CurrentSchemaVersion` is 2 (schema 1 still loads and saves as 2); `EquipmentWeaponInfo` was merged into `EquipmentItemDetails`.
 - Pawn Equipment tab Detail now defaults to the real pawn plan (`Pawn plan | Set preview`): active roles, overrides, real stock/availability, Summary weight/features and the union of active sets; the real pawn portrait is shown and `Set preview` keeps the selected-set sandbox.
-- The pawn portrait is compact and inline with the current-gear header. The Equipment gizmo opens the pawn Equipment tab directly (right-click keeps the equip actions), and the Work Control top bar has a `Pawn gear` button for the selected pawn.
+- The pawn portrait is compact and inline with the current-gear header. The pawn inspect-pane `Profile` tab is restored as the direct launcher for the per-pawn details; the Equipment gizmo left-click equips now and right-click opens the pawn Equipment tab.
 - Fixed the metadata `IndexOutOfRangeException` when leaving Mannequin mode by relaying out the header before indexing the Detail-only buttons.
 - Palette chips and drag cards show a clothing icon when the WorkType has an assigned equipment set; the palette tooltip names the set.
 - Local multi-select: plain click selects one cell, Shift/Ctrl toggles, grouped Local keeps the selection, rows only update metadata, and alternatives drag per cell.

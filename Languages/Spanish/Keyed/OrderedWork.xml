@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
+  <OrderedWork.Tab.Profile>Perfil</OrderedWork.Tab.Profile>
+  <OrderedWork.Profile.Title>Ordered Work</OrderedWork.Profile.Title>
+  <OrderedWork.Profile.Assigned>Trabajo asignado</OrderedWork.Profile.Assigned>
+  <OrderedWork.Profile.Schedule>Horario</OrderedWork.Profile.Schedule>
+  <OrderedWork.Profile.NoWorkTypes>Sin WorkTypes activos.</OrderedWork.Profile.NoWorkTypes>
+  <OrderedWork.Profile.NoTimetable>Sin horario.</OrderedWork.Profile.NoTimetable>
+  <OrderedWork.Profile.Open>Abrir detalles</OrderedWork.Profile.Open>
+  <OrderedWork.Profile.OpenTip>Abrir el editor completo de Ordered Work.</OrderedWork.Profile.OpenTip>
   <OrderedWork.Common.Load>Cargar</OrderedWork.Common.Load>
   <OrderedWork.Common.Save>Guardar</OrderedWork.Common.Save>
   <OrderedWork.Common.Delete>Eliminar</OrderedWork.Common.Delete>
@@ -241,9 +249,6 @@
   <OrderedWork.Equipment.Metadata.Heat>Calor</OrderedWork.Equipment.Metadata.Heat>  <OrderedWork.Equipment.Metadata.Failed>Metadata no disponible.</OrderedWork.Equipment.Metadata.Failed>
   <OrderedWork.Equipment.Open>Equipo</OrderedWork.Equipment.Open>
   <OrderedWork.Equipment.OpenTip>Conjuntos y editor de equipo</OrderedWork.Equipment.OpenTip>
-  <OrderedWork.Equipment.PawnGear>Equipo del colono</OrderedWork.Equipment.PawnGear>
-  <OrderedWork.Equipment.PawnGearTip>Abrir el equipo del colono seleccionado</OrderedWork.Equipment.PawnGearTip>
-  <OrderedWork.Equipment.PawnGearNoSelection>Selecciona un colono primero.</OrderedWork.Equipment.PawnGearNoSelection>
   <OrderedWork.Equipment.CurrentGear>Equipo actual</OrderedWork.Equipment.CurrentGear>
   <OrderedWork.Equipment.Weight>Peso</OrderedWork.Equipment.Weight>
   <OrderedWork.Equipment.Apparel>Ropa</OrderedWork.Equipment.Apparel>
@@ -297,12 +302,11 @@
   <OrderedWork.Config.General.EquipmentSearchAreaTip>Activado: busca alrededor del área de trabajo actual. Desactivado: busca en todo el mapa.</OrderedWork.Config.General.EquipmentSearchAreaTip>
   <OrderedWork.Config.General.EquipmentRadius>Radio de búsqueda: {0}</OrderedWork.Config.General.EquipmentRadius>  <OrderedWork.Config.General.EquipmentSearchDisabled>El área de búsqueda está inactiva mientras el sistema de equipo está desactivado.</OrderedWork.Config.General.EquipmentSearchDisabled>
   <OrderedWork.Equipment.Gizmo>Equipo</OrderedWork.Equipment.Gizmo>
-  <OrderedWork.Equipment.GizmoTip>Abrir el panel de equipo. Clic derecho para equipar ahora o editar conjuntos.</OrderedWork.Equipment.GizmoTip>
+  <OrderedWork.Equipment.GizmoTip>Equipar ahora; clic derecho para radio/mapa completo o abrir la pestaña de equipo del colono.</OrderedWork.Equipment.GizmoTip>
   <OrderedWork.Equipment.GizmoCurrent>Equipar ahora · radio {0}</OrderedWork.Equipment.GizmoCurrent>
   <OrderedWork.Equipment.GizmoRadius>Equipar ahora · radio {0}</OrderedWork.Equipment.GizmoRadius>
   <OrderedWork.Equipment.GizmoWholeMap>Equipar ahora · mapa completo</OrderedWork.Equipment.GizmoWholeMap>
-  <OrderedWork.Equipment.GizmoOpen>Abrir panel de equipo</OrderedWork.Equipment.GizmoOpen>
-  <OrderedWork.Equipment.GizmoSets>Editar conjuntos de equipo</OrderedWork.Equipment.GizmoSets>
+  <OrderedWork.Equipment.GizmoOpen>Abrir pestaña de equipo</OrderedWork.Equipment.GizmoOpen>
   <OrderedWork.Palette.EquipmentLabel>Equipo:</OrderedWork.Palette.EquipmentLabel>
   <OrderedWork.Palette.EquipmentAssign>Asignar conjunto de equipo...</OrderedWork.Palette.EquipmentAssign>
   <OrderedWork.Palette.EquipmentCreate>Crear conjunto de equipo...</OrderedWork.Palette.EquipmentCreate>

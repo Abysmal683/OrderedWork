@@ -12,27 +12,10 @@ namespace OrderedWork.UI
 {
     public partial class MainTabWindow_WorkControl : MainTabWindow
     {
-        private void DrawTopControls(Rect pawnGearRect, Rect clothesRect, Rect recommendRect, Rect detailsRect,
-            Rect viewRect)
+        private void DrawTopControls(Rect clothesRect, Rect recommendRect, Rect detailsRect, Rect viewRect)
         {
             List<Pawn> selected = WorkControlInteraction.GetSelectedColonists();
             bool hasSelection = selected.Count > 0;
-
-            if (OrderedWorkMod.Settings == null || OrderedWorkMod.Settings.equipmentEnabled)
-            {
-                if (UiButtonBar.Button(pawnGearRect,
-                    OrderedWork.Localization.OrderedWorkText.T("OrderedWork.Equipment.PawnGear", "Pawn gear"),
-                    hasSelection,
-                    hasSelection ? null : OrderedWork.Localization.OrderedWorkText.T("OrderedWork.Equipment.PawnGearNoSelection", "Select a pawn first.")))
-                {
-                    Dialog_WorkControlDetails.OpenEquipment(selected[0]);
-                }
-                if (Mouse.IsOver(pawnGearRect))
-                {
-                    TooltipHandler.TipRegion(pawnGearRect,
-                        OrderedWork.Localization.OrderedWorkText.T("OrderedWork.Equipment.PawnGearTip", "Open the selected pawn's equipment"));
-                }
-            }
 
             if (OrderedWorkMod.Settings == null || OrderedWorkMod.Settings.equipmentEnabled)
             {

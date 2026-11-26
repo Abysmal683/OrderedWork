@@ -48,9 +48,14 @@ Last reviewed: **2026-11-24**.
   - leave the work plan valid for a later retry.
 - Execution order is controlled by `EquipmentSet.ExecutionOrder`; apparel, weapon and inventory entries are interleaved.
 - There is no fixed apparel → weapon → inventory order.
+
+## Pawn access
+
+The `Profile` tab in the pawn inspect pane is restored for living free colonists. It shows the read-only assigned-work/schedule summary and an `Open details` button for the per-pawn dialog. The Equipment gizmo right-click opens that pawn's Equipment tab directly.
+
 ## Gizmo
 
-One compact Equipment gizmo is added to the first selected colonist. Left-click opens that pawn's Equipment tab directly. Right-click offers the equip actions for all selected colonists (current radius, 100, 200, whole map), plus the pawn equipment panel and the equipment-set editor. The Work Control top bar also has a `Pawn gear` button for the first selected pawn.
+One compact Equipment gizmo is added to the first selected colonist. Left-click equips now with the normal radius. Right-click offers the equip actions for all selected colonists (current radius, 100, 200, whole map) and opens that pawn's Equipment tab. The Work Control top bar keeps the clothing-set editor and Details buttons.
 
 ## Coverage repair and no-set fallback
 
@@ -124,7 +129,7 @@ The first dress job starts through the normal queue path. The original work is n
 ## Feedback
 
 - `Equip now` reports how many jobs were queued. It reports a failure only when there is no active plan; an already-complete pawn stays silent.
-- The Equipment gizmo left-click opens the selected pawn's Equipment tab; right-click opens the radius/map menu and the editor.
+- The Equipment gizmo left-click equips now; right-click opens the radius/map menu and the pawn Equipment tab.
 - It does not queue anything for pawns without an assigned set, leaving vanilla equipment behavior untouched.
 - A message appears when an assigned pawn queues zero jobs: already equipped, no plan, unreachable stock or no available items. Success with queued jobs is silent.
 - Assign/Unassign in the WorkType palette confirms the result with a message.

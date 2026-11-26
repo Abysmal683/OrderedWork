@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
+  <OrderedWork.Tab.Profile>Profile</OrderedWork.Tab.Profile>
+  <OrderedWork.Profile.Title>Ordered Work</OrderedWork.Profile.Title>
+  <OrderedWork.Profile.Assigned>Assigned work</OrderedWork.Profile.Assigned>
+  <OrderedWork.Profile.Schedule>Schedule</OrderedWork.Profile.Schedule>
+  <OrderedWork.Profile.NoWorkTypes>No active WorkTypes.</OrderedWork.Profile.NoWorkTypes>
+  <OrderedWork.Profile.NoTimetable>No timetable.</OrderedWork.Profile.NoTimetable>
+  <OrderedWork.Profile.Open>Open details</OrderedWork.Profile.Open>
+  <OrderedWork.Profile.OpenTip>Open the full Ordered Work editor.</OrderedWork.Profile.OpenTip>
   <OrderedWork.Common.Load>Load</OrderedWork.Common.Load>
   <OrderedWork.Common.Save>Save</OrderedWork.Common.Save>
   <OrderedWork.Common.Delete>Delete</OrderedWork.Common.Delete>
@@ -241,9 +249,6 @@
   <OrderedWork.Equipment.Metadata.Heat>Heat</OrderedWork.Equipment.Metadata.Heat>  <OrderedWork.Equipment.Metadata.Failed>Metadata unavailable.</OrderedWork.Equipment.Metadata.Failed>
   <OrderedWork.Equipment.Open>Equipment</OrderedWork.Equipment.Open>
   <OrderedWork.Equipment.OpenTip>Equipment sets and editor</OrderedWork.Equipment.OpenTip>
-  <OrderedWork.Equipment.PawnGear>Pawn gear</OrderedWork.Equipment.PawnGear>
-  <OrderedWork.Equipment.PawnGearTip>Open the selected pawn's equipment</OrderedWork.Equipment.PawnGearTip>
-  <OrderedWork.Equipment.PawnGearNoSelection>Select a pawn first.</OrderedWork.Equipment.PawnGearNoSelection>
   <OrderedWork.Equipment.CurrentGear>Current gear</OrderedWork.Equipment.CurrentGear>
   <OrderedWork.Equipment.Weight>Weight</OrderedWork.Equipment.Weight>
   <OrderedWork.Equipment.Apparel>Apparel</OrderedWork.Equipment.Apparel>
@@ -297,12 +302,11 @@
   <OrderedWork.Config.General.EquipmentSearchAreaTip>When enabled, searches around the active workbench/job area. When disabled, searches the map.</OrderedWork.Config.General.EquipmentSearchAreaTip>
   <OrderedWork.Config.General.EquipmentRadius>Search radius: {0}</OrderedWork.Config.General.EquipmentRadius>  <OrderedWork.Config.General.EquipmentSearchDisabled>Search area is inactive while the equipment system is disabled.</OrderedWork.Config.General.EquipmentSearchDisabled>
   <OrderedWork.Equipment.Gizmo>Equipment</OrderedWork.Equipment.Gizmo>
-  <OrderedWork.Equipment.GizmoTip>Open the equipment panel. Right-click to equip now or edit sets.</OrderedWork.Equipment.GizmoTip>
+  <OrderedWork.Equipment.GizmoTip>Equip now; right-click for radius/whole map or open the pawn equipment tab.</OrderedWork.Equipment.GizmoTip>
   <OrderedWork.Equipment.GizmoCurrent>Equip now · radius {0}</OrderedWork.Equipment.GizmoCurrent>
   <OrderedWork.Equipment.GizmoRadius>Equip now · radius {0}</OrderedWork.Equipment.GizmoRadius>
   <OrderedWork.Equipment.GizmoWholeMap>Equip now · whole map</OrderedWork.Equipment.GizmoWholeMap>
-  <OrderedWork.Equipment.GizmoOpen>Open equipment panel</OrderedWork.Equipment.GizmoOpen>
-  <OrderedWork.Equipment.GizmoSets>Edit equipment sets</OrderedWork.Equipment.GizmoSets>
+  <OrderedWork.Equipment.GizmoOpen>Open equipment tab</OrderedWork.Equipment.GizmoOpen>
   <OrderedWork.Palette.EquipmentLabel>Equipment:</OrderedWork.Palette.EquipmentLabel>
   <OrderedWork.Palette.EquipmentAssign>Assign equipment set...</OrderedWork.Palette.EquipmentAssign>
   <OrderedWork.Palette.EquipmentCreate>Create equipment set...</OrderedWork.Palette.EquipmentCreate>

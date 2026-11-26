@@ -19,7 +19,7 @@ This checklist is current scope only. Historical alpha-by-alpha checklists are a
 - [x] Work Control lane cache uses `ConditionalWeakTable`; `manualMaxCache` is documented as tick-scoped.
 - [x] Added Global/Local, search, cell jump and global execution-order drag.
 - [x] Unified EquipmentEntry/ExecutionOrder for cells, weapon and inventory.
-- [x] Removed the legacy pawn Profile inspect tab.
+- [x] Restored the pawn Profile inspect tab as a direct launcher for the per-pawn details.
 - [x] Removed diagnostic resize/tab logs.
 
 ## Completed cleanup
@@ -63,8 +63,8 @@ Use [validate-equipment-runtime.md](docs/how-to/validate-equipment-runtime.md) f
 - [ ] Pre-work dressing before an allowlisted job.
 - [ ] Interrupt a dress job and confirm remaining dress jobs are removed.
 - [ ] `TakeInventory` final-step behavior.
-- [ ] Gizmo left-click opens the pawn Equipment tab; right-click radius/whole-map and editor actions.
-- [ ] `Pawn gear` in Work Control opens the selected pawn's Equipment tab.
+- [ ] Equipment gizmo left-click equips now; right-click radius/whole-map and the pawn Equipment tab.
+- [ ] Pawn inspect-pane `Profile` tab is visible and opens the per-pawn details.
 - [ ] Mannequin toggle leaves Detail without a metadata error; the compact portrait header fits.
 - [ ] WorkType palette Assign/Reassign/Unassign/Create/Open editor.
 - [ ] Equipment overrides: remove one, clear all, switch pawn.

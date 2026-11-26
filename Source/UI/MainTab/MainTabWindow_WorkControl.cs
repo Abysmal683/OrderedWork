@@ -104,15 +104,14 @@ namespace OrderedWork.UI
 
             // Title + top controls.
             Text.Font = GameFont.Medium;
-            Widgets.Label(new Rect(Pad, titleY, Mathf.Max(100f, inRect.width - 520f), TitleHeight), OrderedWork.Localization.OrderedWorkText.T("OrderedWork.WorkControl.Title", "Work Control"));
+            Widgets.Label(new Rect(Pad, titleY, Mathf.Max(100f, inRect.width - 330f), TitleHeight), OrderedWork.Localization.OrderedWorkText.T("OrderedWork.WorkControl.Title", "Work Control"));
             Text.Font = GameFont.Small;
 
             Rect viewRect = new Rect(inRect.xMax - Pad - 120f, titleY + 2f, 120f, 24f);
             Rect detailsRect = new Rect(viewRect.x - 4f - 80f, titleY + 2f, 80f, 24f);
             Rect recommendRect = new Rect(detailsRect.x - 4f - 98f, titleY + 2f, 98f, 24f);
             Rect clothesRect = new Rect(recommendRect.x - 4f - 80f, titleY + 2f, 80f, 24f);
-            Rect pawnGearRect = new Rect(clothesRect.x - 4f - 96f, titleY + 2f, 96f, 24f);
-            DrawTopControls(pawnGearRect, clothesRect, recommendRect, detailsRect, viewRect);
+            DrawTopControls(clothesRect, recommendRect, detailsRect, viewRect);
 
             List<WorkTypeDef> available = WorkOrderService.GetAvailableWorkTypes();
             List<WorkTypeDef> paletteTypes = GetPaletteOrder(available)

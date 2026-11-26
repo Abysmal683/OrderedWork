@@ -42,9 +42,9 @@ namespace OrderedWork.Harmony
             {
                 defaultLabel = OrderedWorkText.T("OrderedWork.Equipment.Gizmo", "Equipment"),
                 defaultDesc = OrderedWorkText.T("OrderedWork.Equipment.GizmoTip",
-                    "Open the equipment panel. Right-click to equip now or edit sets."),
+                    "Equip now; right-click for radius/whole map or open the pawn equipment tab."),
                 icon = TexButton.Info,
-                action = delegate { Dialog_WorkControlDetails.OpenEquipment(__instance); },
+                action = delegate { Run(__instance, null, false); },
                 MenuFactory = delegate { return BuildMenu(__instance); }
             });
             return result;
@@ -68,11 +68,8 @@ namespace OrderedWork.Harmony
                     OrderedWorkText.T("OrderedWork.Equipment.GizmoWholeMap", "Equip now · whole map"),
                     delegate { Run(source, null, true); }),
                 new FloatMenuOption(
-                    OrderedWorkText.T("OrderedWork.Equipment.GizmoOpen", "Open equipment panel"),
-                    delegate { Dialog_WorkControlDetails.OpenEquipment(source); }),
-                new FloatMenuOption(
-                    OrderedWorkText.T("OrderedWork.Equipment.GizmoSets", "Edit equipment sets"),
-                    delegate { Find.WindowStack.Add(new Dialog_EquipmentEditor(LoadedModManager.GetMod<OrderedWorkMod>())); })
+                    OrderedWorkText.T("OrderedWork.Equipment.GizmoOpen", "Open equipment tab"),
+                    delegate { Dialog_WorkControlDetails.OpenEquipment(source); })
             };
         }
 

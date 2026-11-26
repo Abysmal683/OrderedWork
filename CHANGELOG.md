@@ -7,7 +7,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 - Equipment metadata no longer throws `IndexOutOfRangeException` when leaving Mannequin mode: the header is relaid out before the Detail-only buttons are indexed.
-- The Equipment gizmo now opens the selected pawn's Equipment tab directly on left-click; right-click keeps the equip-now radius/whole-map actions and adds the pawn panel and set editor. Added a `Pawn gear` button to the Work Control top bar for the first selected pawn.
+- Restored the pawn inspect-pane `Profile` tab, which opens the per-pawn Ordered Work details. The Equipment gizmo left-click equips now; right-click keeps the radius/whole-map actions and opens the pawn Equipment tab.
 - The pawn Equipment tab portrait is compact and sits beside the current-gear header, and the carried item moved into that header instead of the list.
 
 ### Changed
