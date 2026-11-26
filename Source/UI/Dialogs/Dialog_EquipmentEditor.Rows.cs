@@ -19,9 +19,64 @@ namespace OrderedWork.UI
             {
                 metadataState.HoverDefName = defName;
             }
-            return UiCard.Draw(row, label, null, false,
+            tooltip = WithCandidateStateTooltip(tooltip, defName);
+            bool clicked = UiCard.Draw(row, label, null, false,
                 ApparelIconResolver.IconOf(defName), tooltip,
                 ItemOutline(defName), ItemFill(defName));
+            DrawStateStrip(row, CandidateStateColor(defName));
+            return clicked;
+        }
+
+        private Color? CandidateStateColor(string defName)
+        {
+            if (effectivePlan == null)
+            {
+                return null;
+            }
+
+            switch (effectivePlan.EvaluateCandidate(defName).Color)
+            {
+                case EquipmentPieceColor.Green:
+                    return UiColors.SelectionGreen;
+                case EquipmentPieceColor.Blue:
+                    return UiColors.CompareBlue;
+                case EquipmentPieceColor.Red:
+                    return UiColors.ConfirmDanger;
+                default:
+                    return null;
+            }
+        }
+
+        private string? WithCandidateStateTooltip(string? tooltip, string defName)
+        {
+            if (effectivePlan == null)
+            {
+                return tooltip;
+            }
+
+            EquipmentCandidateEvaluation evaluation = effectivePlan.EvaluateCandidate(defName);
+            string line;
+            switch (evaluation.Color)
+            {
+                case EquipmentPieceColor.Green:
+                    line = T("OrderedWork.Equipment.Editor.AvailableAdd", "Can be added");
+                    break;
+                case EquipmentPieceColor.Blue:
+                    line = T("OrderedWork.Equipment.Editor.AvailableFallback", "Would be a fallback");
+                    break;
+                case EquipmentPieceColor.Red:
+                    line = T("OrderedWork.Equipment.Editor.AvailableConflict", "Conflicts with the current set");
+                    if (!string.IsNullOrWhiteSpace(evaluation.Blocker))
+                    {
+                        line += "\n" + T("OrderedWork.Equipment.Editor.BlockedBy", "Blocked by") + " "
+                            + DefLabel(evaluation.Blocker);
+                    }
+                    break;
+                default:
+                    return tooltip;
+            }
+
+            return (tooltip ?? "") + "\n" + line;
         }
 
         /// <summary>

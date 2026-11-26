@@ -339,6 +339,9 @@
   <OrderedWork.Equipment.Editor.PieceEquipped>Equipped</OrderedWork.Equipment.Editor.PieceEquipped>
   <OrderedWork.Equipment.Editor.PieceFallback>Fallback</OrderedWork.Equipment.Editor.PieceFallback>
   <OrderedWork.Equipment.Editor.PieceBlocked>Cannot equip</OrderedWork.Equipment.Editor.PieceBlocked>
+  <OrderedWork.Equipment.Editor.AvailableAdd>Can be added</OrderedWork.Equipment.Editor.AvailableAdd>
+  <OrderedWork.Equipment.Editor.AvailableFallback>Would be a fallback</OrderedWork.Equipment.Editor.AvailableFallback>
+  <OrderedWork.Equipment.Editor.AvailableConflict>Conflicts with the current set</OrderedWork.Equipment.Editor.AvailableConflict>
   <OrderedWork.Equipment.Editor.ClearCellTitle>Remove piece</OrderedWork.Equipment.Editor.ClearCellTitle>
   <OrderedWork.Equipment.Editor.ClearCellText>Remove this piece from every cell it occupies?</OrderedWork.Equipment.Editor.ClearCellText>
   <OrderedWork.Equipment.Editor.Remove>Remove</OrderedWork.Equipment.Editor.Remove>

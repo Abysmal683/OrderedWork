@@ -2,7 +2,7 @@
 
 Version: `0.3.0-alpha.338`
 Last updated: **2026-11-25**
-Automated state: build **0 warnings / 0 errors**, tests **73/73**, localization **0 errors / 0 warnings**.
+Automated state: build **0 warnings / 0 errors**, tests **74/74**, localization **0 errors / 0 warnings**.
 
 ## Implemented
 
@@ -49,6 +49,7 @@ Automated state: build **0 warnings / 0 errors**, tests **73/73**, localization 
 - Piece states are derived: green primary, blue fallback or fully covered, red with a hole. The editor header reports `Set ready` or `Holes: N` with the cell, wanted piece and blocker; this is the authoritative assembly answer.
 - The editor effective plan is cached and rebuilt only when the set changes, not during drawing.
 - Legacy cleanup: removed the test-only `ApparelSlotCatalog` and `MoveCell`; `EquipmentSet.CurrentSchemaVersion` is 2 (schema 1 still loads and saves as 2); `EquipmentWeaponInfo` was merged into `EquipmentItemDetails`.
+- Available rows now preview the outcome of adding a piece: green = can be primary, blue = fallback/fully covered, red = conflict. The marker shares the Added strip and is computed from the cached plan.
 - One order: `ExecutionOrder` is the only selection/dressing order and `#N` source; `set.Cells` is layout only, and alternatives keep their local priority. Grouped Local uses execution-order numbering and supports per-cell drag; `MoveCell` was removed.
 
 ## Runtime validation still required

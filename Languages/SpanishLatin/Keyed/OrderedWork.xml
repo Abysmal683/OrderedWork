@@ -339,6 +339,9 @@
   <OrderedWork.Equipment.Editor.PieceEquipped>Equipada</OrderedWork.Equipment.Editor.PieceEquipped>
   <OrderedWork.Equipment.Editor.PieceFallback>Alternativa</OrderedWork.Equipment.Editor.PieceFallback>
   <OrderedWork.Equipment.Editor.PieceBlocked>No se puede equipar</OrderedWork.Equipment.Editor.PieceBlocked>
+  <OrderedWork.Equipment.Editor.AvailableAdd>Se puede añadir</OrderedWork.Equipment.Editor.AvailableAdd>
+  <OrderedWork.Equipment.Editor.AvailableFallback>Sería alternativa</OrderedWork.Equipment.Editor.AvailableFallback>
+  <OrderedWork.Equipment.Editor.AvailableConflict>Entra en conflicto con el set actual</OrderedWork.Equipment.Editor.AvailableConflict>
   <OrderedWork.Equipment.Editor.ClearCellTitle>Quitar pieza</OrderedWork.Equipment.Editor.ClearCellTitle>
   <OrderedWork.Equipment.Editor.ClearCellText>¿Quitar esta pieza de todas las celdas que ocupa?</OrderedWork.Equipment.Editor.ClearCellText>
   <OrderedWork.Equipment.Editor.Remove>Quitar</OrderedWork.Equipment.Editor.Remove>

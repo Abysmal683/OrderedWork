@@ -189,9 +189,21 @@ namespace OrderedWork.UI
                 {
                     return false;
                 }
-                CellAlternative primary = rule.Alternatives.OrderBy(value => value.Priority).First();
-                text = RowLabel(entry.Cell.BodyPartGroupDefName) + " · " + LayerLabel(entry.Cell.ApparelLayerDefName)
-                    + " " + primary.DefName + " " + DefLabel(primary.DefName);
+                StringBuilder search = new StringBuilder();
+                search.Append(RowLabel(entry.Cell.BodyPartGroupDefName)).Append(" · ")
+                    .Append(LayerLabel(entry.Cell.ApparelLayerDefName));
+                if (effectivePlan != null &&
+                    effectivePlan.ByCell.TryGetValue(entry.Cell, out EquipmentSelection? selected) &&
+                    selected != null &&
+                    !string.IsNullOrWhiteSpace(selected.DefName))
+                {
+                    search.Append(' ').Append(selected.DefName).Append(' ').Append(DefLabel(selected.DefName));
+                }
+                foreach (CellAlternative alternative in rule.Alternatives)
+                {
+                    search.Append(' ').Append(alternative.DefName).Append(' ').Append(DefLabel(alternative.DefName));
+                }
+                text = search.ToString();
             }
             else if (entry.Kind == EquipmentEntryKind.Weapon)
             {
@@ -282,12 +294,30 @@ namespace OrderedWork.UI
             if (entry.Kind == EquipmentEntryKind.ApparelCell)
             {
                 CellRule? rule = set?.Cells.FirstOrDefault(value => value.Cell == entry.Cell);
-                string? defName = rule?.Alternatives.OrderBy(value => value.Priority).FirstOrDefault()?.DefName;
-                return defName == null
-                    ? T("OrderedWork.Equipment.Editor.CellEmpty", "No apparel in this cell.")
-                    : BuildApparelTooltip(defName, RowLabel(entry.Cell.BodyPartGroupDefName) + " · "
-                        + LayerLabel(entry.Cell.ApparelLayerDefName), rule?.Alternatives.Count ?? 0,
-                        set?.ExecutionOrder.IndexOf(entry) + 1 ?? 0, true);
+                CellAlternative? primary = rule?.Alternatives.OrderBy(value => value.Priority).FirstOrDefault();
+                string? defName = primary?.DefName;
+                if (effectivePlan != null &&
+                    effectivePlan.ByCell.TryGetValue(entry.Cell, out EquipmentSelection? selected) &&
+                    selected != null &&
+                    !string.IsNullOrWhiteSpace(selected.DefName))
+                {
+                    defName = selected.DefName;
+                }
+                if (defName == null)
+                {
+                    return T("OrderedWork.Equipment.Editor.CellEmpty", "No apparel in this cell.");
+                }
+                string tooltip = BuildApparelTooltip(defName, RowLabel(entry.Cell.BodyPartGroupDefName) + " · "
+                    + LayerLabel(entry.Cell.ApparelLayerDefName), rule?.Alternatives.Count ?? 0,
+                    set?.ExecutionOrder.IndexOf(entry) + 1 ?? 0, true);
+                if (primary != null &&
+                    !string.IsNullOrWhiteSpace(primary.DefName) &&
+                    !string.Equals(primary.DefName, defName, StringComparison.Ordinal))
+                {
+                    tooltip += "\n" + T("OrderedWork.Equipment.Editor.PieceFallback", "Fallback") + ": "
+                        + DefLabel(primary.DefName);
+                }
+                return tooltip;
             }
             if (entry.Kind == EquipmentEntryKind.Weapon)
             {

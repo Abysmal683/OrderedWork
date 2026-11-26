@@ -33,6 +33,42 @@ namespace OrderedWork.UI
 
         public EquipmentPlanAnalysisResult Analysis { get; private set; } = new EquipmentPlanAnalysisResult();
 
+        private EquipmentSet? previewSet;
+        private EquipmentPlan? resolvedPlan;
+        private EquipmentCatalogSnapshot? sourceCatalog;
+        private readonly Dictionary<string, EquipmentCandidateEvaluation> candidateStates =
+            new Dictionary<string, EquipmentCandidateEvaluation>(StringComparer.Ordinal);
+
+        public EquipmentCandidateEvaluation EvaluateCandidate(string defName)
+        {
+            if (string.IsNullOrWhiteSpace(defName))
+            {
+                return new EquipmentCandidateEvaluation { Color = EquipmentPieceColor.Gray };
+            }
+
+            if (candidateStates.TryGetValue(defName, out EquipmentCandidateEvaluation? cached) && cached != null)
+            {
+                return cached;
+            }
+
+            EquipmentCandidateEvaluation evaluation = new EquipmentCandidateEvaluation
+            {
+                Color = EquipmentPieceColor.Gray
+            };
+            if (sourceCatalog != null &&
+                sourceCatalog.Footprints.TryGetValue(defName, out ApparelFootprint? footprint))
+            {
+                evaluation = EquipmentPlanAnalysis.EvaluateCandidate(
+                    previewSet,
+                    resolvedPlan,
+                    footprint,
+                    (left, right) => CanWearTogether(left, right, sourceCatalog.Body));
+            }
+
+            candidateStates[defName] = evaluation;
+            return evaluation;
+        }
+
         public static EquipmentEffectivePlan Build(EquipmentSet? set, EquipmentCatalogSnapshot? catalog)
         {
             EquipmentEffectivePlan plan = new EquipmentEffectivePlan();
@@ -96,6 +132,9 @@ namespace OrderedWork.UI
             }
 
             plan.Analysis = EquipmentPlanAnalysis.Analyze(preview, resolved, catalog.Footprints);
+            plan.previewSet = preview;
+            plan.resolvedPlan = resolved;
+            plan.sourceCatalog = catalog;
             return plan;
         }
 

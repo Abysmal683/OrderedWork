@@ -65,6 +65,7 @@ namespace OrderedWork.Tests
             Run("Equipment resolver turns a red cell yellow when later reserved", TestEquipmentResolverRedCellCanBeReservedLater);
             Run("Equipment resolver does not paint yellow for a blue fallback", TestEquipmentResolverFallbackDoesNotPaintYellow);
             Run("Equipment plan analysis reports holes and piece colors", TestEquipmentPlanAnalysisHolesAndPieces);
+            Run("Equipment candidate evaluation previews available pieces", TestEquipmentCandidateEvaluation);
             Run("Equipment resolver allows the same apparel in different sets", TestEquipmentResolverDuplicateAcrossSets);
             Run("Equipment resolver lets WorkType replace Principal", TestEquipmentResolverWorkTypeWins);
             Run("Equipment resolver claims multi-cell footprints", TestEquipmentResolverMultiCell);
@@ -877,6 +878,85 @@ namespace OrderedWork.Tests
             Assert(coveredResult.PieceStates["Alt"].Color == EquipmentPieceColor.Blue, "fallback is blue");
             Assert(coveredResult.PieceStates["Pants"].Color == EquipmentPieceColor.Blue,
                 "a fully covered piece is blue");
+        }
+
+        private static void TestEquipmentCandidateEvaluation()
+        {
+            ApparelSlotKey torso = TorsoShell();
+            ApparelSlotKey legs = LegsShell();
+            ApparelSlotKey head = new ApparelSlotKey("Human", "Head", "Shell");
+            ApparelSlotKey neck = new ApparelSlotKey("Human", "Neck", "Shell");
+            ApparelSlotKey shoulders = new ApparelSlotKey("Human", "Shoulders", "Shell");
+            ApparelSlotKey feet = new ApparelSlotKey("Human", "Feet", "Shell");
+
+            EquipmentSet set = new EquipmentSet
+            {
+                Cells = new List<CellRule>
+                {
+                    Rule(torso, "Armor"),
+                    Rule(neck, "Scarf"),
+                    Rule(legs, "Pants")
+                }
+            };
+            EquipmentPlan plan = new EquipmentPlan();
+            plan.CellStates[torso] = new EquipmentCellState
+            {
+                Kind = EquipmentCellStateKind.Direct,
+                DefName = "Armor"
+            };
+            plan.CellStates[neck] = new EquipmentCellState
+            {
+                Kind = EquipmentCellStateKind.Direct,
+                DefName = "Scarf"
+            };
+            EquipmentSelection armorSelection = new EquipmentSelection
+            {
+                DefName = "Armor",
+                Priority = 0,
+                Cells = new List<ApparelSlotKey> { torso }
+            };
+            EquipmentSelection scarfSelection = new EquipmentSelection
+            {
+                DefName = "Scarf",
+                Priority = 0,
+                Cells = new List<ApparelSlotKey> { neck }
+            };
+            plan.Selections.Add(armorSelection);
+            plan.Selections.Add(scarfSelection);
+            plan.ByCell[torso] = armorSelection;
+            plan.ByCell[neck] = scarfSelection;
+            plan.HiddenReservations[shoulders] = "BluePiece";
+            Func<string, string, bool> canWearTogether = (left, right) =>
+                (left == "Coat" && right == "Armor") || (right == "Coat" && left == "Armor")
+                    ? false
+                    : true;
+
+            Assert(EquipmentPlanAnalysis.EvaluateCandidate(set, plan, Footprint("Helmet", head), canWearTogether).Color
+                == EquipmentPieceColor.Green, "free cell without rule is primary");
+            Assert(EquipmentPlanAnalysis.EvaluateCandidate(set, plan, Footprint("Pants", legs), canWearTogether).Color
+                == EquipmentPieceColor.Blue, "free cell with a rule is a fallback");
+            Assert(EquipmentPlanAnalysis.EvaluateCandidate(set, plan, Footprint("Cape", torso), canWearTogether).Color
+                == EquipmentPieceColor.Blue, "covered cell is blue");
+            Assert(EquipmentPlanAnalysis.EvaluateCandidate(set, plan, Footprint("Robe", torso, legs), canWearTogether).Color
+                == EquipmentPieceColor.Red, "mixed covered/free is red");
+            Assert(EquipmentPlanAnalysis.EvaluateCandidate(set, plan,
+                FootprintWithBlocked("Collar", new[] { torso }, new[] { neck }), canWearTogether).Color
+                == EquipmentPieceColor.Red, "occupied blocked cell is red");
+            Assert(EquipmentPlanAnalysis.EvaluateCandidate(set, plan,
+                FootprintWithBlocked("Collar", new[] { torso }, new[] { neck }), canWearTogether).Blocker
+                == "Scarf", "blocked cell names the occupant");
+            Assert(EquipmentPlanAnalysis.EvaluateCandidate(set, plan, Footprint("Coat", torso), canWearTogether).Color
+                == EquipmentPieceColor.Red, "incompatible selected piece is red");
+            Assert(EquipmentPlanAnalysis.EvaluateCandidate(set, plan, Footprint("Coat", torso), canWearTogether).Blocker
+                == "Armor", "incompatibility names the piece");
+            Assert(EquipmentPlanAnalysis.EvaluateCandidate(set, plan, Footprint("Pauldron", shoulders), canWearTogether).Color
+                == EquipmentPieceColor.Red, "hidden fallback reservation is red");
+            Assert(EquipmentPlanAnalysis.EvaluateCandidate(set, plan, Footprint("Pauldron", shoulders), canWearTogether).Blocker
+                == "BluePiece", "hidden reservation names the fallback");
+            Assert(EquipmentPlanAnalysis.EvaluateCandidate(set, plan, Footprint("Boots", feet), canWearTogether).Color
+                == EquipmentPieceColor.Green, "free cell without rule is green");
+            Assert(EquipmentPlanAnalysis.EvaluateCandidate(set, plan, null, canWearTogether).Color
+                == EquipmentPieceColor.Gray, "missing footprint is gray");
         }
 
         private static void TestEquipmentResolverMandatoryWins()

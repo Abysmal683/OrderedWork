@@ -36,6 +36,12 @@ namespace OrderedWork.Core
         public bool CanAssemble => Holes.Count == 0;
     }
 
+    public sealed class EquipmentCandidateEvaluation
+    {
+        public EquipmentPieceColor Color { get; set; }
+        public string Blocker { get; set; } = "";
+    }
+
     /// <summary>
     /// Pure summary of a resolved plan: which requested cells are still holes and
     /// what each apparel piece means in the set (green primary, blue fallback or
@@ -47,8 +53,7 @@ namespace OrderedWork.Core
             EquipmentSet? set,
             EquipmentPlan? plan,
             IReadOnlyDictionary<string, ApparelFootprint>? footprints)
-        {
-            EquipmentPlanAnalysisResult result = new EquipmentPlanAnalysisResult();
+        {            EquipmentPlanAnalysisResult result = new EquipmentPlanAnalysisResult();
             if (set == null || plan == null)
             {
                 return result;
@@ -146,6 +151,104 @@ namespace OrderedWork.Core
             }
 
             return result;
+        }
+
+        /// <summary>
+        /// Evaluates an apparel candidate against the current plan before adding it.
+        /// Green = can be equipped now as primary; blue = valid fallback or fully
+        /// covered; red = a required cell/reservation/incompatibility blocks it.
+        /// </summary>
+        public static EquipmentCandidateEvaluation EvaluateCandidate(
+            EquipmentSet? set,
+            EquipmentPlan? plan,
+            ApparelFootprint? footprint,
+            Func<string, string, bool>? canWearTogether)
+        {
+            if (plan == null || footprint == null)
+            {
+                return Candidate(EquipmentPieceColor.Gray);
+            }
+
+            footprint.Normalize();
+            if (footprint.Cells.Count == 0)
+            {
+                return Candidate(EquipmentPieceColor.Gray);
+            }
+
+            string defName = footprint.DefName;
+            foreach (EquipmentSelection selection in plan.Selections)
+            {
+                if (string.IsNullOrWhiteSpace(selection.DefName) ||
+                    string.Equals(selection.DefName, defName, StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                if (canWearTogether != null && !canWearTogether(defName, selection.DefName))
+                {
+                    return Candidate(EquipmentPieceColor.Red, selection.DefName);
+                }
+            }
+
+            foreach (ApparelSlotKey cell in footprint.BlockedCells)
+            {
+                if (IsFilled(plan, cell, out _))
+                {
+                    plan.ByCell.TryGetValue(cell, out EquipmentSelection? owner);
+                    return Candidate(EquipmentPieceColor.Red, owner?.DefName ?? "");
+                }
+            }
+
+            int occupied = 0;
+            bool anyRule = false;
+            string occupiedBlocker = "";
+            foreach (ApparelSlotKey cell in footprint.Cells)
+            {
+                if (plan.HiddenReservations.TryGetValue(cell, out string? hidden) &&
+                    !string.IsNullOrWhiteSpace(hidden))
+                {
+                    return Candidate(EquipmentPieceColor.Red, hidden);
+                }
+
+                if (plan.CellStates.TryGetValue(cell, out EquipmentCellState? state) && state != null)
+                {
+                    if (state.Kind == EquipmentCellStateKind.Interference)
+                    {
+                        return Candidate(EquipmentPieceColor.Red, state.DefName);
+                    }
+
+                    if (state.Kind == EquipmentCellStateKind.Direct ||
+                        state.Kind == EquipmentCellStateKind.Alternative)
+                    {
+                        occupied++;
+                        if (string.IsNullOrEmpty(occupiedBlocker))
+                        {
+                            plan.ByCell.TryGetValue(cell, out EquipmentSelection? owner);
+                            occupiedBlocker = owner?.DefName ?? state.DefName;
+                        }
+                    }
+                }
+
+                if (!anyRule && set != null)
+                {
+                    anyRule = set.Cells.Any(rule =>
+                        rule.Cell == cell && rule.Alternatives.Count > 0);
+                }
+            }
+
+            if (occupied == 0)
+            {
+                return Candidate(anyRule ? EquipmentPieceColor.Blue : EquipmentPieceColor.Green);
+            }
+
+            return occupied == footprint.Cells.Count
+                ? Candidate(EquipmentPieceColor.Blue)
+                : Candidate(EquipmentPieceColor.Red, occupiedBlocker);
+        }
+
+        private static EquipmentCandidateEvaluation Candidate(EquipmentPieceColor color, string blocker = "")
+        {
+            return new EquipmentCandidateEvaluation { Color = color, Blocker = blocker ?? "" };
         }
 
         private static bool IsFilled(EquipmentPlan plan, ApparelSlotKey cell, out EquipmentCellState? state)
