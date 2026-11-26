@@ -334,6 +334,8 @@
   <OrderedWork.Equipment.Editor.BlockedBy>Bloqueado por</OrderedWork.Equipment.Editor.BlockedBy>
   <OrderedWork.Equipment.Editor.Hole>Hueco</OrderedWork.Equipment.Editor.Hole>
   <OrderedWork.Equipment.Editor.Primary>Primaria</OrderedWork.Equipment.Editor.Primary>
+  <OrderedWork.Equipment.Editor.Substitute>Sustituta</OrderedWork.Equipment.Editor.Substitute>
+  <OrderedWork.Equipment.Editor.ReservedBy>Reservado por</OrderedWork.Equipment.Editor.ReservedBy>
   <OrderedWork.Equipment.Editor.SetReady>Set listo</OrderedWork.Equipment.Editor.SetReady>
   <OrderedWork.Equipment.Editor.SetHoles>Huecos</OrderedWork.Equipment.Editor.SetHoles>
   <OrderedWork.Equipment.Editor.SetReadyTip>Todas las celdas tienen una pieza válida.</OrderedWork.Equipment.Editor.SetReadyTip>
@@ -342,8 +344,6 @@
   <OrderedWork.Equipment.Editor.PieceFallback>Alternativa</OrderedWork.Equipment.Editor.PieceFallback>
   <OrderedWork.Equipment.Editor.AvailableAdd>Se puede añadir</OrderedWork.Equipment.Editor.AvailableAdd>
   <OrderedWork.Equipment.Editor.AvailableFallback>Sería alternativa</OrderedWork.Equipment.Editor.AvailableFallback>
-  <OrderedWork.Equipment.Editor.ClearCellTitle>Quitar pieza</OrderedWork.Equipment.Editor.ClearCellTitle>
-  <OrderedWork.Equipment.Editor.ClearCellText>¿Quitar esta pieza de todas las celdas que ocupa?</OrderedWork.Equipment.Editor.ClearCellText>
   <OrderedWork.Equipment.Editor.Remove>Quitar</OrderedWork.Equipment.Editor.Remove>
   <OrderedWork.Equipment.Editor.Cancel>Cancelar</OrderedWork.Equipment.Editor.Cancel>
   <OrderedWork.Equipment.Editor.GroupDone>Ya está agrupado por prenda principal.</OrderedWork.Equipment.Editor.GroupDone>

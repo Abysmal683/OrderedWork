@@ -42,7 +42,7 @@ Automated state: build **0 warnings / 0 errors**, tests **74/74**, localization 
 - Features is one compact card per item; blocked alternatives keep their red cells under the fallback.
 - Cell alternatives count shows from 2 onward, bottom-left; execution order `#N` stays top-left.
 - Single planner: `EquipmentResolver` honors `ExecutionOrder`, `ApparelUtility.CanWearTogether` and per-cell alternative fallback, and exposes `CellStates` (direct/interference/conflict + blocker). The editor effective plan is now an adapter over that resolver, so summary, colors and real equip share one source.
-- Cell semantics: green primary, blue valid alternative/fallback, yellow reservation, gray free or hole. There is no red. Selection is an outline and never hides the plan fill; blue cells show the tiny primary icon.
+- Cell semantics: green primary, blue valid alternative/fallback, yellow reservation, gray free or hole. There is no red. Selection is an outline and never hides the plan fill. The main cell/Global icon stays on the local first (primary); blue cells show the substitute in the corner and yellow cells show the reserver.
 - Yellow is a hard reservation: selected pieces reserve their interfering cells, several reservations can share a cell, and any other piece that tries to occupy a reserved cell fails while the cell stays yellow. Green/blue are terminal; forced overrides also reserve their yellow cells.
 - A rule with no valid alternative is a hole: its cell stays neutral gray and is listed in `Holes: N` with the blocker. Conflict marking is deferred until every alternative fails, so a same-rule fallback (blue) still works.
 - Blue fallbacks reserve their yellow cells internally but do not paint them; only green pieces paint yellow.

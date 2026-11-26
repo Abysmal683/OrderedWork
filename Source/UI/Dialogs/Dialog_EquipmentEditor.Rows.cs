@@ -159,6 +159,14 @@ namespace OrderedWork.UI
                 return null;
             }
 
+            if (effectivePlan.Cells.TryGetValue(rule.Cell, out EquipmentCellState? cellState) &&
+                cellState != null &&
+                cellState.Kind == EquipmentCellStateKind.Interference &&
+                !string.IsNullOrWhiteSpace(cellState.DefName))
+            {
+                return cellState.DefName;
+            }
+
             effectivePlan.ByCell.TryGetValue(rule.Cell, out EquipmentSelection? selected);
             CellAlternative? first = rule.Alternatives.OrderBy(value => value.Priority).FirstOrDefault();
             if (selected != null && string.Equals(selected.DefName, defName, StringComparison.Ordinal))
@@ -180,20 +188,55 @@ namespace OrderedWork.UI
 
         private static void DrawPrimaryBadge(Rect row, string? defName, float rightPadding)
         {
+            DrawCornerBadge(row, defName, rightPadding,
+                T("OrderedWork.Equipment.Editor.Primary", "Primary"), UiColors.CompareBlueFill);
+        }
+
+        private static void DrawSubstituteBadge(Rect row, string? defName, float rightPadding)
+        {
+            DrawCornerBadge(row, defName, rightPadding,
+                T("OrderedWork.Equipment.Editor.Substitute", "Substitute"), UiColors.CompareBlueFill);
+        }
+
+        private static void DrawReservedBadge(Rect row, string? defName, float rightPadding)
+        {
+            DrawCornerBadge(row, defName, rightPadding,
+                T("OrderedWork.Equipment.Editor.ReservedBy", "Reserved by"), UiColors.PreviewWarningFill);
+        }
+
+        private static void DrawCellCornerBadge(Rect cell, string? defName, string label, Color background)
+        {
             if (string.IsNullOrWhiteSpace(defName))
             {
                 return;
             }
 
-            Rect badge = new Rect(row.xMax - rightPadding - 12f, row.y + (row.height - 12f) / 2f, 12f, 12f);
-            Widgets.DrawBoxSolid(badge, UiColors.CompareBlueFill);
+            Rect badge = new Rect(cell.xMax - 15f, cell.y + 2f, 14f, 14f);
+            Widgets.DrawBoxSolid(badge, background);
             Texture2D? icon = ApparelIconResolver.IconOf(defName);
             if (icon != null)
             {
                 GUI.DrawTexture(badge, icon, ScaleMode.ScaleToFit, true);
             }
-            TooltipHandler.TipRegion(badge,
-                T("OrderedWork.Equipment.Editor.Primary", "Primary") + " " + DefLabel(defName));
+            TooltipHandler.TipRegion(badge, label + " " + DefLabel(defName));
+        }
+
+        private static void DrawCornerBadge(Rect row, string? defName, float rightPadding, string label,
+            Color background)
+        {
+            if (string.IsNullOrWhiteSpace(defName))
+            {
+                return;
+            }
+
+            Rect badge = new Rect(row.xMax - rightPadding - 14f, row.y + (row.height - 14f) / 2f, 14f, 14f);
+            Widgets.DrawBoxSolid(badge, background);
+            Texture2D? icon = ApparelIconResolver.IconOf(defName);
+            if (icon != null)
+            {
+                GUI.DrawTexture(badge, icon, ScaleMode.ScaleToFit, true);
+            }
+            TooltipHandler.TipRegion(badge, label + " " + DefLabel(defName));
         }
 
         private static void DrawStateStrip(Rect row, Color? color)

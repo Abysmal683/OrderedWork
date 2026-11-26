@@ -114,11 +114,9 @@ namespace OrderedWork.UI
                             if (entry.Kind == EquipmentEntryKind.ApparelCell)
                             {
                                 CellRule? removeRule = set.Cells.FirstOrDefault(value => value.Cell == entry.Cell);
-                                CellAlternative? removePrimary = removeRule?.Alternatives
-                                    .OrderBy(value => value.Priority).FirstOrDefault();
-                                if (removeRule != null && removePrimary != null)
+                                if (removeRule != null)
                                 {
-                                    ConfirmRemovePrimary(removeRule, removePrimary);
+                                    ConfirmRemoveCell(removeRule);
                                 }
                             }
                             else if (entry.Kind == EquipmentEntryKind.Weapon)
@@ -168,15 +166,24 @@ namespace OrderedWork.UI
                             DrawCellStateStrip(row, entry.Cell);
                             if (effectivePlan != null &&
                                 effectivePlan.Cells.TryGetValue(entry.Cell, out EquipmentCellState? cellState) &&
-                                cellState != null &&
-                                cellState.Kind == EquipmentCellStateKind.Alternative)
+                                cellState != null)
                             {
-                                CellRule? ruleRow = set.Cells.FirstOrDefault(value => value.Cell == entry.Cell);
-                                CellAlternative? firstRow = ruleRow?.Alternatives
-                                    .OrderBy(value => value.Priority).FirstOrDefault();
-                                if (firstRow != null)
+                                if (cellState.Kind == EquipmentCellStateKind.Alternative &&
+                                    effectivePlan.ByCell.TryGetValue(entry.Cell, out EquipmentSelection? chosen) &&
+                                    chosen != null)
                                 {
-                                    DrawPrimaryBadge(row, firstRow.DefName, target ? 24f : 4f);
+                                    CellRule? ruleRow = set.Cells.FirstOrDefault(value => value.Cell == entry.Cell);
+                                    CellAlternative? firstRow = ruleRow?.Alternatives
+                                        .OrderBy(value => value.Priority).FirstOrDefault();
+                                    if (firstRow != null &&
+                                        !string.Equals(chosen.DefName, firstRow.DefName, StringComparison.Ordinal))
+                                    {
+                                        DrawSubstituteBadge(row, chosen.DefName, target ? 24f : 4f);
+                                    }
+                                }
+                                else if (cellState.Kind == EquipmentCellStateKind.Interference)
+                                {
+                                    DrawReservedBadge(row, cellState.DefName, target ? 24f : 4f);
                                 }
                             }
                         }
@@ -243,13 +250,6 @@ namespace OrderedWork.UI
         {
             if (entry.Kind == EquipmentEntryKind.ApparelCell)
             {
-                if (effectivePlan != null &&
-                    effectivePlan.ByCell.TryGetValue(entry.Cell, out EquipmentSelection? selected) &&
-                    selected != null &&
-                    !string.IsNullOrWhiteSpace(selected.DefName))
-                {
-                    return DefLabel(selected.DefName);
-                }
                 CellRule? rule = set?.Cells.FirstOrDefault(value => value.Cell == entry.Cell);
                 CellAlternative? primary = rule?.Alternatives.OrderBy(value => value.Priority).FirstOrDefault();
                 return primary == null ? RowLabel(entry.Cell.BodyPartGroupDefName) : DefLabel(primary.DefName);
@@ -284,13 +284,6 @@ namespace OrderedWork.UI
         {
             if (entry.Kind == EquipmentEntryKind.ApparelCell)
             {
-                if (effectivePlan != null &&
-                    effectivePlan.ByCell.TryGetValue(entry.Cell, out EquipmentSelection? selected) &&
-                    selected != null &&
-                    !string.IsNullOrWhiteSpace(selected.DefName))
-                {
-                    return ApparelIconResolver.IconOf(selected.DefName);
-                }
                 CellRule? rule = set?.Cells.FirstOrDefault(value => value.Cell == entry.Cell);
                 string? defName = rule?.Alternatives.OrderBy(value => value.Priority).FirstOrDefault()?.DefName;
                 return ApparelIconResolver.IconOf(defName);
@@ -309,13 +302,6 @@ namespace OrderedWork.UI
                 CellRule? rule = set?.Cells.FirstOrDefault(value => value.Cell == entry.Cell);
                 CellAlternative? primary = rule?.Alternatives.OrderBy(value => value.Priority).FirstOrDefault();
                 string? defName = primary?.DefName;
-                if (effectivePlan != null &&
-                    effectivePlan.ByCell.TryGetValue(entry.Cell, out EquipmentSelection? selected) &&
-                    selected != null &&
-                    !string.IsNullOrWhiteSpace(selected.DefName))
-                {
-                    defName = selected.DefName;
-                }
                 if (defName == null)
                 {
                     return T("OrderedWork.Equipment.Editor.CellEmpty", "No apparel in this cell.");
@@ -323,12 +309,23 @@ namespace OrderedWork.UI
                 string tooltip = BuildApparelTooltip(defName, RowLabel(entry.Cell.BodyPartGroupDefName) + " · "
                     + LayerLabel(entry.Cell.ApparelLayerDefName), rule?.Alternatives.Count ?? 0,
                     set?.ExecutionOrder.IndexOf(entry) + 1 ?? 0, true);
-                if (primary != null &&
-                    !string.IsNullOrWhiteSpace(primary.DefName) &&
-                    !string.Equals(primary.DefName, defName, StringComparison.Ordinal))
+                if (effectivePlan != null &&
+                    effectivePlan.ByCell.TryGetValue(entry.Cell, out EquipmentSelection? selected) &&
+                    selected != null &&
+                    !string.IsNullOrWhiteSpace(selected.DefName) &&
+                    !string.Equals(selected.DefName, defName, StringComparison.Ordinal))
                 {
-                    tooltip += "\n" + T("OrderedWork.Equipment.Editor.PieceFallback", "Fallback") + ": "
-                        + DefLabel(primary.DefName);
+                    tooltip += "\n" + T("OrderedWork.Equipment.Editor.Substitute", "Substitute") + ": "
+                        + DefLabel(selected.DefName);
+                }
+                if (effectivePlan != null &&
+                    effectivePlan.Cells.TryGetValue(entry.Cell, out EquipmentCellState? cellState) &&
+                    cellState != null &&
+                    cellState.Kind == EquipmentCellStateKind.Interference &&
+                    !string.IsNullOrWhiteSpace(cellState.DefName))
+                {
+                    tooltip += "\n" + T("OrderedWork.Equipment.Editor.ReservedBy", "Reserved by") + ": "
+                        + DefLabel(cellState.DefName);
                 }
                 return tooltip;
             }
@@ -385,17 +382,21 @@ namespace OrderedWork.UI
                 true,
                 T("OrderedWork.Equipment.Editor.RemoveInventoryTitle", "Remove inventory item")));
         }
-        private void ConfirmRemovePrimary(CellRule rule, CellAlternative primary)
+        private void ConfirmRemoveCell(CellRule rule)
         {
-            if (set == null || rule == null || primary == null)
+            if (set == null || rule == null)
             {
                 return;
             }
 
             string cellName = RowLabel(rule.Cell.BodyPartGroupDefName) + " · " + LayerLabel(rule.Cell.ApparelLayerDefName);
+            string items = string.Join(", ", rule.Alternatives
+                .OrderBy(value => value.Priority)
+                .Select(value => DefLabel(value.DefName)));
             Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(
-                T("OrderedWork.Equipment.Editor.RemoveItemConfirm", "Remove this cell and the matching apparel from other cells?") + "\n"
-                    + cellName,
+                T("OrderedWork.Equipment.Editor.RemoveItemConfirm",
+                    "Remove this cell and the matching apparel from other cells?") + "\n"
+                    + cellName + "\n" + items,
                 delegate
                 {
                     int removed = EquipmentSetEditing.RemoveTargetAndSharedItems(set, rule.Cell);
@@ -405,7 +406,7 @@ namespace OrderedWork.UI
                     if (removed > 0)
                     {
                         OrderedWorkMod.DebugLog("Removed " + removed + " equipment cell(s) for target "
-                            + primary.DefName + ".", OrderedWorkLogCategory.Equipment);
+                            + cellName + ".", OrderedWorkLogCategory.Equipment);
                     }
                 },
                 true,

@@ -118,7 +118,7 @@ namespace OrderedWork.UI
             {
                 effectivePlan.ByCell.TryGetValue(cell, out chosen);
             }
-            string? shownDef = preview ? previewDefName : (chosen?.DefName ?? first?.DefName);
+            string? shownDef = preview ? previewDefName : (first?.DefName ?? chosen?.DefName);
             bool hovered = Mouse.IsOver(rect);
             Color? outline = preview
                 ? null
@@ -170,6 +170,20 @@ namespace OrderedWork.UI
                     tooltip += "\n" + T("OrderedWork.Equipment.Editor.BlockedBy", "Blocked by") + " "
                         + DefLabel(persistent.Blocker);
                 }
+            }
+            if ((hovered || selected) && persistent?.Kind == EquipmentCellStateKind.Interference
+                && !string.IsNullOrWhiteSpace(persistent.DefName))
+            {
+                tooltip = (tooltip ?? "") + "\n"
+                    + T("OrderedWork.Equipment.Editor.ReservedBy", "Reserved by") + " "
+                    + DefLabel(persistent.DefName);
+            }
+            if ((hovered || selected) && !preview && chosen != null && first != null
+                && !string.Equals(chosen.DefName, first.DefName, StringComparison.Ordinal))
+            {
+                tooltip = (tooltip ?? "") + "\n"
+                    + T("OrderedWork.Equipment.Editor.Substitute", "Substitute") + " "
+                    + DefLabel(chosen.DefName);
             }
 
             Widgets.DrawBoxSolid(rect, fill);
@@ -228,21 +242,22 @@ namespace OrderedWork.UI
                 Text.Font = GameFont.Small;
             }
 
-            if (!previewActive &&
-                persistent?.Kind == EquipmentCellStateKind.Alternative &&
-                first != null &&
-                chosen != null &&
-                !string.Equals(chosen.DefName, first.DefName, StringComparison.Ordinal))
+            if (!previewActive && persistent != null)
             {
-                Rect badge = new Rect(rect.xMax - 13f, rect.y + 2f, 11f, 11f);
-                Widgets.DrawBoxSolid(badge, UiColors.CompareBlueFill);
-                Texture2D? primaryIcon = ApparelIconResolver.IconOf(first.DefName);
-                if (primaryIcon != null)
+                if (persistent.Kind == EquipmentCellStateKind.Alternative &&
+                    chosen != null &&
+                    first != null &&
+                    !string.Equals(chosen.DefName, first.DefName, StringComparison.Ordinal))
                 {
-                    GUI.DrawTexture(badge, primaryIcon, ScaleMode.ScaleToFit, true);
+                    DrawCellCornerBadge(rect, chosen.DefName,
+                        T("OrderedWork.Equipment.Editor.Substitute", "Substitute"), UiColors.CompareBlueFill);
                 }
-                TooltipHandler.TipRegion(badge,
-                    T("OrderedWork.Equipment.Editor.Primary", "Primary") + " " + DefLabel(first.DefName));
+                else if (persistent.Kind == EquipmentCellStateKind.Interference &&
+                    !string.IsNullOrWhiteSpace(persistent.DefName))
+                {
+                    DrawCellCornerBadge(rect, persistent.DefName,
+                        T("OrderedWork.Equipment.Editor.ReservedBy", "Reserved by"), UiColors.PreviewWarningFill);
+                }
             }
 
             if (preview && count == 0 && !string.IsNullOrWhiteSpace(previewDefName))
@@ -260,7 +275,11 @@ namespace OrderedWork.UI
             if (Event.current.type == EventType.MouseDown && Event.current.button == 1
                 && rect.Contains(Event.current.mousePosition))
             {
-                ConfirmClearCellGlobal(cell);
+                CellRule? removeRule = set?.Cells.FirstOrDefault(value => value.Cell == cell);
+                if (removeRule != null)
+                {
+                    ConfirmRemoveCell(removeRule);
+                }
                 Event.current.Use();
                 return;
             }
@@ -283,66 +302,6 @@ namespace OrderedWork.UI
 
                 EnterCellContext(first?.DefName);
             }
-        }
-
-        private void ConfirmClearCellGlobal(ApparelSlotKey cell)
-        {
-            if (set == null)
-            {
-                return;
-            }
-            CellRule? rule = set.Cells.FirstOrDefault(value => value.Cell == cell);
-            CellAlternative? first = rule?.Alternatives.OrderBy(value => value.Priority).FirstOrDefault();
-            if (first == null)
-            {
-                return;
-            }
-            string defName = first.DefName;
-            Find.WindowStack.Add(new Dialog_MessageBox(
-                T("OrderedWork.Equipment.Editor.ClearCellText",
-                    "Remove this piece from every cell it occupies?") + "\n\n" + DefLabel(defName),
-                T("OrderedWork.Equipment.Editor.Remove", "Remove"),
-                delegate { ClearCellGlobal(cell, defName); },
-                T("OrderedWork.Equipment.Editor.Cancel", "Cancel"), null,
-                T("OrderedWork.Equipment.Editor.ClearCellTitle", "Remove piece"),
-                true));
-        }
-
-        private void ClearCellGlobal(ApparelSlotKey cell, string defName)
-        {
-            if (set == null)
-            {
-                return;
-            }
-            ApparelFootprint? footprint = null;
-            if (catalog != null)
-            {
-                catalog.Footprints.TryGetValue(defName, out footprint);
-            }
-            if (footprint != null)
-            {
-                EquipmentSetEditing.RemoveByFootprint(set, defName, footprint);
-                foreach (ApparelSlotKey value in footprint.Cells)
-                {
-                    selectedCells.Remove(value);
-                }
-            }
-            else
-            {
-                CellRule? rule = set.Cells.FirstOrDefault(value => value.Cell == cell);
-                if (rule != null)
-                {
-                    rule.Alternatives.RemoveAll(value =>
-                        string.Equals(value.DefName, defName, StringComparison.Ordinal));
-                    EquipmentSetEditing.NormalizePriorities(rule);
-                }
-                selectedCells.Remove(cell);
-            }
-            if (metadataState.SelectedDefName == defName)
-            {
-                metadataState.SelectedDefName = null;
-            }
-            dirty = true;
         }
     }
 }

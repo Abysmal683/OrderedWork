@@ -334,6 +334,8 @@
   <OrderedWork.Equipment.Editor.BlockedBy>Blocked by</OrderedWork.Equipment.Editor.BlockedBy>
   <OrderedWork.Equipment.Editor.Hole>Hole</OrderedWork.Equipment.Editor.Hole>
   <OrderedWork.Equipment.Editor.Primary>Primary</OrderedWork.Equipment.Editor.Primary>
+  <OrderedWork.Equipment.Editor.Substitute>Substitute</OrderedWork.Equipment.Editor.Substitute>
+  <OrderedWork.Equipment.Editor.ReservedBy>Reserved by</OrderedWork.Equipment.Editor.ReservedBy>
   <OrderedWork.Equipment.Editor.SetReady>Set ready</OrderedWork.Equipment.Editor.SetReady>
   <OrderedWork.Equipment.Editor.SetHoles>Holes</OrderedWork.Equipment.Editor.SetHoles>
   <OrderedWork.Equipment.Editor.SetReadyTip>Every cell has a valid piece.</OrderedWork.Equipment.Editor.SetReadyTip>
@@ -342,8 +344,6 @@
   <OrderedWork.Equipment.Editor.PieceFallback>Fallback</OrderedWork.Equipment.Editor.PieceFallback>
   <OrderedWork.Equipment.Editor.AvailableAdd>Can be added</OrderedWork.Equipment.Editor.AvailableAdd>
   <OrderedWork.Equipment.Editor.AvailableFallback>Would be a fallback</OrderedWork.Equipment.Editor.AvailableFallback>
-  <OrderedWork.Equipment.Editor.ClearCellTitle>Remove piece</OrderedWork.Equipment.Editor.ClearCellTitle>
-  <OrderedWork.Equipment.Editor.ClearCellText>Remove this piece from every cell it occupies?</OrderedWork.Equipment.Editor.ClearCellText>
   <OrderedWork.Equipment.Editor.Remove>Remove</OrderedWork.Equipment.Editor.Remove>
   <OrderedWork.Equipment.Editor.Cancel>Cancel</OrderedWork.Equipment.Editor.Cancel>
   <OrderedWork.Equipment.Editor.GroupDone>Already grouped by primary apparel.</OrderedWork.Equipment.Editor.GroupDone>
