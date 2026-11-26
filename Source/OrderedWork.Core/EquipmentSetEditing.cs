@@ -373,31 +373,6 @@ namespace OrderedWork.Core
             return rule?.Alternatives.OrderBy(value => value.Priority).FirstOrDefault()?.DefName;
         }
 
-        public static bool MoveCell(EquipmentSet? set, ApparelSlotKey cell, int targetIndex)
-        {
-            if (set == null)
-            {
-                return false;
-            }
-
-            int current = set.Cells.FindIndex(value => value != null && value.Cell == cell);
-            if (current < 0)
-            {
-                return false;
-            }
-
-            int target = Math.Clamp(targetIndex, 0, set.Cells.Count - 1);
-            if (current == target)
-            {
-                return false;
-            }
-
-            CellRule moving = set.Cells[current];
-            set.Cells.RemoveAt(current);
-            set.Cells.Insert(target, moving);
-            return true;
-        }
-
         public static bool MoveAlternative(CellRule? rule, string? defName, int targetIndex)
         {
             if (rule == null || string.IsNullOrWhiteSpace(defName))

@@ -12,7 +12,24 @@ using Verse;
 namespace OrderedWork.UI
 {
     public sealed partial class Dialog_EquipmentEditor
-    {        private void SelectTabForCell(ApparelSlotKey cell)
+    {        private int ExecutionIndex(ApparelSlotKey cell)
+        {
+            if (set?.ExecutionOrder == null)
+            {
+                return -1;
+            }
+
+            return set.ExecutionOrder.FindIndex(entry =>
+                entry != null && entry.Kind == EquipmentEntryKind.ApparelCell && entry.Cell == cell);
+        }
+
+        private int ExecutionOrderNumber(ApparelSlotKey cell)
+        {
+            int index = ExecutionIndex(cell);
+            return index < 0 ? 0 : index + 1;
+        }
+
+        private void SelectTabForCell(ApparelSlotKey cell)
         {
             if (layout == null || !layout.TryGetCell(cell, out EquipmentViewCell? view) || view == null)
             {
@@ -72,10 +89,7 @@ namespace OrderedWork.UI
             CellRule? rule = set?.Cells.FirstOrDefault(value => value.Cell == cell);
             int count = rule?.Alternatives.Count ?? 0;
             CellAlternative? first = rule?.Alternatives.OrderBy(value => value.Priority).FirstOrDefault();
-            int ruleOrder = rule == null || set == null
-                ? 0
-                : set.ExecutionOrder.FindIndex(entry => entry.Kind == EquipmentEntryKind.ApparelCell
-                    && entry.Cell == rule.Cell) + 1;
+            int ruleOrder = rule == null ? 0 : ExecutionOrderNumber(rule.Cell);
             bool previewActive = previewCells != null || metadataState.HoverDefName != null;
             bool preview = previewActive && previewCells != null && previewCells.Contains(cell);
             bool previewContains = preview && !string.IsNullOrWhiteSpace(previewDefName)

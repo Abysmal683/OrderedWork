@@ -587,7 +587,12 @@ namespace OrderedWork.UI
             List<CellRule> visible = new List<CellRule>();
             List<List<CellAlternative>> items = new List<List<CellAlternative>>();
             float contentHeight = 4f;
-            foreach (CellRule rule in rules)
+            List<CellRule> orderedRules = rules
+                .OrderBy(rule => ExecutionIndex(rule.Cell) < 0 ? int.MaxValue : ExecutionIndex(rule.Cell))
+                .ThenBy(rule => rule.Cell.BodyPartGroupDefName, StringComparer.Ordinal)
+                .ThenBy(rule => rule.Cell.ApparelLayerDefName, StringComparer.Ordinal)
+                .ToList();
+            foreach (CellRule rule in orderedRules)
             {
                 string cellName = RowLabel(rule.Cell.BodyPartGroupDefName) + " · " + LayerLabel(rule.Cell.ApparelLayerDefName);
                 List<CellAlternative> alternatives = rule.Alternatives
@@ -618,10 +623,36 @@ namespace OrderedWork.UI
                 for (int r = 0; r < visible.Count; r++)
                 {
                     CellRule rule = visible[r];
-                    string cellName = "#" + (set.Cells.IndexOf(rule) + 1) + "  "
+                    int order = ExecutionOrderNumber(rule.Cell);
+                    string cellName = (order > 0 ? "#" + order + "  " : "")
                         + RowLabel(rule.Cell.BodyPartGroupDefName) + " · " + LayerLabel(rule.Cell.ApparelLayerDefName);
                     Rect header = new Rect(0f, y, view.width, 20f);
                     Widgets.Label(header, cellName);
+                    EquipmentEntry? entry = set.ExecutionOrder.FirstOrDefault(value =>
+                        value != null && value.Kind == EquipmentEntryKind.ApparelCell && value.Cell == rule.Cell);
+                    if (entry != null)
+                    {
+                        if (Event.current.type == EventType.MouseDown && Event.current.button == 0
+                            && header.Contains(Event.current.mousePosition))
+                        {
+                            dragEntryKey = entry.Key;
+                        }
+                        else if (dragEntryKey != null && Event.current.type == EventType.MouseDrag
+                            && header.Contains(Event.current.mousePosition)
+                            && !string.Equals(dragEntryKey, entry.Key, StringComparison.Ordinal))
+                        {
+                            if (EquipmentSetEditing.MoveExecutionEntry(set, dragEntryKey,
+                                set.ExecutionOrder.IndexOf(entry)))
+                            {
+                                dirty = true;
+                            }
+                            Event.current.Use();
+                        }
+                        else if (Event.current.type == EventType.MouseUp)
+                        {
+                            dragEntryKey = null;
+                        }
+                    }
                     if (Widgets.ButtonInvisible(header))
                     {
                         selectedCells.Clear();

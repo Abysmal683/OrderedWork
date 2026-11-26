@@ -51,7 +51,7 @@ namespace OrderedWork.Tests
             Run("Equipment set editing adds every footprint cell", TestEquipmentSetEditingAddsFootprint);
             Run("Equipment set editing removes every footprint cell", TestEquipmentSetEditingRemovesFootprint);
             Run("Equipment set editing moves local priority", TestEquipmentSetEditingMovesAlternative);
-            Run("Equipment set editing moves global cell order", TestEquipmentSetEditingMovesCell);
+            Run("Equipment set editing moves a cell execution entry", TestEquipmentSetEditingMovesExecutionCell);
             Run("Equipment set editing removes target and matching items", TestEquipmentSetEditingRemovesSharedCells);
             Run("Equipment set editing groups by primary apparel", TestEquipmentSetEditingGroupsByPrimary);
             Run("Equipment set editing moves weapon alternatives", TestEquipmentSetEditingMovesWeaponAlternative);
@@ -1143,17 +1143,19 @@ namespace OrderedWork.Tests
                 "internal group order changed");
         }
 
-        private static void TestEquipmentSetEditingMovesCell()
+        private static void TestEquipmentSetEditingMovesExecutionCell()
         {
             ApparelSlotKey torso = TorsoShell();
             ApparelSlotKey legs = LegsShell();
             EquipmentSet set = new EquipmentSet();
             EquipmentSetEditing.AddByFootprint(set, Footprint("First", torso));
             EquipmentSetEditing.AddByFootprint(set, Footprint("Second", legs));
+            string legsKey = set.ExecutionOrder.First(entry =>
+                entry.Kind == EquipmentEntryKind.ApparelCell && entry.Cell == legs).Key;
 
-            Assert(EquipmentSetEditing.MoveCell(set, legs, 0), "move cell changes order");
-            Assert(set.Cells[0].Cell == legs, "moved cell is first");
-            Assert(!EquipmentSetEditing.MoveCell(set, legs, 0), "same cell position is a no-op");
+            Assert(EquipmentSetEditing.MoveExecutionEntry(set, legsKey, 0), "move cell execution entry");
+            Assert(set.ExecutionOrder[0].Cell == legs, "moved cell entry is first");
+            Assert(!EquipmentSetEditing.MoveExecutionEntry(set, legsKey, 0), "same entry position is a no-op");
         }
 
         private static void TestEquipmentSetEditingMovesAlternative()
