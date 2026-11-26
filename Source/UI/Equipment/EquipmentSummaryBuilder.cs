@@ -141,7 +141,7 @@ namespace OrderedWork.UI
         {
             foreach (EquipmentEffectivePlan.Item item in items)
             {
-                List<string> lines = new List<string>(EquipmentWeaponInfo.Lines(item.Def));
+                List<string> lines = new List<string>(EquipmentItemDetails.WeaponLines(item.Def));
                 if (item.Def.comps != null)
                 {
                     StatRequest request = StatRequest.For(item.Def, item.Stuff, QualityCategory.Normal);

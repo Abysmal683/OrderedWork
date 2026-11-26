@@ -46,48 +46,6 @@ namespace OrderedWork.Core
     }
 
     /// <summary>
-    /// Dynamic slot catalog built from apparel footprints.
-    /// </summary>
-    public sealed class ApparelSlotCatalog
-    {
-        private readonly Dictionary<ApparelSlotKey, SortedSet<string>> defsByCell =
-            new Dictionary<ApparelSlotKey, SortedSet<string>>();
-
-        public IReadOnlyCollection<ApparelSlotKey> Cells => defsByCell.Keys;
-
-        public void Add(ApparelFootprint? footprint)
-        {
-            if (footprint == null)
-            {
-                return;
-            }
-
-            footprint.Normalize();
-            if (string.IsNullOrWhiteSpace(footprint.DefName))
-            {
-                return;
-            }
-
-            foreach (ApparelSlotKey cell in footprint.Cells)
-            {
-                if (!defsByCell.TryGetValue(cell, out SortedSet<string>? defs))
-                {
-                    defs = new SortedSet<string>(StringComparer.Ordinal);
-                    defsByCell[cell] = defs;
-                }
-                defs.Add(footprint.DefName);
-            }
-        }
-
-        public IReadOnlyCollection<string> DefsFor(ApparelSlotKey cell)
-        {
-            return defsByCell.TryGetValue(cell, out SortedSet<string>? defs)
-                ? defs.ToList()
-                : Array.Empty<string>();
-        }
-    }
-
-    /// <summary>
     /// One candidate inside a cell's local priority list.
     /// </summary>
     public sealed class CellAlternative
@@ -140,7 +98,7 @@ namespace OrderedWork.Core
     /// </summary>
     public sealed class EquipmentSet
     {
-        public const int CurrentSchemaVersion = 1;
+        public const int CurrentSchemaVersion = 2;
         public string Id { get; set; } = Guid.NewGuid().ToString("N");
         public string Name { get; set; } = "new set";
         public string ModifiedUtc { get; set; } = "";

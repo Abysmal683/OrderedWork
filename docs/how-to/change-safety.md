@@ -25,7 +25,7 @@ This is the working checklist for every feature, patch or refactor. Read it befo
 3. Check whether the behavior already exists:
    - `EquipmentEntry`
    - `EquipmentSet.ExecutionOrder`
-   - `EquipmentWeaponInfo`
+   - `EquipmentItemDetails`
    - `UiCard`
    - `UiPanel`
    - `UiScrollPane`

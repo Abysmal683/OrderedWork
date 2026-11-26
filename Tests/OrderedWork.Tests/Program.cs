@@ -43,7 +43,6 @@ namespace OrderedWork.Tests
             Run("Profile reconcile restores order sequence", TestProfileRevertOrder);
             Run("Apparel slot key includes body, group and layer", TestApparelSlotKeyIdentity);
             Run("Apparel footprint normalizes and deduplicates cells", TestApparelFootprintNormalize);
-            Run("Apparel catalog maps cells to possible defs", TestApparelCatalog);
             Run("Cell rule normalizes alternatives by local priority", TestCellRuleNormalize);
             Run("Equipment set normalizes cells and inventory", TestEquipmentSetNormalize);
             Run("Equipment set builds one execution order", TestEquipmentSetExecutionOrder);
@@ -1179,35 +1178,6 @@ namespace OrderedWork.Tests
             Assert(footprint.DefName == "Robe", "footprint def trimmed");
             AssertEqual(1, footprint.Cells.Count);
             Assert(footprint.Cells[0] == new ApparelSlotKey("Human", "Torso", "Shell"), "footprint cell retained");
-        }
-
-        private static void TestApparelCatalog()
-        {
-            ApparelSlotCatalog catalog = new ApparelSlotCatalog();
-            catalog.Add(new ApparelFootprint
-            {
-                DefName = "Robe",
-                Cells = new List<ApparelSlotKey>
-                {
-                    new ApparelSlotKey("Human", "Torso", "Shell"),
-                    new ApparelSlotKey("Human", "Legs", "Shell")
-                }
-            });
-            catalog.Add(new ApparelFootprint
-            {
-                DefName = "Duster",
-                Cells = new List<ApparelSlotKey>
-                {
-                    new ApparelSlotKey("Human", "Torso", "Shell")
-                }
-            });
-
-            IReadOnlyCollection<string> torso = catalog.DefsFor(new ApparelSlotKey("Human", "Torso", "Shell"));
-            IReadOnlyCollection<string> legs = catalog.DefsFor(new ApparelSlotKey("Human", "Legs", "Shell"));
-
-            AssertSequence(new[] { "Duster", "Robe" }, torso);
-            AssertSequence(new[] { "Robe" }, legs);
-            AssertEqual(2, catalog.Cells.Count);
         }
 
         private static void TestCellRuleNormalize()

@@ -145,7 +145,7 @@ namespace OrderedWork.UI
             string action = string.IsNullOrWhiteSpace(set?.PrimaryEquipmentAlternatives?.FirstOrDefault())
                 ? T("OrderedWork.Equipment.Editor.WeaponTooltipChoose", "Click to choose this primary equipment.")
                 : T("OrderedWork.Equipment.Editor.WeaponTooltipClear", "Left-click choose; right-click clear.");
-            return EquipmentWeaponInfo.Tooltip(defName, action);
+            return EquipmentItemDetails.WeaponTooltip(defName, action);
         }
     }
 }
