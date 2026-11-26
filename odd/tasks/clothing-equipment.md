@@ -118,6 +118,12 @@ Baseline: build 0/0; 39 tests passing; no code changes yet.
   - Stale Features/Policy docs corrected for the implemented equipment layer.
   - Acceptance: behavior unchanged; full suite passes.
 
+- T13: Sanitation Fase 1 — single planner. In progress.
+  - `EquipmentResolver` owns `ExecutionOrder`, `CanWearTogether`, per-cell alternative fallback and `CellStates` (direct/interference/conflict + blocker).
+  - `EquipmentEffectivePlan` is an adapter over the resolver (Principal preview set); summary, colors and real equip share one source.
+  - Added two Core resolver tests; suite 67.
+  - Pending: in-game check, then Fase 2 (one order), UI-Red (red only affected + blockers on selection) and UI-LocalOrder.
+
 ## Deferred
 
 - Advanced layout presets/editor.
@@ -305,3 +311,4 @@ Notes:
 - L117: Fixed a metadata summary NullReferenceException when a verb projectile spawns a thing instead of dealing damage (Anomaly turret pack / Odyssey hunter pack). The effective plan now uses the catalog body instead of hardcoded Human, and `AsWorkTypeSet` preserves the WorkType set execution order.
 - L118: Features is one compact card per item with all its features in the tooltip; blocked alternatives keep their red cells while the fallback selects another alternative (the previous red was lost when the fallback hid the block).
 - L119: UI-0: cell alternatives count now appears only from 2 onward and sits bottom-left; the execution-order `#N` stays top-left. Sanitation plan saved in Engram `orderedwork/equipment-sanitation-plan`; next is Fase 1 (single planner).
+- L120: Sanitation Fase 1: EquipmentResolver now walks cells in ExecutionOrder (layout fallback), enforces ApparelUtility.CanWearTogether, tries alternatives in priority order and fills EquipmentPlan.CellStates (direct/interference/conflict + blocker). EquipmentEffectivePlan is now a Principal-preview adapter over that resolver, so summary, persistent colors and real equip share one planner. Added two Core resolver tests; suite 67/67; build and localization clean.

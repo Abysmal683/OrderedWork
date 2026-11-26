@@ -51,6 +51,8 @@ namespace OrderedWork.Core
         public string? PrimaryEquipmentDefName { get; set; }
         public List<string> PrimaryEquipmentAlternatives { get; set; } = new List<string>();
         public List<EquipmentEntry> ExecutionOrder { get; set; } = new List<EquipmentEntry>();
+        public Dictionary<ApparelSlotKey, EquipmentCellState> CellStates { get; } =
+            new Dictionary<ApparelSlotKey, EquipmentCellState>();
     }
 
     public sealed class EquipmentResolutionContext
@@ -62,6 +64,7 @@ namespace OrderedWork.Core
         public bool EmergencyActive { get; }
         public EquipmentOverrides Overrides { get; }
         public Func<string, bool>? IsApparelAvailable { get; }
+        public Func<string, string, bool>? CanWearTogether { get; }
 
         public EquipmentResolutionContext(
             IReadOnlyDictionary<string, ApparelFootprint>? footprints = null,
@@ -70,7 +73,8 @@ namespace OrderedWork.Core
             string? activeWorkTypeDefName = null,
             bool emergencyActive = false,
             EquipmentOverrides? overrides = null,
-            Func<string, bool>? isApparelAvailable = null)
+            Func<string, bool>? isApparelAvailable = null,
+            Func<string, string, bool>? canWearTogether = null)
         {
             Footprints = footprints ?? new Dictionary<string, ApparelFootprint>(StringComparer.Ordinal);
             AllowedApparel = new HashSet<string>(
@@ -84,6 +88,7 @@ namespace OrderedWork.Core
             EmergencyActive = emergencyActive;
             Overrides = overrides ?? new EquipmentOverrides();
             IsApparelAvailable = isApparelAvailable;
+            CanWearTogether = canWearTogether;
         }
     }
 
@@ -124,7 +129,7 @@ namespace OrderedWork.Core
             foreach (EquipmentSet set in OrderedSets(context).Where(set => set.Role == role))
             {
                 EquipmentSelectionSource source = ToSource(set.Role);
-                foreach (CellRule rule in set.Cells)
+                foreach (CellRule rule in OrderedRules(set))
                 {
                     if (occupied.Contains(rule.Cell))
                     {
@@ -173,8 +178,22 @@ namespace OrderedWork.Core
                         }
 
                         footprint.Normalize();
-                        if (footprint.Cells.Any(occupied.Contains))
+
+                        EquipmentSelection? incompatible = FindIncompatible(context, plan, alternative.DefName);
+                        if (incompatible != null)
                         {
+                            MarkCellConflict(plan, footprint, alternative.DefName, incompatible.DefName);
+                            continue;
+                        }
+
+                        ApparelSlotKey? occupiedCell = footprint.Cells
+                            .Where(occupied.Contains)
+                            .Select(cell => (ApparelSlotKey?)cell)
+                            .FirstOrDefault();
+                        if (occupiedCell.HasValue)
+                        {
+                            plan.ByCell.TryGetValue(occupiedCell.Value, out EquipmentSelection? blocker);
+                            MarkCellConflict(plan, footprint, alternative.DefName, blocker?.DefName ?? "");
                             continue;
                         }
 
@@ -190,12 +209,108 @@ namespace OrderedWork.Core
                         {
                             occupied.Add(cell);
                             plan.ByCell[cell] = selection;
+                            plan.CellStates[cell] = new EquipmentCellState
+                            {
+                                Kind = EquipmentCellStateKind.Direct,
+                                DefName = alternative.DefName
+                            };
+                        }
+                        foreach (ApparelSlotKey cell in footprint.BlockedCells)
+                        {
+                            if (!plan.CellStates.ContainsKey(cell))
+                            {
+                                plan.CellStates[cell] = new EquipmentCellState
+                                {
+                                    Kind = EquipmentCellStateKind.Interference,
+                                    DefName = alternative.DefName
+                                };
+                            }
                         }
                         break;
                     }
                 }
             }
         }
+
+        private static EquipmentSelection? FindIncompatible(
+            EquipmentResolutionContext context,
+            EquipmentPlan plan,
+            string defName)
+        {
+            if (context.CanWearTogether == null)
+            {
+                return null;
+            }
+
+            foreach (EquipmentSelection existing in plan.Selections)
+            {
+                if (string.IsNullOrWhiteSpace(existing.DefName))
+                {
+                    continue;
+                }
+
+                if (!context.CanWearTogether(defName, existing.DefName))
+                {
+                    return existing;
+                }
+            }
+
+            return null;
+        }
+
+        private static void MarkCellConflict(
+            EquipmentPlan plan,
+            ApparelFootprint footprint,
+            string defName,
+            string blocker)
+        {
+            foreach (ApparelSlotKey cell in footprint.Cells)
+            {
+                if (plan.CellStates.TryGetValue(cell, out EquipmentCellState? existing) &&
+                    existing != null &&
+                    existing.Kind == EquipmentCellStateKind.Direct)
+                {
+                    continue;
+                }
+
+                plan.CellStates[cell] = new EquipmentCellState
+                {
+                    Kind = EquipmentCellStateKind.Conflict,
+                    DefName = defName,
+                    Blocker = blocker
+                };
+            }
+        }
+
+        private static IEnumerable<CellRule> OrderedRules(EquipmentSet set)
+        {
+            HashSet<ApparelSlotKey> seen = new HashSet<ApparelSlotKey>();
+            if (set.ExecutionOrder != null)
+            {
+                foreach (EquipmentEntry entry in set.ExecutionOrder)
+                {
+                    if (entry == null || entry.Kind != EquipmentEntryKind.ApparelCell)
+                    {
+                        continue;
+                    }
+
+                    CellRule? rule = set.Cells.FirstOrDefault(value => value.Cell == entry.Cell);
+                    if (rule != null && seen.Add(rule.Cell))
+                    {
+                        yield return rule;
+                    }
+                }
+            }
+
+            foreach (CellRule rule in set.Cells)
+            {
+                if (seen.Add(rule.Cell))
+                {
+                    yield return rule;
+                }
+            }
+        }
+
         private static void ApplyForcedOverrides(
             EquipmentResolutionContext context,
             EquipmentPlan plan,
@@ -232,6 +347,11 @@ namespace OrderedWork.Core
                 {
                     occupied.Add(cell);
                     plan.ByCell[cell] = selection;
+                    plan.CellStates[cell] = new EquipmentCellState
+                    {
+                        Kind = EquipmentCellStateKind.Direct,
+                        DefName = forced.Value
+                    };
                 }
             }
         }

@@ -58,6 +58,8 @@ namespace OrderedWork.Tests
             Run("Equipment set editing detects an already grouped set", TestEquipmentSetEditingDetectsGroupedByPrimary);
             Run("Equipment set editing moves execution groups", TestEquipmentSetEditingMovesExecutionGroup);
             Run("Equipment resolver keeps mandatory over lower sets", TestEquipmentResolverMandatoryWins);
+            Run("Equipment resolver honors execution order for compatibility", TestEquipmentResolverExecutionOrderRules);
+            Run("Equipment resolver falls back after an incompatible alternative", TestEquipmentResolverFallbackAfterIncompatible);
             Run("Equipment resolver allows the same apparel in different sets", TestEquipmentResolverDuplicateAcrossSets);
             Run("Equipment resolver lets WorkType replace Principal", TestEquipmentResolverWorkTypeWins);
             Run("Equipment resolver claims multi-cell footprints", TestEquipmentResolverMultiCell);
@@ -469,7 +471,8 @@ namespace OrderedWork.Tests
             string activeWorkType = null,
             bool emergencyActive = false,
             EquipmentOverrides overrides = null,
-            Func<string, bool> isApparelAvailable = null)
+            Func<string, bool> isApparelAvailable = null,
+            Func<string, string, bool> canWearTogether = null)
         {
             return new EquipmentResolutionContext(
                 footprints,
@@ -478,7 +481,82 @@ namespace OrderedWork.Tests
                 activeWorkType,
                 emergencyActive,
                 overrides,
-                isApparelAvailable);
+                isApparelAvailable,
+                canWearTogether);
+        }
+
+        private static void TestEquipmentResolverExecutionOrderRules()
+        {
+            ApparelSlotKey torso = TorsoShell();
+            ApparelSlotKey head = new ApparelSlotKey("Human", "Head", "Shell");
+            EquipmentSet set = new EquipmentSet
+            {
+                Id = "principal",
+                Role = EquipmentSetRole.Principal,
+                Cells = new List<CellRule>
+                {
+                    Rule(head, "HeadArmor"),
+                    Rule(torso, "TorsoArmor")
+                },
+                ExecutionOrder = new List<EquipmentEntry>
+                {
+                    new EquipmentEntry { Kind = EquipmentEntryKind.ApparelCell, Cell = torso },
+                    new EquipmentEntry { Kind = EquipmentEntryKind.ApparelCell, Cell = head }
+                }
+            };
+            EquipmentResolutionContext context = Context(
+                new[] { set },
+                new[] { "HeadArmor", "TorsoArmor" },
+                Footprints(Footprint("HeadArmor", head), Footprint("TorsoArmor", torso)),
+                canWearTogether: (left, right) =>
+                    (left == "HeadArmor" && right == "TorsoArmor") ||
+                    (left == "TorsoArmor" && right == "HeadArmor")
+                        ? false
+                        : true);
+
+            EquipmentPlan plan = EquipmentResolver.Resolve(context);
+
+            Assert(plan.ByCell.ContainsKey(torso), "execution order selects torso first");
+            Assert(plan.ByCell[torso].DefName == "TorsoArmor", "torso wins by execution order");
+            Assert(!plan.ByCell.ContainsKey(head), "blocked head is not selected");
+            Assert(plan.CellStates.TryGetValue(head, out EquipmentCellState state), "blocked head cell has a state");
+            Assert(state.Kind == EquipmentCellStateKind.Conflict, "blocked head is a conflict");
+            Assert(state.Blocker == "TorsoArmor", "conflict reports the blocker");
+        }
+
+        private static void TestEquipmentResolverFallbackAfterIncompatible()
+        {
+            ApparelSlotKey torso = TorsoShell();
+            ApparelSlotKey head = new ApparelSlotKey("Human", "Head", "Shell");
+            EquipmentSet set = new EquipmentSet
+            {
+                Id = "principal",
+                Role = EquipmentSetRole.Principal,
+                Cells = new List<CellRule>
+                {
+                    Rule(torso, "TorsoArmor"),
+                    Rule(head, "HeadBlocked", "HeadOk")
+                }
+            };
+            EquipmentResolutionContext context = Context(
+                new[] { set },
+                new[] { "TorsoArmor", "HeadBlocked", "HeadOk" },
+                Footprints(
+                    Footprint("TorsoArmor", torso),
+                    Footprint("HeadBlocked", head),
+                    Footprint("HeadOk", head)),
+                canWearTogether: (left, right) =>
+                    (left == "HeadBlocked" && right == "TorsoArmor") ||
+                    (left == "TorsoArmor" && right == "HeadBlocked")
+                        ? false
+                        : true);
+
+            EquipmentPlan plan = EquipmentResolver.Resolve(context);
+
+            Assert(plan.ByCell[torso].DefName == "TorsoArmor", "torso selected");
+            Assert(plan.ByCell.ContainsKey(head), "head cell covered");
+            Assert(plan.ByCell[head].DefName == "HeadOk", "incompatible head falls back to the next alternative");
+            Assert(plan.CellStates[head].Kind == EquipmentCellStateKind.Direct, "fallback head is direct coverage");
         }
 
         private static void TestEquipmentResolverMandatoryWins()

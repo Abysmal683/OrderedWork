@@ -84,13 +84,14 @@ The `Added` module has `Global` and `Local` modes and its own search.
 - Adding apparel with no cell selected selects the first footprint cell in layout order, switches to its tab and previews the footprint.
 - Footprints keep direct coverage for placement and summary; the interfering groups are blocked-cell hints for the preview and tabs. Compatibility uses `ApparelUtility.CanWearTogether`, so a scarf and cap that are naturally compatible do not false-conflict.
 - Cell colors are persistent from the effective plan: green direct, yellow interference, red conflict (tooltip names the blocking piece).
-- The effective plan tries a cell's alternatives in priority order; the first compatible one wins, and the blocked alternative's cells stay red while a fallback is selected. A cell is red only when no alternative can be placed.
+- The editor plan and the real equip share `EquipmentResolver`: the editor builds a Principal preview set from the open set and maps the resolver's selections and per-cell states, so the summary, colors and equipped gear cannot diverge.
+- The resolver walks cells in `EquipmentSet.ExecutionOrder` (falling back to layout order), enforces `ApparelUtility.CanWearTogether` and tries each cell's alternatives in priority order; the first compatible one wins. A blocked alternative's cells stay red while a fallback is selected, and a cell is red only when no alternative can be placed.
 - Dragging a piece in the global execution order moves all its cells together; dragging a cell inside its own group reorders that cell only.
 - Hovering Local, Global or Available temporarily hides the persistent colors and shows only the affected cells of the hovered piece. Right-click a cell to remove the piece from every cell it occupies, with a confirmation.
 - Double-click is not a scope action in Global.
 - Right-click an apparel row removes the cell and shared apparel; right-click a weapon/inventory row removes that entry after confirmation.
 - `Group` reorders cells by primary apparel, keeping the first occurrence as the group anchor and preserving order inside each group.
-- Dragging a global row changes `EquipmentSet.ExecutionOrder`, which is the dressing order and the `#N` source. Apparel Cell order is kept synchronized when cells are added or removed.
+- Dragging a global row changes `EquipmentSet.ExecutionOrder`, which is the dressing order, the `#N` source and the resolver's first-wins order. Apparel Cell order is kept synchronized when cells are added or removed.
 - `Local` lists one cell editably; with multiple cells it shows grouped cell blocks in `EquipmentSet.Cells` order and local priority, and clicking a block focuses that cell.
 - Shift-click selects multiple global rows; hover marks the row in green without changing selection.
 

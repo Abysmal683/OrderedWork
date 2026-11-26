@@ -2,17 +2,18 @@
 
 Last updated: **2026-11-25**
 Version: `0.3.0-alpha.338`
-Automated state: build **0/0**, tests **64/64**, localization **0/0**.
+Automated state: build **0/0**, tests **67/67**, localization **0/0**.
 
 This checklist is current scope only. Historical alpha-by-alpha checklists are archived at [archive/checklist-through-alpha338.md](docs/explanation/archive/checklist-through-alpha338.md).
 
 ## Automated verification
 
 - [x] Core/profile build clean.
-- [x] 64 tests pass.
+- [x] 67 tests pass.
 - [x] EN/ES/ES-LatAm key parity.
 - [x] No live clothing code, fields or tests.
 - [x] Equipment plan, coverage repair and pre-work rules covered by Core tests.
+- [x] One planner: `EquipmentResolver` owns execution order, compatibility and per-cell states; the editor plan is an adapter.
 - [x] Catalog/set caches have documented invalidation.
 - [x] `GetEntry` contract is nullable; normalization moved to load/create boundaries.
 - [x] Work Control lane cache uses `ConditionalWeakTable`; `manualMaxCache` is documented as tick-scoped.

@@ -48,7 +48,8 @@ namespace OrderedWork.Services
                 workTypeDefName,
                 pawn.Drafted,
                 overrides,
-                isApparelAvailable);
+                isApparelAvailable,
+                (left, right) => CanWearTogether(left, right, catalog.Body));
             EquipmentPlan plan = EquipmentResolver.Resolve(context);
             HashSet<string> orderKeys = new HashSet<string>(StringComparer.Ordinal);
             foreach (EquipmentSet activeSet in active)
@@ -62,6 +63,18 @@ namespace OrderedWork.Services
                 }
             }
             return plan;
+        }
+
+        private static bool CanWearTogether(string left, string right, BodyDef body)
+        {
+            ThingDef? leftDef = DefDatabase<ThingDef>.GetNamedSilentFail(left);
+            ThingDef? rightDef = DefDatabase<ThingDef>.GetNamedSilentFail(right);
+            if (leftDef?.apparel == null || rightDef?.apparel == null)
+            {
+                return true;
+            }
+
+            return ApparelUtility.CanWearTogether(leftDef, rightDef, body);
         }
 
         private static EquipmentSet AsWorkTypeSet(EquipmentSet set, string workTypeDefName)

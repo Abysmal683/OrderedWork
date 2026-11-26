@@ -2,7 +2,7 @@
 
 Version: `0.3.0-alpha.338`
 Last updated: **2026-11-25**
-Automated state: build **0 warnings / 0 errors**, tests **64/64**, localization **0 errors / 0 warnings**.
+Automated state: build **0 warnings / 0 errors**, tests **67/67**, localization **0 errors / 0 warnings**.
 
 ## Implemented
 
@@ -41,6 +41,7 @@ Automated state: build **0 warnings / 0 errors**, tests **64/64**, localization 
 - Fixed summary crash on non-damaging verb projectiles; plan uses the catalog body; WorkType execution order preserved.
 - Features is one compact card per item; blocked alternatives keep their red cells under the fallback.
 - Cell alternatives count shows from 2 onward, bottom-left; execution order `#N` stays top-left.
+- Single planner: `EquipmentResolver` honors `ExecutionOrder`, `ApparelUtility.CanWearTogether` and per-cell alternative fallback, and exposes `CellStates` (direct/interference/conflict + blocker). The editor effective plan is now an adapter over that resolver, so summary, colors and real equip share one source.
 
 ## Runtime validation still required
 
