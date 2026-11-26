@@ -6,6 +6,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased] - 2026-11-25
 
 ### Changed
+- Mannequin pass 4: followed the vanilla `PawnRenderTree` split. Headgear (Head/FullHead/UpperHead) now draws at the head anchor like `PawnRenderNodeWorker_Apparel_Head`; body apparel draws at the body center like `PawnRenderNodeWorker_Apparel_Body`; order is body → body apparel → head → head apparel. This moves the helmet/mask out of the torso and attaches the head layers.
 - Mannequin pass 3: each graphic is drawn at its own `drawSize` and `DrawOffset` around the pawn center instead of a shared rect; the head uses `BodyTypeDef.headOffset`; only body-visible groups are drawn (Head/Neck/Torso/Shoulders/Arms/Legs) and gloves, boots, rings and shields stay in the list as `icon only`. This fixes the same-height overlap and the fake visuals.
 - Mannequin visual pass: body aspect follows the body texture, the head uses a neutral `HeadTypeDef` graphic at the same body rect, apparel shares the body rect (no per-garment drawSize squeeze), and the Mannequin header hides Compare/Unpin/Pick. List rows are 36 px with separate name/layer lines.
 - Added a `Detail | Mannequin` mode to the metadata panel. It shows the selected set (the perfect case) on a static Human body: Plan D uses `ApparelGraphicRecordGetter` with a static Apparel (no Pawn), Plan A falls back to `apparel.wornGraphicPath` via `GraphicDatabase`, then the item icon. Graphics are cached per set change; no live Pawn and no per-frame creation.

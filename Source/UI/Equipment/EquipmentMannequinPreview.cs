@@ -66,29 +66,37 @@ namespace OrderedWork.UI
                     bodyDraw.y * pixelsPerCell));
             }
 
+            List<EquipmentEffectivePlan.Item> visible = plan.Items
+                .Where(HasBodyVisual)
+                .OrderBy(LayerOrder)
+                .ThenBy(BodyPartOrder)
+                .ToList();
+            foreach (EquipmentEffectivePlan.Item item in visible.Where(item => !IsHeadApparel(item)))
+            {
+                EquipmentEffectivePlan.MannequinPiece piece = plan.GetMannequinPiece(item, BodyTypeDefOf.Male);
+                if (piece.Graphic != null)
+                {
+                    DrawGraphic(RectForGraphic(piece.Graphic, center, pixelsPerCell), piece.Graphic);
+                }
+            }
+
             Graphic? head = HeadGraphic();
+            Vector2 headCenter = center;
             if (head != null)
             {
                 Vector2 headOffset = BodyTypeDefOf.Male.headOffset;
-                Vector2 headCenter = new Vector2(
+                headCenter = new Vector2(
                     center.x + headOffset.x * pixelsPerCell,
                     center.y - headOffset.y * pixelsPerCell);
                 DrawGraphic(RectForGraphic(head, headCenter, pixelsPerCell), head);
             }
 
-            foreach (EquipmentEffectivePlan.Item item in plan.Items
-                .OrderBy(LayerOrder)
-                .ThenBy(BodyPartOrder))
+            foreach (EquipmentEffectivePlan.Item item in visible.Where(IsHeadApparel))
             {
-                if (!HasBodyVisual(item))
-                {
-                    continue;
-                }
-
                 EquipmentEffectivePlan.MannequinPiece piece = plan.GetMannequinPiece(item, BodyTypeDefOf.Male);
                 if (piece.Graphic != null)
                 {
-                    DrawGraphic(RectForGraphic(piece.Graphic, center, pixelsPerCell), piece.Graphic);
+                    DrawGraphic(RectForGraphic(piece.Graphic, headCenter, pixelsPerCell), piece.Graphic);
                 }
             }
         }
@@ -126,6 +134,31 @@ namespace OrderedWork.UI
             foreach (BodyPartGroupDef group in groups)
             {
                 if (group != null && VisibleBodyGroups.Contains(group.defName))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static bool IsHeadApparel(EquipmentEffectivePlan.Item item)
+        {
+            List<BodyPartGroupDef>? groups = item.Def.apparel?.bodyPartGroups;
+            if (groups == null)
+            {
+                return false;
+            }
+
+            foreach (BodyPartGroupDef group in groups)
+            {
+                if (group == null)
+                {
+                    continue;
+                }
+
+                if (group.defName == "Head" ||
+                    group.defName == "FullHead" ||
+                    group.defName == "UpperHead")
                 {
                     return true;
                 }
