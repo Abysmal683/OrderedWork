@@ -262,8 +262,8 @@
   <OrderedWork.Equipment.Addable>Agregable</OrderedWork.Equipment.Addable>
   <OrderedWork.Equipment.SelectCell>Selecciona una celda.</OrderedWork.Equipment.SelectCell>
   <OrderedWork.Equipment.NoCells>Sin celdas de ropa.</OrderedWork.Equipment.NoCells>
-  <OrderedWork.Equipment.AddSearchTip>Buscar ropa disponible en el mapa para la celda seleccionada.</OrderedWork.Equipment.AddSearchTip>
-  <OrderedWork.Equipment.NoAddable>No hay copias disponibles para esta celda.</OrderedWork.Equipment.NoAddable>
+  <OrderedWork.Equipment.AddSearchTip>Buscar ropa disponible en el mapa.</OrderedWork.Equipment.AddSearchTip>
+  <OrderedWork.Equipment.NoAddable>No hay copias disponibles.</OrderedWork.Equipment.NoAddable>
   <OrderedWork.Equipment.EquipDirect>Clic para equipar esta copia exacta.</OrderedWork.Equipment.EquipDirect>
   <OrderedWork.Equipment.EquipDirectBlocked>Esta copia no encaja en la celda seleccionada.</OrderedWork.Equipment.EquipDirectBlocked>
   <OrderedWork.Equipment.EquipDirectQueued>Wear encolado para {0}.</OrderedWork.Equipment.EquipDirectQueued>
@@ -271,7 +271,14 @@
   <OrderedWork.Equipment.CopyUnavailable>Esa copia ya no está disponible.</OrderedWork.Equipment.CopyUnavailable>
   <OrderedWork.Equipment.AddSetHint>Asignar un conjunto a este rol.</OrderedWork.Equipment.AddSetHint>
   <OrderedWork.Equipment.AssignedHint>Arrastra para reordenar. Clic derecho para quitar esta asignación.</OrderedWork.Equipment.AssignedHint>
-  <OrderedWork.Equipment.Role.Job>Trabajo</OrderedWork.Equipment.Role.Job>
+  <OrderedWork.Equipment.AssignSetTitle>Asignar un conjunto</OrderedWork.Equipment.AssignSetTitle>
+  <OrderedWork.Equipment.AssignSetHint>Asignar este conjunto al rol.</OrderedWork.Equipment.AssignSetHint>
+  <OrderedWork.Equipment.SearchSets>Buscar conjuntos guardados.</OrderedWork.Equipment.SearchSets>
+  <OrderedWork.Equipment.NoSets>Ningún conjunto guardado coincide.</OrderedWork.Equipment.NoSets>
+  <OrderedWork.Equipment.AllCells>Todas las celdas</OrderedWork.Equipment.AllCells>
+  <OrderedWork.Equipment.CellCount>{0} celdas</OrderedWork.Equipment.CellCount>
+  <OrderedWork.Equipment.ChooseLayer>Elegir el grupo de capa.</OrderedWork.Equipment.ChooseLayer>
+  <OrderedWork.Equipment.EquipNowTip>Construye el plan con todos los roles asignados, no solo con el conjunto seleccionado.</OrderedWork.Equipment.EquipNowTip>  <OrderedWork.Equipment.Role.Job>Trabajo</OrderedWork.Equipment.Role.Job>
   <OrderedWork.Equipment.OpenEditor>Abrir editor</OrderedWork.Equipment.OpenEditor>
   <OrderedWork.Equipment.PawnPlan>Plan del pawn</OrderedWork.Equipment.PawnPlan>
   <OrderedWork.Equipment.SetPreview>Preview del set</OrderedWork.Equipment.SetPreview>

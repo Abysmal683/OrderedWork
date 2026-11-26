@@ -21,9 +21,10 @@ namespace OrderedWork.UI
             public string Tooltip = "";
             public Apparel? Copy;
             public EquipmentCandidateColor Color;
+            public List<ApparelSlotKey> Cells = new List<ApparelSlotKey>();
         }
 
-        private ApparelSlotKey? selectedPawnCell;
+        private readonly HashSet<ApparelSlotKey> selectedPawnCells = new HashSet<ApparelSlotKey>();
         private int selectedPawnLayerTab;
         private string equipmentAddSearch = "";
         private EquipmentViewLayout? equipmentPawnCellLayout;
@@ -31,14 +32,13 @@ namespace OrderedWork.UI
         private Vector2 equipmentCellsScroll;
         private Vector2 equipmentAddScroll;
         private List<AddableCandidate>? equipmentAddCandidates;
-        private ApparelSlotKey? equipmentAddCacheCell;
         private int equipmentAddCacheTick = -1;
         private Pawn? equipmentAddCachePawn;
         private EquipmentEffectivePlan? equipmentAddCachePlan;
 
         private void ResetPawnWorkspaceState()
         {
-            selectedPawnCell = null;
+            selectedPawnCells.Clear();
             selectedPawnLayerTab = 0;
             equipmentAddSearch = "";
             equipmentPawnCellLayout = null;
@@ -46,7 +46,6 @@ namespace OrderedWork.UI
             equipmentCellsScroll = Vector2.zero;
             equipmentAddScroll = Vector2.zero;
             equipmentAddCandidates = null;
-            equipmentAddCacheCell = null;
             equipmentAddCacheTick = -1;
             equipmentAddCachePawn = null;
             equipmentAddCachePlan = null;
@@ -84,11 +83,10 @@ namespace OrderedWork.UI
         private void DrawPawnCells(Rect area, EquipmentEffectivePlan? plan, EquipmentCatalogSnapshot catalog)
         {
             Rect header = new Rect(area.x, area.y, area.width, 22f);
-            Widgets.Label(header, OrderedWorkText.T("OrderedWork.Equipment.Cells", "Cells"));
+            Widgets.Label(new Rect(header.x, header.y, 48f, header.height),
+                OrderedWorkText.T("OrderedWork.Equipment.Cells", "Cells"));
             Text.Anchor = TextAnchor.MiddleRight;
-            Widgets.Label(header, selectedPawnCell.HasValue
-                ? CellName(selectedPawnCell.Value)
-                : OrderedWorkText.T("OrderedWork.Equipment.SelectCell", "Select a cell."));
+            Widgets.Label(header, SelectedCellsLabel());
             Text.Anchor = TextAnchor.UpperLeft;
 
             EquipmentViewLayout layout = GetPawnCellLayout(catalog);
@@ -100,26 +98,31 @@ namespace OrderedWork.UI
             }
 
             selectedPawnLayerTab = Mathf.Clamp(selectedPawnLayerTab, 0, layout.Tabs.Count - 1);
-            Rect tabsRow = new Rect(area.x, area.y + 26f, area.width, 22f);
-            float[] weights = Enumerable.Repeat(1f, layout.Tabs.Count).ToArray();
-            Rect[] tabs = UiFlex.Columns(tabsRow, 4f, weights);
-            for (int i = 0; i < layout.Tabs.Count; i++)
+            EquipmentViewTab selectedTab = layout.Tabs[selectedPawnLayerTab];
+            Rect combo = new Rect(area.x + 52f, area.y, Mathf.Min(190f, Mathf.Max(80f, area.width - 70f)),
+                22f);
+            if (UiButtonBar.Button(combo, TabLabel(selectedTab.Id), true,
+                OrderedWorkText.T("OrderedWork.Equipment.ChooseLayer", "Choose the layer group.")))
             {
-                EquipmentViewTab tab = layout.Tabs[i];
-                if (UiButtonBar.Button(tabs[i], LayerLabel(tab.Id), true, tab.Id,
-                    i == selectedPawnLayerTab ? UiColors.CompareBlue : null))
+                int selected = selectedPawnLayerTab;
+                List<FloatMenuOption> options = new List<FloatMenuOption>();
+                for (int i = 0; i < layout.Tabs.Count; i++)
                 {
-                    selectedPawnLayerTab = i;
-                    selectedPawnCell = null;
+                    int index = i;
+                    options.Add(new FloatMenuOption(TabLabel(layout.Tabs[i].Id), delegate
+                    {
+                        selectedPawnLayerTab = index;
+                        selectedPawnCells.Clear();
+                    }));
                 }
+                Find.WindowStack.Add(new FloatMenu(options));
             }
 
-            EquipmentViewTab selectedTab = layout.Tabs[selectedPawnLayerTab];
             Dictionary<ApparelSlotKey, Apparel> worn = BuildWornCellMap(catalog);
             int maxCells = selectedTab.Rows.Count == 0 ? 1 : selectedTab.Rows.Max(row => row.Cells.Count);
-            Rect body = new Rect(area.x, area.y + 54f, area.width,
-                Mathf.Max(0f, area.height - 54f));
-            float cellSize = Mathf.Clamp((body.width - 116f) / Mathf.Max(1, maxCells) - 6f, 26f, 42f);
+            Rect body = new Rect(area.x, area.y + 28f, area.width,
+                Mathf.Max(0f, area.height - 28f));
+            float cellSize = Mathf.Clamp((body.width - 116f) / Mathf.Max(1, maxCells) - 6f, 24f, 34f);
             float contentHeight = Mathf.Max(body.height, selectedTab.Rows.Count * (cellSize + 10f) + 6f);
             float contentWidth = 110f + maxCells * (cellSize + 6f);
             UiScrollPane.Draw(body, ref equipmentCellsScroll, contentHeight, this,
@@ -135,7 +138,7 @@ namespace OrderedWork.UI
                         {
                             Widgets.DrawBoxSolid(rowRect, UiColors.RowZebra);
                         }
-                        Rect labelRect = new Rect(rowRect.x + 6f, rowRect.y + 14f, 96f, 24f);
+                        Rect labelRect = new Rect(rowRect.x + 6f, rowRect.y + 12f, 96f, 24f);
                         Widgets.LabelEllipses(labelRect, RowLabel(row.Id));
                         Rect cellsArea = new Rect(rowRect.x + 106f, rowRect.y,
                             Mathf.Max(0f, rowRect.width - 110f), cellSize);
@@ -146,30 +149,20 @@ namespace OrderedWork.UI
                         }
                     }
                 }, true, contentWidth);
-
-            if (!selectedPawnCell.HasValue && plan != null)
-            {
-                foreach (EquipmentViewRow row in selectedTab.Rows)
-                {
-                    foreach (ApparelSlotKey cell in row.Cells)
-                    {
-                        if (plan.ByCell.ContainsKey(cell))
-                        {
-                            selectedPawnCell = cell;
-                            return;
-                        }
-                    }
-                }
-            }
         }
 
         private EquipmentViewLayout GetPawnCellLayout(EquipmentCatalogSnapshot catalog)
         {
             if (equipmentPawnCellLayout == null || equipmentPawnCellLayoutCatalog != catalog)
             {
+                List<ApparelSlotKey> orderedCells = catalog.Cells
+                    .OrderBy(cell => LayerOrder(cell.ApparelLayerDefName))
+                    .ThenBy(cell => cell.ApparelLayerDefName, StringComparer.Ordinal)
+                    .ThenBy(cell => cell.BodyPartGroupDefName, StringComparer.Ordinal)
+                    .ToList();
                 equipmentPawnCellLayout = EquipmentViewLayout.Build(
-                    catalog.Cells,
-                    cell => cell.ApparelLayerDefName,
+                    orderedCells,
+                    TabFor,
                     cell => cell.BodyPartGroupDefName);
                 equipmentPawnCellLayoutCatalog = catalog;
                 selectedPawnLayerTab = 0;
@@ -180,7 +173,7 @@ namespace OrderedWork.UI
         private void DrawPawnCell(Rect rect, ApparelSlotKey cell, EquipmentEffectivePlan? plan,
             IReadOnlyDictionary<ApparelSlotKey, Apparel> worn)
         {
-            bool selected = selectedPawnCell.HasValue && selectedPawnCell.Value == cell;
+            bool selected = selectedPawnCells.Contains(cell);
             EquipmentSelection? chosen = null;
             plan?.ByCell.TryGetValue(cell, out chosen);
             EquipmentCellState? state = null;
@@ -251,7 +244,19 @@ namespace OrderedWork.UI
             TooltipHandler.TipRegion(rect, tooltip);
             if (Widgets.ButtonInvisible(rect))
             {
-                selectedPawnCell = cell;
+                bool additive = Event.current.shift || Event.current.control;
+                if (additive)
+                {
+                    if (!selectedPawnCells.Add(cell))
+                    {
+                        selectedPawnCells.Remove(cell);
+                    }
+                }
+                else if (!(selectedPawnCells.Count == 1 && selectedPawnCells.Contains(cell)))
+                {
+                    selectedPawnCells.Clear();
+                    selectedPawnCells.Add(cell);
+                }
             }
         }
 
@@ -282,24 +287,22 @@ namespace OrderedWork.UI
             Rect header = new Rect(area.x, area.y, area.width, 22f);
             Widgets.Label(header, OrderedWorkText.T("OrderedWork.Equipment.Addable", "Addable"));
             Text.Anchor = TextAnchor.MiddleRight;
-            Widgets.Label(header, selectedPawnCell.HasValue
-                ? CellName(selectedPawnCell.Value)
-                : OrderedWorkText.T("OrderedWork.Equipment.SelectCell", "Select a cell."));
+            Widgets.Label(header, SelectedCellsLabel());
             Text.Anchor = TextAnchor.UpperLeft;
 
             Rect searchRect = new Rect(area.x, area.y + 26f, area.width, 24f);
             equipmentAddSearch = UiSearchField.Draw(searchRect, equipmentAddSearch,
                 OrderedWorkText.T("OrderedWork.Equipment.AddSearchTip",
-                    "Search apparel available on the map for the selected cell."));
+                    "Search apparel available on the map."));
 
             Rect list = new Rect(area.x, area.y + 54f, area.width, Mathf.Max(0f, area.height - 54f));
-            if (!selectedPawnCell.HasValue)
+            List<AddableCandidate> candidates = GetAddableCandidates(plan, catalog);
+            if (selectedPawnCells.Count > 0)
             {
-                Widgets.Label(list, OrderedWorkText.T("OrderedWork.Equipment.SelectCell", "Select a cell."));
-                return;
+                candidates = candidates
+                    .Where(candidate => candidate.Cells.Any(selectedPawnCells.Contains))
+                    .ToList();
             }
-
-            List<AddableCandidate> candidates = GetAddableCandidates(plan, catalog, selectedPawnCell.Value);
             if (!string.IsNullOrWhiteSpace(equipmentAddSearch))
             {
                 string search = equipmentAddSearch.Trim();
@@ -311,7 +314,7 @@ namespace OrderedWork.UI
             if (candidates.Count == 0)
             {
                 Widgets.Label(list, OrderedWorkText.T("OrderedWork.Equipment.NoAddable",
-                    "No available copies for this cell."));
+                    "No available copies."));
                 return;
             }
 
@@ -347,11 +350,10 @@ namespace OrderedWork.UI
         }
 
         private List<AddableCandidate> GetAddableCandidates(EquipmentEffectivePlan? plan,
-            EquipmentCatalogSnapshot catalog, ApparelSlotKey cell)
+            EquipmentCatalogSnapshot catalog)
         {
             int tick = Find.TickManager != null ? Find.TickManager.TicksGame : 0;
             if (equipmentAddCandidates != null && equipmentAddCachePawn == pawn
-                && equipmentAddCacheCell.HasValue && equipmentAddCacheCell.Value == cell
                 && ReferenceEquals(equipmentAddCachePlan, plan)
                 && tick - equipmentAddCacheTick < 60)
             {
@@ -362,7 +364,7 @@ namespace OrderedWork.UI
             foreach (KeyValuePair<string, ApparelFootprint> pair in catalog.Footprints)
             {
                 ApparelFootprint footprint = pair.Value;
-                if (footprint == null || !footprint.Cells.Contains(cell))
+                if (footprint == null || footprint.Cells.Count == 0)
                 {
                     continue;
                 }
@@ -388,7 +390,8 @@ namespace OrderedWork.UI
                     Details = details,
                     Tooltip = def.LabelCap + "\n" + details,
                     Copy = copy,
-                    Color = evaluation.Color
+                    Color = evaluation.Color,
+                    Cells = new List<ApparelSlotKey>(footprint.Cells)
                 });
             }
 
@@ -397,7 +400,6 @@ namespace OrderedWork.UI
                 .ThenBy(candidate => candidate.Label, StringComparer.OrdinalIgnoreCase)
                 .Take(200)
                 .ToList();
-            equipmentAddCacheCell = cell;
             equipmentAddCachePawn = pawn;
             equipmentAddCachePlan = plan;
             equipmentAddCacheTick = tick;
@@ -455,6 +457,53 @@ namespace OrderedWork.UI
             }
             parts.Add(apparel.HitPoints + "/" + apparel.MaxHitPoints);
             return string.Join(" · ", parts);
+        }
+
+        private string SelectedCellsLabel()
+        {
+            if (selectedPawnCells.Count == 0)
+            {
+                return T("OrderedWork.Equipment.AllCells", "All cells");
+            }
+            if (selectedPawnCells.Count == 1)
+            {
+                return CellName(selectedPawnCells.First());
+            }
+            return string.Format(T("OrderedWork.Equipment.CellCount", "{0} cells"),
+                selectedPawnCells.Count);
+        }
+
+        private static string TabFor(ApparelSlotKey cell)
+        {
+            return cell.ApparelLayerDefName switch
+            {
+                "OnSkin" => "OnSkin",
+                "Middle" => "Middle",
+                "Shell" => "Shell",
+                "Belt" => "Belt",
+                "Overhead" => "Overhead",
+                "EyeCover" => "EyeCover",
+                _ => "Other"
+            };
+        }
+
+        private static int LayerOrder(string layerDefName)
+        {
+            return layerDefName switch
+            {
+                "OnSkin" => 0,
+                "Middle" => 1,
+                "Shell" => 2,
+                "Belt" => 3,
+                "Overhead" => 4,
+                "EyeCover" => 5,
+                _ => 100
+            };
+        }
+
+        private static string TabLabel(string id)
+        {
+            return T("OrderedWork.Equipment.Tabs." + id, LayerLabel(id));
         }
 
         private static string CellName(ApparelSlotKey cell)

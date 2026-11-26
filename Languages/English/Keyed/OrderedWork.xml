@@ -262,8 +262,8 @@
   <OrderedWork.Equipment.Addable>Addable</OrderedWork.Equipment.Addable>
   <OrderedWork.Equipment.SelectCell>Select a cell.</OrderedWork.Equipment.SelectCell>
   <OrderedWork.Equipment.NoCells>No apparel cells.</OrderedWork.Equipment.NoCells>
-  <OrderedWork.Equipment.AddSearchTip>Search apparel available on the map for the selected cell.</OrderedWork.Equipment.AddSearchTip>
-  <OrderedWork.Equipment.NoAddable>No available copies for this cell.</OrderedWork.Equipment.NoAddable>
+  <OrderedWork.Equipment.AddSearchTip>Search apparel available on the map.</OrderedWork.Equipment.AddSearchTip>
+  <OrderedWork.Equipment.NoAddable>No available copies.</OrderedWork.Equipment.NoAddable>
   <OrderedWork.Equipment.EquipDirect>Click to equip this exact copy.</OrderedWork.Equipment.EquipDirect>
   <OrderedWork.Equipment.EquipDirectBlocked>This copy does not fit the selected cell.</OrderedWork.Equipment.EquipDirectBlocked>
   <OrderedWork.Equipment.EquipDirectQueued>Queued Wear for {0}.</OrderedWork.Equipment.EquipDirectQueued>
@@ -271,7 +271,14 @@
   <OrderedWork.Equipment.CopyUnavailable>That copy is no longer available.</OrderedWork.Equipment.CopyUnavailable>
   <OrderedWork.Equipment.AddSetHint>Assign a set to this role.</OrderedWork.Equipment.AddSetHint>
   <OrderedWork.Equipment.AssignedHint>Drag to reorder. Right-click to remove this assignment.</OrderedWork.Equipment.AssignedHint>
-  <OrderedWork.Equipment.Role.Job>Job</OrderedWork.Equipment.Role.Job>
+  <OrderedWork.Equipment.AssignSetTitle>Assign a set</OrderedWork.Equipment.AssignSetTitle>
+  <OrderedWork.Equipment.AssignSetHint>Assign this set to the role.</OrderedWork.Equipment.AssignSetHint>
+  <OrderedWork.Equipment.SearchSets>Search saved sets.</OrderedWork.Equipment.SearchSets>
+  <OrderedWork.Equipment.NoSets>No saved sets match.</OrderedWork.Equipment.NoSets>
+  <OrderedWork.Equipment.AllCells>All cells</OrderedWork.Equipment.AllCells>
+  <OrderedWork.Equipment.CellCount>{0} cells</OrderedWork.Equipment.CellCount>
+  <OrderedWork.Equipment.ChooseLayer>Choose the layer group.</OrderedWork.Equipment.ChooseLayer>
+  <OrderedWork.Equipment.EquipNowTip>Builds the plan from every assigned role, not only the selected set.</OrderedWork.Equipment.EquipNowTip>  <OrderedWork.Equipment.Role.Job>Job</OrderedWork.Equipment.Role.Job>
   <OrderedWork.Equipment.OpenEditor>Open editor</OrderedWork.Equipment.OpenEditor>
   <OrderedWork.Equipment.PawnPlan>Pawn plan</OrderedWork.Equipment.PawnPlan>
   <OrderedWork.Equipment.SetPreview>Set preview</OrderedWork.Equipment.SetPreview>

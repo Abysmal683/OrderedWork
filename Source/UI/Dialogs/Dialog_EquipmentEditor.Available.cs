@@ -54,9 +54,9 @@ namespace OrderedWork.UI
                 .Take(200)
                 .ToList();
 
-            UiScrollPane.Draw(list, ref availableScroll, Mathf.Max(list.height, candidates.Count * 32f + 4f), availableScrollOwner, delegate(Rect view)
+            UiScrollPane.Draw(list, ref availableScroll, Mathf.Max(list.height, candidates.Count * (UiCard.RowHeight(false) + 4f) + 4f), availableScrollOwner, delegate(Rect view)
             {
-                UiRows rows = new UiRows(view, 28f, 4f);
+                UiRows rows = new UiRows(view, UiCard.RowHeight(false), 4f);
                 foreach (ThingDef def in candidates)
                 {
                     Rect row = rows.Next();

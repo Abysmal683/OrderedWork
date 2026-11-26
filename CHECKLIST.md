@@ -66,9 +66,12 @@ Use [validate-equipment-runtime.md](docs/how-to/validate-equipment-runtime.md) f
 - [ ] Equipment gizmo left-click equips now; right-click radius/whole-map and the pawn Equipment tab.
 - [ ] Pawn inspect-pane `Profile` tab is visible and opens the per-pawn details.
 - [ ] Mannequin toggle leaves Detail without a metadata error; the compact portrait header fits.
-- [ ] Pawn Equipment workspace: Cells shows worn/planned, Addable filters by selected cell and equips the exact copy.
-- [ ] Set role lists show assigned sets only; `+` assign, drag reorder, right-click remove, Job only with active WorkType.
-- [ ] Short list/card rows with two lines remain readable (no clipped text).
+- [ ] Pawn Equipment workspace: Cells shows worn/planned, layer combo matches editor groups, smaller cells, click/Shift-click selection.
+- [ ] Addable shows all copies with no cell selected; with cells selected it filters to any selected cell; exact-copy click queues Wear.
+- [ ] Set role lists show assigned sets only; searchable `+` picker, drag reorder, right-click remove, Job only with active WorkType.
+- [ ] `Equip now` uses all assigned roles, not the selected set.
+- [ ] Section backgrounds/scroll areas fit; no stray scrollbar with few rows.
+- [ ] Short list/card rows with two lines remain readable (no clipped descenders).
 - [ ] WorkType palette Assign/Reassign/Unassign/Create/Open editor.
 - [ ] Equipment overrides: remove one, clear all, switch pawn.
 - [ ] Common Sense coexistence.

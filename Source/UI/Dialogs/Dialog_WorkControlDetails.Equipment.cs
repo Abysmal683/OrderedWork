@@ -58,21 +58,22 @@ namespace OrderedWork.UI
                 List<EquipmentSet> sets = GetEquipmentSets();
                 EquipmentEffectivePlan? plan = GetPawnPlan(entry, catalog, sets);
 
-                float headerHeight = 108f;
-                float addHeight = Mathf.Clamp(content.height * 0.30f, 170f, 220f);
-                Rect header = new Rect(content.x, content.y, content.width, headerHeight);
-                DrawPawnHeader(header);
+                const float gap = 8f;
+                float headerHeight = 116f;
+                float addHeight = Mathf.Clamp(content.height * 0.34f, 190f, 240f);
+                Rect headerPanel = new Rect(content.x, content.y, content.width, headerHeight);
+                UiPanel.Draw(headerPanel, UiColors.PanelBody, DrawPawnHeader);
 
-                float topY = header.yMax + 8f;
-                float topHeight = Mathf.Max(160f, content.yMax - topY - addHeight - 8f);
+                float topY = headerPanel.yMax + gap;
+                float topHeight = Mathf.Max(160f, content.yMax - topY - addHeight - gap * 2f);
                 Rect top = new Rect(content.x, topY, content.width, topHeight);
-                Rect[] cols = UiFlex.Columns(top, 8f, 1.35f, 1f);
-                DrawPawnCells(cols[0], plan, catalog);
-                DrawEquipmentSets(cols[1], entry, sets, catalog);
+                Rect[] cols = UiFlex.Columns(top, gap, 1.45f, 1f);
+                UiPanel.Draw(cols[0], UiColors.PanelBody, body => DrawPawnCells(body, plan, catalog));
+                UiPanel.Draw(cols[1], UiColors.PanelBody, body => DrawEquipmentSets(body, entry, sets, catalog));
 
-                Rect addable = new Rect(content.x, top.yMax + 8f, content.width,
-                    Mathf.Max(120f, content.yMax - top.yMax - 8f));
-                DrawAddable(addable, plan, catalog);
+                Rect addable = new Rect(content.x, top.yMax + gap, content.width,
+                    Mathf.Max(150f, content.yMax - top.yMax - gap));
+                UiPanel.Draw(addable, UiColors.PanelBody, body => DrawAddable(body, plan, catalog));
             }
             catch (Exception exception)
             {
@@ -104,12 +105,14 @@ namespace OrderedWork.UI
         private void DrawEquipmentSets(Rect area, PawnWorkOrder? entry, List<EquipmentSet> sets,
             EquipmentCatalogSnapshot catalog)
         {
-            Widgets.Label(new Rect(area.x, area.y, area.width, 22f),
+            UiRows headerRows = new UiRows(area, 22f, 4f);
+            Widgets.Label(headerRows.Next(22f),
                 OrderedWorkText.T("OrderedWork.Equipment.Sets", "Sets"));
-            Rect[] actions = UiFlex.Columns(new Rect(area.x + area.width - 350f, area.y - 2f, 350f, 24f),
-                4f, 1f, 1f, 1f);
+            Rect[] actions = UiFlex.Columns(headerRows.Next(24f), 4f, 1f, 1f, 1f);
             if (UiButtonBar.Button(actions[0],
-                OrderedWorkText.T("OrderedWork.Equipment.EquipNow", "Equip now"), entry != null))
+                OrderedWorkText.T("OrderedWork.Equipment.EquipNow", "Equip now"), entry != null,
+                OrderedWorkText.T("OrderedWork.Equipment.EquipNowTip",
+                    "Builds the plan from every assigned role, not only the selected set.")))
             {
                 int result = EquipmentExecutionService.EquipNow(pawn, entry, catalog, sets);
                 if (result > 0)
@@ -139,17 +142,45 @@ namespace OrderedWork.UI
                     LoadedModManager.GetMod<OrderedWorkMod>(), selectedEquipmentSetId));
             }
 
-            Rect list = new Rect(area.x, area.y + 28f, area.width, area.height - 28f);
+            Rect list = headerRows.Remaining;
             if (equipmentOverridesView)
             {
                 DrawEquipmentOverrides(list, entry);
                 return;
             }
 
-            UiScrollPane.Draw(list, ref equipmentRightScroll, Mathf.Max(list.height, 300f), this,
+            EquipmentSet? jobSet = ActiveWorkTypeSet(sets);
+            int assignedRows = 0;
+            int emptyRoleRows = 0;
+            foreach (EquipmentSetRole role in new[]
+            {
+                EquipmentSetRole.Mandatory,
+                EquipmentSetRole.Emergency,
+                EquipmentSetRole.Principal
+            })
+            {
+                List<string>? ids = GetAssignedIds(entry, role);
+                int count = ids == null ? 0 : ids.Count(id => sets.Any(set => set.Id == id));
+                assignedRows += count;
+                if (count == 0)
+                {
+                    emptyRoleRows++;
+                }
+            }
+            if (jobSet != null)
+            {
+                assignedRows++;
+            }
+
+            float setRowHeight = UiCard.RowHeight(false);
+            float setListHeight = 8f + 3f * (22f + 4f)
+                + (assignedRows + emptyRoleRows) * (setRowHeight + 4f)
+                + (jobSet != null ? 22f + 4f : 0f);
+            UiScrollPane.Draw(list, ref equipmentRightScroll,
+                Mathf.Max(list.height, setListHeight), this,
                 delegate(Rect view)
                 {
-                    UiRows rows = new UiRows(view, 28f, 4f);
+                    UiRows rows = new UiRows(view, setRowHeight, 4f);
                     foreach (EquipmentSetRole role in new[]
                     {
                         EquipmentSetRole.Mandatory,
@@ -160,7 +191,6 @@ namespace OrderedWork.UI
                         DrawRoleHeader(rows, entry, role, sets);
                     }
 
-                    EquipmentSet? jobSet = ActiveWorkTypeSet(sets);
                     if (jobSet != null)
                     {
                         Rect header = rows.Next(22f);
@@ -187,18 +217,14 @@ namespace OrderedWork.UI
                 if (UiButtonBar.Button(add, "+", true,
                     OrderedWorkText.T("OrderedWork.Equipment.AddSetHint", "Assign a set to this role.")))
                 {
-                    List<FloatMenuOption> options = unassigned
-                        .Select(item => new FloatMenuOption(item.Name,
-                            delegate
-                            {
-                                ToggleAssignment(entry, role, item.Id);
-                                selectedEquipmentSetId = item.Id;
-                            }))
-                        .ToList();
-                    if (options.Count > 0)
-                    {
-                        Find.WindowStack.Add(new FloatMenu(options));
-                    }
+                    Find.WindowStack.Add(new Dialog_EquipmentSetPicker(
+                        OrderedWorkText.T("OrderedWork.Equipment.AssignSetTitle", "Assign a set"),
+                        unassigned,
+                        delegate(EquipmentSet item)
+                        {
+                            ToggleAssignment(entry, role, item.Id);
+                            selectedEquipmentSetId = item.Id;
+                        }));
                 }
             }
 
@@ -229,7 +255,37 @@ namespace OrderedWork.UI
             EquipmentSet item)
         {
             Rect row = rows.Next();
+            bool hovered = Mouse.IsOver(row);
             bool selected = string.Equals(selectedEquipmentSetId, item.Id, StringComparison.Ordinal);
+
+            if (role != EquipmentSetRole.WorkType && hovered)
+            {
+                if (Event.current.type == EventType.MouseDown && Event.current.button == 1)
+                {
+                    ToggleAssignment(entry, role, item.Id);
+                    Event.current.Use();
+                    return;
+                }
+                if (Event.current.type == EventType.MouseDown && Event.current.button == 0)
+                {
+                    dragEquipmentSetId = item.Id;
+                    dragEquipmentRole = role;
+                }
+                if (dragEquipmentSetId != null && dragEquipmentRole == role
+                    && Event.current.type == EventType.MouseDrag
+                    && !string.Equals(dragEquipmentSetId, item.Id, StringComparison.Ordinal))
+                {
+                    MoveAssignedSet(entry, role, dragEquipmentSetId, item.Id);
+                    dragEquipmentSetId = item.Id;
+                    Event.current.Use();
+                }
+            }
+            if (Event.current.type == EventType.MouseUp)
+            {
+                dragEquipmentSetId = null;
+                dragEquipmentRole = null;
+            }
+
             string tooltip = role == EquipmentSetRole.WorkType
                 ? OrderedWorkText.T("OrderedWork.Equipment.WorkTypeHint", "Global WorkType set.")
                 : OrderedWorkText.T("OrderedWork.Equipment.AssignedHint",
@@ -237,34 +293,6 @@ namespace OrderedWork.UI
             if (UiCard.Draw(row, item.Name, null, selected, null, tooltip))
             {
                 selectedEquipmentSetId = item.Id;
-            }
-
-            if (role != EquipmentSetRole.WorkType
-                && Event.current.type == EventType.MouseDown && Event.current.button == 1
-                && row.Contains(Event.current.mousePosition))
-            {
-                ToggleAssignment(entry, role, item.Id);
-                Event.current.Use();
-                return;
-            }
-
-            if (role == EquipmentSetRole.WorkType)
-            {
-                return;
-            }
-            if (Event.current.type == EventType.MouseDown && Event.current.button == 0 && Mouse.IsOver(row))
-            {
-                dragEquipmentSetId = item.Id;
-                dragEquipmentRole = role;
-            }
-            if (dragEquipmentSetId != null && dragEquipmentRole == role
-                && Event.current.type == EventType.MouseDrag
-                && Mouse.IsOver(row)
-                && !string.Equals(dragEquipmentSetId, item.Id, StringComparison.Ordinal))
-            {
-                MoveAssignedSet(entry, role, dragEquipmentSetId, item.Id);
-                dragEquipmentSetId = item.Id;
-                Event.current.Use();
             }
         }
 

@@ -13,7 +13,7 @@ namespace OrderedWork.UI.Layout
         {
             Text.Font = GameFont.Small;
             float lines = hasSubLabel ? 2f : 1f;
-            return Mathf.Max(hasSubLabel ? 36f : 28f, Text.LineHeight * lines + 12f);
+            return Mathf.Max(hasSubLabel ? 40f : 30f, Text.LineHeight * lines + 14f);
         }
         public static bool Draw(
             Rect rect,
@@ -51,8 +51,11 @@ namespace OrderedWork.UI.Layout
             }
 
             float textWidth = Mathf.Max(0f, content.xMax - x);
+            float lineHeight = Text.LineHeight;
             bool twoLines = !string.IsNullOrEmpty(subLabel)
-                && content.height >= Text.LineHeight * 2f + 2f;
+                && content.height >= lineHeight * 2f;
+            TextAnchor previousAnchor = Text.Anchor;
+            Text.Anchor = TextAnchor.UpperLeft;
             Color? previousLabelColor = null;
             if (labelColor.HasValue)
             {
@@ -61,24 +64,28 @@ namespace OrderedWork.UI.Layout
             }
             if (string.IsNullOrEmpty(subLabel))
             {
-                Widgets.LabelEllipses(new Rect(x, content.y, textWidth, content.height), label);
+                float top = content.y + Mathf.Max(0f, (content.height - lineHeight) * 0.5f);
+                Widgets.LabelEllipses(new Rect(x, top, textWidth, lineHeight), label);
             }
             else if (twoLines)
             {
-                Widgets.LabelEllipses(new Rect(x, content.y, textWidth, content.height / 2f), label);
-                Widgets.LabelEllipses(new Rect(x, content.y + content.height / 2f, textWidth, content.height / 2f), subLabel);
+                float top = content.y + Mathf.Max(0f, (content.height - lineHeight * 2f) * 0.5f);
+                Widgets.LabelEllipses(new Rect(x, top, textWidth, lineHeight), label);
+                Widgets.LabelEllipses(new Rect(x, top + lineHeight, textWidth, lineHeight), subLabel);
             }
             else
             {
-                // A short row still has to be readable: keep the main label on one
-                // line and move the secondary text to the tooltip.
-                Widgets.LabelEllipses(new Rect(x, content.y, textWidth, content.height),
+                // A short row still has to be readable: keep the main label and
+                // the secondary text on one line instead of clipping both.
+                float top = content.y + Mathf.Max(0f, (content.height - lineHeight) * 0.5f);
+                Widgets.LabelEllipses(new Rect(x, top, textWidth, lineHeight),
                     label + " · " + subLabel);
             }
             if (previousLabelColor.HasValue)
             {
                 GUI.color = previousLabelColor.Value;
             }
+            Text.Anchor = previousAnchor;
 
             return interactive && Widgets.ButtonInvisible(rect);
         }

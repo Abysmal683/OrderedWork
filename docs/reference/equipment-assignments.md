@@ -38,9 +38,9 @@ Overrides are normalized by kind + body/group/layer + def; the last value wins.
 ## Pawn Equipment workspace
 
 - The tab shows the actual pawn portrait, weight/carrying, primary weapon and inventory count as a compact header.
-- **Cells** is a read-only layer/body grid: the worn item icon is drawn from `pawn.apparel.WornApparel`, while the plan color and blocker come from the shared resolver. The tooltip names `Worn` and `Planned` when they differ.
-- **Addable** filters by the selected cell, lists only map apparel that is spawned, unforbidden, reachable and not worn by another pawn, and shows quality/stuff/durability. Clicking a candidate queues a vanilla `Wear` job for that exact copy; blocked candidates are warning-colored and non-interactive.
-- Set role lists show assigned sets only. `+` assigns an unassigned set; drag reorders; right-click removes. `Job` appears only when the active WorkType has a global set.
+- **Cells** is a read-only layer/body grid grouped with the editor's `OnSkin`/`Middle`/`Shell`/`Belt`/`Overhead`/`EyeCover`/`Other` tabs; the layer selector is a combo float. The worn item icon comes from `pawn.apparel.WornApparel`; the plan color and blocker come from the shared resolver. The tooltip names `Worn` and `Planned` when they differ. Click selects one cell, Shift/Ctrl toggles cells, and the selected cells filter Addable.
+- **Addable** shows all available map copies when no cell is selected. With selected cells it filters to copies that cover any selected cell. It lists only spawned, unforbidden, reachable apparel not worn by another pawn, with quality/stuff/durability. Clicking queues a vanilla `Wear` job for that exact copy; blocked candidates are warning-colored and non-interactive.
+- Set role lists show assigned sets only. `+` opens a searchable set picker; drag reorders; right-click removes. `Job` appears only when the active WorkType has a global set. `Equip now` builds the plan from every assigned role, not the selected set.
 - The metadata detail panel and the separate worn-apparel list were removed from this tab; the editor keeps the metadata panel.
 
 ## Save behavior

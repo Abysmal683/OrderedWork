@@ -432,10 +432,10 @@ namespace OrderedWork.UI
                 return;
             }
 
-            UiScrollPane.Draw(list, ref addedScroll, Mathf.Max(list.height, alternatives.Count * 32f + 4f), addedScrollOwner,
+            UiScrollPane.Draw(list, ref addedScroll, Mathf.Max(list.height, alternatives.Count * (UiCard.RowHeight(false) + 4f) + 4f), addedScrollOwner,
                 delegate(Rect view)
                 {
-                    UiRows rows = new UiRows(view, 28f, 4f);
+                    UiRows rows = new UiRows(view, UiCard.RowHeight(false), 4f);
                     for (int i = 0; i < alternatives.Count; i++)
                     {
                         string defName = alternatives[i];
@@ -534,9 +534,9 @@ namespace OrderedWork.UI
                 return;
             }
 
-            UiScrollPane.Draw(list, ref addedScroll, Mathf.Max(list.height, alternatives.Count * 32f + 4f), addedScrollOwner, delegate(Rect view)
+            UiScrollPane.Draw(list, ref addedScroll, Mathf.Max(list.height, alternatives.Count * (UiCard.RowHeight(false) + 4f) + 4f), addedScrollOwner, delegate(Rect view)
             {
-                UiRows rows = new UiRows(view, 28f, 4f);
+                UiRows rows = new UiRows(view, UiCard.RowHeight(false), 4f);
                 for (int i = 0; i < alternatives.Count; i++)
                 {
                     CellAlternative alternative = alternatives[i];
@@ -673,7 +673,7 @@ namespace OrderedWork.UI
                 }
                 visible.Add(rule);
                 items.Add(alternatives);
-                contentHeight += 22f + alternatives.Count * 32f;
+                contentHeight += 22f + alternatives.Count * (UiCard.RowHeight(false) + 4f);
             }
 
             if (visible.Count == 0)
