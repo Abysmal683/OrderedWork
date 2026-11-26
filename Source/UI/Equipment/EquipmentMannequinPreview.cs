@@ -18,8 +18,6 @@ namespace OrderedWork.UI
     /// </summary>
     internal static class EquipmentMannequinPreview
     {
-        private const float HeadDown = 0.025f;
-        private const float BackUtilityDown = 0.225f;
         private static Graphic? bodyGraphic;
         private static Graphic? headGraphic;
         private static Vector2 listScroll;
@@ -27,10 +25,11 @@ namespace OrderedWork.UI
 
         public static void Draw(Rect area, EquipmentEffectivePlan? plan, EquipmentCatalogSnapshot? catalog)
         {
-            Widgets.Label(new Rect(area.x, area.y, area.width, 20f),
+            Widgets.Label(new Rect(area.x, area.y, area.width, EquipmentMannequinMetrics.TitleHeight),
                 T("OrderedWork.Equipment.Metadata.MannequinPreview", "Preview · Human body · no stock"));
-            Rect content = new Rect(area.x, area.y + 22f, area.width, Mathf.Max(0f, area.height - 22f));
-            Rect[] cols = UiFlex.Columns(content, 8f, 0.55f, 0.45f);
+            Rect content = new Rect(area.x, area.y + EquipmentMannequinMetrics.ContentTop, area.width,
+                Mathf.Max(0f, area.height - EquipmentMannequinMetrics.ContentTop));
+            Rect[] cols = UiFlex.Columns(content, EquipmentMannequinMetrics.SectionGap, EquipmentMannequinMetrics.BodyColumnWeight, EquipmentMannequinMetrics.ListColumnWeight);
             DrawBody(cols[0], plan);
             DrawList(cols[1], plan);
         }
@@ -38,10 +37,10 @@ namespace OrderedWork.UI
         private static void DrawBody(Rect area, EquipmentEffectivePlan? plan)
         {
             Graphic? body = BodyGraphic();
-            Vector2 bodyDraw = body?.drawSize ?? new Vector2(1.5f, 1.5f);
+            Vector2 bodyDraw = body?.drawSize ?? new Vector2(EquipmentMannequinMetrics.BodyFallbackDrawSize, EquipmentMannequinMetrics.BodyFallbackDrawSize);
             float pixelsPerCell = Mathf.Min(
                 area.width / Mathf.Max(0.1f, bodyDraw.x),
-                area.height / Mathf.Max(0.1f, bodyDraw.y)) * 0.82f;
+                area.height / Mathf.Max(0.1f, bodyDraw.y)) * EquipmentMannequinMetrics.BodyScale;
             Vector2 center = new Vector2(area.center.x, area.y + area.height * 0.5f);
             Vector3 bodyOffset = body?.DrawOffset(Rot4.South) ?? Vector3.zero;
             Vector2 bodyCenter = new Vector2(
@@ -104,7 +103,7 @@ namespace OrderedWork.UI
                 Vector2 headOffset = BodyTypeDefOf.Male.headOffset;
                 headCenter = new Vector2(
                     bodyCenter.x,
-                    bodyCenter.y - headOffset.y * pixelsPerCell + bodyDraw.y * pixelsPerCell * HeadDown);
+                    bodyCenter.y - headOffset.y * pixelsPerCell + bodyDraw.y * pixelsPerCell * EquipmentMannequinMetrics.HeadDown);
                 DrawGraphic(RectForGraphic(head, headCenter, pixelsPerCell), head);
             }
 
@@ -275,7 +274,7 @@ namespace OrderedWork.UI
                 {
                     BodyTypeDef body = BodyTypeDefOf.Male;
                     headGraphic = GraphicDatabase.Get<Graphic_Multi>(head.graphicPath,
-                        ShaderDatabase.CutoutComplexUI, body.bodyGraphicScale, new Color(0.58f, 0.58f, 0.61f));
+                        ShaderDatabase.CutoutComplexUI, body.bodyGraphicScale, EquipmentMannequinMetrics.HeadTint);
                 }
             }
             catch (Exception ex)
@@ -289,7 +288,7 @@ namespace OrderedWork.UI
         private static void DrawFallbackBody(Rect bodyRect)
         {
             Color previous = GUI.color;
-            GUI.color = new Color(0.55f, 0.55f, 0.58f, 1f);
+            GUI.color = EquipmentMannequinMetrics.BodyTint;
             float width = bodyRect.width;
             Widgets.DrawBoxSolid(new Rect(bodyRect.center.x - width * 0.28f,
                 bodyRect.y + bodyRect.height * 0.2f, width * 0.56f, bodyRect.height * 0.45f), GUI.color);
@@ -315,7 +314,7 @@ namespace OrderedWork.UI
             {
                 BodyTypeDef body = BodyTypeDefOf.Male;
                 bodyGraphic = GraphicDatabase.Get<Graphic_Multi>(body.bodyNakedGraphicPath,
-                    ShaderDatabase.CutoutComplexUI, body.bodyGraphicScale, new Color(0.56f, 0.56f, 0.6f));
+                    ShaderDatabase.CutoutComplexUI, body.bodyGraphicScale, EquipmentMannequinMetrics.BodyTint);
             }
             catch (Exception ex)
             {
@@ -347,33 +346,33 @@ namespace OrderedWork.UI
             string name = first?.defName ?? "";
             if (name.IndexOf("Head", StringComparison.OrdinalIgnoreCase) >= 0)
             {
-                return 0.08f;
+                return EquipmentMannequinMetrics.HeadAnchorY;
             }
             if (name.IndexOf("Neck", StringComparison.OrdinalIgnoreCase) >= 0)
             {
-                return 0.16f;
+                return EquipmentMannequinMetrics.NeckAnchorY;
             }
             if (name.IndexOf("Shoulder", StringComparison.OrdinalIgnoreCase) >= 0)
             {
-                return 0.22f;
+                return EquipmentMannequinMetrics.ShoulderAnchorY;
             }
             if (name.IndexOf("Arm", StringComparison.OrdinalIgnoreCase) >= 0)
             {
-                return 0.3f;
+                return EquipmentMannequinMetrics.ArmAnchorY;
             }
             if (name.IndexOf("Torso", StringComparison.OrdinalIgnoreCase) >= 0)
             {
-                return 0.34f;
+                return EquipmentMannequinMetrics.TorsoAnchorY;
             }
             if (name.IndexOf("Leg", StringComparison.OrdinalIgnoreCase) >= 0)
             {
-                return 0.62f;
+                return EquipmentMannequinMetrics.LegsAnchorY;
             }
             if (name.IndexOf("Foot", StringComparison.OrdinalIgnoreCase) >= 0)
             {
-                return 0.86f;
+                return EquipmentMannequinMetrics.FeetAnchorY;
             }
-            return 0.4f;
+            return EquipmentMannequinMetrics.DefaultAnchorY;
         }
 
         private static int LayerOrder(EquipmentEffectivePlan.Item item)
@@ -395,36 +394,37 @@ namespace OrderedWork.UI
 
         private static void DrawList(Rect area, EquipmentEffectivePlan? plan)
         {
-            Widgets.Label(new Rect(area.x, area.y, area.width, 20f),
+            Widgets.Label(new Rect(area.x, area.y, area.width, EquipmentMannequinMetrics.ListHeaderHeight),
                 T("OrderedWork.Equipment.Metadata.MannequinItems", "Dressed as"));
             if (plan == null || plan.Items.Count == 0)
             {
-                Widgets.Label(new Rect(area.x, area.y + 24f, area.width, 20f),
+                Widgets.Label(new Rect(area.x, area.y + EquipmentMannequinMetrics.EmptyTop, area.width, EquipmentMannequinMetrics.ListHeaderHeight),
                     T("OrderedWork.Equipment.Metadata.MannequinEmpty", "No selected apparel."));
                 return;
             }
 
             bool hasHoles = plan.Analysis.Holes.Count > 0;
-            float footer = hasHoles ? 20f : 0f;
-            Rect listRect = new Rect(area.x, area.y + 22f, area.width, Mathf.Max(0f, area.height - 22f - footer));
+            float footer = hasHoles ? EquipmentMannequinMetrics.ListFooterHeight : 0f;
+            Rect listRect = new Rect(area.x, area.y + EquipmentMannequinMetrics.ListTop, area.width,
+                Mathf.Max(0f, area.height - EquipmentMannequinMetrics.ListTop - footer));
             List<EquipmentEffectivePlan.Item> items = plan.Items
                 .OrderBy(LayerOrder)
                 .ThenBy(BodyPartOrder)
                 .ToList();
-            const float rowHeight = 36f;
-            float contentHeight = Mathf.Max(listRect.height, items.Count * (rowHeight + 4f) + 4f);
+            float rowHeight = EquipmentMannequinMetrics.RowHeight;
+            float contentHeight = Mathf.Max(listRect.height, items.Count * (rowHeight + EquipmentMannequinMetrics.RowGap) + EquipmentMannequinMetrics.RowGap);
             UiScrollPane.Draw(listRect, ref listScroll, contentHeight, listScrollOwner, delegate(Rect view)
             {
-                UiRows rows = new UiRows(view, rowHeight, 4f);
+                UiRows rows = new UiRows(view, rowHeight, EquipmentMannequinMetrics.RowGap);
                 foreach (EquipmentEffectivePlan.Item item in items)
                 {
                     DrawListRow(rows.Next(), item, plan);
                 }
-            }, true, Mathf.Max(listRect.width, 120f));
+            }, true, Mathf.Max(listRect.width, EquipmentMannequinMetrics.ListMinWidth));
 
             if (hasHoles)
             {
-                Widgets.Label(new Rect(area.x, area.yMax - 18f, area.width, 18f),
+                Widgets.Label(new Rect(area.x, area.yMax - EquipmentMannequinMetrics.FooterLabelHeight, area.width, EquipmentMannequinMetrics.FooterLabelHeight),
                     T("OrderedWork.Equipment.Editor.SetHoles", "Holes") + ": " + plan.Analysis.Holes.Count);
             }
         }
@@ -445,13 +445,13 @@ namespace OrderedWork.UI
             Widgets.DrawBoxSolid(row, fill);
             if (item.Def.uiIcon != null)
             {
-                GUI.DrawTexture(new Rect(row.x + 3f, row.y + 5f, 24f, 24f), item.Def.uiIcon,
+                GUI.DrawTexture(new Rect(row.x + EquipmentMannequinMetrics.RowIconX, row.y + EquipmentMannequinMetrics.RowIconY, EquipmentMannequinMetrics.RowIconSize, EquipmentMannequinMetrics.RowIconSize), item.Def.uiIcon,
                     ScaleMode.ScaleToFit, true);
             }
 
             GameFont previousFont = Text.Font;
             Text.Font = GameFont.Small;
-            Widgets.Label(new Rect(row.x + 32f, row.y + 1f, Mathf.Max(0f, row.width - 36f), 18f),
+            Widgets.Label(new Rect(row.x + EquipmentMannequinMetrics.RowLabelX, row.y + 1f, Mathf.Max(0f, row.width - EquipmentMannequinMetrics.RowTextInset), EquipmentMannequinMetrics.RowLabelHeight),
                 item.Def.LabelCap.ToString());
             if (item.Def.apparel?.layers != null)
             {
@@ -462,7 +462,7 @@ namespace OrderedWork.UI
                 {
                     layers += " · " + T("OrderedWork.Equipment.Metadata.MannequinIconOnly", "icon only");
                 }
-                Widgets.Label(new Rect(row.x + 32f, row.y + 17f, Mathf.Max(0f, row.width - 36f), 16f), layers);
+                Widgets.Label(new Rect(row.x + EquipmentMannequinMetrics.RowLabelX, row.y + EquipmentMannequinMetrics.RowLayerY, Mathf.Max(0f, row.width - EquipmentMannequinMetrics.RowTextInset), EquipmentMannequinMetrics.RowLayerHeight), layers);
             }
             Text.Font = previousFont;
         }

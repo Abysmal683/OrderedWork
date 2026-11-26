@@ -11,13 +11,52 @@ using Verse;
 
 namespace OrderedWork.UI
 {
+    internal enum EquipmentMetadataMode
+    {
+        Detail = 0,
+        Mannequin = 1,
+        Compare = 2
+    }
+
     internal sealed class EquipmentMetadataState
     {
         public string? SelectedDefName;
         public string? HoverDefName;
         public string? CompareDefName;
-        public bool Compare;
-        public bool Mannequin;
+        public EquipmentMetadataMode Mode;
+
+        public bool Compare
+        {
+            get => Mode == EquipmentMetadataMode.Compare;
+            set
+            {
+                if (value)
+                {
+                    Mode = EquipmentMetadataMode.Compare;
+                }
+                else if (Mode == EquipmentMetadataMode.Compare)
+                {
+                    Mode = EquipmentMetadataMode.Detail;
+                }
+            }
+        }
+
+        public bool Mannequin
+        {
+            get => Mode == EquipmentMetadataMode.Mannequin;
+            set
+            {
+                if (value)
+                {
+                    Mode = EquipmentMetadataMode.Mannequin;
+                }
+                else if (Mode == EquipmentMetadataMode.Mannequin)
+                {
+                    Mode = EquipmentMetadataMode.Detail;
+                }
+            }
+        }
+
         public EquipmentItemPreview PreviewA = new EquipmentItemPreview();
         public EquipmentItemPreview PreviewB = new EquipmentItemPreview();
     }

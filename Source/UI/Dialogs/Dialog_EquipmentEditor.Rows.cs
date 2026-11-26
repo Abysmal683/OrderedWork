@@ -211,7 +211,11 @@ namespace OrderedWork.UI
                 return;
             }
 
-            Rect badge = new Rect(cell.xMax - 15f, cell.y + 2f, 14f, 14f);
+            Rect badge = new Rect(
+                cell.xMax - EquipmentUiMetrics.CellCornerBadgeInset,
+                cell.y + EquipmentUiMetrics.CellCornerBadgeTop,
+                EquipmentUiMetrics.CornerBadgeSize,
+                EquipmentUiMetrics.CornerBadgeSize);
             Widgets.DrawBoxSolid(badge, background);
             Texture2D? icon = ApparelIconResolver.IconOf(defName);
             if (icon != null)
@@ -229,7 +233,11 @@ namespace OrderedWork.UI
                 return;
             }
 
-            Rect badge = new Rect(row.xMax - rightPadding - 14f, row.y + (row.height - 14f) / 2f, 14f, 14f);
+            Rect badge = new Rect(
+                row.xMax - rightPadding - EquipmentUiMetrics.CornerBadgeSize,
+                row.y + (row.height - EquipmentUiMetrics.CornerBadgeSize) / 2f,
+                EquipmentUiMetrics.CornerBadgeSize,
+                EquipmentUiMetrics.CornerBadgeSize);
             Widgets.DrawBoxSolid(badge, background);
             Texture2D? icon = ApparelIconResolver.IconOf(defName);
             if (icon != null)
@@ -247,7 +255,11 @@ namespace OrderedWork.UI
             }
 
             Widgets.DrawBoxSolid(
-                new Rect(row.x + 1f, row.y + 2f, 3f, Mathf.Max(0f, row.height - 4f)),
+                new Rect(
+                    row.x + EquipmentUiMetrics.StateStripInset,
+                    row.y + EquipmentUiMetrics.StateStripVertical,
+                    EquipmentUiMetrics.StateStripWidth,
+                    Mathf.Max(0f, row.height - EquipmentUiMetrics.StateStripVertical * 2f)),
                 color.Value);
         }
 
