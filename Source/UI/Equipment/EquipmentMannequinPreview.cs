@@ -18,6 +18,7 @@ namespace OrderedWork.UI
     /// </summary>
     internal static class EquipmentMannequinPreview
     {
+        private const float HeadHorizontalNudge = 0.025f;
         private static Graphic? bodyGraphic;
         private static Graphic? headGraphic;
         private static Vector2 listScroll;
@@ -27,20 +28,13 @@ namespace OrderedWork.UI
         {
             Widgets.Label(new Rect(area.x, area.y, area.width, 20f),
                 T("OrderedWork.Equipment.Metadata.MannequinPreview", "Preview · Human body · no stock"));
-            if (plan == null || plan.Items.Count == 0)
-            {
-                Widgets.Label(new Rect(area.x, area.y + 26f, area.width, 20f),
-                    T("OrderedWork.Equipment.Metadata.MannequinEmpty", "No selected apparel."));
-                return;
-            }
-
             Rect content = new Rect(area.x, area.y + 22f, area.width, Mathf.Max(0f, area.height - 22f));
             Rect[] cols = UiFlex.Columns(content, 8f, 0.55f, 0.45f);
             DrawBody(cols[0], plan);
             DrawList(cols[1], plan);
         }
 
-        private static void DrawBody(Rect area, EquipmentEffectivePlan plan)
+        private static void DrawBody(Rect area, EquipmentEffectivePlan? plan)
         {
             Graphic? body = BodyGraphic();
             Vector2 bodyDraw = body?.drawSize ?? new Vector2(1.5f, 1.5f);
@@ -53,18 +47,23 @@ namespace OrderedWork.UI
                 return;
             }
 
-            List<EquipmentEffectivePlan.Item> visible = plan.Items
-                .Where(HasBodyVisual)
-                .OrderBy(LayerOrder)
-                .ThenBy(BodyPartOrder)
-                .ToList();
+            List<EquipmentEffectivePlan.Item> visible = plan == null
+                ? new List<EquipmentEffectivePlan.Item>()
+                : plan.Items
+                    .Where(HasBodyVisual)
+                    .OrderBy(LayerOrder)
+                    .ThenBy(BodyPartOrder)
+                    .ToList();
 
-            foreach (EquipmentEffectivePlan.Item item in visible.Where(IsBackUtility))
+            if (plan != null)
             {
-                EquipmentEffectivePlan.MannequinPiece piece = plan.GetMannequinPiece(item, BodyTypeDefOf.Male);
-                if (piece.Graphic != null)
+                foreach (EquipmentEffectivePlan.Item item in visible.Where(IsBackUtility))
                 {
-                    DrawGraphic(RectForApparel(piece.Graphic, item, center, pixelsPerCell), piece.Graphic);
+                    EquipmentEffectivePlan.MannequinPiece piece = plan.GetMannequinPiece(item, BodyTypeDefOf.Male);
+                    if (piece.Graphic != null)
+                    {
+                        DrawGraphic(RectForApparel(piece.Graphic, item, center, pixelsPerCell), piece.Graphic);
+                    }
                 }
             }
 
@@ -81,12 +80,15 @@ namespace OrderedWork.UI
                     bodyDraw.y * pixelsPerCell));
             }
 
-            foreach (EquipmentEffectivePlan.Item item in visible.Where(item => !IsHeadApparel(item) && !IsBackUtility(item)))
+            if (plan != null)
             {
-                EquipmentEffectivePlan.MannequinPiece piece = plan.GetMannequinPiece(item, BodyTypeDefOf.Male);
-                if (piece.Graphic != null)
+                foreach (EquipmentEffectivePlan.Item item in visible.Where(item => !IsHeadApparel(item) && !IsBackUtility(item)))
                 {
-                    DrawGraphic(RectForApparel(piece.Graphic, item, center, pixelsPerCell), piece.Graphic);
+                    EquipmentEffectivePlan.MannequinPiece piece = plan.GetMannequinPiece(item, BodyTypeDefOf.Male);
+                    if (piece.Graphic != null)
+                    {
+                        DrawGraphic(RectForApparel(piece.Graphic, item, center, pixelsPerCell), piece.Graphic);
+                    }
                 }
             }
 
@@ -96,17 +98,21 @@ namespace OrderedWork.UI
             {
                 Vector2 headOffset = BodyTypeDefOf.Male.headOffset;
                 headCenter = new Vector2(
-                    center.x + headOffset.x * pixelsPerCell,
+                    center.x + headOffset.x * pixelsPerCell
+                        + bodyDraw.x * pixelsPerCell * HeadHorizontalNudge,
                     center.y - headOffset.y * pixelsPerCell + bodyDraw.y * pixelsPerCell * 0.06f);
                 DrawGraphic(RectForGraphic(head, headCenter, pixelsPerCell), head);
             }
 
-            foreach (EquipmentEffectivePlan.Item item in visible.Where(IsHeadApparel))
+            if (plan != null)
             {
-                EquipmentEffectivePlan.MannequinPiece piece = plan.GetMannequinPiece(item, BodyTypeDefOf.Male);
-                if (piece.Graphic != null)
+                foreach (EquipmentEffectivePlan.Item item in visible.Where(IsHeadApparel))
                 {
-                    DrawGraphic(RectForApparel(piece.Graphic, item, headCenter, pixelsPerCell), piece.Graphic);
+                    EquipmentEffectivePlan.MannequinPiece piece = plan.GetMannequinPiece(item, BodyTypeDefOf.Male);
+                    if (piece.Graphic != null)
+                    {
+                        DrawGraphic(RectForApparel(piece.Graphic, item, headCenter, pixelsPerCell), piece.Graphic);
+                    }
                 }
             }
         }
@@ -388,10 +394,17 @@ namespace OrderedWork.UI
             return (int)(BodyPartY(item) * 100f);
         }
 
-        private static void DrawList(Rect area, EquipmentEffectivePlan plan)
+        private static void DrawList(Rect area, EquipmentEffectivePlan? plan)
         {
             Widgets.Label(new Rect(area.x, area.y, area.width, 20f),
                 T("OrderedWork.Equipment.Metadata.MannequinItems", "Dressed as"));
+            if (plan == null || plan.Items.Count == 0)
+            {
+                Widgets.Label(new Rect(area.x, area.y + 24f, area.width, 20f),
+                    T("OrderedWork.Equipment.Metadata.MannequinEmpty", "No selected apparel."));
+                return;
+            }
+
             bool hasHoles = plan.Analysis.Holes.Count > 0;
             float footer = hasHoles ? 20f : 0f;
             Rect listRect = new Rect(area.x, area.y + 22f, area.width, Mathf.Max(0f, area.height - 22f - footer));
