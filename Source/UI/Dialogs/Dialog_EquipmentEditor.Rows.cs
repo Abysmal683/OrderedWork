@@ -30,7 +30,7 @@ namespace OrderedWork.UI
         /// such as quantity buttons or the match marker.
         /// </summary>
         private bool DrawLocalRow(Rect row, string defName, string label, string? tooltip, bool hovered,
-            bool dragging, bool showDragHandle, bool interactive = true)
+            bool dragging, bool showDragHandle, bool interactive = true, Color? stateColor = null)
         {
             if (hovered)
             {
@@ -41,10 +41,10 @@ namespace OrderedWork.UI
                 : (metadataState.Compare && string.Equals(metadataState.CompareDefName, defName, StringComparison.Ordinal)
                     ? UiColors.CompareBlue
                     : (hovered ? UiColors.AvailableHighlight : null));
-            tooltip = WithPieceStateTooltip(tooltip, defName);
+            tooltip = WithPieceStateTooltip(tooltip, defName, stateColor);
             bool clicked = UiCard.Draw(row, label, null, false,
                 ApparelIconResolver.IconOf(defName), tooltip, outline, ItemFill(defName), interactive);
-            DrawPieceStateStrip(row, defName);
+            DrawStateStrip(row, stateColor ?? PieceStateColor(defName));
             if (showDragHandle)
             {
                 Color previous = GUI.color;
@@ -55,34 +55,52 @@ namespace OrderedWork.UI
             return clicked;
         }
 
-        private void DrawPieceStateStrip(Rect row, string defName)
+        private Color? PieceStateColor(string defName)
         {
             if (effectivePlan == null ||
                 !effectivePlan.Analysis.PieceStates.TryGetValue(defName, out EquipmentPieceState? state) ||
                 state == null)
             {
-                return;
+                return null;
             }
 
-            Color color;
             switch (state.Color)
             {
                 case EquipmentPieceColor.Green:
-                    color = UiColors.SelectionGreen;
-                    break;
+                    return UiColors.SelectionGreen;
                 case EquipmentPieceColor.Blue:
-                    color = UiColors.CompareBlue;
-                    break;
+                    return UiColors.CompareBlue;
                 case EquipmentPieceColor.Red:
-                    color = UiColors.ConfirmDanger;
-                    break;
+                    return UiColors.ConfirmDanger;
                 default:
-                    return;
+                    return null;
+            }
+        }
+
+        private Color? LocalAlternativeColor(CellRule? rule, string defName)
+        {
+            if (rule != null &&
+                effectivePlan != null &&
+                effectivePlan.ByCell.TryGetValue(rule.Cell, out EquipmentSelection? selected) &&
+                selected != null &&
+                string.Equals(selected.DefName, defName, StringComparison.Ordinal))
+            {
+                return selected.Priority > 0 ? UiColors.CompareBlue : UiColors.SelectionGreen;
+            }
+
+            return PieceStateColor(defName);
+        }
+
+        private static void DrawStateStrip(Rect row, Color? color)
+        {
+            if (!color.HasValue)
+            {
+                return;
             }
 
             Widgets.DrawBoxSolid(
                 new Rect(row.x + 1f, row.y + 2f, 3f, Mathf.Max(0f, row.height - 4f)),
-                color);
+                color.Value);
         }
 
         private void DrawCellStateStrip(Rect row, ApparelSlotKey cell)
@@ -102,43 +120,37 @@ namespace OrderedWork.UI
                 EquipmentCellStateKind.Conflict => UiColors.ConfirmDanger,
                 _ => null
             };
-            if (!color.HasValue)
-            {
-                return;
-            }
-
-            Widgets.DrawBoxSolid(
-                new Rect(row.x + 1f, row.y + 2f, 3f, Mathf.Max(0f, row.height - 4f)),
-                color.Value);
+            DrawStateStrip(row, color);
         }
 
-        private string? WithPieceStateTooltip(string? tooltip, string defName)
+        private string? WithPieceStateTooltip(string? tooltip, string defName, Color? stateColor = null)
         {
-            if (effectivePlan == null ||
-                !effectivePlan.Analysis.PieceStates.TryGetValue(defName, out EquipmentPieceState? state) ||
-                state == null)
+            Color? color = stateColor ?? PieceStateColor(defName);
+            if (!color.HasValue)
             {
                 return tooltip;
             }
 
             string line;
-            switch (state.Color)
+            if (color == UiColors.SelectionGreen)
             {
-                case EquipmentPieceColor.Green:
-                    line = T("OrderedWork.Equipment.Editor.PieceEquipped", "Equipped");
-                    break;
-                case EquipmentPieceColor.Blue:
-                    line = T("OrderedWork.Equipment.Editor.PieceFallback", "Fallback");
-                    break;
-                case EquipmentPieceColor.Red:
-                    line = T("OrderedWork.Equipment.Editor.PieceBlocked", "Cannot equip");
-                    break;
-                default:
-                    return tooltip;
+                line = T("OrderedWork.Equipment.Editor.PieceEquipped", "Equipped");
+            }
+            else if (color == UiColors.CompareBlue)
+            {
+                line = T("OrderedWork.Equipment.Editor.PieceFallback", "Fallback");
+            }
+            else
+            {
+                line = T("OrderedWork.Equipment.Editor.PieceBlocked", "Cannot equip");
             }
 
             string result = (tooltip ?? "") + "\n" + line;
-            if (state.Color == EquipmentPieceColor.Red && !string.IsNullOrWhiteSpace(state.Blocker))
+            if (color == UiColors.ConfirmDanger &&
+                effectivePlan != null &&
+                effectivePlan.Analysis.PieceStates.TryGetValue(defName, out EquipmentPieceState? state) &&
+                state != null &&
+                !string.IsNullOrWhiteSpace(state.Blocker))
             {
                 result += "\n" + T("OrderedWork.Equipment.Editor.BlockedBy", "Blocked by") + " " + DefLabel(state.Blocker);
             }

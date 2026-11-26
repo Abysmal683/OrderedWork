@@ -113,6 +113,12 @@ namespace OrderedWork.UI
             {
                 persistent = found;
             }
+            EquipmentSelection? chosen = null;
+            if (effectivePlan != null)
+            {
+                effectivePlan.ByCell.TryGetValue(cell, out chosen);
+            }
+            string? shownDef = preview ? previewDefName : (chosen?.DefName ?? first?.DefName);
             bool hovered = Mouse.IsOver(rect);
             Color? outline = preview
                 ? null
@@ -154,7 +160,7 @@ namespace OrderedWork.UI
                 fill = selected ? UiColors.PinnedGreen : (hovered ? UiColors.CellHover : UiColors.Card);
             }
             string cellName = RowLabel(cell.BodyPartGroupDefName) + " · " + LayerLabel(cell.ApparelLayerDefName);
-            string? tooltip = (hovered || selected) ? BuildApparelTooltip(first?.DefName, cellName, count, ruleOrder) : null;
+            string? tooltip = (hovered || selected) ? BuildApparelTooltip(shownDef, cellName, count, ruleOrder) : null;
             if ((hovered || selected) && persistent?.Kind == EquipmentCellStateKind.Conflict)
             {
                 tooltip = (tooltip ?? "") + "\n"
@@ -175,7 +181,7 @@ namespace OrderedWork.UI
                 TooltipHandler.TipRegion(rect, tooltip);
             }
 
-            Texture2D? icon = first == null ? null : ApparelIconResolver.IconOf(first.DefName);
+            Texture2D? icon = shownDef == null ? null : ApparelIconResolver.IconOf(shownDef);
             if (icon != null)
             {
                 float iconSize = Mathf.Max(12f, Mathf.Min(rect.width, rect.height) - 14f);

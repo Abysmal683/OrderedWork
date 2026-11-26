@@ -28,6 +28,9 @@ namespace OrderedWork.UI
         public Dictionary<ApparelSlotKey, EquipmentCellState> Cells { get; } =
             new Dictionary<ApparelSlotKey, EquipmentCellState>();
 
+        public Dictionary<ApparelSlotKey, EquipmentSelection> ByCell { get; } =
+            new Dictionary<ApparelSlotKey, EquipmentSelection>();
+
         public EquipmentPlanAnalysisResult Analysis { get; private set; } = new EquipmentPlanAnalysisResult();
 
         public static EquipmentEffectivePlan Build(EquipmentSet? set, EquipmentCatalogSnapshot? catalog)
@@ -85,6 +88,11 @@ namespace OrderedWork.UI
             foreach (KeyValuePair<ApparelSlotKey, EquipmentCellState> pair in resolved.CellStates)
             {
                 plan.Cells[pair.Key] = pair.Value;
+            }
+
+            foreach (KeyValuePair<ApparelSlotKey, EquipmentSelection> pair in resolved.ByCell)
+            {
+                plan.ByCell[pair.Key] = pair.Value;
             }
 
             plan.Analysis = EquipmentPlanAnalysis.Analyze(preview, resolved, catalog.Footprints);
