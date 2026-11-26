@@ -581,31 +581,43 @@ namespace OrderedWork.Tests
         {
             ApparelSlotKey torso = TorsoShell();
             ApparelSlotKey head = new ApparelSlotKey("Human", "Head", "Shell");
+            ApparelSlotKey neck = new ApparelSlotKey("Human", "Neck", "Shell");
             EquipmentSet bigFirst = new EquipmentSet
             {
                 Id = "principal",
                 Role = EquipmentSetRole.Principal,
-                Cells = new List<CellRule> { Rule(torso, "Big"), Rule(head, "Small") },
+                Cells = new List<CellRule>
+                {
+                    Rule(torso, "Big"),
+                    Rule(head, "Small"),
+                    Rule(neck, "NeckInvader")
+                },
                 ExecutionOrder = new List<EquipmentEntry>
                 {
                     new EquipmentEntry { Kind = EquipmentEntryKind.ApparelCell, Cell = torso },
-                    new EquipmentEntry { Kind = EquipmentEntryKind.ApparelCell, Cell = head }
+                    new EquipmentEntry { Kind = EquipmentEntryKind.ApparelCell, Cell = head },
+                    new EquipmentEntry { Kind = EquipmentEntryKind.ApparelCell, Cell = neck }
                 }
             };
             EquipmentResolutionContext context = Context(
                 new[] { bigFirst },
-                new[] { "Big", "Small" },
+                new[] { "Big", "Small", "NeckInvader" },
                 Footprints(
                     FootprintWithBlocked("Big", new[] { torso }, new[] { head }),
-                    Footprint("Small", head)),
+                    Footprint("Small", head),
+                    Footprint("NeckInvader", neck, head)),
                 canWearTogether: (left, right) => true);
 
             EquipmentPlan plan = EquipmentResolver.Resolve(context);
 
             Assert(plan.ByCell[torso].DefName == "Big", "big piece selected first");
             Assert(!plan.ByCell.ContainsKey(head), "invader cannot take a reserved yellow cell");
-            Assert(plan.CellStates[head].Kind == EquipmentCellStateKind.Conflict, "invaded yellow turns red");
-            Assert(plan.CellStates[head].Blocker == "Big", "red cell names the reserving piece");
+            Assert(plan.CellStates[head].Kind == EquipmentCellStateKind.Interference,
+                "a failed invasion keeps the yellow reservation");
+            Assert(plan.CellStates[head].DefName == "Big", "yellow cell keeps its reserving piece");
+            Assert(plan.CellStates[neck].Kind == EquipmentCellStateKind.Conflict,
+                "the invader's other cells turn red");
+            Assert(plan.CellStates[neck].Blocker == "Big", "red cell names the reserving piece");
 
             EquipmentSet smallFirst = new EquipmentSet
             {

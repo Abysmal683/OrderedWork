@@ -401,7 +401,8 @@ namespace OrderedWork.Core
                 if (plan.CellStates.TryGetValue(cell, out EquipmentCellState? existing) &&
                     existing != null &&
                     (existing.Kind == EquipmentCellStateKind.Direct ||
-                     existing.Kind == EquipmentCellStateKind.Alternative))
+                     existing.Kind == EquipmentCellStateKind.Alternative ||
+                     existing.Kind == EquipmentCellStateKind.Interference))
                 {
                     continue;
                 }
