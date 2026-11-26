@@ -133,7 +133,9 @@ namespace OrderedWork.UI
         {
             UiRows rows = new UiRows(area, 24f, 6f);
             Rect header = rows.Next(28f);
-            Rect[] headerCols = UiFlex.Columns(header, 6f, 2f, 1.2f, 1f, 1f, 1f);
+            Rect[] headerCols = state.Mannequin
+                ? UiFlex.Columns(header, 6f, 2f, 1.2f)
+                : UiFlex.Columns(header, 6f, 2f, 1.2f, 1f, 1f, 1f);
             Widgets.Label(headerCols[0], OrderedWorkText.T("OrderedWork.Equipment.Metadata.Detail", "Detail"));
             if (UiButtonBar.Button(headerCols[1],
                 OrderedWorkText.T("OrderedWork.Equipment.Metadata.Mannequin", "Mannequin"), true, null,
@@ -146,43 +148,48 @@ namespace OrderedWork.UI
                     state.CompareDefName = null;
                 }
             }
-            bool canCompare = !string.IsNullOrWhiteSpace(state.SelectedDefName);
-            if (UiButtonBar.Button(headerCols[2],
-                OrderedWorkText.T("OrderedWork.Equipment.Metadata.Compare", "Compare"), canCompare,
-                canCompare ? null : OrderedWorkText.T("OrderedWork.Equipment.Metadata.PinFirst", "Pin an item first."),
-                state.Compare ? UiColors.WarningText : null))
+
+            if (!state.Mannequin)
             {
-                state.Compare = !state.Compare;
-                state.CompareDefName = state.Compare ? state.SelectedDefName : null;
-                if (state.Compare)
+                bool canCompare = !string.IsNullOrWhiteSpace(state.SelectedDefName);
+                if (UiButtonBar.Button(headerCols[2],
+                    OrderedWorkText.T("OrderedWork.Equipment.Metadata.Compare", "Compare"), canCompare,
+                    canCompare ? null : OrderedWorkText.T("OrderedWork.Equipment.Metadata.PinFirst", "Pin an item first."),
+                    state.Compare ? UiColors.WarningText : null))
                 {
-                    state.Mannequin = false;
+                    state.Compare = !state.Compare;
+                    state.CompareDefName = state.Compare ? state.SelectedDefName : null;
+                    if (state.Compare)
+                    {
+                        state.Mannequin = false;
+                    }
                 }
-            }
-            if (!canCompare && state.Compare)
-            {
-                state.Compare = false;
-                state.CompareDefName = null;
-            }
-            bool hasPin = state.SelectedDefName != null;
-            if (UiButtonBar.Button(headerCols[3],
-                OrderedWorkText.T("OrderedWork.Equipment.Metadata.Unpin", "Unpin"), hasPin,
-                hasPin ? null : OrderedWorkText.T("OrderedWork.Equipment.Metadata.NoPin", "No pinned item.")))
-            {
-                state.SelectedDefName = null;
-                state.Compare = false;
-                state.CompareDefName = null;
-            }
-            if (state.Compare && UiButtonBar.Button(headerCols[4], OrderedWorkText.T("OrderedWork.Equipment.Metadata.Pick", "Pick")))
-            {
-                List<FloatMenuOption> options = catalog.Footprints.Keys
-                    .OrderBy(value => value, StringComparer.Ordinal)
-                    .Take(200)
-                    .Select(defName => new FloatMenuOption(defName, delegate { state.CompareDefName = defName; }))
-                    .ToList();
-                if (options.Count > 0)
+                if (!canCompare && state.Compare)
                 {
-                    Find.WindowStack.Add(new FloatMenu(options));
+                    state.Compare = false;
+                    state.CompareDefName = null;
+                }
+                bool hasPin = state.SelectedDefName != null;
+                if (UiButtonBar.Button(headerCols[3],
+                    OrderedWorkText.T("OrderedWork.Equipment.Metadata.Unpin", "Unpin"), hasPin,
+                    hasPin ? null : OrderedWorkText.T("OrderedWork.Equipment.Metadata.NoPin", "No pinned item.")))
+                {
+                    state.SelectedDefName = null;
+                    state.Compare = false;
+                    state.CompareDefName = null;
+                }
+                if (state.Compare && UiButtonBar.Button(headerCols[4],
+                    OrderedWorkText.T("OrderedWork.Equipment.Metadata.Pick", "Pick")))
+                {
+                    List<FloatMenuOption> options = catalog.Footprints.Keys
+                        .OrderBy(value => value, StringComparer.Ordinal)
+                        .Take(200)
+                        .Select(defName => new FloatMenuOption(defName, delegate { state.CompareDefName = defName; }))
+                        .ToList();
+                    if (options.Count > 0)
+                    {
+                        Find.WindowStack.Add(new FloatMenu(options));
+                    }
                 }
             }
 

@@ -18,9 +18,9 @@ namespace OrderedWork.UI
     /// </summary>
     internal static class EquipmentMannequinPreview
     {
-        private const float BodyAspect = 0.55f;
+        private const float BodyAspect = 0.5f;
         private static Graphic? bodyGraphic;
-        private static Texture2D? headTexture;
+        private static Graphic? headGraphic;
         private static Vector2 listScroll;
         private static readonly object listScrollOwner = new object();
 
@@ -43,12 +43,14 @@ namespace OrderedWork.UI
 
         private static void DrawBody(Rect area, EquipmentEffectivePlan plan)
         {
+            Graphic? body = BodyGraphic();
+            float aspect = body != null ? GraphicAspect(body, BodyAspect) : BodyAspect;
             float height = Mathf.Max(80f, area.height - 8f);
-            float width = height * BodyAspect;
+            float width = height * aspect;
             if (width > area.width - 8f)
             {
                 width = Mathf.Max(60f, area.width - 8f);
-                height = width / BodyAspect;
+                height = width / aspect;
             }
             Rect bodyRect = new Rect(area.center.x - width / 2f, area.y + 4f, width, height);
             if (Event.current.type != EventType.Repaint)
@@ -56,18 +58,21 @@ namespace OrderedWork.UI
                 return;
             }
 
-            Graphic? body = BodyGraphic();
             if (body != null)
             {
                 DrawGraphic(bodyRect, body);
-                DrawHead(bodyRect, body.drawSize);
             }
             else
             {
                 DrawFallbackBody(bodyRect);
             }
 
-            Vector2 bodyDraw = body?.drawSize ?? Vector2.one;
+            Graphic? head = HeadGraphic();
+            if (head != null)
+            {
+                DrawGraphic(bodyRect, head);
+            }
+
             foreach (EquipmentEffectivePlan.Item item in plan.Items
                 .OrderBy(LayerOrder)
                 .ThenBy(BodyPartOrder))
@@ -75,15 +80,7 @@ namespace OrderedWork.UI
                 EquipmentEffectivePlan.MannequinPiece piece = plan.GetMannequinPiece(item, BodyTypeDefOf.Male);
                 if (piece.Graphic != null)
                 {
-                    Vector2 draw = piece.Graphic.drawSize;
-                    float sx = bodyDraw.x <= 0f ? 1f : draw.x / bodyDraw.x;
-                    float sy = bodyDraw.y <= 0f ? 1f : draw.y / bodyDraw.y;
-                    Rect rect = new Rect(
-                        bodyRect.center.x - bodyRect.width * sx / 2f,
-                        bodyRect.center.y - bodyRect.height * sy / 2f,
-                        bodyRect.width * sx,
-                        bodyRect.height * sy);
-                    DrawGraphic(rect, piece.Graphic);
+                    DrawGraphic(bodyRect, piece.Graphic);
                 }
                 else if (piece.Icon != null)
                 {
@@ -92,55 +89,47 @@ namespace OrderedWork.UI
             }
         }
 
-        private static void DrawHead(Rect bodyRect, Vector2 bodyDraw)
+        private static float GraphicAspect(Graphic graphic, float fallback)
         {
-            if (headTexture == null)
+            Material? material = graphic.MatSouth ?? graphic.MatSingle;
+            if (material?.mainTexture == null)
             {
-                headTexture = CreateHeadTexture();
-            }
-            if (headTexture == null)
-            {
-                return;
+                return fallback;
             }
 
-            float scale = bodyDraw.y <= 0f ? 1f : bodyRect.height / bodyDraw.y;
-            Vector2 offset = BodyTypeDefOf.Male.headOffset * scale;
-            float headHeight = bodyRect.height * 0.16f;
-            Rect head = new Rect(
-                bodyRect.center.x + offset.x - headHeight * 0.4f,
-                bodyRect.center.y - offset.y - headHeight * 0.5f,
-                headHeight * 0.8f,
-                headHeight);
-            Color previous = GUI.color;
-            GUI.color = new Color(0.58f, 0.58f, 0.61f, 1f);
-            GUI.DrawTexture(head, headTexture, ScaleMode.ScaleToFit, true);
-            GUI.color = previous;
+            float width = material.mainTexture.width * Mathf.Abs(material.mainTextureScale.x);
+            float height = material.mainTexture.height * Mathf.Abs(material.mainTextureScale.y);
+            return height > 0f ? width / height : fallback;
         }
 
-        private static Texture2D? CreateHeadTexture()
+        private static Graphic? HeadGraphic()
         {
-            const int width = 64;
-            const int height = 80;
-            Texture2D texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
-            Color clear = new Color(0f, 0f, 0f, 0f);
-            Color fill = new Color(0.58f, 0.58f, 0.61f, 1f);
-            Color outline = new Color(0.4f, 0.4f, 0.43f, 1f);
-            Color[] pixels = new Color[width * height];
-            for (int y = 0; y < height; y++)
+            if (headGraphic != null)
             {
-                for (int x = 0; x < width; x++)
+                return headGraphic;
+            }
+
+            try
+            {
+                HeadTypeDef? head = DefDatabase<HeadTypeDef>.AllDefsListForReading
+                    .Where(value => value != null &&
+                        !string.IsNullOrWhiteSpace(value.graphicPath) &&
+                        value.gender == Gender.Male)
+                    .OrderBy(value => value.defName, StringComparer.Ordinal)
+                    .FirstOrDefault();
+                if (head != null)
                 {
-                    float nx = (x - (width - 1) * 0.5f) / (width * 0.5f);
-                    float ny = (y - (height - 1) * 0.5f) / (height * 0.5f);
-                    float distance = nx * nx + ny * ny;
-                    pixels[y * width + x] = distance <= 1f
-                        ? (distance > 0.78f ? outline : fill)
-                        : clear;
+                    BodyTypeDef body = BodyTypeDefOf.Male;
+                    headGraphic = GraphicDatabase.Get<Graphic_Multi>(head.graphicPath,
+                        ShaderDatabase.CutoutComplexUI, body.bodyGraphicScale, new Color(0.58f, 0.58f, 0.61f));
                 }
             }
-            texture.SetPixels(pixels);
-            texture.Apply();
-            return texture;
+            catch (Exception ex)
+            {
+                Log.WarningOnce("[Ordered Work] Mannequin head graphic failed: " + ex.Message, 77234);
+                headGraphic = null;
+            }
+            return headGraphic;
         }
 
         private static void DrawFallbackBody(Rect bodyRect)
@@ -261,7 +250,7 @@ namespace OrderedWork.UI
                 .OrderBy(LayerOrder)
                 .ThenBy(BodyPartOrder)
                 .ToList();
-            const float rowHeight = 26f;
+            const float rowHeight = 36f;
             float contentHeight = Mathf.Max(listRect.height, items.Count * (rowHeight + 4f) + 4f);
             UiScrollPane.Draw(listRect, ref listScroll, contentHeight, listScrollOwner, delegate(Rect view)
             {
@@ -295,17 +284,22 @@ namespace OrderedWork.UI
             Widgets.DrawBoxSolid(row, fill);
             if (item.Def.uiIcon != null)
             {
-                GUI.DrawTexture(new Rect(row.x + 2f, row.y + 3f, 20f, 20f), item.Def.uiIcon,
+                GUI.DrawTexture(new Rect(row.x + 3f, row.y + 5f, 24f, 24f), item.Def.uiIcon,
                     ScaleMode.ScaleToFit, true);
             }
-            Widgets.Label(new Rect(row.x + 26f, row.y + 1f, Mathf.Max(0f, row.width - 30f), 18f),
+
+            GameFont previousFont = Text.Font;
+            Text.Font = GameFont.Small;
+            Widgets.Label(new Rect(row.x + 32f, row.y + 1f, Mathf.Max(0f, row.width - 36f), 18f),
                 item.Def.LabelCap.ToString());
             if (item.Def.apparel?.layers != null)
             {
+                Text.Font = GameFont.Tiny;
                 string layers = string.Join("/", item.Def.apparel.layers
                     .Select(layer => layer.LabelCap.ToString()));
-                Widgets.Label(new Rect(row.x + 26f, row.y + 14f, Mathf.Max(0f, row.width - 30f), 14f), layers);
+                Widgets.Label(new Rect(row.x + 32f, row.y + 17f, Mathf.Max(0f, row.width - 36f), 16f), layers);
             }
+            Text.Font = previousFont;
         }
 
         private static string T(string key, string fallback)
