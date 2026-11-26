@@ -46,6 +46,18 @@ namespace OrderedWork.UI
             forcePause = false;
         }
 
+        /// <summary>Opens this pawn's detail window directly on the Equipment tab.</summary>
+        public static void OpenEquipment(Pawn pawn)
+        {
+            if (pawn == null || pawn.Destroyed)
+            {
+                return;
+            }
+            Dialog_WorkControlDetails dialog = new Dialog_WorkControlDetails(pawn);
+            dialog.detailTab = DetailTab.Equipment;
+            Find.WindowStack.Add(dialog);
+        }
+
 
         public override Vector2 InitialSize => new Vector2(1100f, 720f);
 

@@ -5,6 +5,11 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased] - 2026-11-25
 
+### Fixed
+- Equipment metadata no longer throws `IndexOutOfRangeException` when leaving Mannequin mode: the header is relaid out before the Detail-only buttons are indexed.
+- The Equipment gizmo now opens the selected pawn's Equipment tab directly on left-click; right-click keeps the equip-now radius/whole-map actions and adds the pawn panel and set editor. Added a `Pawn gear` button to the Work Control top bar for the first selected pawn.
+- The pawn Equipment tab portrait is compact and sits beside the current-gear header, and the carried item moved into that header instead of the list.
+
 ### Changed
 - Pawn Equipment tab Detail now uses the real pawn plan by default: `Pawn plan | Set preview`, active-role union analysis, real stock/availability, Summary from the resolved plan, and the real pawn portrait. Added a Core union-analysis test; suite 76.
 - WorkType palette now shows a clothing icon on chips and the drag card when that WorkType has an assigned equipment set; the palette tooltip adds `Equipment: <set name>`.

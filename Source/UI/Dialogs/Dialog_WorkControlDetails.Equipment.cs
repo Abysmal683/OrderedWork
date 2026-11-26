@@ -109,18 +109,24 @@ namespace OrderedWork.UI
             string carrying = pawn.carryTracker?.CarriedThing?.LabelCap.ToString() ?? "—";
 
             Rect portrait = new Rect(
-                area.x + Mathf.Max(0f, (area.width - 96f) * 0.5f), area.y, 96f, 128f);
+                area.x, area.y, EquipmentUiMetrics.PawnPortraitWidth, EquipmentUiMetrics.PawnPortraitHeight);
             GUI.DrawTexture(portrait,
                 PortraitsCache.Get(pawn, new Vector2(128f, 192f), Rot4.South),
                 ScaleMode.ScaleToFit, true);
 
-            float top = area.y + 132f;
-            Widgets.Label(new Rect(area.x, top, area.width, 22f), OrderedWorkText.T("OrderedWork.Equipment.CurrentGear", "Current gear"));
-            Widgets.Label(new Rect(area.x, top + 22f, area.width, 20f),
+            float textX = portrait.xMax + EquipmentUiMetrics.PawnPortraitGap;
+            float textWidth = Mathf.Max(0f, area.width - portrait.width - EquipmentUiMetrics.PawnPortraitGap);
+            Widgets.Label(new Rect(textX, area.y, textWidth, 22f),
+                OrderedWorkText.T("OrderedWork.Equipment.CurrentGear", "Current gear"));
+            Widgets.Label(new Rect(textX, area.y + 22f, textWidth, 20f),
                 OrderedWorkText.T("OrderedWork.Equipment.Weight", "Weight") + ": " + weight);
+            Widgets.Label(new Rect(textX, area.y + 42f, textWidth, 20f),
+                OrderedWorkText.T("OrderedWork.Equipment.Carrying", "Carrying") + ": " + carrying);
 
             Dictionary<string, EquipmentSelectionSource> badges = BuildBadgeMap(entry, catalog, sets);
-            Rect list = new Rect(area.x, top + 46f, area.width, Mathf.Max(0f, area.height - (top - area.y) - 46f));
+            float listTop = portrait.yMax + EquipmentUiMetrics.PawnGearHeaderGap;
+            Rect list = new Rect(area.x, listTop, area.width,
+                Mathf.Max(0f, area.height - portrait.height - EquipmentUiMetrics.PawnGearHeaderGap));
             UiScrollPane.Draw(list, ref equipmentLeftScroll, Mathf.Max(list.height, 260f), this, delegate(Rect view)
             {
                 UiRows rows = new UiRows(view, 28f, 4f);
@@ -158,8 +164,6 @@ namespace OrderedWork.UI
                     }
                 }
 
-                Widgets.Label(rows.Next(22f), OrderedWorkText.T("OrderedWork.Equipment.Carrying", "Carrying"));
-                Widgets.Label(rows.Next(), carrying);
             });
         }
 

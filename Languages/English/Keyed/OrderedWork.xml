@@ -241,6 +241,9 @@
   <OrderedWork.Equipment.Metadata.Heat>Heat</OrderedWork.Equipment.Metadata.Heat>  <OrderedWork.Equipment.Metadata.Failed>Metadata unavailable.</OrderedWork.Equipment.Metadata.Failed>
   <OrderedWork.Equipment.Open>Equipment</OrderedWork.Equipment.Open>
   <OrderedWork.Equipment.OpenTip>Equipment sets and editor</OrderedWork.Equipment.OpenTip>
+  <OrderedWork.Equipment.PawnGear>Pawn gear</OrderedWork.Equipment.PawnGear>
+  <OrderedWork.Equipment.PawnGearTip>Open the selected pawn's equipment</OrderedWork.Equipment.PawnGearTip>
+  <OrderedWork.Equipment.PawnGearNoSelection>Select a pawn first.</OrderedWork.Equipment.PawnGearNoSelection>
   <OrderedWork.Equipment.CurrentGear>Current gear</OrderedWork.Equipment.CurrentGear>
   <OrderedWork.Equipment.Weight>Weight</OrderedWork.Equipment.Weight>
   <OrderedWork.Equipment.Apparel>Apparel</OrderedWork.Equipment.Apparel>
@@ -294,11 +297,13 @@
   <OrderedWork.Config.General.EquipmentSearchAreaTip>When enabled, searches around the active workbench/job area. When disabled, searches the map.</OrderedWork.Config.General.EquipmentSearchAreaTip>
   <OrderedWork.Config.General.EquipmentRadius>Search radius: {0}</OrderedWork.Config.General.EquipmentRadius>  <OrderedWork.Config.General.EquipmentSearchDisabled>Search area is inactive while the equipment system is disabled.</OrderedWork.Config.General.EquipmentSearchDisabled>
   <OrderedWork.Equipment.Gizmo>Equipment</OrderedWork.Equipment.Gizmo>
-  <OrderedWork.Equipment.GizmoTip>Equip the active set or widen the search area.</OrderedWork.Equipment.GizmoTip>
+  <OrderedWork.Equipment.GizmoTip>Open the equipment panel. Right-click to equip now or edit sets.</OrderedWork.Equipment.GizmoTip>
   <OrderedWork.Equipment.GizmoCurrent>Equip now · radius {0}</OrderedWork.Equipment.GizmoCurrent>
   <OrderedWork.Equipment.GizmoRadius>Equip now · radius {0}</OrderedWork.Equipment.GizmoRadius>
   <OrderedWork.Equipment.GizmoWholeMap>Equip now · whole map</OrderedWork.Equipment.GizmoWholeMap>
-  <OrderedWork.Equipment.GizmoOpen>Open Equipment</OrderedWork.Equipment.GizmoOpen>  <OrderedWork.Palette.EquipmentLabel>Equipment:</OrderedWork.Palette.EquipmentLabel>
+  <OrderedWork.Equipment.GizmoOpen>Open equipment panel</OrderedWork.Equipment.GizmoOpen>
+  <OrderedWork.Equipment.GizmoSets>Edit equipment sets</OrderedWork.Equipment.GizmoSets>
+  <OrderedWork.Palette.EquipmentLabel>Equipment:</OrderedWork.Palette.EquipmentLabel>
   <OrderedWork.Palette.EquipmentAssign>Assign equipment set...</OrderedWork.Palette.EquipmentAssign>
   <OrderedWork.Palette.EquipmentCreate>Create equipment set...</OrderedWork.Palette.EquipmentCreate>
   <OrderedWork.Palette.EquipmentOpen>Open editor</OrderedWork.Palette.EquipmentOpen>

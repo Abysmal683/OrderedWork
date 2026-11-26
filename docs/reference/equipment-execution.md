@@ -25,7 +25,6 @@ Last reviewed: **2026-11-24**.
 - Reservations are owned by the vanilla job/driver, not preclaimed.
 - No coverage repair after removal yet.
 - No vanilla apparel-optimizer fallback when there is no set yet.
-- No compact pawn gizmo yet.
 - Missing items are skipped; no craft/request loop.
 ## Approved execution decisions
 
@@ -41,7 +40,8 @@ Last reviewed: **2026-11-24**.
     - wider radius;
     - whole map;
     - reset to setting;
-    - open Equipment.
+    - open the pawn equipment panel;
+    - edit equipment sets.
 - Player/direct/authorized interruptions cancel the dressing process:
   - do not fight the interrupting job;
   - cancel untaken dress jobs;
@@ -50,7 +50,7 @@ Last reviewed: **2026-11-24**.
 - There is no fixed apparel → weapon → inventory order.
 ## Gizmo
 
-One compact Equipment gizmo is added to the first selected colonist. It applies the action to all selected colonists and offers current radius, 100, 200, whole map, and Open Equipment.
+One compact Equipment gizmo is added to the first selected colonist. Left-click opens that pawn's Equipment tab directly. Right-click offers the equip actions for all selected colonists (current radius, 100, 200, whole map), plus the pawn equipment panel and the equipment-set editor. The Work Control top bar also has a `Pawn gear` button for the first selected pawn.
 
 ## Coverage repair and no-set fallback
 
@@ -124,7 +124,7 @@ The first dress job starts through the normal queue path. The original work is n
 ## Feedback
 
 - `Equip now` reports how many jobs were queued. It reports a failure only when there is no active plan; an already-complete pawn stays silent.
-- The Equipment gizmo left-click uses the normal radius; right-click opens the radius/map menu.
+- The Equipment gizmo left-click opens the selected pawn's Equipment tab; right-click opens the radius/map menu and the editor.
 - It does not queue anything for pawns without an assigned set, leaving vanilla equipment behavior untouched.
 - A message appears when an assigned pawn queues zero jobs: already equipped, no plan, unreachable stock or no available items. Success with queued jobs is silent.
 - Assign/Unassign in the WorkType palette confirms the result with a message.

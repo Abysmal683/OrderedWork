@@ -179,6 +179,7 @@ namespace OrderedWork.UI
             Rect[] headerCols = state.Mannequin
                 ? UiFlex.Columns(header, 6f, 2f, 1.2f)
                 : UiFlex.Columns(header, 6f, 2f, 1.2f, 1f, 1f, 1f);
+            bool wasMannequin = state.Mannequin;
             Widgets.Label(headerCols[0], OrderedWorkText.T("OrderedWork.Equipment.Metadata.Detail", "Detail"));
             if (UiButtonBar.Button(headerCols[1],
                 OrderedWorkText.T("OrderedWork.Equipment.Metadata.Mannequin", "Mannequin"), true, null,
@@ -190,6 +191,13 @@ namespace OrderedWork.UI
                     state.Compare = false;
                     state.CompareDefName = null;
                 }
+            }
+
+            if (wasMannequin && !state.Mannequin)
+            {
+                // The header was laid out for the two-column Mannequin mode before the
+                // click; relayout before the Detail-only buttons below index it.
+                headerCols = UiFlex.Columns(header, 6f, 2f, 1.2f, 1f, 1f, 1f);
             }
 
             if (!state.Mannequin)

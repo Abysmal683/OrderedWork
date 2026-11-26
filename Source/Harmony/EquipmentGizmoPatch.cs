@@ -26,33 +26,28 @@ namespace OrderedWork.Harmony
         [HarmonyLib.HarmonyPostfix]
         private static IEnumerable<Gizmo> Postfix(IEnumerable<Gizmo> __result, Pawn __instance)
         {
-            if (__result != null)
-            {
-                foreach (Gizmo gizmo in __result)
-                {
-                    yield return gizmo;
-                }
-            }
-
+            List<Gizmo> result = __result != null ? __result.ToList() : new List<Gizmo>();
             if (__instance == null || !__instance.IsColonistPlayerControlled || __instance.Downed
                 || OrderedWorkMod.Settings == null || !OrderedWorkMod.Settings.equipmentEnabled)
             {
-                yield break;
+                return result;
             }
 
             if (Find.Selector.SelectedPawns.Count == 0 || Find.Selector.SelectedPawns[0] != __instance)
             {
-                yield break;
+                return result;
             }
 
-            yield return new EquipmentCommand
+            result.Add(new EquipmentCommand
             {
                 defaultLabel = OrderedWorkText.T("OrderedWork.Equipment.Gizmo", "Equipment"),
-                defaultDesc = OrderedWorkText.T("OrderedWork.Equipment.GizmoTip", "Equip the active set or widen the search area."),
+                defaultDesc = OrderedWorkText.T("OrderedWork.Equipment.GizmoTip",
+                    "Open the equipment panel. Right-click to equip now or edit sets."),
                 icon = TexButton.Info,
-                action = delegate { Run(__instance, null, false); },
+                action = delegate { Dialog_WorkControlDetails.OpenEquipment(__instance); },
                 MenuFactory = delegate { return BuildMenu(__instance); }
-            };
+            });
+            return result;
         }
 
         private static List<FloatMenuOption> BuildMenu(Pawn source)
@@ -73,7 +68,10 @@ namespace OrderedWork.Harmony
                     OrderedWorkText.T("OrderedWork.Equipment.GizmoWholeMap", "Equip now · whole map"),
                     delegate { Run(source, null, true); }),
                 new FloatMenuOption(
-                    OrderedWorkText.T("OrderedWork.Equipment.GizmoOpen", "Open Equipment"),
+                    OrderedWorkText.T("OrderedWork.Equipment.GizmoOpen", "Open equipment panel"),
+                    delegate { Dialog_WorkControlDetails.OpenEquipment(source); }),
+                new FloatMenuOption(
+                    OrderedWorkText.T("OrderedWork.Equipment.GizmoSets", "Edit equipment sets"),
                     delegate { Find.WindowStack.Add(new Dialog_EquipmentEditor(LoadedModManager.GetMod<OrderedWorkMod>())); })
             };
         }
