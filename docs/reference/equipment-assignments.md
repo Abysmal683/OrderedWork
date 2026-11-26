@@ -101,7 +101,7 @@ The `Added` module has `Global` and `Local` modes and its own search.
 - Right-click an apparel row removes the cell and shared apparel; right-click a weapon/inventory row removes that entry after confirmation.
 - `Group` reorders cells by primary apparel, keeping the first occurrence as the group anchor and preserving order inside each group.
 - Dragging a global row changes `EquipmentSet.ExecutionOrder`, which is the dressing order, the `#N` source and the resolver's first-wins order. Apparel Cell order is kept synchronized when cells are added or removed.
-- `Local` lists one cell editably; with multiple cells it shows grouped cell blocks in `EquipmentSet.ExecutionOrder` order with the same `#N` as Global, local priority inside each block, and clicking a block focuses that cell. Dragging a block header reorders that cell's execution entry.
+- Plain cell click selects one cell; Shift or Ctrl toggles a cell in the multi-selection; clicking the only selected cell keeps it. `Local` lists one cell editably; with multiple cells it shows grouped blocks in `EquipmentSet.ExecutionOrder` order with the same `#N` as Global and local priority inside each block. Clicking a block header or row only updates metadata and keeps the multi-selection; dragging a block header moves that cell, and dragging an alternative inside a block reorders that cell's local priority.
 - `EquipmentSet.Cells` is layout only; `ExecutionOrder` is the single selection/dressing order, and `CellAlternative.Priority` is the priority inside one cell.
 - Shift-click selects multiple global rows; hover marks the row in green without changing selection.
 

@@ -42,6 +42,7 @@ namespace OrderedWork.UI
         private int dragEntryTargetIndex = -1;
         private string? dragAddedDefName;
         private int dragAddedTargetIndex = -1;
+        private ApparelSlotKey? dragGroupedCell;
         private readonly object bodyScrollOwner = new object();
         private readonly object gridScrollOwner = new object();
         private readonly object addedScrollOwner = new object();
