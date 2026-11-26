@@ -889,6 +889,7 @@ namespace OrderedWork.Tests
             ApparelSlotKey neck = new ApparelSlotKey("Human", "Neck", "Shell");
             ApparelSlotKey shoulders = new ApparelSlotKey("Human", "Shoulders", "Shell");
             ApparelSlotKey feet = new ApparelSlotKey("Human", "Feet", "Shell");
+            ApparelSlotKey arms = new ApparelSlotKey("Human", "Arms", "Shell");
 
             EquipmentSet set = new EquipmentSet
             {
@@ -927,37 +928,42 @@ namespace OrderedWork.Tests
             plan.ByCell[torso] = armorSelection;
             plan.ByCell[neck] = scarfSelection;
             plan.HiddenReservations[shoulders] = "BluePiece";
+            plan.CellStates[arms] = new EquipmentCellState
+            {
+                Kind = EquipmentCellStateKind.Interference,
+                DefName = "Robe"
+            };
             Func<string, string, bool> canWearTogether = (left, right) =>
                 (left == "Coat" && right == "Armor") || (right == "Coat" && left == "Armor")
                     ? false
                     : true;
 
             Assert(EquipmentPlanAnalysis.EvaluateCandidate(set, plan, Footprint("Helmet", head), canWearTogether).Color
-                == EquipmentPieceColor.Green, "free cell without rule is primary");
+                == EquipmentCandidateColor.Green, "free cell without rule is primary");
             Assert(EquipmentPlanAnalysis.EvaluateCandidate(set, plan, Footprint("Pants", legs), canWearTogether).Color
-                == EquipmentPieceColor.Blue, "free cell with a rule is a fallback");
+                == EquipmentCandidateColor.Blue, "free cell with a rule is a fallback");
             Assert(EquipmentPlanAnalysis.EvaluateCandidate(set, plan, Footprint("Cape", torso), canWearTogether).Color
-                == EquipmentPieceColor.Blue, "covered cell is blue");
+                == EquipmentCandidateColor.Blue, "covered cell is blue");
             Assert(EquipmentPlanAnalysis.EvaluateCandidate(set, plan, Footprint("Robe", torso, legs), canWearTogether).Color
-                == EquipmentPieceColor.Blue, "mixed covered/free is a valid alternative");
+                == EquipmentCandidateColor.Yellow, "mixed covered/free is blocked");
             Assert(EquipmentPlanAnalysis.EvaluateCandidate(set, plan,
                 FootprintWithBlocked("Collar", new[] { torso }, new[] { neck }), canWearTogether).Color
-                == EquipmentPieceColor.Blue, "occupied blocked cell is a valid alternative");
+                == EquipmentCandidateColor.Yellow, "occupied blocked cell is blocked");
             Assert(EquipmentPlanAnalysis.EvaluateCandidate(set, plan,
                 FootprintWithBlocked("Collar", new[] { torso }, new[] { neck }), canWearTogether).Blocker
                 == "Scarf", "blocked cell names the occupant");
             Assert(EquipmentPlanAnalysis.EvaluateCandidate(set, plan, Footprint("Coat", torso), canWearTogether).Color
-                == EquipmentPieceColor.Blue, "incompatible selected piece is a valid alternative");
+                == EquipmentCandidateColor.Yellow, "incompatible selected piece is blocked");
             Assert(EquipmentPlanAnalysis.EvaluateCandidate(set, plan, Footprint("Coat", torso), canWearTogether).Blocker
                 == "Armor", "incompatibility names the piece");
             Assert(EquipmentPlanAnalysis.EvaluateCandidate(set, plan, Footprint("Pauldron", shoulders), canWearTogether).Color
-                == EquipmentPieceColor.Blue, "hidden fallback reservation is a valid alternative");
+                == EquipmentCandidateColor.Yellow, "hidden fallback reservation is blocked");
             Assert(EquipmentPlanAnalysis.EvaluateCandidate(set, plan, Footprint("Pauldron", shoulders), canWearTogether).Blocker
                 == "BluePiece", "hidden reservation names the fallback");
             Assert(EquipmentPlanAnalysis.EvaluateCandidate(set, plan, Footprint("Boots", feet), canWearTogether).Color
-                == EquipmentPieceColor.Green, "free cell without rule is green");
+                == EquipmentCandidateColor.Green, "free cell without rule is green");
             Assert(EquipmentPlanAnalysis.EvaluateCandidate(set, plan, null, canWearTogether).Color
-                == EquipmentPieceColor.Gray, "missing footprint is gray");
+                == EquipmentCandidateColor.Gray, "missing footprint is gray");
         }
 
         private static void TestEquipmentResolverMandatoryWins()

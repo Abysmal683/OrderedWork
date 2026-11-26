@@ -35,9 +35,17 @@ namespace OrderedWork.Core
         public bool CanAssemble => Holes.Count == 0;
     }
 
+    public enum EquipmentCandidateColor
+    {
+        Gray = 0,
+        Green = 1,
+        Blue = 2,
+        Yellow = 3
+    }
+
     public sealed class EquipmentCandidateEvaluation
     {
-        public EquipmentPieceColor Color { get; set; }
+        public EquipmentCandidateColor Color { get; set; }
         public string Blocker { get; set; } = "";
     }
 
@@ -148,13 +156,13 @@ namespace OrderedWork.Core
         {
             if (plan == null || footprint == null)
             {
-                return Candidate(EquipmentPieceColor.Gray);
+                return Candidate(EquipmentCandidateColor.Gray);
             }
 
             footprint.Normalize();
             if (footprint.Cells.Count == 0)
             {
-                return Candidate(EquipmentPieceColor.Gray);
+                return Candidate(EquipmentCandidateColor.Gray);
             }
 
             string defName = footprint.DefName;
@@ -168,7 +176,7 @@ namespace OrderedWork.Core
 
                 if (canWearTogether != null && !canWearTogether(defName, selection.DefName))
                 {
-                    return Candidate(EquipmentPieceColor.Blue, selection.DefName);
+                    return Candidate(EquipmentCandidateColor.Yellow, selection.DefName);
                 }
             }
 
@@ -177,7 +185,7 @@ namespace OrderedWork.Core
                 if (IsFilled(plan, cell, out _))
                 {
                     plan.ByCell.TryGetValue(cell, out EquipmentSelection? owner);
-                    return Candidate(EquipmentPieceColor.Blue, owner?.DefName ?? "");
+                    return Candidate(EquipmentCandidateColor.Yellow, owner?.DefName ?? "");
                 }
             }
 
@@ -190,14 +198,14 @@ namespace OrderedWork.Core
                 if (plan.HiddenReservations.TryGetValue(cell, out string? hidden) &&
                     !string.IsNullOrWhiteSpace(hidden))
                 {
-                    return Candidate(EquipmentPieceColor.Blue, hidden);
+                    return Candidate(EquipmentCandidateColor.Yellow, hidden);
                 }
 
                 if (plan.CellStates.TryGetValue(cell, out EquipmentCellState? state) && state != null)
                 {
                     if (state.Kind == EquipmentCellStateKind.Interference)
                     {
-                        return Candidate(EquipmentPieceColor.Blue, state.DefName);
+                        return Candidate(EquipmentCandidateColor.Yellow, state.DefName);
                     }
 
                     if (state.Kind == EquipmentCellStateKind.Direct ||
@@ -237,14 +245,16 @@ namespace OrderedWork.Core
             if (occupied == 0)
             {
                 return anyRule
-                    ? Candidate(EquipmentPieceColor.Blue, dominant)
-                    : Candidate(EquipmentPieceColor.Green);
+                    ? Candidate(EquipmentCandidateColor.Blue, dominant)
+                    : Candidate(EquipmentCandidateColor.Green);
             }
 
-            return Candidate(EquipmentPieceColor.Blue, occupiedBlocker);
+            return occupied == footprint.Cells.Count
+                ? Candidate(EquipmentCandidateColor.Blue, occupiedBlocker)
+                : Candidate(EquipmentCandidateColor.Yellow, occupiedBlocker);
         }
 
-        private static EquipmentCandidateEvaluation Candidate(EquipmentPieceColor color, string blocker = "")
+        private static EquipmentCandidateEvaluation Candidate(EquipmentCandidateColor color, string blocker = "")
         {
             return new EquipmentCandidateEvaluation { Color = color, Blocker = blocker ?? "" };
         }

@@ -26,11 +26,16 @@ namespace OrderedWork.UI
                 ItemOutline(defName), ItemFill(defName));
             EquipmentCandidateEvaluation? evaluation = effectivePlan?.EvaluateCandidate(defName);
             DrawStateStrip(row, CandidateStateColor(defName));
-            if (evaluation != null &&
-                evaluation.Color == EquipmentPieceColor.Blue &&
-                !string.IsNullOrWhiteSpace(evaluation.Blocker))
+            if (evaluation != null && !string.IsNullOrWhiteSpace(evaluation.Blocker))
             {
-                DrawPrimaryBadge(row, evaluation.Blocker, 4f);
+                if (evaluation.Color == EquipmentCandidateColor.Blue)
+                {
+                    DrawPrimaryBadge(row, evaluation.Blocker, 4f);
+                }
+                else if (evaluation.Color == EquipmentCandidateColor.Yellow)
+                {
+                    DrawBlockedBadge(row, evaluation.Blocker, 4f);
+                }
             }
             return clicked;
         }
@@ -44,10 +49,12 @@ namespace OrderedWork.UI
 
             switch (effectivePlan.EvaluateCandidate(defName).Color)
             {
-                case EquipmentPieceColor.Green:
+                case EquipmentCandidateColor.Green:
                     return UiColors.SelectionGreen;
-                case EquipmentPieceColor.Blue:
+                case EquipmentCandidateColor.Blue:
                     return UiColors.CompareBlue;
+                case EquipmentCandidateColor.Yellow:
+                    return UiColors.WarningText;
                 default:
                     return null;
             }
@@ -64,11 +71,19 @@ namespace OrderedWork.UI
             string line;
             switch (evaluation.Color)
             {
-                case EquipmentPieceColor.Green:
+                case EquipmentCandidateColor.Green:
                     line = T("OrderedWork.Equipment.Editor.AvailableAdd", "Can be added");
                     break;
-                case EquipmentPieceColor.Blue:
+                case EquipmentCandidateColor.Blue:
                     line = T("OrderedWork.Equipment.Editor.AvailableFallback", "Would be a fallback");
+                    if (!string.IsNullOrWhiteSpace(evaluation.Blocker))
+                    {
+                        line += "\n" + T("OrderedWork.Equipment.Editor.BlockedBy", "Blocked by") + " "
+                            + DefLabel(evaluation.Blocker);
+                    }
+                    break;
+                case EquipmentCandidateColor.Yellow:
+                    line = T("OrderedWork.Equipment.Editor.AvailableBlocked", "Blocked by the current set");
                     if (!string.IsNullOrWhiteSpace(evaluation.Blocker))
                     {
                         line += "\n" + T("OrderedWork.Equipment.Editor.BlockedBy", "Blocked by") + " "
@@ -190,6 +205,12 @@ namespace OrderedWork.UI
         {
             DrawCornerBadge(row, defName, rightPadding,
                 T("OrderedWork.Equipment.Editor.Primary", "Primary"), UiColors.CompareBlueFill);
+        }
+
+        private static void DrawBlockedBadge(Rect row, string? defName, float rightPadding)
+        {
+            DrawCornerBadge(row, defName, rightPadding,
+                T("OrderedWork.Equipment.Editor.BlockedBy", "Blocked by"), UiColors.PreviewWarningFill);
         }
 
         private static void DrawSubstituteBadge(Rect row, string? defName, float rightPadding)

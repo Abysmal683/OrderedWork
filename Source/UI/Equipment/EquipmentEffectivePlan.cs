@@ -170,7 +170,7 @@ namespace OrderedWork.UI
         {
             if (string.IsNullOrWhiteSpace(defName))
             {
-                return new EquipmentCandidateEvaluation { Color = EquipmentPieceColor.Gray };
+                return new EquipmentCandidateEvaluation { Color = EquipmentCandidateColor.Gray };
             }
 
             if (candidateStates.TryGetValue(defName, out EquipmentCandidateEvaluation? cached) && cached != null)
@@ -180,7 +180,7 @@ namespace OrderedWork.UI
 
             EquipmentCandidateEvaluation evaluation = new EquipmentCandidateEvaluation
             {
-                Color = EquipmentPieceColor.Gray
+                Color = EquipmentCandidateColor.Gray
             };
             if (sourceCatalog != null &&
                 sourceCatalog.Footprints.TryGetValue(defName, out ApparelFootprint? footprint))
