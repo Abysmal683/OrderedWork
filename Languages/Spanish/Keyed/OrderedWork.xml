@@ -249,6 +249,9 @@
   <OrderedWork.Equipment.Carrying>Cargando</OrderedWork.Equipment.Carrying>
   <OrderedWork.Equipment.Sets>Conjuntos</OrderedWork.Equipment.Sets>
   <OrderedWork.Equipment.OpenEditor>Abrir editor</OrderedWork.Equipment.OpenEditor>
+  <OrderedWork.Equipment.PawnPlan>Plan del pawn</OrderedWork.Equipment.PawnPlan>
+  <OrderedWork.Equipment.SetPreview>Preview del set</OrderedWork.Equipment.SetPreview>
+  <OrderedWork.Equipment.NoPlan>Sin plan de equipo activo.</OrderedWork.Equipment.NoPlan>
   <OrderedWork.Equipment.SelectSet>Selecciona un conjunto.</OrderedWork.Equipment.SelectSet>
   <OrderedWork.Equipment.Assigned>asignado</OrderedWork.Equipment.Assigned>
   <OrderedWork.Equipment.Available>disponible</OrderedWork.Equipment.Available>

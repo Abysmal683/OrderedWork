@@ -113,7 +113,7 @@ namespace OrderedWork.UI
             try
             {
                 Rect[] cols = UiFlex.Columns(rect, 8f, 0.3f, 0.7f);
-                UiPanel.Draw(cols[0], UiColors.EmptyColumn, body => DrawSummary(body, set, catalog, pawn));
+                UiPanel.Draw(cols[0], UiColors.EmptyColumn, body => DrawSummary(body, set, catalog, pawn, plan));
                 UiPanel.Draw(cols[1], UiColors.EmptyColumn, body => DrawDetail(body, state, catalog, pawn, plan));
             }
             catch (Exception exception)
@@ -123,7 +123,8 @@ namespace OrderedWork.UI
             }
         }
 
-        private static void DrawSummary(Rect area, EquipmentSet? set, EquipmentCatalogSnapshot catalog, Pawn? pawn)
+        private static void DrawSummary(Rect area, EquipmentSet? set, EquipmentCatalogSnapshot catalog, Pawn? pawn,
+            EquipmentEffectivePlan? plan)
         {
             UiRows rows = new UiRows(area, 24f, 6f);
             Widgets.Label(rows.Next(), OrderedWorkText.T("OrderedWork.Equipment.Metadata.Summary", "Summary"));
@@ -134,7 +135,10 @@ namespace OrderedWork.UI
                 return;
             }
 
-            List<EquipmentSummaryRow> summary = EquipmentSummaryBuilder.Build(set, catalog, pawn);
+            List<EquipmentSummaryRow> summary = plan != null
+                ? EquipmentSummaryBuilder.Build(plan, catalog, pawn, plan.PrimaryEquipmentDefName,
+                    plan.Inventory, set?.Inventory)
+                : EquipmentSummaryBuilder.Build(set!, catalog, pawn);
             float summaryRowHeight = UiCard.RowHeight(true);
             float summaryContentHeight = 4f;
             string contentSection = "";

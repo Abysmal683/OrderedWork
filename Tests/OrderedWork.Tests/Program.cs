@@ -65,6 +65,7 @@ namespace OrderedWork.Tests
             Run("Equipment resolver turns a hole cell yellow when later reserved", TestEquipmentResolverHoleCellCanBeReservedLater);
             Run("Equipment resolver does not paint yellow for a blue fallback", TestEquipmentResolverFallbackDoesNotPaintYellow);
             Run("Equipment plan analysis reports holes and piece colors", TestEquipmentPlanAnalysisHolesAndPieces);
+            Run("Equipment plan analysis unions active sets", TestEquipmentPlanAnalysisMultipleSets);
             Run("Equipment candidate evaluation previews available pieces", TestEquipmentCandidateEvaluation);
             Run("Equipment resolver allows the same apparel in different sets", TestEquipmentResolverDuplicateAcrossSets);
             Run("Equipment resolver lets WorkType replace Principal", TestEquipmentResolverWorkTypeWins);
@@ -879,6 +880,48 @@ namespace OrderedWork.Tests
             Assert(coveredResult.PieceStates["Alt"].Color == EquipmentPieceColor.Blue, "fallback is blue");
             Assert(coveredResult.PieceStates["Pants"].Color == EquipmentPieceColor.Blue,
                 "a fully covered piece is blue");
+        }
+
+        private static void TestEquipmentPlanAnalysisMultipleSets()
+        {
+            ApparelSlotKey torso = TorsoShell();
+            ApparelSlotKey legs = LegsShell();
+            EquipmentSet first = new EquipmentSet
+            {
+                Id = "first",
+                Role = EquipmentSetRole.Mandatory,
+                Cells = new List<CellRule> { Rule(torso, "Armor") }
+            };
+            EquipmentSet second = new EquipmentSet
+            {
+                Id = "second",
+                Role = EquipmentSetRole.Principal,
+                Cells = new List<CellRule> { Rule(legs, "Pants") }
+            };
+            EquipmentPlan plan = new EquipmentPlan();
+            plan.CellStates[torso] = new EquipmentCellState
+            {
+                Kind = EquipmentCellStateKind.Direct,
+                DefName = "Armor"
+            };
+            plan.Selections.Add(new EquipmentSelection
+            {
+                DefName = "Armor",
+                Priority = 0,
+                Cells = new List<ApparelSlotKey> { torso }
+            });
+
+            EquipmentPlanAnalysisResult result = EquipmentPlanAnalysis.Analyze(
+                new[] { first, second },
+                plan,
+                Footprints(Footprint("Armor", torso), Footprint("Pants", legs)));
+
+            AssertEqual(1, result.Holes.Count);
+            Assert(result.Holes[0].Cell == legs, "union analysis keeps the second set hole");
+            Assert(!result.CanAssemble, "union with a hole is incomplete");
+            Assert(result.PieceStates["Armor"].Color == EquipmentPieceColor.Green, "first set piece is green");
+            Assert(result.PieceStates["Pants"].Color == EquipmentPieceColor.Blue,
+                "unselected set piece is a valid alternative");
         }
 
         private static void TestEquipmentCandidateEvaluation()

@@ -48,21 +48,48 @@ namespace OrderedWork.UI
                 return rows;
             }
 
-            List<EquipmentEffectivePlan.Item> items = EquipmentEffectivePlan.Build(set, catalog).Items;
-            AddWeight(rows, set, items, pawn);
-            AddGeneralBenefits(rows, items);
-            AddFeatures(rows, items);
-            AddBodyGroups(rows, items);
+            EquipmentEffectivePlan plan = EquipmentEffectivePlan.Build(set, catalog);
+            return Build(
+                plan,
+                catalog,
+                pawn,
+                plan.PrimaryEquipmentDefName ?? set.PrimaryEquipmentAlternatives?.FirstOrDefault(),
+                plan.Inventory.Count > 0 ? plan.Inventory : null,
+                set.Inventory);
+        }
+
+        public static List<EquipmentSummaryRow> Build(
+            EquipmentEffectivePlan plan,
+            EquipmentCatalogSnapshot catalog,
+            Pawn? pawn,
+            string? primaryDefName,
+            IReadOnlyDictionary<string, int>? inventory,
+            IReadOnlyCollection<InventoryTarget>? fallbackInventory = null)
+        {
+            List<EquipmentSummaryRow> rows = new List<EquipmentSummaryRow>();
+            if (plan == null)
+            {
+                return rows;
+            }
+
+            List<InventoryTarget> weightInventory = inventory != null
+                ? inventory.Select(pair => new InventoryTarget { DefName = pair.Key, Expected = pair.Value }).ToList()
+                : (fallbackInventory != null ? fallbackInventory.ToList() : new List<InventoryTarget>());
+            AddWeight(rows, plan.Items, primaryDefName, weightInventory, pawn);
+            AddGeneralBenefits(rows, plan.Items);
+            AddFeatures(rows, plan.Items);
+            AddBodyGroups(rows, plan.Items);
             return rows;
         }
 
-        private static void AddWeight(List<EquipmentSummaryRow> rows, EquipmentSet set,
-            List<EquipmentEffectivePlan.Item> items, Pawn? pawn)
+        private static void AddWeight(List<EquipmentSummaryRow> rows,
+            List<EquipmentEffectivePlan.Item> items, string? primaryDefName,
+            IEnumerable<InventoryTarget>? inventory, Pawn? pawn)
         {
             float weight = EquipmentWeightCalculator.ExpectedWeight(
                 items.Select(item => item.DefName),
-                set.PrimaryEquipmentAlternatives?.FirstOrDefault(),
-                set.Inventory,
+                primaryDefName,
+                inventory,
                 MassOf);
             float capacity = pawn != null ? pawn.GetStatValue(StatDefOf.CarryingCapacity) : ReferenceCapacity();
             bool over = capacity > 0f && weight > capacity;

@@ -60,20 +60,53 @@ namespace OrderedWork.Core
             EquipmentSet? set,
             EquipmentPlan? plan,
             IReadOnlyDictionary<string, ApparelFootprint>? footprints)
-        {            EquipmentPlanAnalysisResult result = new EquipmentPlanAnalysisResult();
-            if (set == null || plan == null)
+        {
+            if (set == null)
+            {
+                return new EquipmentPlanAnalysisResult();
+            }
+
+            return AnalyzeRules(set.Cells, plan, footprints);
+        }
+
+        public static EquipmentPlanAnalysisResult Analyze(
+            IEnumerable<EquipmentSet>? sets,
+            EquipmentPlan? plan,
+            IReadOnlyDictionary<string, ApparelFootprint>? footprints)
+        {
+            List<CellRule> rules = new List<CellRule>();
+            if (sets != null)
+            {
+                foreach (EquipmentSet set in sets)
+                {
+                    if (set != null)
+                    {
+                        rules.AddRange(set.Cells);
+                    }
+                }
+            }
+
+            return AnalyzeRules(rules, plan, footprints);
+        }
+
+        private static EquipmentPlanAnalysisResult AnalyzeRules(
+            IEnumerable<CellRule>? rules,
+            EquipmentPlan? plan,
+            IReadOnlyDictionary<string, ApparelFootprint>? footprints)
+        {
+            EquipmentPlanAnalysisResult result = new EquipmentPlanAnalysisResult();
+            if (plan == null)
             {
                 return result;
             }
 
-            foreach (CellRule rule in set.Cells)
+            List<CellRule> ruleList = (rules ?? Enumerable.Empty<CellRule>())
+                .Where(rule => rule != null && rule.Alternatives.Count > 0)
+                .ToList();
+            HashSet<ApparelSlotKey> holeCells = new HashSet<ApparelSlotKey>();
+            foreach (CellRule rule in ruleList)
             {
-                if (rule == null || rule.Alternatives.Count == 0)
-                {
-                    continue;
-                }
-
-                if (IsFilled(plan, rule.Cell, out EquipmentCellState? state))
+                if (IsFilled(plan, rule.Cell, out EquipmentCellState? state) || !holeCells.Add(rule.Cell))
                 {
                     continue;
                 }
@@ -88,7 +121,7 @@ namespace OrderedWork.Core
             }
 
             HashSet<string> defs = new HashSet<string>(StringComparer.Ordinal);
-            foreach (CellRule rule in set.Cells)
+            foreach (CellRule rule in ruleList)
             {
                 foreach (CellAlternative alternative in rule.Alternatives)
                 {

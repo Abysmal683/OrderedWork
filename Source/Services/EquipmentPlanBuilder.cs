@@ -13,9 +13,27 @@ namespace OrderedWork.Services
     /// Translates the pawn's persisted equipment assignment into a pure resolution
     /// context. It reads current policy/config but does not touch inventory or jobs.
     /// </summary>
+    internal sealed class EquipmentPlanBuild
+    {
+        public EquipmentPlan Plan { get; set; } = new EquipmentPlan();
+        public List<EquipmentSet> ActiveSets { get; } = new List<EquipmentSet>();
+        public string? WorkTypeDefName { get; set; }
+    }
+
     internal static class EquipmentPlanBuilder
     {
         public static EquipmentPlan BuildPlan(
+            Pawn pawn,
+            PawnWorkOrder entry,
+            EquipmentCatalogSnapshot catalog,
+            List<EquipmentSet> sets,
+            Func<string, bool>? isApparelAvailable = null,
+            WorkTypeDef? activeWorkOverride = null)
+        {
+            return Build(pawn, entry, catalog, sets, isApparelAvailable, activeWorkOverride).Plan;
+        }
+
+        public static EquipmentPlanBuild Build(
             Pawn pawn,
             PawnWorkOrder entry,
             EquipmentCatalogSnapshot catalog,
@@ -62,7 +80,14 @@ namespace OrderedWork.Services
                     }
                 }
             }
-            return plan;
+
+            EquipmentPlanBuild result = new EquipmentPlanBuild
+            {
+                Plan = plan,
+                WorkTypeDefName = workTypeDefName
+            };
+            result.ActiveSets.AddRange(active);
+            return result;
         }
 
         private static bool CanWearTogether(string left, string right, BodyDef body)

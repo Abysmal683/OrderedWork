@@ -2,7 +2,7 @@
 
 Version: `0.3.0-alpha.338`
 Last updated: **2026-11-25**
-Automated state: build **0 warnings / 0 errors**, tests **75/75**, localization **0 errors / 0 warnings**.
+Automated state: build **0 warnings / 0 errors**, tests **76/76**, localization **0 errors / 0 warnings**.
 
 ## Implemented
 
@@ -49,7 +49,7 @@ Automated state: build **0 warnings / 0 errors**, tests **75/75**, localization 
 - Piece states are derived: green primary, blue any valid alternative (fallback/covered/behind priority), gray no footprint. The editor header reports `Set ready` or `Holes: N` with the cell, wanted piece and blocker; this is the authoritative assembly answer.
 - The editor effective plan is cached and rebuilt only when the set changes, not during drawing.
 - Legacy cleanup: removed the test-only `ApparelSlotCatalog` and `MoveCell`; `EquipmentSet.CurrentSchemaVersion` is 2 (schema 1 still loads and saves as 2); `EquipmentWeaponInfo` was merged into `EquipmentItemDetails`.
-- Palette chips and drag cards show a clothing icon when the WorkType has an assigned equipment set; the palette tooltip names the set.
+- Pawn Equipment tab Detail now defaults to the real pawn plan (`Pawn plan | Set preview`): active roles, overrides, real stock/availability, Summary weight/features and the union of active sets; the real pawn portrait is shown and `Set preview` keeps the selected-set sandbox.\n- Palette chips and drag cards show a clothing icon when the WorkType has an assigned equipment set; the palette tooltip names the set.
 - Local multi-select: plain click selects one cell, Shift/Ctrl toggles, grouped Local keeps the selection, rows only update metadata, and alternatives drag per cell.
 - The Detail pane has a `Detail | Mannequin` mode: static Human body + selected apparel, visible even when empty; Plan D uses `ApparelGraphicRecordGetter` with a static Apparel (no Pawn), Plan A falls back to the worn texture, then the item icon. Layers are cached per plan; metrics and the Detail/Mannequin/Compare mode enum are in place.
 - Available rows now preview the outcome of adding a piece: green = can be primary, blue = fallback/covered, yellow = blocked by an occupied/reserved cell or incompatibility, gray = no footprint. The marker shares the Added strip and is computed from the cached plan; blue rows show the primary icon, yellow rows the blocker icon.

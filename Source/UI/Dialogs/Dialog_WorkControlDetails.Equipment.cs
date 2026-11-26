@@ -30,6 +30,11 @@ namespace OrderedWork.UI
         private Pawn? equipmentBadgePawn;
         private Dictionary<string, EquipmentSelectionSource>? equipmentBadgeCache;
         private bool equipmentOverridesView;
+        private bool equipmentPawnPlanView = true;
+        private EquipmentEffectivePlan? equipmentPawnPlanCache;
+        private int equipmentPawnPlanTick = -1;
+        private int equipmentPawnPlanOrderVersion = -1;
+        private Pawn? equipmentPawnPlanPawn;
 
         private void ResetEquipmentViewState()
         {
@@ -44,6 +49,11 @@ namespace OrderedWork.UI
             equipmentSetsCache = null;
             equipmentSetsLoadedTick = -1;
             equipmentOverridesView = false;
+            equipmentPawnPlanView = true;
+            equipmentPawnPlanCache = null;
+            equipmentPawnPlanTick = -1;
+            equipmentPawnPlanOrderVersion = -1;
+            equipmentPawnPlanPawn = null;
             InvalidateEquipmentBadges();
         }
 
@@ -63,7 +73,7 @@ namespace OrderedWork.UI
                 Rect[] cols = UiFlex.Columns(top, 8f, 1.25f, 1f);
                 DrawCurrentGear(cols[0], entry, catalog, sets);
                 DrawEquipmentSets(cols[1], entry, sets, catalog);
-                DrawEquipmentMetadata(root.Remaining, selectedSet, catalog);
+                DrawEquipmentMetadata(root.Remaining, selectedSet, entry, catalog, sets);
             }
             catch (Exception exception)
             {
@@ -98,12 +108,19 @@ namespace OrderedWork.UI
             string weight = gearMass.ToString("0.#") + " / " + capacity.ToString("0.#") + " kg";
             string carrying = pawn.carryTracker?.CarriedThing?.LabelCap.ToString() ?? "—";
 
-            Widgets.Label(new Rect(area.x, area.y, area.width, 22f), OrderedWorkText.T("OrderedWork.Equipment.CurrentGear", "Current gear"));
-            Widgets.Label(new Rect(area.x, area.y + 22f, area.width, 20f),
+            Rect portrait = new Rect(
+                area.x + Mathf.Max(0f, (area.width - 96f) * 0.5f), area.y, 96f, 128f);
+            GUI.DrawTexture(portrait,
+                PortraitsCache.Get(pawn, new Vector2(128f, 192f), Rot4.South),
+                ScaleMode.ScaleToFit, true);
+
+            float top = area.y + 132f;
+            Widgets.Label(new Rect(area.x, top, area.width, 22f), OrderedWorkText.T("OrderedWork.Equipment.CurrentGear", "Current gear"));
+            Widgets.Label(new Rect(area.x, top + 22f, area.width, 20f),
                 OrderedWorkText.T("OrderedWork.Equipment.Weight", "Weight") + ": " + weight);
 
             Dictionary<string, EquipmentSelectionSource> badges = BuildBadgeMap(entry, catalog, sets);
-            Rect list = new Rect(area.x, area.y + 46f, area.width, area.height - 46f);
+            Rect list = new Rect(area.x, top + 46f, area.width, Mathf.Max(0f, area.height - (top - area.y) - 46f));
             UiScrollPane.Draw(list, ref equipmentLeftScroll, Mathf.Max(list.height, 260f), this, delegate(Rect view)
             {
                 UiRows rows = new UiRows(view, 28f, 4f);
@@ -218,6 +235,7 @@ namespace OrderedWork.UI
             if (UiButtonBar.Button(actions[0], OrderedWorkText.T("OrderedWork.Equipment.EquipNow", "Equip now"), entry != null))
             {
                 int result = EquipmentExecutionService.EquipNow(pawn, entry, catalog, sets);
+                InvalidateEquipmentBadges();
                 if (result > 0)
                 {
                     Messages.Message(
@@ -324,14 +342,85 @@ namespace OrderedWork.UI
             });
         }
 
-        private void DrawEquipmentMetadata(Rect area, EquipmentSet? selectedSet, EquipmentCatalogSnapshot catalog)
+        private EquipmentEffectivePlan? GetPawnPlan(PawnWorkOrder? entry, EquipmentCatalogSnapshot catalog, List<EquipmentSet> sets)
         {
-            if (selectedSet == null)
+            if (entry == null)
             {
-                Widgets.Label(area, OrderedWorkText.T("OrderedWork.Equipment.SelectSet", "Select a set."));
-                return;
+                return null;
             }
-            EquipmentMetadataPanel.Draw(area, selectedSet, catalog, equipmentMetadata, pawn);
+
+            int tick = Find.TickManager != null ? Find.TickManager.TicksGame : 0;
+            if (equipmentPawnPlanCache != null &&
+                equipmentPawnPlanPawn == pawn &&
+                equipmentPawnPlanOrderVersion == entry.orderVersion &&
+                tick - equipmentPawnPlanTick < 60)
+            {
+                return equipmentPawnPlanCache;
+            }
+
+            try
+            {
+                Func<string, bool> available = defName =>
+                    EquipmentStockService.FindAvailableApparel(pawn, defName, null, false) != null;
+                EquipmentPlanBuild build = EquipmentPlanBuilder.Build(
+                    pawn, entry, catalog, sets, available);
+                equipmentPawnPlanCache = EquipmentEffectivePlan.FromResolvedPlan(
+                    build.Plan, build.ActiveSets, catalog);
+                equipmentPawnPlanPawn = pawn;
+                equipmentPawnPlanOrderVersion = entry.orderVersion;
+                equipmentPawnPlanTick = tick;
+                return equipmentPawnPlanCache;
+            }
+            catch (Exception exception)
+            {
+                Log.ErrorOnce("[Ordered Work] Pawn equipment plan failed: " + exception, 817238);
+                return null;
+            }
+        }
+
+        private void DrawEquipmentMetadata(Rect area, EquipmentSet? selectedSet, PawnWorkOrder? entry,
+            EquipmentCatalogSnapshot catalog, List<EquipmentSet> sets)
+        {
+            UiRows rows = new UiRows(area, 20f, 6f);
+            Rect header = rows.Next(24f);
+            Rect[] tabs = UiFlex.Columns(header, 6f, 1f, 1f);
+            if (UiButtonBar.Button(tabs[0],
+                OrderedWorkText.T("OrderedWork.Equipment.PawnPlan", "Pawn plan"), true, null,
+                equipmentPawnPlanView ? UiColors.CompareBlue : null))
+            {
+                equipmentPawnPlanView = true;
+            }
+            if (UiButtonBar.Button(tabs[1],
+                OrderedWorkText.T("OrderedWork.Equipment.SetPreview", "Set preview"), selectedSet != null,
+                selectedSet != null ? null : OrderedWorkText.T("OrderedWork.Equipment.SelectSet", "Select a set."),
+                equipmentPawnPlanView ? null : UiColors.CompareBlue))
+            {
+                equipmentPawnPlanView = false;
+            }
+
+            EquipmentEffectivePlan? view;
+            if (equipmentPawnPlanView)
+            {
+                view = GetPawnPlan(entry, catalog, sets);
+                if (view == null)
+                {
+                    Widgets.Label(rows.Remaining,
+                        OrderedWorkText.T("OrderedWork.Equipment.NoPlan", "No active equipment plan."));
+                    return;
+                }
+            }
+            else
+            {
+                if (selectedSet == null)
+                {
+                    Widgets.Label(rows.Remaining,
+                        OrderedWorkText.T("OrderedWork.Equipment.SelectSet", "Select a set."));
+                    return;
+                }
+                view = EquipmentEffectivePlan.Build(selectedSet, catalog);
+            }
+
+            EquipmentMetadataPanel.Draw(rows.Remaining, selectedSet, catalog, equipmentMetadata, pawn, view);
         }
 
         private void DrawEquipmentOverrides(Rect area, PawnWorkOrder? entry)

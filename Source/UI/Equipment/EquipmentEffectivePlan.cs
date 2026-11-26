@@ -49,6 +49,9 @@ namespace OrderedWork.UI
             new Dictionary<ApparelSlotKey, EquipmentSelection>();
 
         public EquipmentPlanAnalysisResult Analysis { get; private set; } = new EquipmentPlanAnalysisResult();
+        public string? PrimaryEquipmentDefName { get; private set; }
+        public Dictionary<string, int> Inventory { get; } =
+            new Dictionary<string, int>(StringComparer.Ordinal);
 
         private EquipmentSet? previewSet;
         private EquipmentPlan? resolvedPlan;
@@ -230,6 +233,35 @@ namespace OrderedWork.UI
                 (left, right) => CanWearTogether(left, right, catalog.Body));
             EquipmentPlan resolved = EquipmentResolver.Resolve(context);
 
+            plan.PopulateFromPlan(resolved, catalog);
+            plan.Analysis = EquipmentPlanAnalysis.Analyze(preview, resolved, catalog.Footprints);
+            plan.previewSet = preview;
+            plan.resolvedPlan = resolved;
+            plan.sourceCatalog = catalog;
+            return plan;
+        }
+
+        public static EquipmentEffectivePlan FromResolvedPlan(
+            EquipmentPlan resolved,
+            IEnumerable<EquipmentSet>? activeSets,
+            EquipmentCatalogSnapshot catalog)
+        {
+            EquipmentEffectivePlan plan = new EquipmentEffectivePlan();
+            if (resolved == null || catalog == null)
+            {
+                return plan;
+            }
+
+            plan.PopulateFromPlan(resolved, catalog);
+            plan.Analysis = EquipmentPlanAnalysis.Analyze(activeSets, resolved, catalog.Footprints);
+            plan.previewSet = null;
+            plan.resolvedPlan = resolved;
+            plan.sourceCatalog = catalog;
+            return plan;
+        }
+
+        private void PopulateFromPlan(EquipmentPlan resolved, EquipmentCatalogSnapshot catalog)
+        {
             foreach (EquipmentSelection selection in resolved.Selections)
             {
                 ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail(selection.DefName);
@@ -245,24 +277,25 @@ namespace OrderedWork.UI
                     Stuff = def.MadeFromStuff ? GenStuff.DefaultStuffFor(def) : null
                 };
                 item.Cells.AddRange(selection.Cells);
-                plan.Items.Add(item);
+                Items.Add(item);
             }
 
             foreach (KeyValuePair<ApparelSlotKey, EquipmentCellState> pair in resolved.CellStates)
             {
-                plan.Cells[pair.Key] = pair.Value;
+                Cells[pair.Key] = pair.Value;
             }
 
             foreach (KeyValuePair<ApparelSlotKey, EquipmentSelection> pair in resolved.ByCell)
             {
-                plan.ByCell[pair.Key] = pair.Value;
+                ByCell[pair.Key] = pair.Value;
             }
 
-            plan.Analysis = EquipmentPlanAnalysis.Analyze(preview, resolved, catalog.Footprints);
-            plan.previewSet = preview;
-            plan.resolvedPlan = resolved;
-            plan.sourceCatalog = catalog;
-            return plan;
+            PrimaryEquipmentDefName = resolved.PrimaryEquipmentDefName;
+            Inventory.Clear();
+            foreach (KeyValuePair<string, int> pair in resolved.Inventory)
+            {
+                Inventory[pair.Key] = pair.Value;
+            }
         }
 
         private static bool CanWearTogether(string left, string right, BodyDef body)

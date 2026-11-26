@@ -6,6 +6,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased] - 2026-11-25
 
 ### Changed
+- Pawn Equipment tab Detail now uses the real pawn plan by default: `Pawn plan | Set preview`, active-role union analysis, real stock/availability, Summary from the resolved plan, and the real pawn portrait. Added a Core union-analysis test; suite 76.
 - WorkType palette now shows a clothing icon on chips and the drag card when that WorkType has an assigned equipment set; the palette tooltip adds `Equipment: <set name>`.
 - Available preview now distinguishes blocked candidates: green primary, blue fallback/covered, yellow blocked by an occupied/reserved cell or an incompatible piece, gray no footprint. Yellow rows show the blocker icon; the tooltip names it.
 - Local multi-select: plain click selects one cell, Shift/Ctrl toggles cells, and clicking the only selected cell keeps it. Grouped Local now preserves the multi-selection when clicking a header or row (metadata only), supports per-cell alternative drag inside a block, and keeps per-cell header drag for the execution order.
