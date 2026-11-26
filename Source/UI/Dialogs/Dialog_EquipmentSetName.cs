@@ -31,7 +31,7 @@ namespace OrderedWork.UI
             closeOnClickedOutside = false;
         }
 
-        public override Vector2 InitialSize => new Vector2(420f, 150f);
+        public override Vector2 InitialSize => new Vector2(440f, 180f);
 
         public override void DoWindowContents(Rect inRect)
         {
@@ -41,7 +41,12 @@ namespace OrderedWork.UI
             Widgets.Label(titleRect, title);
             Text.Font = GameFont.Small;
 
+            string previousName = name;
             name = UiFieldRow.Text(rows.Next(), OrderedWorkText.T("OrderedWork.Equipment.Editor.NameLabel", "Name"), name, 70f);
+            if (!string.Equals(previousName, name, StringComparison.Ordinal))
+            {
+                error = "";
+            }
             if (!string.IsNullOrEmpty(error))
             {
                 Widgets.Label(rows.Next(20f), error);

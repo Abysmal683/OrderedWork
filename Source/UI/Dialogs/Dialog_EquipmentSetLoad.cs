@@ -96,9 +96,13 @@ namespace OrderedWork.UI
 
         private void OpenNameDialog()
         {
+            string baseName = OrderedWorkText.T("OrderedWork.Equipment.Editor.NewDefaultName", "New equipment");
+            string initialName = EquipmentSetNaming.UniqueName(
+                baseName,
+                EquipmentSetStore.LoadAll().Select(item => item.Name));
             Find.WindowStack.Add(new Dialog_EquipmentSetName(
                 OrderedWorkText.T("OrderedWork.Equipment.Editor.NewTitle", "New equipment set"),
-                "New equipment",
+                initialName,
                 delegate(string name)
                 {
                     EquipmentSet created = new EquipmentSet { Name = name, Role = EquipmentSetRole.Principal };

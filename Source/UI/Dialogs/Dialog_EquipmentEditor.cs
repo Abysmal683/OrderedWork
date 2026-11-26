@@ -426,11 +426,19 @@ namespace OrderedWork.UI
             }));
         }
 
+        private static string UniqueSetName(string baseName)
+        {
+            return EquipmentSetNaming.UniqueName(
+                baseName,
+                EquipmentSetStore.LoadAll().Select(item => item.Name));
+        }
+
         private void OpenNewSet()
         {
+            string baseName = T("OrderedWork.Equipment.Editor.NewDefaultName", "New equipment");
             Find.WindowStack.Add(new Dialog_EquipmentSetName(
                 T("OrderedWork.Equipment.Editor.NewTitle", "New equipment set"),
-                T("OrderedWork.Equipment.Editor.NewDefaultName", "New equipment"),
+                UniqueSetName(baseName),
                 delegate(string name)
                 {
                     EquipmentSet created = new EquipmentSet
@@ -473,7 +481,7 @@ namespace OrderedWork.UI
             }
             Find.WindowStack.Add(new Dialog_EquipmentSetName(
                 T("OrderedWork.Equipment.Editor.SaveAsTitle", "Save equipment set as"),
-                set.Name + " copy",
+                UniqueSetName(set.Name + " copy"),
                 delegate(string name)
                 {
                     EquipmentSet copy = CopySet(set, name);

@@ -78,6 +78,7 @@ namespace OrderedWork.Tests
             Run("Equipment resolver falls back to Principal", TestEquipmentResolverPrincipalFallback);
             Run("Equipment set JSON store roundtrips and deletes", TestEquipmentSetJsonStoreRoundtrip);
             Run("Equipment set JSON store upgrades schema 1", TestEquipmentSetJsonStoreLoadsSchemaOne);
+            Run("Equipment set naming picks a unique default", TestEquipmentSetNamingUnique);
             Run("Equipment view layout keeps slot identity through rename and reorder", TestEquipmentViewLayout);
             Run("Equipment assignment rules normalize ids and override keys", TestEquipmentAssignmentRules);
             Run("Equipment pre-work allowlist excludes forced and utility jobs", TestEquipmentPreWorkRules);
@@ -1383,6 +1384,16 @@ namespace OrderedWork.Tests
                     Directory.Delete(directory, true);
                 }
             }
+        }
+
+        private static void TestEquipmentSetNamingUnique()
+        {
+            Assert(EquipmentSetNaming.UniqueName("Alpha", Array.Empty<string>()) == "Alpha", "unique base name kept");
+            Assert(EquipmentSetNaming.UniqueName("Alpha", new[] { "Alpha" }) == "Alpha 2", "duplicate gets suffix 2");
+            Assert(EquipmentSetNaming.UniqueName("Alpha", new[] { "alpha", "Alpha 2" }) == "Alpha 3",
+                "suffix skips case-insensitive matches");
+            Assert(EquipmentSetNaming.UniqueName("  ", Array.Empty<string>()) == "Equipment set",
+                "blank name gets the fallback");
         }
 
         private static void TestEquipmentSetMovesExecutionEntry()
