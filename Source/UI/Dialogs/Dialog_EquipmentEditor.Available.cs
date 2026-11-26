@@ -170,7 +170,7 @@ namespace OrderedWork.UI
 
         private void DrawMetadata(Rect area)
         {
-            EquipmentMetadataPanel.Draw(area, set, catalog, metadataState);
+            EquipmentMetadataPanel.Draw(area, set, catalog, metadataState, null, effectivePlan);
         }
     }
 }

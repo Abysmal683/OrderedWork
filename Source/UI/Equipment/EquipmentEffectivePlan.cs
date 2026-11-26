@@ -4,6 +4,7 @@ using System.Linq;
 using OrderedWork.Core;
 using OrderedWork.Services;
 using RimWorld;
+using UnityEngine;
 using Verse;
 
 namespace OrderedWork.UI
@@ -23,6 +24,13 @@ namespace OrderedWork.UI
             public List<ApparelSlotKey> Cells = new List<ApparelSlotKey>();
         }
 
+        internal sealed class MannequinPiece
+        {
+            public Graphic? Graphic;
+            public Texture2D? Icon;
+            public Apparel? Apparel;
+        }
+
         public List<Item> Items { get; } = new List<Item>();
 
         public Dictionary<ApparelSlotKey, EquipmentCellState> Cells { get; } =
@@ -38,6 +46,68 @@ namespace OrderedWork.UI
         private EquipmentCatalogSnapshot? sourceCatalog;
         private readonly Dictionary<string, EquipmentCandidateEvaluation> candidateStates =
             new Dictionary<string, EquipmentCandidateEvaluation>(StringComparer.Ordinal);
+        private readonly Dictionary<string, MannequinPiece> mannequinPieces =
+            new Dictionary<string, MannequinPiece>(StringComparer.Ordinal);
+
+        public MannequinPiece GetMannequinPiece(Item item, BodyTypeDef bodyType)
+        {
+            string key = item.DefName + "|" + (item.Stuff?.defName ?? "");
+            if (mannequinPieces.TryGetValue(key, out MannequinPiece? cached) && cached != null)
+            {
+                return cached;
+            }
+
+            MannequinPiece piece = new MannequinPiece();
+            mannequinPieces[key] = piece;
+            if (item.Def.apparel == null)
+            {
+                piece.Icon = item.Def.uiIcon;
+                return piece;
+            }
+
+            try
+            {
+                ThingDef? stuff = item.Def.MadeFromStuff ? (item.Stuff ?? GenStuff.DefaultStuffFor(item.Def)) : null;
+                Apparel apparel = (Apparel)ThingMaker.MakeThing(item.Def, stuff);
+                if (ApparelGraphicRecordGetter.TryGetGraphicApparel(apparel, bodyType, false,
+                        out ApparelGraphicRecord record) &&
+                    record.graphic != null)
+                {
+                    piece.Apparel = apparel;
+                    piece.Graphic = record.graphic;
+                    return piece;
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.WarningOnce("[Ordered Work] Mannequin apparel graphic failed for " + item.DefName + ": "
+                    + ex.Message, item.Def.shortHash + 77231);
+            }
+
+            try
+            {
+                string? path = item.Def.apparel?.wornGraphicPath;
+                if (!string.IsNullOrWhiteSpace(path))
+                {
+                    GraphicData? data = item.Def.graphicData;
+                    Vector2 drawSize = data?.drawSize ?? Vector2.one;
+                    Color color = data?.color ?? Color.white;
+                    Type? graphicClass = data?.graphicClass;
+                    piece.Graphic = graphicClass != null && typeof(Graphic_Multi).IsAssignableFrom(graphicClass)
+                        ? GraphicDatabase.Get<Graphic_Multi>(path, ShaderDatabase.CutoutComplexUI, drawSize, color)
+                        : GraphicDatabase.Get<Graphic_Single>(path, ShaderDatabase.CutoutComplexUI, drawSize, color);
+                    return piece;
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.WarningOnce("[Ordered Work] Mannequin fallback graphic failed for " + item.DefName + ": "
+                    + ex.Message, item.Def.shortHash + 77232);
+            }
+
+            piece.Icon = item.Def.uiIcon;
+            return piece;
+        }
 
         public EquipmentCandidateEvaluation EvaluateCandidate(string defName)
         {

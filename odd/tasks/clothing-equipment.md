@@ -118,11 +118,21 @@ Baseline: build 0/0; 39 tests passing; no code changes yet.
   - Stale Features/Policy docs corrected for the implemented equipment layer.
   - Acceptance: behavior unchanged; full suite passes.
 
-- T13: Sanitation Fase 1 — single planner. In progress.
-  - `EquipmentResolver` owns `ExecutionOrder`, `CanWearTogether`, per-cell alternative fallback and `CellStates` (direct/interference/conflict + blocker).
-  - `EquipmentEffectivePlan` is an adapter over the resolver (Principal preview set); summary, colors and real equip share one source.
-  - Added two Core resolver tests; suite 67.
-  - Pending: in-game check, then Fase 2 (one order), UI-Red (red only affected + blockers on selection) and UI-LocalOrder.
+- T13: Sanitation Fases 1-3 + UI batches. Done.
+  - One resolver planner (`ExecutionOrder`, `CanWearTogether`, per-cell alternatives, yellow reservations, holes).
+  - One order; legacy cleanup (catalog/MoveCell out, schema 2, `EquipmentItemDetails`).
+  - UI: no red; green/blue/yellow/gray; primary/substitute/reserver badges; `Set ready / Holes: N`; Available markers; full-cell deletion; unique New/Save As names.
+  - Tests 75; build 0/0; localization 0/0.
+  - Still pending outside T13: Fase 4 (pawn tab), Fase 5 residuals, Fase 6 runtime, UI-LocalOrder multi-select.
+
+- T14: Mannequin preview in the Detail pane. Prototype implemented; pending in-game visual check.
+  - Placement: right 70% Detail pane (~526-730 x 220-320), new `Detail | Mannequin` mode; Summary stays visible; no cell-area noise.
+  - Data: `EquipmentEffectivePlan` selected items (perfect case, green/blue), Human body, no stock/policy; label it as preview.
+  - Plan A (primary): static paper doll; neutral mannequin silhouette + worn apparel textures from `apparel.wornGraphicPath` via `GraphicDatabase` (Single/Multi south), layer order, fallback to `uiIcon` per item; no Pawn/Thing; cache by set change.
+  - Plan D (fallback): `ApparelGraphicRecordGetter` with a static `Apparel` from `ThingMaker` (no Pawn); it resolves the game's exact stuff/color/quality graphic and is likely more accurate. Create only on change, cache and clear; guard side effects; measure cost. Compare A vs D: A is safer/cheaper but approximate in color/material; D is more faithful but creates a few Apparel Things per change. Prototype both if needed; promote D to primary only if its cost is negligible.
+  - Not doing: live Pawn / `PortraitsCache` / `PawnRenderTree`.
+  - Acceptance: selected set shown, blue substitutes shown as worn, no live pawn, no per-frame loads, per-item fallback, Detail/Compare unaffected.
+  - Open: base silhouette vs Effigy (Ideology optional); show weapon? holes/yellow legend? stuff color.
 
 ## Deferred
 
@@ -325,3 +335,5 @@ Notes:
 - L131: Removed red from the equipment editor. The palette is green (primary), blue (valid alternative/fallback), yellow (reservation) and gray (free/hole). Failed rules are neutral holes listed in Holes: N, not red cells. Blue cells and rows draw a tiny primary/winner icon. Available markers are green/blue/gray with the blocker icon and tooltip. Blue fallbacks still reserve yellow internally without painting it. Suite 74.
 - L132: Fixed cell right-click removal: both the cell and Global paths now call ConfirmRemoveCell/RemoveTargetAndSharedItems, clearing the target cell's full alternative list and removing those defs from other cells. Reversed the visual: the main cell/Global icon is the local first (primary); blue cells/rows show the substitute in a 14px corner badge and yellow cells show the reserver. Local row badges are 14px. Added Substitute/ReservedBy, removed the old clear-cell keys. Suite 74.
 - L133: Fixed the New/Save As name dialog: EquipmentSetNaming.UniqueName pre-fills a unique default (New equipment 2, 3...), case-insensitive; the load dialog uses the localized default; the dialog height is 180 so the error row no longer clips the buttons; editing the name clears the error. Added a Core test; suite 75.
+- L134: Mannequin decision recorded as T14. Detail pane (70%) will host a `Detail | Mannequin` mode. Plan A: static paper doll with worn apparel textures (`apparel.wornGraphicPath` via `GraphicDatabase`, Single/Multi south), layer order, per-item fallback to `uiIcon`, no Pawn/Thing, cache by set change. Plan D fallback: `ApparelGraphicRecordGetter` with a static Apparel Thing (no Pawn); more accurate in material/color, cost is a few Apparel Things per change. Prototype/measure; promote D only if negligible. Live Pawn/PortraitsCache rejected. No code yet.
+- L135: Implemented the mannequin prototype in the Detail pane. `EquipmentMetadataState.Mannequin` + header toggle; `EquipmentMannequinPreview` draws a static Human body with `EquipmentEffectivePlan.GetMannequinPiece` (Plan D `ApparelGraphicRecordGetter` + static Apparel, Plan A `apparel.wornGraphicPath` via `GraphicDatabase`, icon fallback), layer-sorted, cached per plan/change, no live Pawn. Draws body via `Graphics.DrawTexture` with the material; body graphic `Naked_Male` + neutral head oval. Tests 75; build 0/0; localization 0/0. Pending visual check.

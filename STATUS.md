@@ -49,6 +49,7 @@ Automated state: build **0 warnings / 0 errors**, tests **75/75**, localization 
 - Piece states are derived: green primary, blue any valid alternative (fallback/covered/behind priority), gray no footprint. The editor header reports `Set ready` or `Holes: N` with the cell, wanted piece and blocker; this is the authoritative assembly answer.
 - The editor effective plan is cached and rebuilt only when the set changes, not during drawing.
 - Legacy cleanup: removed the test-only `ApparelSlotCatalog` and `MoveCell`; `EquipmentSet.CurrentSchemaVersion` is 2 (schema 1 still loads and saves as 2); `EquipmentWeaponInfo` was merged into `EquipmentItemDetails`.
+- The Detail pane has a `Detail | Mannequin` mode: static Human body + selected apparel; Plan D uses `ApparelGraphicRecordGetter` with a static Apparel (no Pawn), Plan A falls back to the worn texture, then the item icon; cached per set change.
 - Available rows now preview the outcome of adding a piece: green = can be primary, blue = fallback/covered/blocked alternative, gray = no footprint. The marker shares the Added strip and is computed from the cached plan; blue rows show the blocker icon.
 - One order: `ExecutionOrder` is the only selection/dressing order and `#N` source; `set.Cells` is layout only, and alternatives keep their local priority. Grouped Local uses execution-order numbering and supports per-cell drag; `MoveCell` was removed.
 

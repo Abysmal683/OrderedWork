@@ -224,6 +224,10 @@
   <OrderedWork.Equipment.Metadata.Charges>Charges</OrderedWork.Equipment.Metadata.Charges>
   <OrderedWork.Equipment.Metadata.DestroyOnEmpty>destroy on empty</OrderedWork.Equipment.Metadata.DestroyOnEmpty>
   <OrderedWork.Equipment.Metadata.Detail>Detail</OrderedWork.Equipment.Metadata.Detail>
+  <OrderedWork.Equipment.Metadata.Mannequin>Mannequin</OrderedWork.Equipment.Metadata.Mannequin>
+  <OrderedWork.Equipment.Metadata.MannequinPreview>Preview · Human body · no stock</OrderedWork.Equipment.Metadata.MannequinPreview>
+  <OrderedWork.Equipment.Metadata.MannequinEmpty>No selected apparel.</OrderedWork.Equipment.Metadata.MannequinEmpty>
+  <OrderedWork.Equipment.Metadata.MannequinItems>Dressed as</OrderedWork.Equipment.Metadata.MannequinItems>
   <OrderedWork.Equipment.Metadata.NoSet>No set.</OrderedWork.Equipment.Metadata.NoSet>
   <OrderedWork.Equipment.Metadata.Select>Select an item.</OrderedWork.Equipment.Metadata.Select>
   <OrderedWork.Equipment.Metadata.InfoCard>Info</OrderedWork.Equipment.Metadata.InfoCard>

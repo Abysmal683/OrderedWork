@@ -17,6 +17,7 @@ namespace OrderedWork.UI
         public string? HoverDefName;
         public string? CompareDefName;
         public bool Compare;
+        public bool Mannequin;
         public EquipmentItemPreview PreviewA = new EquipmentItemPreview();
         public EquipmentItemPreview PreviewB = new EquipmentItemPreview();
     }
@@ -67,13 +68,14 @@ namespace OrderedWork.UI
             EquipmentSet? set,
             EquipmentCatalogSnapshot catalog,
             EquipmentMetadataState state,
-            Pawn? pawn = null)
+            Pawn? pawn = null,
+            EquipmentEffectivePlan? plan = null)
         {
             try
             {
                 Rect[] cols = UiFlex.Columns(rect, 8f, 0.3f, 0.7f);
                 UiPanel.Draw(cols[0], UiColors.EmptyColumn, body => DrawSummary(body, set, catalog, pawn));
-                UiPanel.Draw(cols[1], UiColors.EmptyColumn, body => DrawDetail(body, state, catalog, pawn));
+                UiPanel.Draw(cols[1], UiColors.EmptyColumn, body => DrawDetail(body, state, catalog, pawn, plan));
             }
             catch (Exception exception)
             {
@@ -126,20 +128,36 @@ namespace OrderedWork.UI
             });
         }
 
-        private static void DrawDetail(Rect area, EquipmentMetadataState state, EquipmentCatalogSnapshot catalog, Pawn? pawn)
+        private static void DrawDetail(Rect area, EquipmentMetadataState state, EquipmentCatalogSnapshot catalog, Pawn? pawn,
+            EquipmentEffectivePlan? plan)
         {
             UiRows rows = new UiRows(area, 24f, 6f);
             Rect header = rows.Next(28f);
-            Rect[] headerCols = UiFlex.Columns(header, 6f, 2f, 1f, 1f, 1f);
+            Rect[] headerCols = UiFlex.Columns(header, 6f, 2f, 1.2f, 1f, 1f, 1f);
             Widgets.Label(headerCols[0], OrderedWorkText.T("OrderedWork.Equipment.Metadata.Detail", "Detail"));
-            bool canCompare = !string.IsNullOrWhiteSpace(state.SelectedDefName);
             if (UiButtonBar.Button(headerCols[1],
+                OrderedWorkText.T("OrderedWork.Equipment.Metadata.Mannequin", "Mannequin"), true, null,
+                state.Mannequin ? UiColors.CompareBlue : null))
+            {
+                state.Mannequin = !state.Mannequin;
+                if (state.Mannequin)
+                {
+                    state.Compare = false;
+                    state.CompareDefName = null;
+                }
+            }
+            bool canCompare = !string.IsNullOrWhiteSpace(state.SelectedDefName);
+            if (UiButtonBar.Button(headerCols[2],
                 OrderedWorkText.T("OrderedWork.Equipment.Metadata.Compare", "Compare"), canCompare,
                 canCompare ? null : OrderedWorkText.T("OrderedWork.Equipment.Metadata.PinFirst", "Pin an item first."),
                 state.Compare ? UiColors.WarningText : null))
             {
                 state.Compare = !state.Compare;
                 state.CompareDefName = state.Compare ? state.SelectedDefName : null;
+                if (state.Compare)
+                {
+                    state.Mannequin = false;
+                }
             }
             if (!canCompare && state.Compare)
             {
@@ -147,7 +165,7 @@ namespace OrderedWork.UI
                 state.CompareDefName = null;
             }
             bool hasPin = state.SelectedDefName != null;
-            if (UiButtonBar.Button(headerCols[2],
+            if (UiButtonBar.Button(headerCols[3],
                 OrderedWorkText.T("OrderedWork.Equipment.Metadata.Unpin", "Unpin"), hasPin,
                 hasPin ? null : OrderedWorkText.T("OrderedWork.Equipment.Metadata.NoPin", "No pinned item.")))
             {
@@ -155,7 +173,7 @@ namespace OrderedWork.UI
                 state.Compare = false;
                 state.CompareDefName = null;
             }
-            if (state.Compare && UiButtonBar.Button(headerCols[3], OrderedWorkText.T("OrderedWork.Equipment.Metadata.Pick", "Pick")))
+            if (state.Compare && UiButtonBar.Button(headerCols[4], OrderedWorkText.T("OrderedWork.Equipment.Metadata.Pick", "Pick")))
             {
                 List<FloatMenuOption> options = catalog.Footprints.Keys
                     .OrderBy(value => value, StringComparer.Ordinal)
@@ -170,6 +188,11 @@ namespace OrderedWork.UI
 
             string? displayed = state.SelectedDefName ?? state.HoverDefName;
             Rect body = rows.Remaining;
+            if (state.Mannequin)
+            {
+                EquipmentMannequinPreview.Draw(body, plan, catalog);
+                return;
+            }
             if (state.Compare)
             {
                 Rect[] panes = UiFlex.Columns(body, 8f, 1f, 1f);
