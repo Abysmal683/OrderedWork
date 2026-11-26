@@ -18,7 +18,7 @@ namespace OrderedWork.UI
     /// </summary>
     internal static class EquipmentMannequinPreview
     {
-        private const float HeadHorizontalNudge = 0.025f;
+        private const float HeadHorizontalNudge = 0.04f;
         private static Graphic? bodyGraphic;
         private static Graphic? headGraphic;
         private static Vector2 listScroll;
@@ -42,6 +42,10 @@ namespace OrderedWork.UI
                 area.width / Mathf.Max(0.1f, bodyDraw.x),
                 area.height / Mathf.Max(0.1f, bodyDraw.y)) * 0.82f;
             Vector2 center = new Vector2(area.center.x, area.y + area.height * 0.5f);
+            Vector3 bodyOffset = body?.DrawOffset(Rot4.South) ?? Vector3.zero;
+            Vector2 bodyCenter = new Vector2(
+                center.x + bodyOffset.x * pixelsPerCell,
+                center.y - bodyOffset.y * pixelsPerCell);
             if (Event.current.type != EventType.Repaint)
             {
                 return;
@@ -69,13 +73,13 @@ namespace OrderedWork.UI
 
             if (body != null)
             {
-                DrawGraphic(RectForGraphic(body, center, pixelsPerCell), body);
+                DrawGraphic(RectForGraphic(body, bodyCenter, pixelsPerCell), body);
             }
             else
             {
                 DrawFallbackBody(new Rect(
-                    center.x - bodyDraw.x * pixelsPerCell * 0.5f,
-                    center.y - bodyDraw.y * pixelsPerCell * 0.5f,
+                    bodyCenter.x - bodyDraw.x * pixelsPerCell * 0.5f,
+                    bodyCenter.y - bodyDraw.y * pixelsPerCell * 0.5f,
                     bodyDraw.x * pixelsPerCell,
                     bodyDraw.y * pixelsPerCell));
             }
@@ -98,9 +102,9 @@ namespace OrderedWork.UI
             {
                 Vector2 headOffset = BodyTypeDefOf.Male.headOffset;
                 headCenter = new Vector2(
-                    center.x + headOffset.x * pixelsPerCell
+                    bodyCenter.x + headOffset.x * pixelsPerCell
                         + bodyDraw.x * pixelsPerCell * HeadHorizontalNudge,
-                    center.y - headOffset.y * pixelsPerCell + bodyDraw.y * pixelsPerCell * 0.06f);
+                    bodyCenter.y - headOffset.y * pixelsPerCell + bodyDraw.y * pixelsPerCell * 0.045f);
                 DrawGraphic(RectForGraphic(head, headCenter, pixelsPerCell), head);
             }
 

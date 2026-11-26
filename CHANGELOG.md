@@ -6,6 +6,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased] - 2026-11-25
 
 ### Changed
+- Mannequin pass 8: back utilities are lowered by 10% of body height; the body center now includes the body graphic `DrawOffset`; head nudge increased to +4% body width right and reduced to 4.5% body height down. The mannequin body stays visible with an empty set.
 - Mannequin pass 7: the mannequin body is always drawn, even with no selected apparel; the list shows the empty hint and the body updates as pieces are added or removed. The head gets a +2.5% body-width horizontal nudge and a 6% body-height downward nudge (on top of `BodyTypeDef.headOffset`).
 - Mannequin pass 5: applies `ApparelProperties.wornGraphicData.south` offset/scale (and the Male body-type data) to body and head layers; draws `Belt`/`renderUtilityAsPack` utilities behind the body (quiver, turret pack) and keeps shields list-only; uses the `drawData` south layer for cloak-over-shirt order; scales the whole mannequin to 82% and nudges the head down 6% of the body height to close the neck gap.
 - Mannequin pass 4: followed the vanilla `PawnRenderTree` split. Headgear (Head/FullHead/UpperHead) now draws at the head anchor like `PawnRenderNodeWorker_Apparel_Head`; body apparel draws at the body center like `PawnRenderNodeWorker_Apparel_Body`; order is body → body apparel → head → head apparel. This moves the helmet/mask out of the torso and attaches the head layers.
