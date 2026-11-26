@@ -18,6 +18,8 @@ namespace OrderedWork.UI
     /// </summary>
     internal static class EquipmentMannequinPreview
     {
+        private const float HeadDown = 0.025f;
+        private const float BackUtilityDown = 0.225f;
         private static Graphic? bodyGraphic;
         private static Graphic? headGraphic;
         private static Vector2 listScroll;
@@ -102,7 +104,7 @@ namespace OrderedWork.UI
                 Vector2 headOffset = BodyTypeDefOf.Male.headOffset;
                 headCenter = new Vector2(
                     bodyCenter.x,
-                    bodyCenter.y - headOffset.y * pixelsPerCell);
+                    bodyCenter.y - headOffset.y * pixelsPerCell + bodyDraw.y * pixelsPerCell * HeadDown);
                 DrawGraphic(RectForGraphic(head, headCenter, pixelsPerCell), head);
             }
 

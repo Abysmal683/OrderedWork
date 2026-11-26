@@ -6,6 +6,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased] - 2026-11-25
 
 ### Changed
+- Mannequin pass 10: head lowered 2.5% of body height; back utilities lowered to 22.5% total (extra 12.5%). Both are named constants (`HeadDown`, `BackUtilityDown`) for quick tuning.
 - Mannequin pass 9: verified the decompiled vanilla render APIs. `PawnRenderer.BaseHeadOffsetAt` uses x=0 and z=`bodyType.headOffset.y` for South, so the artificial horizontal/vertical nudges were removed and the standard `Male_AverageNormal` head is used; the body center includes `DrawOffset`. Pack scale now multiplies `south.Scale * male.Scale` like `BeltScaleAt`.
 - Mannequin pass 8: back utilities are lowered by 10% of body height; the body center now includes the body graphic `DrawOffset`; head nudge increased to +4% body width right and reduced to 4.5% body height down. The mannequin body stays visible with an empty set.
 - Mannequin pass 7: the mannequin body is always drawn, even with no selected apparel; the list shows the empty hint and the body updates as pieces are added or removed. The head gets a +2.5% body-width horizontal nudge and a 6% body-height downward nudge (on top of `BodyTypeDef.headOffset`).
