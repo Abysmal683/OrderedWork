@@ -76,6 +76,7 @@ namespace OrderedWork.Tests
             Run("Equipment resolver reports unavailable mandatory coverage", TestEquipmentResolverCoverageUnavailable);
             Run("Equipment resolver falls back to Principal", TestEquipmentResolverPrincipalFallback);
             Run("Equipment set JSON store roundtrips and deletes", TestEquipmentSetJsonStoreRoundtrip);
+            Run("Equipment set JSON store upgrades schema 1", TestEquipmentSetJsonStoreLoadsSchemaOne);
             Run("Equipment view layout keeps slot identity through rename and reorder", TestEquipmentViewLayout);
             Run("Equipment assignment rules normalize ids and override keys", TestEquipmentAssignmentRules);
             Run("Equipment pre-work allowlist excludes forced and utility jobs", TestEquipmentPreWorkRules);
@@ -1275,6 +1276,35 @@ namespace OrderedWork.Tests
                 }
             }
         }
+        private static void TestEquipmentSetJsonStoreLoadsSchemaOne()
+        {
+            string directory = Path.Combine(Path.GetTempPath(), "OrderedWork-EquipmentSetTests", Guid.NewGuid().ToString("N"));
+            try
+            {
+                Directory.CreateDirectory(directory);
+                EquipmentSetJsonStore store = new EquipmentSetJsonStore(directory);
+                string json = "{\n  \"SchemaVersion\": 1,\n  \"Id\": \"legacy\",\n  \"Name\": \"Legacy set\"\n}";
+                File.WriteAllText(store.PathFor("legacy"), json);
+
+                EquipmentSet? loaded = store.TryLoadById("legacy");
+                Assert(loaded != null, "schema 1 set loads");
+                Assert(loaded!.Name == "Legacy set", "schema 1 name kept");
+                AssertEqual(1, loaded.SchemaVersion);
+
+                Assert(store.Save(loaded), "schema 1 set saves");
+                EquipmentSet? upgraded = store.TryLoadById("legacy");
+                Assert(upgraded != null, "upgraded set loads");
+                AssertEqual((int)EquipmentSet.CurrentSchemaVersion, upgraded!.SchemaVersion);
+            }
+            finally
+            {
+                if (Directory.Exists(directory))
+                {
+                    Directory.Delete(directory, true);
+                }
+            }
+        }
+
         private static void TestEquipmentSetMovesExecutionEntry()
         {
             EquipmentSet set = new EquipmentSet
