@@ -27,6 +27,7 @@ namespace OrderedWork.Core
         public string DefName { get; set; } = "";
         public EquipmentSelectionSource Source { get; set; }
         public string? SetId { get; set; }
+        public int Priority { get; set; }
         public List<ApparelSlotKey> Cells { get; set; } = new List<ApparelSlotKey>();
     }
 
@@ -202,16 +203,20 @@ namespace OrderedWork.Core
                             DefName = alternative.DefName,
                             Source = source,
                             SetId = set.Id,
+                            Priority = alternative.Priority,
                             Cells = footprint.Cells.ToList()
                         };
                         plan.Selections.Add(selection);
+                        EquipmentCellStateKind selectedKind = alternative.Priority > 0
+                            ? EquipmentCellStateKind.Alternative
+                            : EquipmentCellStateKind.Direct;
                         foreach (ApparelSlotKey cell in selection.Cells)
                         {
                             occupied.Add(cell);
                             plan.ByCell[cell] = selection;
                             plan.CellStates[cell] = new EquipmentCellState
                             {
-                                Kind = EquipmentCellStateKind.Direct,
+                                Kind = selectedKind,
                                 DefName = alternative.DefName
                             };
                         }
@@ -244,7 +249,8 @@ namespace OrderedWork.Core
 
             foreach (EquipmentSelection existing in plan.Selections)
             {
-                if (string.IsNullOrWhiteSpace(existing.DefName))
+                if (string.IsNullOrWhiteSpace(existing.DefName) ||
+                    string.Equals(existing.DefName, defName, StringComparison.Ordinal))
                 {
                     continue;
                 }

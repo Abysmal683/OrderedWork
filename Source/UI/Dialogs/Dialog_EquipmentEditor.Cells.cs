@@ -99,26 +99,45 @@ namespace OrderedWork.UI
             Color? outline = preview
                 ? null
                 : (selected ? UiColors.SelectionGreen : (hovered ? UiColors.AvailableHighlight : null));
-            Color fill = selected
-                ? UiColors.PinnedGreen
-                : (preview
-                    ? (previewBlocked || (!previewIsFirst && (previewContains || count > 0))
-                        ? UiColors.PreviewWarningFill
-                        : UiColors.PreviewFill)
-                    : (previewActive
-                        ? (hovered ? UiColors.CellHover : UiColors.Card)
-                        : (persistent != null
-                            ? (persistent.Kind == EquipmentCellStateKind.Direct
-                                ? UiColors.PreviewFill
-                                : persistent.Kind == EquipmentCellStateKind.Interference
-                                    ? UiColors.PreviewWarningFill
-                                    : persistent.Kind == EquipmentCellStateKind.Conflict
-                                        ? UiColors.PreviewDangerFill
-                                        : (hovered ? UiColors.CellHover : UiColors.Card))
-                            : (hovered ? UiColors.CellHover : UiColors.Card))));
+            Color fill;
+            if (preview)
+            {
+                fill = previewBlocked || (!previewIsFirst && (previewContains || count > 0))
+                    ? UiColors.PreviewWarningFill
+                    : UiColors.PreviewFill;
+            }
+            else if (previewActive)
+            {
+                fill = hovered ? UiColors.CellHover : UiColors.Card;
+            }
+            else if (persistent != null)
+            {
+                switch (persistent.Kind)
+                {
+                    case EquipmentCellStateKind.Direct:
+                        fill = UiColors.PreviewFill;
+                        break;
+                    case EquipmentCellStateKind.Alternative:
+                        fill = UiColors.CompareBlueFill;
+                        break;
+                    case EquipmentCellStateKind.Interference:
+                        fill = UiColors.PreviewWarningFill;
+                        break;
+                    case EquipmentCellStateKind.Conflict:
+                        fill = UiColors.PreviewDangerFill;
+                        break;
+                    default:
+                        fill = hovered ? UiColors.CellHover : UiColors.Card;
+                        break;
+                }
+            }
+            else
+            {
+                fill = selected ? UiColors.PinnedGreen : (hovered ? UiColors.CellHover : UiColors.Card);
+            }
             string cellName = RowLabel(cell.BodyPartGroupDefName) + " · " + LayerLabel(cell.ApparelLayerDefName);
-            string? tooltip = hovered ? BuildApparelTooltip(first?.DefName, cellName, count, ruleOrder) : null;
-            if (hovered && persistent?.Kind == EquipmentCellStateKind.Conflict)
+            string? tooltip = (hovered || selected) ? BuildApparelTooltip(first?.DefName, cellName, count, ruleOrder) : null;
+            if ((hovered || selected) && persistent?.Kind == EquipmentCellStateKind.Conflict)
             {
                 tooltip = (tooltip ?? "") + "\n"
                     + T("OrderedWork.Equipment.Editor.BlockedBy", "Blocked by") + " " + DefLabel(persistent.Blocker);
@@ -174,10 +193,23 @@ namespace OrderedWork.UI
             {
                 Text.Font = GameFont.Tiny;
                 Color old = GUI.color;
-                GUI.color = UiColors.WarningText;
+                GUI.color = UiColors.CompareBlue;
                 Widgets.Label(new Rect(rect.x + 3f, rect.yMax - 16f, 23f, 14f), count.ToString());
                 GUI.color = old;
                 Text.Font = GameFont.Small;
+            }
+
+            if (selected && persistent?.Kind == EquipmentCellStateKind.Conflict
+                && !string.IsNullOrWhiteSpace(persistent.Blocker))
+            {
+                Rect badge = new Rect(rect.xMax - 13f, rect.y + 2f, 11f, 11f);
+                Widgets.DrawBoxSolid(badge, UiColors.PreviewDangerFill);
+                Texture2D? blockerIcon = ApparelIconResolver.IconOf(persistent.Blocker);
+                if (blockerIcon != null)
+                {
+                    GUI.DrawTexture(badge, blockerIcon, ScaleMode.ScaleToFit, true);
+                }
+                TooltipHandler.TipRegion(badge, DefLabel(persistent.Blocker));
             }
 
             if (preview && count == 0 && !string.IsNullOrWhiteSpace(previewDefName))

@@ -7,6 +7,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 - Equipment now has one planner: `EquipmentResolver` walks cells in `ExecutionOrder`, enforces `ApparelUtility.CanWearTogether`, tries each cell's alternatives in priority order and exposes per-cell `CellStates` (direct/interference/conflict with blocker). The editor effective plan builds a Principal preview set and maps the resolver result, so summary, persistent colors and real equip share one source. Added two Core resolver tests; suite is 67.
+- Cell colors now tell the truth while selected: selection is an outline, never a fill override. Green is the primary piece, blue a fallback alternative, yellow interference and red an empty cell blocked by higher-priority pieces. The alternatives count badge is blue, and selecting a conflict cell draws the blocker's icon without hovering.
 - Work palette right-click suppresses active tooltips; tooltip delay is slightly longer.
 - Equipment editor now has one exclusive selection context (cell, weapon or inventory); selecting a cell clears any stale weapon/inventory entry. Backed by a pure `EquipmentEditorContext` with four Core tests.
 - Equipment editor visual consistency: hover on the weapon card, cells and weapon-local rows; selected highlight in grouped and inventory-local lists; the inventory module deselects from any inventory card; weapon alternatives drag-reorder; Group disables when the set is already grouped.

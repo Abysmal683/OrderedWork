@@ -6,7 +6,8 @@ namespace OrderedWork.Core
         None = 0,
         Direct = 1,
         Interference = 2,
-        Conflict = 3
+        Conflict = 3,
+        Alternative = 4
     }
 
     /// <summary>

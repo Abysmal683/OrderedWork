@@ -556,7 +556,8 @@ namespace OrderedWork.Tests
             Assert(plan.ByCell[torso].DefName == "TorsoArmor", "torso selected");
             Assert(plan.ByCell.ContainsKey(head), "head cell covered");
             Assert(plan.ByCell[head].DefName == "HeadOk", "incompatible head falls back to the next alternative");
-            Assert(plan.CellStates[head].Kind == EquipmentCellStateKind.Direct, "fallback head is direct coverage");
+            AssertEqual(1, plan.ByCell[head].Priority);
+            Assert(plan.CellStates[head].Kind == EquipmentCellStateKind.Alternative, "fallback head is a valid alternative");
         }
 
         private static void TestEquipmentResolverMandatoryWins()
