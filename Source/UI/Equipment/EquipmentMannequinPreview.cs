@@ -53,6 +53,21 @@ namespace OrderedWork.UI
                 return;
             }
 
+            List<EquipmentEffectivePlan.Item> visible = plan.Items
+                .Where(HasBodyVisual)
+                .OrderBy(LayerOrder)
+                .ThenBy(BodyPartOrder)
+                .ToList();
+
+            foreach (EquipmentEffectivePlan.Item item in visible.Where(IsBackUtility))
+            {
+                EquipmentEffectivePlan.MannequinPiece piece = plan.GetMannequinPiece(item, BodyTypeDefOf.Male);
+                if (piece.Graphic != null)
+                {
+                    DrawGraphic(RectForApparel(piece.Graphic, item, center, pixelsPerCell), piece.Graphic);
+                }
+            }
+
             if (body != null)
             {
                 DrawGraphic(RectForGraphic(body, center, pixelsPerCell), body);
@@ -66,12 +81,7 @@ namespace OrderedWork.UI
                     bodyDraw.y * pixelsPerCell));
             }
 
-            List<EquipmentEffectivePlan.Item> visible = plan.Items
-                .Where(HasBodyVisual)
-                .OrderBy(LayerOrder)
-                .ThenBy(BodyPartOrder)
-                .ToList();
-            foreach (EquipmentEffectivePlan.Item item in visible.Where(item => !IsHeadApparel(item)))
+            foreach (EquipmentEffectivePlan.Item item in visible.Where(item => !IsHeadApparel(item) && !IsBackUtility(item)))
             {
                 EquipmentEffectivePlan.MannequinPiece piece = plan.GetMannequinPiece(item, BodyTypeDefOf.Male);
                 if (piece.Graphic != null)
@@ -87,7 +97,7 @@ namespace OrderedWork.UI
                 Vector2 headOffset = BodyTypeDefOf.Male.headOffset;
                 headCenter = new Vector2(
                     center.x + headOffset.x * pixelsPerCell,
-                    center.y - headOffset.y * pixelsPerCell + bodyDraw.y * pixelsPerCell * 0.03f);
+                    center.y - headOffset.y * pixelsPerCell + bodyDraw.y * pixelsPerCell * 0.06f);
                 DrawGraphic(RectForGraphic(head, headCenter, pixelsPerCell), head);
             }
 
@@ -156,10 +166,9 @@ namespace OrderedWork.UI
                 return false;
             }
 
-            List<ApparelLayerDef>? layers = item.Def.apparel?.layers;
-            if (layers != null && layers.Any(layer => layer != null && layer.defName == "Belt"))
+            if (IsBackUtility(item))
             {
-                return false;
+                return true;
             }
 
             List<BodyPartGroupDef>? groups = item.Def.apparel?.bodyPartGroups;
@@ -176,6 +185,24 @@ namespace OrderedWork.UI
                 }
             }
             return false;
+        }
+
+        private static bool IsBackUtility(EquipmentEffectivePlan.Item item)
+        {
+            if (IsUtilityOnly(item))
+            {
+                return false;
+            }
+
+            WornGraphicData? data = item.Def.apparel?.wornGraphicData;
+            if (data != null && data.renderUtilityAsPack)
+            {
+                return true;
+            }
+
+            List<ApparelLayerDef>? layers = item.Def.apparel?.layers;
+            return layers != null &&
+                layers.Any(layer => layer != null && layer.defName == "Belt");
         }
 
         private static bool IsHeadApparel(EquipmentEffectivePlan.Item item)
@@ -346,7 +373,14 @@ namespace OrderedWork.UI
 
         private static int LayerOrder(EquipmentEffectivePlan.Item item)
         {
-            return item.Def.apparel?.layers?.Max(layer => layer.drawOrder) ?? 0;
+            float baseLayer = item.Def.apparel?.layers?.Max(layer => layer.drawOrder) ?? 0f;
+            Verse.DrawData? data = item.Def.apparel?.drawData;
+            if (data != null)
+            {
+                return (int)data.LayerForRot(Rot4.South, baseLayer);
+            }
+
+            return (int)baseLayer;
         }
 
         private static int BodyPartOrder(EquipmentEffectivePlan.Item item)
