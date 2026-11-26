@@ -18,7 +18,6 @@ namespace OrderedWork.UI
     /// </summary>
     internal static class EquipmentMannequinPreview
     {
-        private const float HeadHorizontalNudge = 0.04f;
         private static Graphic? bodyGraphic;
         private static Graphic? headGraphic;
         private static Vector2 listScroll;
@@ -102,9 +101,8 @@ namespace OrderedWork.UI
             {
                 Vector2 headOffset = BodyTypeDefOf.Male.headOffset;
                 headCenter = new Vector2(
-                    bodyCenter.x + headOffset.x * pixelsPerCell
-                        + bodyDraw.x * pixelsPerCell * HeadHorizontalNudge,
-                    bodyCenter.y - headOffset.y * pixelsPerCell + bodyDraw.y * pixelsPerCell * 0.045f);
+                    bodyCenter.x,
+                    bodyCenter.y - headOffset.y * pixelsPerCell);
                 DrawGraphic(RectForGraphic(head, headCenter, pixelsPerCell), head);
             }
 
@@ -142,16 +140,10 @@ namespace OrderedWork.UI
             {
                 WornGraphicDirectionData south = data.south;
                 offset += south.offset;
-                if (south.scale.HasValue)
-                {
-                    scale = south.scale.Value;
-                }
+                scale = south.Scale;
                 WornGraphicBodyTypeData male = south.male;
                 offset += male.offset;
-                if (male.scale.HasValue)
-                {
-                    scale = male.scale.Value;
-                }
+                scale *= male.Scale;
             }
 
             Vector2 size = graphic.drawSize * pixelsPerCell * scale;
@@ -270,12 +262,13 @@ namespace OrderedWork.UI
 
             try
             {
-                HeadTypeDef? head = DefDatabase<HeadTypeDef>.AllDefsListForReading
-                    .Where(value => value != null &&
-                        !string.IsNullOrWhiteSpace(value.graphicPath) &&
-                        value.gender == Gender.Male)
-                    .OrderBy(value => value.defName, StringComparer.Ordinal)
-                    .FirstOrDefault();
+                HeadTypeDef? head = DefDatabase<HeadTypeDef>.GetNamedSilentFail("Male_AverageNormal")
+                    ?? DefDatabase<HeadTypeDef>.AllDefsListForReading
+                        .Where(value => value != null &&
+                            !string.IsNullOrWhiteSpace(value.graphicPath) &&
+                            value.gender == Gender.Male)
+                        .OrderBy(value => value.defName, StringComparer.Ordinal)
+                        .FirstOrDefault();
                 if (head != null)
                 {
                     BodyTypeDef body = BodyTypeDefOf.Male;
