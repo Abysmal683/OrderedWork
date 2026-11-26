@@ -228,6 +228,7 @@
   <OrderedWork.Equipment.Metadata.MannequinPreview>Vista previa · cuerpo humano · sin stock</OrderedWork.Equipment.Metadata.MannequinPreview>
   <OrderedWork.Equipment.Metadata.MannequinEmpty>Sin prendas seleccionadas.</OrderedWork.Equipment.Metadata.MannequinEmpty>
   <OrderedWork.Equipment.Metadata.MannequinItems>Vestido con</OrderedWork.Equipment.Metadata.MannequinItems>
+  <OrderedWork.Equipment.Metadata.MannequinIconOnly>solo icono</OrderedWork.Equipment.Metadata.MannequinIconOnly>
   <OrderedWork.Equipment.Metadata.NoSet>Sin conjunto.</OrderedWork.Equipment.Metadata.NoSet>
   <OrderedWork.Equipment.Metadata.Select>Selecciona un objeto.</OrderedWork.Equipment.Metadata.Select>
   <OrderedWork.Equipment.Metadata.InfoCard>Ficha</OrderedWork.Equipment.Metadata.InfoCard>

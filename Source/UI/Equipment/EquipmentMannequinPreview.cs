@@ -18,7 +18,6 @@ namespace OrderedWork.UI
     /// </summary>
     internal static class EquipmentMannequinPreview
     {
-        private const float BodyAspect = 0.5f;
         private static Graphic? bodyGraphic;
         private static Graphic? headGraphic;
         private static Vector2 listScroll;
@@ -44,15 +43,11 @@ namespace OrderedWork.UI
         private static void DrawBody(Rect area, EquipmentEffectivePlan plan)
         {
             Graphic? body = BodyGraphic();
-            float aspect = body != null ? GraphicAspect(body, BodyAspect) : BodyAspect;
-            float height = Mathf.Max(80f, area.height - 8f);
-            float width = height * aspect;
-            if (width > area.width - 8f)
-            {
-                width = Mathf.Max(60f, area.width - 8f);
-                height = width / aspect;
-            }
-            Rect bodyRect = new Rect(area.center.x - width / 2f, area.y + 4f, width, height);
+            Vector2 bodyDraw = body?.drawSize ?? new Vector2(1.5f, 1.5f);
+            float pixelsPerCell = Mathf.Min(
+                area.width / Mathf.Max(0.1f, bodyDraw.x),
+                area.height / Mathf.Max(0.1f, bodyDraw.y)) * 0.9f;
+            Vector2 center = new Vector2(area.center.x, area.y + area.height * 0.5f);
             if (Event.current.type != EventType.Repaint)
             {
                 return;
@@ -60,46 +55,103 @@ namespace OrderedWork.UI
 
             if (body != null)
             {
-                DrawGraphic(bodyRect, body);
+                DrawGraphic(RectForGraphic(body, center, pixelsPerCell), body);
             }
             else
             {
-                DrawFallbackBody(bodyRect);
+                DrawFallbackBody(new Rect(
+                    center.x - bodyDraw.x * pixelsPerCell * 0.5f,
+                    center.y - bodyDraw.y * pixelsPerCell * 0.5f,
+                    bodyDraw.x * pixelsPerCell,
+                    bodyDraw.y * pixelsPerCell));
             }
 
             Graphic? head = HeadGraphic();
             if (head != null)
             {
-                DrawGraphic(bodyRect, head);
+                Vector2 headOffset = BodyTypeDefOf.Male.headOffset;
+                Vector2 headCenter = new Vector2(
+                    center.x + headOffset.x * pixelsPerCell,
+                    center.y - headOffset.y * pixelsPerCell);
+                DrawGraphic(RectForGraphic(head, headCenter, pixelsPerCell), head);
             }
 
             foreach (EquipmentEffectivePlan.Item item in plan.Items
                 .OrderBy(LayerOrder)
                 .ThenBy(BodyPartOrder))
             {
+                if (!HasBodyVisual(item))
+                {
+                    continue;
+                }
+
                 EquipmentEffectivePlan.MannequinPiece piece = plan.GetMannequinPiece(item, BodyTypeDefOf.Male);
                 if (piece.Graphic != null)
                 {
-                    DrawGraphic(bodyRect, piece.Graphic);
-                }
-                else if (piece.Icon != null)
-                {
-                    DrawIconAtBodyPart(bodyRect, item, piece.Icon);
+                    DrawGraphic(RectForGraphic(piece.Graphic, center, pixelsPerCell), piece.Graphic);
                 }
             }
         }
 
-        private static float GraphicAspect(Graphic graphic, float fallback)
+        private static Rect RectForGraphic(Graphic graphic, Vector2 center, float pixelsPerCell)
         {
-            Material? material = graphic.MatSouth ?? graphic.MatSingle;
-            if (material?.mainTexture == null)
+            Vector2 size = graphic.drawSize * pixelsPerCell;
+            Vector3 offset = graphic.DrawOffset(Rot4.South);
+            return new Rect(
+                center.x - size.x * 0.5f + offset.x * pixelsPerCell,
+                center.y - size.y * 0.5f - offset.y * pixelsPerCell,
+                size.x,
+                size.y);
+        }
+
+        private static readonly HashSet<string> VisibleBodyGroups =
+            new HashSet<string>(StringComparer.Ordinal)
             {
-                return fallback;
+                "Head", "FullHead", "UpperHead", "Neck", "Torso", "Shoulders", "Arms", "Legs"
+            };
+
+        private static bool HasBodyVisual(EquipmentEffectivePlan.Item item)
+        {
+            if (IsUtilityOnly(item))
+            {
+                return false;
             }
 
-            float width = material.mainTexture.width * Mathf.Abs(material.mainTextureScale.x);
-            float height = material.mainTexture.height * Mathf.Abs(material.mainTextureScale.y);
-            return height > 0f ? width / height : fallback;
+            List<BodyPartGroupDef>? groups = item.Def.apparel?.bodyPartGroups;
+            if (groups == null || groups.Count == 0)
+            {
+                return false;
+            }
+
+            foreach (BodyPartGroupDef group in groups)
+            {
+                if (group != null && VisibleBodyGroups.Contains(group.defName))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static bool IsUtilityOnly(EquipmentEffectivePlan.Item item)
+        {
+            if (item.Def.defName.IndexOf("Shield", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return true;
+            }
+
+            if (item.Def.comps != null)
+            {
+                foreach (CompProperties comp in item.Def.comps)
+                {
+                    if (comp != null &&
+                        comp.GetType().Name.IndexOf("Shield", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        return true;
+                    }
+                }
+            }
+            return false;
         }
 
         private static Graphic? HeadGraphic()
@@ -185,13 +237,6 @@ namespace OrderedWork.UI
                 material.mainTextureScale.x,
                 material.mainTextureScale.y);
             Graphics.DrawTexture(rect, material.mainTexture, source, 0, 0, 0, 0, Color.white, material);
-        }
-
-        private static void DrawIconAtBodyPart(Rect bodyRect, EquipmentEffectivePlan.Item item, Texture2D icon)
-        {
-            float y = BodyPartY(item);
-            Rect rect = new Rect(bodyRect.center.x - 12f, bodyRect.y + bodyRect.height * y, 24f, 24f);
-            GUI.DrawTexture(rect, icon, ScaleMode.ScaleToFit, true);
         }
 
         private static float BodyPartY(EquipmentEffectivePlan.Item item)
@@ -297,6 +342,10 @@ namespace OrderedWork.UI
                 Text.Font = GameFont.Tiny;
                 string layers = string.Join("/", item.Def.apparel.layers
                     .Select(layer => layer.LabelCap.ToString()));
+                if (!HasBodyVisual(item))
+                {
+                    layers += " · " + T("OrderedWork.Equipment.Metadata.MannequinIconOnly", "icon only");
+                }
                 Widgets.Label(new Rect(row.x + 32f, row.y + 17f, Mathf.Max(0f, row.width - 36f), 16f), layers);
             }
             Text.Font = previousFont;
