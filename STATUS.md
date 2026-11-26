@@ -2,7 +2,7 @@
 
 Version: `0.3.0-alpha.338`
 Last updated: **2026-11-25**
-Automated state: build **0 warnings / 0 errors**, tests **67/67**, localization **0 errors / 0 warnings**.
+Automated state: build **0 warnings / 0 errors**, tests **69/69**, localization **0 errors / 0 warnings**.
 
 ## Implemented
 
@@ -43,6 +43,7 @@ Automated state: build **0 warnings / 0 errors**, tests **67/67**, localization 
 - Cell alternatives count shows from 2 onward, bottom-left; execution order `#N` stays top-left.
 - Single planner: `EquipmentResolver` honors `ExecutionOrder`, `ApparelUtility.CanWearTogether` and per-cell alternative fallback, and exposes `CellStates` (direct/interference/conflict + blocker). The editor effective plan is now an adapter over that resolver, so summary, colors and real equip share one source.
 - Cell semantics: green primary, blue fallback alternative, yellow interference, red empty-but-blocked. Selection is an outline and never hides the plan fill; selecting a conflict cell shows the blocker icon.
+- Yellow is a hard reservation: selected pieces reserve their interfering cells, several reservations can share a cell, and any other piece that tries to occupy a reserved cell turns red. Green/blue > red > yellow; forced overrides also reserve their yellow cells.
 - One order: `ExecutionOrder` is the only selection/dressing order and `#N` source; `set.Cells` is layout only, and alternatives keep their local priority. Grouped Local uses execution-order numbering and supports per-cell drag; `MoveCell` was removed.
 
 ## Runtime validation still required

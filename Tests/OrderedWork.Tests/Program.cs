@@ -60,6 +60,8 @@ namespace OrderedWork.Tests
             Run("Equipment resolver keeps mandatory over lower sets", TestEquipmentResolverMandatoryWins);
             Run("Equipment resolver honors execution order for compatibility", TestEquipmentResolverExecutionOrderRules);
             Run("Equipment resolver falls back after an incompatible alternative", TestEquipmentResolverFallbackAfterIncompatible);
+            Run("Equipment resolver enforces yellow reservations by order", TestEquipmentResolverYellowReservationOrder);
+            Run("Equipment resolver keeps blue under a later conflict", TestEquipmentResolverKeepsBlueUnderLaterConflict);
             Run("Equipment resolver allows the same apparel in different sets", TestEquipmentResolverDuplicateAcrossSets);
             Run("Equipment resolver lets WorkType replace Principal", TestEquipmentResolverWorkTypeWins);
             Run("Equipment resolver claims multi-cell footprints", TestEquipmentResolverMultiCell);
@@ -459,6 +461,19 @@ namespace OrderedWork.Tests
             return new ApparelFootprint { DefName = defName, Cells = cells.ToList() };
         }
 
+        private static ApparelFootprint FootprintWithBlocked(
+            string defName,
+            IEnumerable<ApparelSlotKey> cells,
+            IEnumerable<ApparelSlotKey> blockedCells)
+        {
+            return new ApparelFootprint
+            {
+                DefName = defName,
+                Cells = cells.ToList(),
+                BlockedCells = blockedCells.ToList()
+            };
+        }
+
         private static Dictionary<string, ApparelFootprint> Footprints(params ApparelFootprint[] footprints)
         {
             return footprints.ToDictionary(footprint => footprint.DefName, StringComparer.Ordinal);
@@ -558,6 +573,100 @@ namespace OrderedWork.Tests
             Assert(plan.ByCell[head].DefName == "HeadOk", "incompatible head falls back to the next alternative");
             AssertEqual(1, plan.ByCell[head].Priority);
             Assert(plan.CellStates[head].Kind == EquipmentCellStateKind.Alternative, "fallback head is a valid alternative");
+        }
+
+        private static void TestEquipmentResolverYellowReservationOrder()
+        {
+            ApparelSlotKey torso = TorsoShell();
+            ApparelSlotKey head = new ApparelSlotKey("Human", "Head", "Shell");
+            EquipmentSet bigFirst = new EquipmentSet
+            {
+                Id = "principal",
+                Role = EquipmentSetRole.Principal,
+                Cells = new List<CellRule> { Rule(torso, "Big"), Rule(head, "Small") },
+                ExecutionOrder = new List<EquipmentEntry>
+                {
+                    new EquipmentEntry { Kind = EquipmentEntryKind.ApparelCell, Cell = torso },
+                    new EquipmentEntry { Kind = EquipmentEntryKind.ApparelCell, Cell = head }
+                }
+            };
+            EquipmentResolutionContext context = Context(
+                new[] { bigFirst },
+                new[] { "Big", "Small" },
+                Footprints(
+                    FootprintWithBlocked("Big", new[] { torso }, new[] { head }),
+                    Footprint("Small", head)),
+                canWearTogether: (left, right) => true);
+
+            EquipmentPlan plan = EquipmentResolver.Resolve(context);
+
+            Assert(plan.ByCell[torso].DefName == "Big", "big piece selected first");
+            Assert(!plan.ByCell.ContainsKey(head), "invader cannot take a reserved yellow cell");
+            Assert(plan.CellStates[head].Kind == EquipmentCellStateKind.Conflict, "invaded yellow turns red");
+            Assert(plan.CellStates[head].Blocker == "Big", "red cell names the reserving piece");
+
+            EquipmentSet smallFirst = new EquipmentSet
+            {
+                Id = "principal",
+                Role = EquipmentSetRole.Principal,
+                Cells = new List<CellRule> { Rule(torso, "Big"), Rule(head, "Small") },
+                ExecutionOrder = new List<EquipmentEntry>
+                {
+                    new EquipmentEntry { Kind = EquipmentEntryKind.ApparelCell, Cell = head },
+                    new EquipmentEntry { Kind = EquipmentEntryKind.ApparelCell, Cell = torso }
+                }
+            };
+            EquipmentPlan reversed = EquipmentResolver.Resolve(Context(
+                new[] { smallFirst },
+                new[] { "Big", "Small" },
+                Footprints(
+                    FootprintWithBlocked("Big", new[] { torso }, new[] { head }),
+                    Footprint("Small", head)),
+                canWearTogether: (left, right) => true));
+
+            Assert(reversed.ByCell[head].DefName == "Small", "small piece keeps the cell");
+            Assert(!reversed.ByCell.ContainsKey(torso), "big piece loses its own free cell");
+            Assert(reversed.CellStates[torso].Kind == EquipmentCellStateKind.Conflict, "big piece turns red");
+            Assert(reversed.CellStates[torso].Blocker == "Small", "red cell names the occupant");
+        }
+
+        private static void TestEquipmentResolverKeepsBlueUnderLaterConflict()
+        {
+            ApparelSlotKey torso = TorsoShell();
+            ApparelSlotKey head = new ApparelSlotKey("Human", "Head", "Shell");
+            ApparelSlotKey legs = LegsShell();
+            EquipmentSet set = new EquipmentSet
+            {
+                Id = "principal",
+                Role = EquipmentSetRole.Principal,
+                Cells = new List<CellRule>
+                {
+                    Rule(torso, "TorsoArmor"),
+                    Rule(head, "HeadBlocked", "HeadOk"),
+                    Rule(legs, "LegsBlocked")
+                }
+            };
+            EquipmentResolutionContext context = Context(
+                new[] { set },
+                new[] { "TorsoArmor", "HeadBlocked", "HeadOk", "LegsBlocked" },
+                Footprints(
+                    Footprint("TorsoArmor", torso),
+                    Footprint("HeadBlocked", head),
+                    Footprint("HeadOk", head),
+                    Footprint("LegsBlocked", legs, head)),
+                canWearTogether: (left, right) =>
+                    (left == "TorsoArmor" && (right == "HeadBlocked" || right == "LegsBlocked")) ||
+                    (right == "TorsoArmor" && (left == "HeadBlocked" || left == "LegsBlocked"))
+                        ? false
+                        : true);
+
+            EquipmentPlan plan = EquipmentResolver.Resolve(context);
+
+            Assert(plan.ByCell[head].DefName == "HeadOk", "head falls back to the compatible alternative");
+            Assert(plan.CellStates[head].Kind == EquipmentCellStateKind.Alternative, "fallback head is blue");
+            Assert(plan.CellStates[legs].Kind == EquipmentCellStateKind.Conflict, "blocked legs are red");
+            Assert(plan.CellStates[head].Kind == EquipmentCellStateKind.Alternative,
+                "a later conflict does not overwrite blue");
         }
 
         private static void TestEquipmentResolverMandatoryWins()

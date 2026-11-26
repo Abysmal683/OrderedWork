@@ -108,13 +108,15 @@ namespace OrderedWork.Core
             }
 
             HashSet<ApparelSlotKey> occupied = new HashSet<ApparelSlotKey>();
-            ApplyForcedOverrides(context, plan, occupied);
+            Dictionary<ApparelSlotKey, EquipmentSelection> reservations =
+                new Dictionary<ApparelSlotKey, EquipmentSelection>();
+            ApplyForcedOverrides(context, plan, occupied, reservations);
 
-            ApplySets(context, plan, occupied, EquipmentSetRole.Mandatory);
+            ApplySets(context, plan, occupied, reservations, EquipmentSetRole.Mandatory);
             CheckMandatoryCoverage(context, plan);
-            ApplySets(context, plan, occupied, EquipmentSetRole.Emergency);
-            ApplySets(context, plan, occupied, EquipmentSetRole.WorkType);
-            ApplySets(context, plan, occupied, EquipmentSetRole.Principal);
+            ApplySets(context, plan, occupied, reservations, EquipmentSetRole.Emergency);
+            ApplySets(context, plan, occupied, reservations, EquipmentSetRole.WorkType);
+            ApplySets(context, plan, occupied, reservations, EquipmentSetRole.Principal);
             AddInventory(context, plan);
             ResolvePrimaryEquipment(context, plan);
             ApplyInventoryOverrides(context, plan);
@@ -125,6 +127,7 @@ namespace OrderedWork.Core
             EquipmentResolutionContext context,
             EquipmentPlan plan,
             HashSet<ApparelSlotKey> occupied,
+            Dictionary<ApparelSlotKey, EquipmentSelection> reservations,
             EquipmentSetRole role)
         {
             foreach (EquipmentSet set in OrderedSets(context).Where(set => set.Role == role))
@@ -134,6 +137,19 @@ namespace OrderedWork.Core
                 {
                     if (occupied.Contains(rule.Cell))
                     {
+                        EquipmentSelection occupant = plan.ByCell[rule.Cell];
+                        bool satisfied = rule.Alternatives.Any(value =>
+                            string.Equals(value.DefName, occupant.DefName, StringComparison.Ordinal));
+                        if (!satisfied)
+                        {
+                            CellAlternative? first = rule.Alternatives.OrderBy(value => value.Priority).FirstOrDefault();
+                            if (first != null &&
+                                context.Footprints.TryGetValue(first.DefName, out ApparelFootprint? firstFootprint))
+                            {
+                                firstFootprint.Normalize();
+                                MarkCellConflict(plan, firstFootprint, first.DefName, occupant.DefName);
+                            }
+                        }
                         continue;
                     }
 
@@ -187,13 +203,26 @@ namespace OrderedWork.Core
                             continue;
                         }
 
-                        ApparelSlotKey? occupiedCell = footprint.Cells
-                            .Where(occupied.Contains)
-                            .Select(cell => (ApparelSlotKey?)cell)
-                            .FirstOrDefault();
+                        ApparelSlotKey? occupiedCell = FindOccupiedCell(occupied, footprint);
                         if (occupiedCell.HasValue)
                         {
                             plan.ByCell.TryGetValue(occupiedCell.Value, out EquipmentSelection? blocker);
+                            MarkCellConflict(plan, footprint, alternative.DefName, blocker?.DefName ?? "");
+                            continue;
+                        }
+
+                        ApparelSlotKey? reservedCell = FindReservedCell(reservations, footprint, alternative.DefName);
+                        if (reservedCell.HasValue)
+                        {
+                            reservations.TryGetValue(reservedCell.Value, out EquipmentSelection? reserver);
+                            MarkCellConflict(plan, footprint, alternative.DefName, reserver?.DefName ?? "");
+                            continue;
+                        }
+
+                        ApparelSlotKey? takenReservation = FindOccupiedBlockedCell(plan, footprint, alternative.DefName);
+                        if (takenReservation.HasValue)
+                        {
+                            plan.ByCell.TryGetValue(takenReservation.Value, out EquipmentSelection? blocker);
                             MarkCellConflict(plan, footprint, alternative.DefName, blocker?.DefName ?? "");
                             continue;
                         }
@@ -222,6 +251,10 @@ namespace OrderedWork.Core
                         }
                         foreach (ApparelSlotKey cell in footprint.BlockedCells)
                         {
+                            if (!reservations.ContainsKey(cell))
+                            {
+                                reservations[cell] = selection;
+                            }
                             if (!plan.CellStates.ContainsKey(cell))
                             {
                                 plan.CellStates[cell] = new EquipmentCellState
@@ -264,6 +297,57 @@ namespace OrderedWork.Core
             return null;
         }
 
+        private static ApparelSlotKey? FindOccupiedCell(
+            HashSet<ApparelSlotKey> occupied,
+            ApparelFootprint footprint)
+        {
+            foreach (ApparelSlotKey cell in footprint.Cells)
+            {
+                if (occupied.Contains(cell))
+                {
+                    return cell;
+                }
+            }
+
+            return null;
+        }
+
+        private static ApparelSlotKey? FindReservedCell(
+            Dictionary<ApparelSlotKey, EquipmentSelection> reservations,
+            ApparelFootprint footprint,
+            string defName)
+        {
+            foreach (ApparelSlotKey cell in footprint.Cells)
+            {
+                if (reservations.TryGetValue(cell, out EquipmentSelection? owner) &&
+                    owner != null &&
+                    !string.Equals(owner.DefName, defName, StringComparison.Ordinal))
+                {
+                    return cell;
+                }
+            }
+
+            return null;
+        }
+
+        private static ApparelSlotKey? FindOccupiedBlockedCell(
+            EquipmentPlan plan,
+            ApparelFootprint footprint,
+            string defName)
+        {
+            foreach (ApparelSlotKey cell in footprint.BlockedCells)
+            {
+                if (plan.ByCell.TryGetValue(cell, out EquipmentSelection? owner) &&
+                    owner != null &&
+                    !string.Equals(owner.DefName, defName, StringComparison.Ordinal))
+                {
+                    return cell;
+                }
+            }
+
+            return null;
+        }
+
         private static void MarkCellConflict(
             EquipmentPlan plan,
             ApparelFootprint footprint,
@@ -274,7 +358,8 @@ namespace OrderedWork.Core
             {
                 if (plan.CellStates.TryGetValue(cell, out EquipmentCellState? existing) &&
                     existing != null &&
-                    existing.Kind == EquipmentCellStateKind.Direct)
+                    (existing.Kind == EquipmentCellStateKind.Direct ||
+                     existing.Kind == EquipmentCellStateKind.Alternative))
                 {
                     continue;
                 }
@@ -320,7 +405,8 @@ namespace OrderedWork.Core
         private static void ApplyForcedOverrides(
             EquipmentResolutionContext context,
             EquipmentPlan plan,
-            HashSet<ApparelSlotKey> occupied)
+            HashSet<ApparelSlotKey> occupied,
+            Dictionary<ApparelSlotKey, EquipmentSelection> reservations)
         {
             foreach (KeyValuePair<ApparelSlotKey, string> forced in context.Overrides.ForcedApparel)
             {
@@ -358,6 +444,21 @@ namespace OrderedWork.Core
                         Kind = EquipmentCellStateKind.Direct,
                         DefName = forced.Value
                     };
+                }
+                foreach (ApparelSlotKey cell in footprint.BlockedCells)
+                {
+                    if (!reservations.ContainsKey(cell))
+                    {
+                        reservations[cell] = selection;
+                    }
+                    if (!plan.CellStates.ContainsKey(cell))
+                    {
+                        plan.CellStates[cell] = new EquipmentCellState
+                        {
+                            Kind = EquipmentCellStateKind.Interference,
+                            DefName = forced.Value
+                        };
+                    }
                 }
             }
         }
