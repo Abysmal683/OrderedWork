@@ -17,6 +17,7 @@ This is the working checklist for every feature, patch or refactor. Read it befo
 - No `ThingMaker.MakeThing` for weapons just to inspect metadata; `CompUniqueWeapon` can generate pawns and log errors.
 - Treat a module as a panel with background, border, padding and its own scroll owner.
 - Preserve the current data model unless the task explicitly requires a schema change.
+- **Two-strike rule**: if the same symptom survives two code changes tested in-game, stop iterating. First prove the new build is actually loaded (hash/timestamp/build marker and a full game restart), then reproduce with evidence and inspect the relevant RimWorld assemblies/decompiled APIs and primary sources before a third change. Record the root cause and the verification method in the task log. The mannequin head offset is the reference case: `PawnRenderer.BaseHeadOffsetAt` settled it after the visual nudges failed.
 
 ## Before writing
 
