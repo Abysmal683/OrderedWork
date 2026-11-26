@@ -250,12 +250,28 @@
   <OrderedWork.Equipment.Open>Equipment</OrderedWork.Equipment.Open>
   <OrderedWork.Equipment.OpenTip>Equipment sets and editor</OrderedWork.Equipment.OpenTip>
   <OrderedWork.Equipment.CurrentGear>Current gear</OrderedWork.Equipment.CurrentGear>
+  <OrderedWork.Equipment.Worn>Worn</OrderedWork.Equipment.Worn>
+  <OrderedWork.Equipment.Planned>Planned</OrderedWork.Equipment.Planned>
   <OrderedWork.Equipment.Weight>Weight</OrderedWork.Equipment.Weight>
   <OrderedWork.Equipment.Apparel>Apparel</OrderedWork.Equipment.Apparel>
   <OrderedWork.Equipment.Primary>Primary</OrderedWork.Equipment.Primary>
   <OrderedWork.Equipment.Inventory>Inventory</OrderedWork.Equipment.Inventory>
   <OrderedWork.Equipment.Carrying>Carrying</OrderedWork.Equipment.Carrying>
   <OrderedWork.Equipment.Sets>Sets</OrderedWork.Equipment.Sets>
+  <OrderedWork.Equipment.Cells>Cells</OrderedWork.Equipment.Cells>
+  <OrderedWork.Equipment.Addable>Addable</OrderedWork.Equipment.Addable>
+  <OrderedWork.Equipment.SelectCell>Select a cell.</OrderedWork.Equipment.SelectCell>
+  <OrderedWork.Equipment.NoCells>No apparel cells.</OrderedWork.Equipment.NoCells>
+  <OrderedWork.Equipment.AddSearchTip>Search apparel available on the map for the selected cell.</OrderedWork.Equipment.AddSearchTip>
+  <OrderedWork.Equipment.NoAddable>No available copies for this cell.</OrderedWork.Equipment.NoAddable>
+  <OrderedWork.Equipment.EquipDirect>Click to equip this exact copy.</OrderedWork.Equipment.EquipDirect>
+  <OrderedWork.Equipment.EquipDirectBlocked>This copy does not fit the selected cell.</OrderedWork.Equipment.EquipDirectBlocked>
+  <OrderedWork.Equipment.EquipDirectQueued>Queued Wear for {0}.</OrderedWork.Equipment.EquipDirectQueued>
+  <OrderedWork.Equipment.EquipDirectFailed>Could not queue the Wear job.</OrderedWork.Equipment.EquipDirectFailed>
+  <OrderedWork.Equipment.CopyUnavailable>That copy is no longer available.</OrderedWork.Equipment.CopyUnavailable>
+  <OrderedWork.Equipment.AddSetHint>Assign a set to this role.</OrderedWork.Equipment.AddSetHint>
+  <OrderedWork.Equipment.AssignedHint>Drag to reorder. Right-click to remove this assignment.</OrderedWork.Equipment.AssignedHint>
+  <OrderedWork.Equipment.Role.Job>Job</OrderedWork.Equipment.Role.Job>
   <OrderedWork.Equipment.OpenEditor>Open editor</OrderedWork.Equipment.OpenEditor>
   <OrderedWork.Equipment.PawnPlan>Pawn plan</OrderedWork.Equipment.PawnPlan>
   <OrderedWork.Equipment.SetPreview>Set preview</OrderedWork.Equipment.SetPreview>

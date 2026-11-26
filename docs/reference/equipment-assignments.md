@@ -35,6 +35,14 @@ Kinds:
 
 Overrides are normalized by kind + body/group/layer + def; the last value wins.
 
+## Pawn Equipment workspace
+
+- The tab shows the actual pawn portrait, weight/carrying, primary weapon and inventory count as a compact header.
+- **Cells** is a read-only layer/body grid: the worn item icon is drawn from `pawn.apparel.WornApparel`, while the plan color and blocker come from the shared resolver. The tooltip names `Worn` and `Planned` when they differ.
+- **Addable** filters by the selected cell, lists only map apparel that is spawned, unforbidden, reachable and not worn by another pawn, and shows quality/stuff/durability. Clicking a candidate queues a vanilla `Wear` job for that exact copy; blocked candidates are warning-colored and non-interactive.
+- Set role lists show assigned sets only. `+` assigns an unassigned set; drag reorders; right-click removes. `Job` appears only when the active WorkType has a global set.
+- The metadata detail panel and the separate worn-apparel list were removed from this tab; the editor keeps the metadata panel.
+
 ## Save behavior
 
 - Fields are additive to `PawnWorkOrder`; old saves load with empty lists.

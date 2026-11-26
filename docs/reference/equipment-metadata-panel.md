@@ -3,7 +3,7 @@
 Last reviewed: **2026-11-25**.
 
 
-Mounted in the neutral equipment editor and the pawn Equipment tab.
+Mounted in the neutral equipment editor. The pawn Equipment tab uses the Cells + Addable workspace instead; it no longer embeds this metadata panel.
 
 ## Sections
 

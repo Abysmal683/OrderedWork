@@ -73,6 +73,30 @@ namespace OrderedWork.Services
             }
         }
 
+        /// <summary>
+        /// Queues one vanilla Wear job for an exact apparel copy selected from the
+        /// pawn equipment picker. It does not create or reserve a Thing.
+        /// </summary>
+        public static bool EquipApparelNow(Pawn pawn, Apparel apparel)
+        {
+            if (pawn == null || pawn.jobs == null || apparel == null
+                || apparel.Destroyed || apparel.Wearer != null || pawn.Map == null)
+            {
+                return false;
+            }
+
+            try
+            {
+                pawn.jobs.TryTakeOrderedJob(JobMaker.MakeJob(JobDefOf.Wear, apparel), JobTag.Misc);
+                return true;
+            }
+            catch (Exception exception)
+            {
+                Log.ErrorOnce("[Ordered Work] Direct apparel equip failed: " + exception, 817239);
+                return false;
+            }
+        }
+
         public static List<Job> BuildDressJobs(
             Pawn pawn,
             PawnWorkOrder? entry,

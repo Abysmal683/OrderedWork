@@ -51,6 +51,8 @@ namespace OrderedWork.UI.Layout
             }
 
             float textWidth = Mathf.Max(0f, content.xMax - x);
+            bool twoLines = !string.IsNullOrEmpty(subLabel)
+                && content.height >= Text.LineHeight * 2f + 2f;
             Color? previousLabelColor = null;
             if (labelColor.HasValue)
             {
@@ -61,10 +63,17 @@ namespace OrderedWork.UI.Layout
             {
                 Widgets.LabelEllipses(new Rect(x, content.y, textWidth, content.height), label);
             }
-            else
+            else if (twoLines)
             {
                 Widgets.LabelEllipses(new Rect(x, content.y, textWidth, content.height / 2f), label);
                 Widgets.LabelEllipses(new Rect(x, content.y + content.height / 2f, textWidth, content.height / 2f), subLabel);
+            }
+            else
+            {
+                // A short row still has to be readable: keep the main label on one
+                // line and move the secondary text to the tooltip.
+                Widgets.LabelEllipses(new Rect(x, content.y, textWidth, content.height),
+                    label + " · " + subLabel);
             }
             if (previousLabelColor.HasValue)
             {

@@ -28,7 +28,7 @@ namespace OrderedWork.Services
 
             return pawn.Map.listerThings.ThingsOfDef(def)
                 .OfType<Apparel>()
-                .Where(value => value.Spawned && !value.IsForbidden(pawn))
+                .Where(value => value.Spawned && value.Wearer == null && !value.IsForbidden(pawn))
                 .Where(value => pawn.CanReserve(value))
                 .Where(value => pawn.CanReach(value, PathEndMode.ClosestTouch, Danger.Deadly))
                 .Where(value => InSearchArea(pawn, value, searchRadiusOverride, wholeMap))

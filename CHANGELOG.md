@@ -8,6 +8,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 - Equipment metadata no longer throws `IndexOutOfRangeException` when leaving Mannequin mode: the header is relaid out before the Detail-only buttons are indexed.
 - Restored the pawn inspect-pane `Profile` tab, which opens the per-pawn Ordered Work details. The Equipment gizmo left-click equips now; right-click keeps the radius/whole-map actions and opens the pawn Equipment tab.
+- Pawn Equipment tab workspace rework: removed the redundant worn-apparel list and the metadata detail panel. The tab now shows a compact pawn header, the layer/body **Cells** grid (actual worn icon + planned color/blocker) and an **Addable** module with map search, quality/stuff/durability and click-to-equip for the exact available copy. Set role lists show only assigned sets, with `+` to assign and drag/right-click to reorder/remove. Card text now sizes correctly: short rows collapse to one readable line instead of clipping a two-line label.
 - The pawn Equipment tab portrait is compact and sits beside the current-gear header, and the carried item moved into that header instead of the list.
 
 ### Changed

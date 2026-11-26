@@ -14,6 +14,7 @@ Confirm the behaviors that automated tests cannot execute:
 - Equipment gizmo;
 - WorkType palette;
 - Equipment overrides;
+- pawn Cells/Addable workspace and direct exact-copy equip;
 - old-save loading after clothing removal.
 
 Do not mark a check as passed without observing the result and the relevant log line.
@@ -36,13 +37,20 @@ Expected log prefixes:
 [Ordered Work] Pre-work dressing failed
 ```
 
-## A. Equipment tab and overrides
+## A. Equipment tab workspace and overrides
 
 - [x] Open a colonist's Equipment tab.
-- [ ] Select another colonist; confirm the previous set, caches and override view are gone.
+- [ ] Confirm the compact header shows portrait, weight, carrying, primary and inventory count; there is no separate worn-apparel list.
+- [ ] Confirm **Cells** shows the worn icon and plan colors; hover a cell and check `Worn`/`Planned` in the tooltip.
+- [ ] Switch layer tabs; select a cell; confirm **Addable** filters to that cell and shows quality/stuff/durability.
+- [ ] Click an available Addable row; confirm a `Wear` job is queued for that exact copy.
+- [ ] Confirm blocked Addable rows are warning-colored and do not queue.
+- [ ] Confirm set role lists show assigned sets only; `+` assigns, drag reorders, right-click removes.
+- [ ] Confirm `Job` appears only when the active WorkType has a global set.
+- [ ] Select another colonist; confirm the previous cell/addable selection and caches are gone.
 - [ ] Open `Overrides`; confirm it lists the current pawn's equipment overrides.
 - [ ] Add an override.
-- [ ] Right-click the override; confirm it disappears and the badge plan refreshes.
+- [ ] Right-click the override; confirm it disappears and the plan refreshes.
 - [ ] Use `Clear all overrides`.
 - [ ] Switch pawn and return; confirm the list belongs to the visible pawn.
 

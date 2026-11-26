@@ -250,12 +250,28 @@
   <OrderedWork.Equipment.Open>Equipo</OrderedWork.Equipment.Open>
   <OrderedWork.Equipment.OpenTip>Conjuntos y editor de equipo</OrderedWork.Equipment.OpenTip>
   <OrderedWork.Equipment.CurrentGear>Equipo actual</OrderedWork.Equipment.CurrentGear>
+  <OrderedWork.Equipment.Worn>Puesto</OrderedWork.Equipment.Worn>
+  <OrderedWork.Equipment.Planned>Planificado</OrderedWork.Equipment.Planned>
   <OrderedWork.Equipment.Weight>Peso</OrderedWork.Equipment.Weight>
   <OrderedWork.Equipment.Apparel>Ropa</OrderedWork.Equipment.Apparel>
   <OrderedWork.Equipment.Primary>Principal</OrderedWork.Equipment.Primary>
   <OrderedWork.Equipment.Inventory>Inventario</OrderedWork.Equipment.Inventory>
   <OrderedWork.Equipment.Carrying>Cargando</OrderedWork.Equipment.Carrying>
   <OrderedWork.Equipment.Sets>Conjuntos</OrderedWork.Equipment.Sets>
+  <OrderedWork.Equipment.Cells>Celdas</OrderedWork.Equipment.Cells>
+  <OrderedWork.Equipment.Addable>Agregable</OrderedWork.Equipment.Addable>
+  <OrderedWork.Equipment.SelectCell>Selecciona una celda.</OrderedWork.Equipment.SelectCell>
+  <OrderedWork.Equipment.NoCells>Sin celdas de ropa.</OrderedWork.Equipment.NoCells>
+  <OrderedWork.Equipment.AddSearchTip>Buscar ropa disponible en el mapa para la celda seleccionada.</OrderedWork.Equipment.AddSearchTip>
+  <OrderedWork.Equipment.NoAddable>No hay copias disponibles para esta celda.</OrderedWork.Equipment.NoAddable>
+  <OrderedWork.Equipment.EquipDirect>Clic para equipar esta copia exacta.</OrderedWork.Equipment.EquipDirect>
+  <OrderedWork.Equipment.EquipDirectBlocked>Esta copia no encaja en la celda seleccionada.</OrderedWork.Equipment.EquipDirectBlocked>
+  <OrderedWork.Equipment.EquipDirectQueued>Wear encolado para {0}.</OrderedWork.Equipment.EquipDirectQueued>
+  <OrderedWork.Equipment.EquipDirectFailed>No se pudo encolar el trabajo Wear.</OrderedWork.Equipment.EquipDirectFailed>
+  <OrderedWork.Equipment.CopyUnavailable>Esa copia ya no está disponible.</OrderedWork.Equipment.CopyUnavailable>
+  <OrderedWork.Equipment.AddSetHint>Asignar un conjunto a este rol.</OrderedWork.Equipment.AddSetHint>
+  <OrderedWork.Equipment.AssignedHint>Arrastra para reordenar. Clic derecho para quitar esta asignación.</OrderedWork.Equipment.AssignedHint>
+  <OrderedWork.Equipment.Role.Job>Trabajo</OrderedWork.Equipment.Role.Job>
   <OrderedWork.Equipment.OpenEditor>Abrir editor</OrderedWork.Equipment.OpenEditor>
   <OrderedWork.Equipment.PawnPlan>Plan del pawn</OrderedWork.Equipment.PawnPlan>
   <OrderedWork.Equipment.SetPreview>Preview del set</OrderedWork.Equipment.SetPreview>
