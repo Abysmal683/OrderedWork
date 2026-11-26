@@ -46,7 +46,7 @@ namespace OrderedWork.UI
             Vector2 bodyDraw = body?.drawSize ?? new Vector2(1.5f, 1.5f);
             float pixelsPerCell = Mathf.Min(
                 area.width / Mathf.Max(0.1f, bodyDraw.x),
-                area.height / Mathf.Max(0.1f, bodyDraw.y)) * 0.9f;
+                area.height / Mathf.Max(0.1f, bodyDraw.y)) * 0.82f;
             Vector2 center = new Vector2(area.center.x, area.y + area.height * 0.5f);
             if (Event.current.type != EventType.Repaint)
             {
@@ -76,7 +76,7 @@ namespace OrderedWork.UI
                 EquipmentEffectivePlan.MannequinPiece piece = plan.GetMannequinPiece(item, BodyTypeDefOf.Male);
                 if (piece.Graphic != null)
                 {
-                    DrawGraphic(RectForGraphic(piece.Graphic, center, pixelsPerCell), piece.Graphic);
+                    DrawGraphic(RectForApparel(piece.Graphic, item, center, pixelsPerCell), piece.Graphic);
                 }
             }
 
@@ -87,7 +87,7 @@ namespace OrderedWork.UI
                 Vector2 headOffset = BodyTypeDefOf.Male.headOffset;
                 headCenter = new Vector2(
                     center.x + headOffset.x * pixelsPerCell,
-                    center.y - headOffset.y * pixelsPerCell);
+                    center.y - headOffset.y * pixelsPerCell + bodyDraw.y * pixelsPerCell * 0.03f);
                 DrawGraphic(RectForGraphic(head, headCenter, pixelsPerCell), head);
             }
 
@@ -96,7 +96,7 @@ namespace OrderedWork.UI
                 EquipmentEffectivePlan.MannequinPiece piece = plan.GetMannequinPiece(item, BodyTypeDefOf.Male);
                 if (piece.Graphic != null)
                 {
-                    DrawGraphic(RectForGraphic(piece.Graphic, headCenter, pixelsPerCell), piece.Graphic);
+                    DrawGraphic(RectForApparel(piece.Graphic, item, headCenter, pixelsPerCell), piece.Graphic);
                 }
             }
         }
@@ -112,6 +112,37 @@ namespace OrderedWork.UI
                 size.y);
         }
 
+        private static Rect RectForApparel(Graphic graphic, EquipmentEffectivePlan.Item item, Vector2 center,
+            float pixelsPerCell)
+        {
+            Vector2 scale = Vector2.one;
+            Vector2 offset = Vector2.zero;
+            WornGraphicData? data = item.Def.apparel?.wornGraphicData;
+            if (data?.south != null)
+            {
+                WornGraphicDirectionData south = data.south;
+                offset += south.offset;
+                if (south.scale.HasValue)
+                {
+                    scale = south.scale.Value;
+                }
+                WornGraphicBodyTypeData male = south.male;
+                offset += male.offset;
+                if (male.scale.HasValue)
+                {
+                    scale = male.scale.Value;
+                }
+            }
+
+            Vector2 size = graphic.drawSize * pixelsPerCell * scale;
+            Vector3 drawOffset = graphic.DrawOffset(Rot4.South);
+            return new Rect(
+                center.x - size.x * 0.5f + (offset.x + drawOffset.x) * pixelsPerCell,
+                center.y - size.y * 0.5f - (offset.y + drawOffset.y) * pixelsPerCell,
+                size.x,
+                size.y);
+        }
+
         private static readonly HashSet<string> VisibleBodyGroups =
             new HashSet<string>(StringComparer.Ordinal)
             {
@@ -121,6 +152,12 @@ namespace OrderedWork.UI
         private static bool HasBodyVisual(EquipmentEffectivePlan.Item item)
         {
             if (IsUtilityOnly(item))
+            {
+                return false;
+            }
+
+            List<ApparelLayerDef>? layers = item.Def.apparel?.layers;
+            if (layers != null && layers.Any(layer => layer != null && layer.defName == "Belt"))
             {
                 return false;
             }
