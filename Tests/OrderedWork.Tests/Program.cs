@@ -61,8 +61,8 @@ namespace OrderedWork.Tests
             Run("Equipment resolver falls back after an incompatible alternative", TestEquipmentResolverFallbackAfterIncompatible);
             Run("Equipment resolver enforces yellow reservations by order", TestEquipmentResolverYellowReservationOrder);
             Run("Equipment resolver keeps blue under a later conflict", TestEquipmentResolverKeepsBlueUnderLaterConflict);
-            Run("Equipment resolver reuses a red cell when a later piece fits", TestEquipmentResolverRedCellCanBeOccupiedLater);
-            Run("Equipment resolver turns a red cell yellow when later reserved", TestEquipmentResolverRedCellCanBeReservedLater);
+            Run("Equipment resolver reuses a hole cell when a later piece fits", TestEquipmentResolverHoleCellCanBeOccupiedLater);
+            Run("Equipment resolver turns a hole cell yellow when later reserved", TestEquipmentResolverHoleCellCanBeReservedLater);
             Run("Equipment resolver does not paint yellow for a blue fallback", TestEquipmentResolverFallbackDoesNotPaintYellow);
             Run("Equipment plan analysis reports holes and piece colors", TestEquipmentPlanAnalysisHolesAndPieces);
             Run("Equipment candidate evaluation previews available pieces", TestEquipmentCandidateEvaluation);
@@ -540,7 +540,7 @@ namespace OrderedWork.Tests
             Assert(plan.ByCell[torso].DefName == "TorsoArmor", "torso wins by execution order");
             Assert(!plan.ByCell.ContainsKey(head), "blocked head is not selected");
             Assert(plan.CellStates.TryGetValue(head, out EquipmentCellState state), "blocked head cell has a state");
-            Assert(state.Kind == EquipmentCellStateKind.Conflict, "blocked head is a conflict");
+            Assert(state.Kind == EquipmentCellStateKind.Hole, "blocked head is a hole");
             Assert(state.Blocker == "TorsoArmor", "conflict reports the blocker");
         }
 
@@ -618,9 +618,9 @@ namespace OrderedWork.Tests
             Assert(plan.CellStates[head].Kind == EquipmentCellStateKind.Interference,
                 "a failed invasion keeps the yellow reservation");
             Assert(plan.CellStates[head].DefName == "Big", "yellow cell keeps its reserving piece");
-            Assert(plan.CellStates[neck].Kind == EquipmentCellStateKind.Conflict,
-                "the invader's other cells turn red");
-            Assert(plan.CellStates[neck].Blocker == "Big", "red cell names the reserving piece");
+            Assert(plan.CellStates[neck].Kind == EquipmentCellStateKind.Hole,
+                "the invader's other cells become holes");
+            Assert(plan.CellStates[neck].Blocker == "Big", "hole cell names the reserving piece");
 
             EquipmentSet smallFirst = new EquipmentSet
             {
@@ -643,8 +643,8 @@ namespace OrderedWork.Tests
 
             Assert(reversed.ByCell[head].DefName == "Small", "small piece keeps the cell");
             Assert(!reversed.ByCell.ContainsKey(torso), "big piece loses its own free cell");
-            Assert(reversed.CellStates[torso].Kind == EquipmentCellStateKind.Conflict, "big piece turns red");
-            Assert(reversed.CellStates[torso].Blocker == "Small", "red cell names the occupant");
+            Assert(reversed.CellStates[torso].Kind == EquipmentCellStateKind.Hole, "big piece becomes a hole");
+            Assert(reversed.CellStates[torso].Blocker == "Small", "hole cell names the occupant");
         }
 
         private static void TestEquipmentResolverKeepsBlueUnderLaterConflict()
@@ -681,12 +681,12 @@ namespace OrderedWork.Tests
 
             Assert(plan.ByCell[head].DefName == "HeadOk", "head falls back to the compatible alternative");
             Assert(plan.CellStates[head].Kind == EquipmentCellStateKind.Alternative, "fallback head is blue");
-            Assert(plan.CellStates[legs].Kind == EquipmentCellStateKind.Conflict, "blocked legs are red");
+            Assert(plan.CellStates[legs].Kind == EquipmentCellStateKind.Hole, "blocked legs are a hole");
             Assert(plan.CellStates[head].Kind == EquipmentCellStateKind.Alternative,
                 "a later conflict does not overwrite blue");
         }
 
-        private static void TestEquipmentResolverRedCellCanBeOccupiedLater()
+        private static void TestEquipmentResolverHoleCellCanBeOccupiedLater()
         {
             ApparelSlotKey torso = TorsoShell();
             ApparelSlotKey head = new ApparelSlotKey("Human", "Head", "Shell");
@@ -718,13 +718,13 @@ namespace OrderedWork.Tests
             EquipmentPlan plan = EquipmentResolver.Resolve(context);
 
             Assert(plan.ByCell[torso].DefName == "TorsoArmor", "torso selected");
-            Assert(plan.ByCell.ContainsKey(head), "a later piece may occupy a red cell");
-            Assert(plan.ByCell[head].DefName == "NeckPiece", "later piece takes the red cell");
-            Assert(plan.CellStates[head].Kind == EquipmentCellStateKind.Direct, "red cell becomes green");
+            Assert(plan.ByCell.ContainsKey(head), "a later piece may occupy a hole cell");
+            Assert(plan.ByCell[head].DefName == "NeckPiece", "later piece takes the hole cell");
+            Assert(plan.CellStates[head].Kind == EquipmentCellStateKind.Direct, "hole cell becomes green");
             Assert(plan.CellStates[neck].Kind == EquipmentCellStateKind.Direct, "later piece is placed");
         }
 
-        private static void TestEquipmentResolverRedCellCanBeReservedLater()
+        private static void TestEquipmentResolverHoleCellCanBeReservedLater()
         {
             ApparelSlotKey torso = TorsoShell();
             ApparelSlotKey head = new ApparelSlotKey("Human", "Head", "Shell");
@@ -756,7 +756,7 @@ namespace OrderedWork.Tests
             EquipmentPlan plan = EquipmentResolver.Resolve(context);
 
             Assert(plan.ByCell[legs].DefName == "LegsGuard", "legs guard selected");
-            Assert(plan.CellStates[head].Kind == EquipmentCellStateKind.Interference, "red cell becomes yellow");
+            Assert(plan.CellStates[head].Kind == EquipmentCellStateKind.Interference, "hole cell becomes yellow");
         }
 
         private static void TestEquipmentResolverFallbackDoesNotPaintYellow()
@@ -797,8 +797,8 @@ namespace OrderedWork.Tests
             Assert(!plan.CellStates.ContainsKey(neck), "a blue fallback does not paint yellow");
             Assert(plan.HiddenReservations[neck] == "HeadFallback", "the blue fallback still holds the reservation");
             Assert(!plan.ByCell.ContainsKey(legs), "the hidden reservation still blocks a later piece");
-            Assert(plan.CellStates[legs].Kind == EquipmentCellStateKind.Conflict, "blocked later piece is red");
-            Assert(plan.CellStates[legs].Blocker == "HeadFallback", "red names the fallback");
+            Assert(plan.CellStates[legs].Kind == EquipmentCellStateKind.Hole, "blocked later piece is a hole");
+            Assert(plan.CellStates[legs].Blocker == "HeadFallback", "hole names the fallback");
         }
 
         private static void TestEquipmentPlanAnalysisHolesAndPieces()
@@ -833,7 +833,7 @@ namespace OrderedWork.Tests
             Assert(missingResult.Holes[0].Cell == legs, "missing hole is the legs cell");
             Assert(!missingResult.CanAssemble, "an unfilled rule means the set cannot be assembled");
             Assert(missingResult.PieceStates["Armor"].Color == EquipmentPieceColor.Green, "armor is green");
-            Assert(missingResult.PieceStates["Pants"].Color == EquipmentPieceColor.Red, "unfilled pants are red");
+            Assert(missingResult.PieceStates["Pants"].Color == EquipmentPieceColor.Blue, "unfilled pants are a valid alternative");
 
             EquipmentSet covered = new EquipmentSet
             {
@@ -938,19 +938,19 @@ namespace OrderedWork.Tests
             Assert(EquipmentPlanAnalysis.EvaluateCandidate(set, plan, Footprint("Cape", torso), canWearTogether).Color
                 == EquipmentPieceColor.Blue, "covered cell is blue");
             Assert(EquipmentPlanAnalysis.EvaluateCandidate(set, plan, Footprint("Robe", torso, legs), canWearTogether).Color
-                == EquipmentPieceColor.Red, "mixed covered/free is red");
+                == EquipmentPieceColor.Blue, "mixed covered/free is a valid alternative");
             Assert(EquipmentPlanAnalysis.EvaluateCandidate(set, plan,
                 FootprintWithBlocked("Collar", new[] { torso }, new[] { neck }), canWearTogether).Color
-                == EquipmentPieceColor.Red, "occupied blocked cell is red");
+                == EquipmentPieceColor.Blue, "occupied blocked cell is a valid alternative");
             Assert(EquipmentPlanAnalysis.EvaluateCandidate(set, plan,
                 FootprintWithBlocked("Collar", new[] { torso }, new[] { neck }), canWearTogether).Blocker
                 == "Scarf", "blocked cell names the occupant");
             Assert(EquipmentPlanAnalysis.EvaluateCandidate(set, plan, Footprint("Coat", torso), canWearTogether).Color
-                == EquipmentPieceColor.Red, "incompatible selected piece is red");
+                == EquipmentPieceColor.Blue, "incompatible selected piece is a valid alternative");
             Assert(EquipmentPlanAnalysis.EvaluateCandidate(set, plan, Footprint("Coat", torso), canWearTogether).Blocker
                 == "Armor", "incompatibility names the piece");
             Assert(EquipmentPlanAnalysis.EvaluateCandidate(set, plan, Footprint("Pauldron", shoulders), canWearTogether).Color
-                == EquipmentPieceColor.Red, "hidden fallback reservation is red");
+                == EquipmentPieceColor.Blue, "hidden fallback reservation is a valid alternative");
             Assert(EquipmentPlanAnalysis.EvaluateCandidate(set, plan, Footprint("Pauldron", shoulders), canWearTogether).Blocker
                 == "BluePiece", "hidden reservation names the fallback");
             Assert(EquipmentPlanAnalysis.EvaluateCandidate(set, plan, Footprint("Boots", feet), canWearTogether).Color

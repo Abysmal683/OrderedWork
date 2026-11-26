@@ -8,8 +8,7 @@ namespace OrderedWork.Core
     {
         Gray = 0,
         Green = 1,
-        Blue = 2,
-        Red = 3
+        Blue = 2
     }
 
     public sealed class EquipmentPieceState
@@ -126,27 +125,10 @@ namespace OrderedWork.Core
                     continue;
                 }
 
-                bool covered = true;
-                string blocker = "";
-                foreach (ApparelSlotKey cell in footprint.Cells)
-                {
-                    if (IsFilled(plan, cell, out EquipmentCellState? state))
-                    {
-                        continue;
-                    }
-
-                    covered = false;
-                    if (string.IsNullOrEmpty(blocker))
-                    {
-                        blocker = BlockerOf(plan, cell, state);
-                    }
-                }
-
                 result.PieceStates[defName] = new EquipmentPieceState
                 {
                     DefName = defName,
-                    Color = covered ? EquipmentPieceColor.Blue : EquipmentPieceColor.Red,
-                    Blocker = covered ? "" : blocker
+                    Color = EquipmentPieceColor.Blue
                 };
             }
 
@@ -186,7 +168,7 @@ namespace OrderedWork.Core
 
                 if (canWearTogether != null && !canWearTogether(defName, selection.DefName))
                 {
-                    return Candidate(EquipmentPieceColor.Red, selection.DefName);
+                    return Candidate(EquipmentPieceColor.Blue, selection.DefName);
                 }
             }
 
@@ -195,26 +177,27 @@ namespace OrderedWork.Core
                 if (IsFilled(plan, cell, out _))
                 {
                     plan.ByCell.TryGetValue(cell, out EquipmentSelection? owner);
-                    return Candidate(EquipmentPieceColor.Red, owner?.DefName ?? "");
+                    return Candidate(EquipmentPieceColor.Blue, owner?.DefName ?? "");
                 }
             }
 
             int occupied = 0;
             bool anyRule = false;
             string occupiedBlocker = "";
+            string dominant = "";
             foreach (ApparelSlotKey cell in footprint.Cells)
             {
                 if (plan.HiddenReservations.TryGetValue(cell, out string? hidden) &&
                     !string.IsNullOrWhiteSpace(hidden))
                 {
-                    return Candidate(EquipmentPieceColor.Red, hidden);
+                    return Candidate(EquipmentPieceColor.Blue, hidden);
                 }
 
                 if (plan.CellStates.TryGetValue(cell, out EquipmentCellState? state) && state != null)
                 {
                     if (state.Kind == EquipmentCellStateKind.Interference)
                     {
-                        return Candidate(EquipmentPieceColor.Red, state.DefName);
+                        return Candidate(EquipmentPieceColor.Blue, state.DefName);
                     }
 
                     if (state.Kind == EquipmentCellStateKind.Direct ||
@@ -231,19 +214,34 @@ namespace OrderedWork.Core
 
                 if (!anyRule && set != null)
                 {
-                    anyRule = set.Cells.Any(rule =>
-                        rule.Cell == cell && rule.Alternatives.Count > 0);
+                    CellRule? rule = set.Cells.FirstOrDefault(value =>
+                        value.Cell == cell && value.Alternatives.Count > 0);
+                    if (rule != null)
+                    {
+                        anyRule = true;
+                        if (plan.ByCell.TryGetValue(cell, out EquipmentSelection? selected) &&
+                            selected != null &&
+                            !string.IsNullOrWhiteSpace(selected.DefName))
+                        {
+                            dominant = selected.DefName;
+                        }
+                        else
+                        {
+                            dominant = rule.Alternatives.OrderBy(value => value.Priority)
+                                .FirstOrDefault()?.DefName ?? "";
+                        }
+                    }
                 }
             }
 
             if (occupied == 0)
             {
-                return Candidate(anyRule ? EquipmentPieceColor.Blue : EquipmentPieceColor.Green);
+                return anyRule
+                    ? Candidate(EquipmentPieceColor.Blue, dominant)
+                    : Candidate(EquipmentPieceColor.Green);
             }
 
-            return occupied == footprint.Cells.Count
-                ? Candidate(EquipmentPieceColor.Blue)
-                : Candidate(EquipmentPieceColor.Red, occupiedBlocker);
+            return Candidate(EquipmentPieceColor.Blue, occupiedBlocker);
         }
 
         private static EquipmentCandidateEvaluation Candidate(EquipmentPieceColor color, string blocker = "")
@@ -268,7 +266,7 @@ namespace OrderedWork.Core
         {
             if (state != null)
             {
-                if (state.Kind == EquipmentCellStateKind.Conflict)
+                if (state.Kind == EquipmentCellStateKind.Hole)
                 {
                     return state.Blocker;
                 }

@@ -166,6 +166,19 @@ namespace OrderedWork.UI
                         if (entry.Kind == EquipmentEntryKind.ApparelCell)
                         {
                             DrawCellStateStrip(row, entry.Cell);
+                            if (effectivePlan != null &&
+                                effectivePlan.Cells.TryGetValue(entry.Cell, out EquipmentCellState? cellState) &&
+                                cellState != null &&
+                                cellState.Kind == EquipmentCellStateKind.Alternative)
+                            {
+                                CellRule? ruleRow = set.Cells.FirstOrDefault(value => value.Cell == entry.Cell);
+                                CellAlternative? firstRow = ruleRow?.Alternatives
+                                    .OrderBy(value => value.Priority).FirstOrDefault();
+                                if (firstRow != null)
+                                {
+                                    DrawPrimaryBadge(row, firstRow.DefName, target ? 24f : 4f);
+                                }
+                            }
                         }
 
                         if (target)
@@ -595,7 +608,8 @@ namespace OrderedWork.UI
                     bool dragging = dragAddedTargetIndex == i && dragAddedDefName != null;
                     if (DrawLocalRow(row, alternative.DefName, sub,
                         Mouse.IsOver(row) ? BuildApparelTooltip(alternative.DefName, null, alternatives.Count, 0, true) : null,
-                        Mouse.IsOver(row), dragging, true, true, LocalAlternativeColor(rules[0], alternative.DefName)))
+                        Mouse.IsOver(row), dragging, true, true, LocalAlternativeColor(rules[0], alternative.DefName),
+                        LocalPrimaryDef(rules[0], alternative.DefName)))
                     {
                         metadataState.SelectedDefName = alternative.DefName;
                     }
@@ -725,7 +739,8 @@ namespace OrderedWork.UI
                         }
                         if (DrawLocalRow(row, alternative.DefName, DefLabel(alternative.DefName),
                             hovered ? BuildApparelTooltip(alternative.DefName, null, 0, 0, true) : null,
-                            hovered, false, false, false, LocalAlternativeColor(rule, alternative.DefName)))
+                            hovered, false, false, false, LocalAlternativeColor(rule, alternative.DefName),
+                            LocalPrimaryDef(rule, alternative.DefName)))
                         {
                             selectedCells.Clear();
                             selectedCells.Add(rule.Cell);

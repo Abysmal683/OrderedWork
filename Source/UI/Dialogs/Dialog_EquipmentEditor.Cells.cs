@@ -147,8 +147,8 @@ namespace OrderedWork.UI
                     case EquipmentCellStateKind.Interference:
                         fill = UiColors.PreviewWarningFill;
                         break;
-                    case EquipmentCellStateKind.Conflict:
-                        fill = UiColors.PreviewDangerFill;
+                    case EquipmentCellStateKind.Hole:
+                        fill = UiColors.Card;
                         break;
                     default:
                         fill = hovered ? UiColors.CellHover : UiColors.Card;
@@ -161,10 +161,15 @@ namespace OrderedWork.UI
             }
             string cellName = RowLabel(cell.BodyPartGroupDefName) + " · " + LayerLabel(cell.ApparelLayerDefName);
             string? tooltip = (hovered || selected) ? BuildApparelTooltip(shownDef, cellName, count, ruleOrder) : null;
-            if ((hovered || selected) && persistent?.Kind == EquipmentCellStateKind.Conflict)
+            if ((hovered || selected) && persistent?.Kind == EquipmentCellStateKind.Hole)
             {
                 tooltip = (tooltip ?? "") + "\n"
-                    + T("OrderedWork.Equipment.Editor.BlockedBy", "Blocked by") + " " + DefLabel(persistent.Blocker);
+                    + T("OrderedWork.Equipment.Editor.Hole", "Hole");
+                if (!string.IsNullOrWhiteSpace(persistent.Blocker))
+                {
+                    tooltip += "\n" + T("OrderedWork.Equipment.Editor.BlockedBy", "Blocked by") + " "
+                        + DefLabel(persistent.Blocker);
+                }
             }
 
             Widgets.DrawBoxSolid(rect, fill);
@@ -223,17 +228,21 @@ namespace OrderedWork.UI
                 Text.Font = GameFont.Small;
             }
 
-            if (selected && persistent?.Kind == EquipmentCellStateKind.Conflict
-                && !string.IsNullOrWhiteSpace(persistent.Blocker))
+            if (!previewActive &&
+                persistent?.Kind == EquipmentCellStateKind.Alternative &&
+                first != null &&
+                chosen != null &&
+                !string.Equals(chosen.DefName, first.DefName, StringComparison.Ordinal))
             {
                 Rect badge = new Rect(rect.xMax - 13f, rect.y + 2f, 11f, 11f);
-                Widgets.DrawBoxSolid(badge, UiColors.PreviewDangerFill);
-                Texture2D? blockerIcon = ApparelIconResolver.IconOf(persistent.Blocker);
-                if (blockerIcon != null)
+                Widgets.DrawBoxSolid(badge, UiColors.CompareBlueFill);
+                Texture2D? primaryIcon = ApparelIconResolver.IconOf(first.DefName);
+                if (primaryIcon != null)
                 {
-                    GUI.DrawTexture(badge, blockerIcon, ScaleMode.ScaleToFit, true);
+                    GUI.DrawTexture(badge, primaryIcon, ScaleMode.ScaleToFit, true);
                 }
-                TooltipHandler.TipRegion(badge, DefLabel(persistent.Blocker));
+                TooltipHandler.TipRegion(badge,
+                    T("OrderedWork.Equipment.Editor.Primary", "Primary") + " " + DefLabel(first.DefName));
             }
 
             if (preview && count == 0 && !string.IsNullOrWhiteSpace(previewDefName))

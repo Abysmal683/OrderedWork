@@ -180,7 +180,7 @@ namespace OrderedWork.UI
             TextAnchor oldAnchor = Text.Anchor;
             Color oldColor = GUI.color;
             Text.Anchor = TextAnchor.MiddleRight;
-            GUI.color = ready ? UiColors.SelectionGreen : UiColors.ConfirmDanger;
+            GUI.color = ready ? UiColors.SelectionGreen : UiColors.WarningText;
             Widgets.Label(rect, text);
             GUI.color = oldColor;
             Text.Anchor = oldAnchor;

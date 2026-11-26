@@ -22,7 +22,6 @@ namespace OrderedWork.UI.Layout
         public static readonly Color PinnedGreen = new Color(0.25f, 0.62f, 0.34f, 0.55f);
         public static readonly Color PreviewFill = new Color(0.38f, 0.85f, 0.42f, 0.22f);
         public static readonly Color PreviewWarningFill = new Color(1f, 0.75f, 0.35f, 0.22f);
-        public static readonly Color PreviewDangerFill = new Color(0.85f, 0.25f, 0.25f, 0.22f);
         public static readonly Color RowZebra = new Color(1f, 1f, 1f, 0.035f);
         public static readonly Color CellHover = new Color(0.22f, 0.27f, 0.32f, 0.75f);
         public static readonly Color ConfirmDanger = new Color(0.86f, 0.30f, 0.26f, 1f);

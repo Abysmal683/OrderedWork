@@ -332,16 +332,16 @@
   <OrderedWork.Equipment.Editor.RemoveItemTitle>Remove sharing cells</OrderedWork.Equipment.Editor.RemoveItemTitle>
   <OrderedWork.Equipment.Editor.Group>Group</OrderedWork.Equipment.Editor.Group>
   <OrderedWork.Equipment.Editor.BlockedBy>Blocked by</OrderedWork.Equipment.Editor.BlockedBy>
+  <OrderedWork.Equipment.Editor.Hole>Hole</OrderedWork.Equipment.Editor.Hole>
+  <OrderedWork.Equipment.Editor.Primary>Primary</OrderedWork.Equipment.Editor.Primary>
   <OrderedWork.Equipment.Editor.SetReady>Set ready</OrderedWork.Equipment.Editor.SetReady>
   <OrderedWork.Equipment.Editor.SetHoles>Holes</OrderedWork.Equipment.Editor.SetHoles>
   <OrderedWork.Equipment.Editor.SetReadyTip>Every cell has a valid piece.</OrderedWork.Equipment.Editor.SetReadyTip>
   <OrderedWork.Equipment.Editor.SetHolesTip>Some cells have no valid piece. Hover the status for details.</OrderedWork.Equipment.Editor.SetHolesTip>
   <OrderedWork.Equipment.Editor.PieceEquipped>Equipped</OrderedWork.Equipment.Editor.PieceEquipped>
   <OrderedWork.Equipment.Editor.PieceFallback>Fallback</OrderedWork.Equipment.Editor.PieceFallback>
-  <OrderedWork.Equipment.Editor.PieceBlocked>Cannot equip</OrderedWork.Equipment.Editor.PieceBlocked>
   <OrderedWork.Equipment.Editor.AvailableAdd>Can be added</OrderedWork.Equipment.Editor.AvailableAdd>
   <OrderedWork.Equipment.Editor.AvailableFallback>Would be a fallback</OrderedWork.Equipment.Editor.AvailableFallback>
-  <OrderedWork.Equipment.Editor.AvailableConflict>Conflicts with the current set</OrderedWork.Equipment.Editor.AvailableConflict>
   <OrderedWork.Equipment.Editor.ClearCellTitle>Remove piece</OrderedWork.Equipment.Editor.ClearCellTitle>
   <OrderedWork.Equipment.Editor.ClearCellText>Remove this piece from every cell it occupies?</OrderedWork.Equipment.Editor.ClearCellText>
   <OrderedWork.Equipment.Editor.Remove>Remove</OrderedWork.Equipment.Editor.Remove>

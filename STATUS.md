@@ -34,7 +34,7 @@ Automated state: build **0 warnings / 0 errors**, tests **74/74**, localization 
 - Summary body cards: first piece icon + S/B/H + `+N`; compatibility via `ApparelUtility.CanWearTogether`; preview-tab highlight moved to the tab top.
 - Footprints use interfering body part groups; summary adds a Features section (charges/ammo/special) from `SpecialDisplayStats`.
 - Footprints now keep direct coverage for placement and blocked cells for the preview; Features is compact per reloadable comp.
-- Shared effective plan; persistent cell colors (green direct, yellow interference, red conflict) and feature tooltips.
+- Shared effective plan; persistent cell colors (green direct, blue alternative, yellow interference, neutral hole) and feature tooltips.
 - Hover previews hide the persistent colors; right-click a cell clears the piece from all its cells with confirmation.
 - Compact equipment grid; Features covers integrated verbs/tools (range) and DLC charged packs.
 - Effective plan falls back through alternatives; group move keeps a piece's cells together.
@@ -42,14 +42,14 @@ Automated state: build **0 warnings / 0 errors**, tests **74/74**, localization 
 - Features is one compact card per item; blocked alternatives keep their red cells under the fallback.
 - Cell alternatives count shows from 2 onward, bottom-left; execution order `#N` stays top-left.
 - Single planner: `EquipmentResolver` honors `ExecutionOrder`, `ApparelUtility.CanWearTogether` and per-cell alternative fallback, and exposes `CellStates` (direct/interference/conflict + blocker). The editor effective plan is now an adapter over that resolver, so summary, colors and real equip share one source.
-- Cell semantics: green primary, blue fallback alternative, yellow interference, red empty-but-blocked. Selection is an outline and never hides the plan fill; selecting a conflict cell shows the blocker icon.
+- Cell semantics: green primary, blue valid alternative/fallback, yellow reservation, gray free or hole. There is no red. Selection is an outline and never hides the plan fill; blue cells show the tiny primary icon.
 - Yellow is a hard reservation: selected pieces reserve their interfering cells, several reservations can share a cell, and any other piece that tries to occupy a reserved cell fails while the cell stays yellow. Green/blue are terminal; forced overrides also reserve their yellow cells.
-- Red is a failure marker, not a hard block: a later piece may fill a red cell (green/blue) or reserve it (yellow). Red is written only on the failed rule's own cell, never on green/blue/yellow. Conflict marking is deferred until every alternative in a rule fails, so a same-rule fallback (blue) still works.
+- A rule with no valid alternative is a hole: its cell stays neutral gray and is listed in `Holes: N` with the blocker. Conflict marking is deferred until every alternative fails, so a same-rule fallback (blue) still works.
 - Blue fallbacks reserve their yellow cells internally but do not paint them; only green pieces paint yellow.
-- Piece states are derived: green primary, blue fallback or fully covered, red with a hole. The editor header reports `Set ready` or `Holes: N` with the cell, wanted piece and blocker; this is the authoritative assembly answer.
+- Piece states are derived: green primary, blue any valid alternative (fallback/covered/behind priority), gray no footprint. The editor header reports `Set ready` or `Holes: N` with the cell, wanted piece and blocker; this is the authoritative assembly answer.
 - The editor effective plan is cached and rebuilt only when the set changes, not during drawing.
 - Legacy cleanup: removed the test-only `ApparelSlotCatalog` and `MoveCell`; `EquipmentSet.CurrentSchemaVersion` is 2 (schema 1 still loads and saves as 2); `EquipmentWeaponInfo` was merged into `EquipmentItemDetails`.
-- Available rows now preview the outcome of adding a piece: green = can be primary, blue = fallback/fully covered, red = conflict. The marker shares the Added strip and is computed from the cached plan.
+- Available rows now preview the outcome of adding a piece: green = can be primary, blue = fallback/covered/blocked alternative, gray = no footprint. The marker shares the Added strip and is computed from the cached plan; blue rows show the blocker icon.
 - One order: `ExecutionOrder` is the only selection/dressing order and `#N` source; `set.Cells` is layout only, and alternatives keep their local priority. Grouped Local uses execution-order numbering and supports per-cell drag; `MoveCell` was removed.
 
 ## Runtime validation still required

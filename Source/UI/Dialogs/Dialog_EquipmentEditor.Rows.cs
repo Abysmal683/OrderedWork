@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using OrderedWork.Core;
 using OrderedWork.Services;
 using OrderedWork.UI.Layout;
@@ -23,7 +24,14 @@ namespace OrderedWork.UI
             bool clicked = UiCard.Draw(row, label, null, false,
                 ApparelIconResolver.IconOf(defName), tooltip,
                 ItemOutline(defName), ItemFill(defName));
+            EquipmentCandidateEvaluation? evaluation = effectivePlan?.EvaluateCandidate(defName);
             DrawStateStrip(row, CandidateStateColor(defName));
+            if (evaluation != null &&
+                evaluation.Color == EquipmentPieceColor.Blue &&
+                !string.IsNullOrWhiteSpace(evaluation.Blocker))
+            {
+                DrawPrimaryBadge(row, evaluation.Blocker, 4f);
+            }
             return clicked;
         }
 
@@ -40,8 +48,6 @@ namespace OrderedWork.UI
                     return UiColors.SelectionGreen;
                 case EquipmentPieceColor.Blue:
                     return UiColors.CompareBlue;
-                case EquipmentPieceColor.Red:
-                    return UiColors.ConfirmDanger;
                 default:
                     return null;
             }
@@ -63,9 +69,6 @@ namespace OrderedWork.UI
                     break;
                 case EquipmentPieceColor.Blue:
                     line = T("OrderedWork.Equipment.Editor.AvailableFallback", "Would be a fallback");
-                    break;
-                case EquipmentPieceColor.Red:
-                    line = T("OrderedWork.Equipment.Editor.AvailableConflict", "Conflicts with the current set");
                     if (!string.IsNullOrWhiteSpace(evaluation.Blocker))
                     {
                         line += "\n" + T("OrderedWork.Equipment.Editor.BlockedBy", "Blocked by") + " "
@@ -85,7 +88,8 @@ namespace OrderedWork.UI
         /// such as quantity buttons or the match marker.
         /// </summary>
         private bool DrawLocalRow(Rect row, string defName, string label, string? tooltip, bool hovered,
-            bool dragging, bool showDragHandle, bool interactive = true, Color? stateColor = null)
+            bool dragging, bool showDragHandle, bool interactive = true, Color? stateColor = null,
+            string? primaryDefName = null)
         {
             if (hovered)
             {
@@ -100,6 +104,10 @@ namespace OrderedWork.UI
             bool clicked = UiCard.Draw(row, label, null, false,
                 ApparelIconResolver.IconOf(defName), tooltip, outline, ItemFill(defName), interactive);
             DrawStateStrip(row, stateColor ?? PieceStateColor(defName));
+            if (stateColor.HasValue && !string.IsNullOrWhiteSpace(primaryDefName))
+            {
+                DrawPrimaryBadge(row, primaryDefName, showDragHandle ? 36f : 4f);
+            }
             if (showDragHandle)
             {
                 Color previous = GUI.color;
@@ -125,8 +133,6 @@ namespace OrderedWork.UI
                     return UiColors.SelectionGreen;
                 case EquipmentPieceColor.Blue:
                     return UiColors.CompareBlue;
-                case EquipmentPieceColor.Red:
-                    return UiColors.ConfirmDanger;
                 default:
                     return null;
             }
@@ -144,6 +150,50 @@ namespace OrderedWork.UI
             }
 
             return PieceStateColor(defName);
+        }
+
+        private string? LocalPrimaryDef(CellRule? rule, string defName)
+        {
+            if (rule == null || effectivePlan == null)
+            {
+                return null;
+            }
+
+            effectivePlan.ByCell.TryGetValue(rule.Cell, out EquipmentSelection? selected);
+            CellAlternative? first = rule.Alternatives.OrderBy(value => value.Priority).FirstOrDefault();
+            if (selected != null && string.Equals(selected.DefName, defName, StringComparison.Ordinal))
+            {
+                return first != null && !string.Equals(first.DefName, defName, StringComparison.Ordinal)
+                    ? first.DefName
+                    : null;
+            }
+
+            if (selected != null && !string.IsNullOrWhiteSpace(selected.DefName))
+            {
+                return selected.DefName;
+            }
+
+            return first != null && !string.Equals(first.DefName, defName, StringComparison.Ordinal)
+                ? first.DefName
+                : null;
+        }
+
+        private static void DrawPrimaryBadge(Rect row, string? defName, float rightPadding)
+        {
+            if (string.IsNullOrWhiteSpace(defName))
+            {
+                return;
+            }
+
+            Rect badge = new Rect(row.xMax - rightPadding - 12f, row.y + (row.height - 12f) / 2f, 12f, 12f);
+            Widgets.DrawBoxSolid(badge, UiColors.CompareBlueFill);
+            Texture2D? icon = ApparelIconResolver.IconOf(defName);
+            if (icon != null)
+            {
+                GUI.DrawTexture(badge, icon, ScaleMode.ScaleToFit, true);
+            }
+            TooltipHandler.TipRegion(badge,
+                T("OrderedWork.Equipment.Editor.Primary", "Primary") + " " + DefLabel(defName));
         }
 
         private static void DrawStateStrip(Rect row, Color? color)
@@ -172,7 +222,6 @@ namespace OrderedWork.UI
                 EquipmentCellStateKind.Direct => UiColors.SelectionGreen,
                 EquipmentCellStateKind.Alternative => UiColors.CompareBlue,
                 EquipmentCellStateKind.Interference => UiColors.WarningText,
-                EquipmentCellStateKind.Conflict => UiColors.ConfirmDanger,
                 _ => null
             };
             DrawStateStrip(row, color);
@@ -186,30 +235,10 @@ namespace OrderedWork.UI
                 return tooltip;
             }
 
-            string line;
-            if (color == UiColors.SelectionGreen)
-            {
-                line = T("OrderedWork.Equipment.Editor.PieceEquipped", "Equipped");
-            }
-            else if (color == UiColors.CompareBlue)
-            {
-                line = T("OrderedWork.Equipment.Editor.PieceFallback", "Fallback");
-            }
-            else
-            {
-                line = T("OrderedWork.Equipment.Editor.PieceBlocked", "Cannot equip");
-            }
-
-            string result = (tooltip ?? "") + "\n" + line;
-            if (color == UiColors.ConfirmDanger &&
-                effectivePlan != null &&
-                effectivePlan.Analysis.PieceStates.TryGetValue(defName, out EquipmentPieceState? state) &&
-                state != null &&
-                !string.IsNullOrWhiteSpace(state.Blocker))
-            {
-                result += "\n" + T("OrderedWork.Equipment.Editor.BlockedBy", "Blocked by") + " " + DefLabel(state.Blocker);
-            }
-            return result;
+            string line = color == UiColors.SelectionGreen
+                ? T("OrderedWork.Equipment.Editor.PieceEquipped", "Equipped")
+                : T("OrderedWork.Equipment.Editor.PieceFallback", "Fallback");
+            return (tooltip ?? "") + "\n" + line;
         }
     }
 }

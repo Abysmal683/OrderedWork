@@ -276,7 +276,7 @@ namespace OrderedWork.Core
                             if (selectedKind == EquipmentCellStateKind.Direct &&
                                 (!plan.CellStates.TryGetValue(cell, out EquipmentCellState? existingReservation) ||
                                  existingReservation == null ||
-                                 existingReservation.Kind == EquipmentCellStateKind.Conflict))
+                                 existingReservation.Kind == EquipmentCellStateKind.Hole))
                             {
                                 plan.CellStates[cell] = new EquipmentCellState
                                 {
@@ -296,13 +296,13 @@ namespace OrderedWork.Core
 
                     if (!selected && placementFailure)
                     {
-                        MarkRuleCellConflict(plan, rule, blocker);
+                        MarkRuleCellHole(plan, rule, blocker);
                     }
                 }
             }
         }
 
-        private static void MarkRuleCellConflict(EquipmentPlan plan, CellRule rule, string blocker)
+        private static void MarkRuleCellHole(EquipmentPlan plan, CellRule rule, string blocker)
         {
             CellAlternative? first = rule.Alternatives.OrderBy(value => value.Priority).FirstOrDefault();
             if (first == null)
@@ -321,7 +321,7 @@ namespace OrderedWork.Core
 
             plan.CellStates[rule.Cell] = new EquipmentCellState
             {
-                Kind = EquipmentCellStateKind.Conflict,
+                Kind = EquipmentCellStateKind.Hole,
                 DefName = first.DefName,
                 Blocker = blocker ?? ""
             };
@@ -485,7 +485,7 @@ namespace OrderedWork.Core
                     }
                     if (!plan.CellStates.TryGetValue(cell, out EquipmentCellState? existingForced) ||
                         existingForced == null ||
-                        existingForced.Kind == EquipmentCellStateKind.Conflict)
+                        existingForced.Kind == EquipmentCellStateKind.Hole)
                     {
                         plan.CellStates[cell] = new EquipmentCellState
                         {
