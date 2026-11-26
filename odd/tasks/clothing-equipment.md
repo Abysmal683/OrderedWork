@@ -125,14 +125,15 @@ Baseline: build 0/0; 39 tests passing; no code changes yet.
   - Tests 75; build 0/0; localization 0/0.
   - Still pending outside T13: Fase 4 (pawn tab), Fase 5 residuals, Fase 6 runtime, UI-LocalOrder multi-select.
 
-- T14: Mannequin preview in the Detail pane. Prototype implemented; pending in-game visual check.
-  - Placement: right 70% Detail pane (~526-730 x 220-320), new `Detail | Mannequin` mode; Summary stays visible; no cell-area noise.
-  - Data: `EquipmentEffectivePlan` selected items (perfect case, green/blue), Human body, no stock/policy; label it as preview.
-  - Plan A (primary): static paper doll; neutral mannequin silhouette + worn apparel textures from `apparel.wornGraphicPath` via `GraphicDatabase` (Single/Multi south), layer order, fallback to `uiIcon` per item; no Pawn/Thing; cache by set change.
-  - Plan D (fallback): `ApparelGraphicRecordGetter` with a static `Apparel` from `ThingMaker` (no Pawn); it resolves the game's exact stuff/color/quality graphic and is likely more accurate. Create only on change, cache and clear; guard side effects; measure cost. Compare A vs D: A is safer/cheaper but approximate in color/material; D is more faithful but creates a few Apparel Things per change. Prototype both if needed; promote D to primary only if its cost is negligible.
+- T14: Mannequin preview in the Detail pane. Done.
+  - Placement: right 70% Detail pane, `Detail | Mannequin`; Summary stays visible; no cell-area noise.
+  - Data: `EquipmentEffectivePlan` selected items (perfect case, green/blue), Human body, no stock/policy; preview label; body visible when empty.
+  - Plan D primary: `ApparelGraphicRecordGetter` + static Apparel (no Pawn); Plan A fallback via `apparel.wornGraphicPath`; icon fallback.
+  - Rendering: non-pack body/head uses only graphic drawSize/DrawOffset; packs use north offsets and the top-level male scale; layers cached per plan, no per-frame classification/Thing creation.
+  - `EquipmentMannequinMetrics`/`EquipmentUiMetrics` hold tunables; `EquipmentMetadataMode` keeps Detail/Mannequin/Compare exclusive.
   - Not doing: live Pawn / `PortraitsCache` / `PawnRenderTree`.
   - Acceptance: selected set shown, blue substitutes shown as worn, no live pawn, no per-frame loads, per-item fallback, Detail/Compare unaffected.
-  - Open: base silhouette vs Effigy (Ideology optional); show weapon? holes/yellow legend? stuff color.
+  - Future: weapon slot, holes/yellow legend, exact stuff color.
 
 ## Deferred
 
@@ -241,19 +242,6 @@ Baseline: build 0/0; 39 tests passing; no code changes yet.
 - L56: Interaction pass: right-click adds/removes, left-click selects and drag-reorders, shift-click toggles cells with OR filtering, hover outlines green/yellow, cell first-item icon persists, and metadata follows hover/selection. 50 tests.
 - L57: Interaction correction: per-pane scroll owners prevent mouse capture between module scrollbars; right-click/double-click add-remove; left-click selects metadata; no drag; green/yellow cell outlines and green/blue selection outlines.
 
-## Deferred: Equipment mannequin preview
-
-Two future modes:
-
-1. Dressed pawn preview: render the selected pawn with the current set/apparel.
-2. Hologram/ghost mode: render a neutral pawn silhouette and illuminate body areas covered or affected by the hovered/selected apparel.
-
-Notes:
-- `BodyPartGroupDef` is the current cell granularity; exact arms, hands, feet and small details need an explicit body-part adapter.
-- Dressed rendering should use RimWorld pawn rendering/portrait APIs, not a custom body model.
-- Hologram overlay needs a stable mapping from `ApparelSlotKey` to visual body regions.
-- Defer until cell/layer editing, inventory, weapon/tool and runtime validation are stable.
-- Do not add a parallel body-editor model; reuse `ApparelSlotKey` and catalog footprints.
 - L58: Pinned item interaction: left-click persists selection with a green fill, hover uses green outline, metadata has Unpin, scroll panes use distinct owners, double-click add/remove, drag removed, metadata summary cached for 15 ticks.
 - L59: Added list drag restored with a visible `≡` grip and target-row outline; local priority moves are persisted through `EquipmentSetEditing.MoveAlternative` and tested. 51 tests.
 - L60: Cleanup pass: removed unused tab/localization keys, removed temporary scroll diagnostics, removed unused CardMuted color, and synced current interaction wording in Work Control and equipment design docs.
@@ -350,3 +338,4 @@ Notes:
 - L146: Mannequin pass 11 + constants. `EquipmentMannequinMetrics`/`EquipmentUiMetrics`; BackUtilityDown=0 (trust vanilla BeltOffsetAt; fixes packs at feet); `EquipmentMetadataMode` enum (Detail/Mannequin/Compare) with computed bools; documented the metrics guideline. Build 0/0; tests 75; localization 0/0.
 - L147: Mannequin pass 12 after API verification. `HeadTypeDef.GetGraphic` uses Vector2.one; the head was loaded with bodyGraphicScale (1.5) -> 50% inflated. Fixed to Vector2.one; body scale 0.75; IsBackUtility only renderUtilityAsPack; 12% pack down. Build 0/0; tests 75; localization 0/0.
 - L148: Mannequin pass 13 after full API inspection. Non-pack body/head apparel uses graphic drawSize/DrawOffset only (wornGraphicData is pack-only per PawnRenderNodeWorker_Apparel_Body); packs use BeltScaleAt = direction.Scale * top-level male.Scale (0.6) and north offsets. This fixes inflated packs and the high backpack. Build 0/0; tests 75; localization 0/0.
+- L149: Mannequin achieved and cleanup. `EquipmentEffectivePlan` now builds a cached `MannequinLayer` plan lazily; the renderer only draws those layers (no per-frame classification/OrderBy/GetMannequinPiece). Classification/order helpers moved to the plan; removed unused `MannequinPiece.Icon`, `MannequinLayer.Icon`, `CornerBadgePadding` and the obsolete mannequin deferred section. Consolidated the mannequin changelog into one bullet; T14 marked done. Build 0/0; tests 75; localization 0/0.

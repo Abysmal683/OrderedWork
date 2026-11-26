@@ -27,8 +27,17 @@ namespace OrderedWork.UI
         internal sealed class MannequinPiece
         {
             public Graphic? Graphic;
-            public Texture2D? Icon;
-            public Apparel? Apparel;
+        }
+
+        internal sealed class MannequinLayer
+        {
+            public Item Item = null!;
+            public Graphic? Graphic;
+            public bool IsHead;
+            public bool IsBack;
+            public bool BodyVisible;
+            public int LayerOrder;
+            public int BodyPartOrder;
         }
 
         public List<Item> Items { get; } = new List<Item>();
@@ -48,8 +57,59 @@ namespace OrderedWork.UI
             new Dictionary<string, EquipmentCandidateEvaluation>(StringComparer.Ordinal);
         private readonly Dictionary<string, MannequinPiece> mannequinPieces =
             new Dictionary<string, MannequinPiece>(StringComparer.Ordinal);
+        private readonly List<MannequinLayer> mannequinLayers = new List<MannequinLayer>();
+        private bool mannequinLayersBuilt;
 
-        public MannequinPiece GetMannequinPiece(Item item, BodyTypeDef bodyType)
+        public IReadOnlyList<MannequinLayer> GetMannequinLayers()
+        {
+            EnsureMannequinLayers();
+            return mannequinLayers;
+        }
+
+        private void EnsureMannequinLayers()
+        {
+            if (mannequinLayersBuilt)
+            {
+                return;
+            }
+
+            mannequinLayersBuilt = true;
+            foreach (Item item in Items)
+            {
+                bool utilityOnly = IsUtilityOnly(item);
+                bool back = !utilityOnly && IsBackUtility(item);
+                bool head = !back && IsHeadApparel(item);
+                bool bodyVisible = !utilityOnly && (back || HasVisibleBodyGroups(item));
+                MannequinPiece piece = GetMannequinPiece(item, BodyTypeDefOf.Male);
+                MannequinLayer layer = new MannequinLayer
+                {
+                    Item = item,
+                    Graphic = piece.Graphic,
+                    IsHead = head,
+                    IsBack = back,
+                    BodyVisible = bodyVisible,
+                    LayerOrder = LayerOrder(item),
+                    BodyPartOrder = BodyPartOrder(item)
+                };
+                mannequinLayers.Add(layer);
+            }
+
+            mannequinLayers.Sort((left, right) =>
+            {
+                int result = left.LayerOrder.CompareTo(right.LayerOrder);
+                if (result != 0)
+                {
+                    return result;
+                }
+
+                result = left.BodyPartOrder.CompareTo(right.BodyPartOrder);
+                return result != 0
+                    ? result
+                    : string.CompareOrdinal(left.Item.DefName, right.Item.DefName);
+            });
+        }
+
+        private MannequinPiece GetMannequinPiece(Item item, BodyTypeDef bodyType)
         {
             string key = item.DefName + "|" + (item.Stuff?.defName ?? "");
             if (mannequinPieces.TryGetValue(key, out MannequinPiece? cached) && cached != null)
@@ -61,7 +121,6 @@ namespace OrderedWork.UI
             mannequinPieces[key] = piece;
             if (item.Def.apparel == null)
             {
-                piece.Icon = item.Def.uiIcon;
                 return piece;
             }
 
@@ -73,7 +132,6 @@ namespace OrderedWork.UI
                         out ApparelGraphicRecord record) &&
                     record.graphic != null)
                 {
-                    piece.Apparel = apparel;
                     piece.Graphic = record.graphic;
                     return piece;
                 }
@@ -105,7 +163,6 @@ namespace OrderedWork.UI
                     + ex.Message, item.Def.shortHash + 77232);
             }
 
-            piece.Icon = item.Def.uiIcon;
             return piece;
         }
 
@@ -218,6 +275,134 @@ namespace OrderedWork.UI
             }
 
             return ApparelUtility.CanWearTogether(leftDef, rightDef, body);
+        }
+
+        private static readonly HashSet<string> VisibleBodyGroups =
+            new HashSet<string>(StringComparer.Ordinal)
+            {
+                "Head", "FullHead", "UpperHead", "Neck", "Torso", "Shoulders", "Arms", "Legs"
+            };
+
+        private static bool HasVisibleBodyGroups(Item item)
+        {
+            List<BodyPartGroupDef>? groups = item.Def.apparel?.bodyPartGroups;
+            if (groups == null)
+            {
+                return false;
+            }
+
+            foreach (BodyPartGroupDef group in groups)
+            {
+                if (group != null && VisibleBodyGroups.Contains(group.defName))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static bool IsHeadApparel(Item item)
+        {
+            List<BodyPartGroupDef>? groups = item.Def.apparel?.bodyPartGroups;
+            if (groups == null)
+            {
+                return false;
+            }
+
+            foreach (BodyPartGroupDef group in groups)
+            {
+                if (group == null)
+                {
+                    continue;
+                }
+
+                if (group.defName == "Head" ||
+                    group.defName == "FullHead" ||
+                    group.defName == "UpperHead")
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static bool IsBackUtility(Item item)
+        {
+            if (IsUtilityOnly(item))
+            {
+                return false;
+            }
+
+            WornGraphicData? data = item.Def.apparel?.wornGraphicData;
+            return data != null && data.renderUtilityAsPack;
+        }
+
+        private static bool IsUtilityOnly(Item item)
+        {
+            if (item.Def.defName.IndexOf("Shield", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return true;
+            }
+
+            if (item.Def.comps != null)
+            {
+                foreach (CompProperties comp in item.Def.comps)
+                {
+                    if (comp != null &&
+                        comp.GetType().Name.IndexOf("Shield", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        private static int LayerOrder(Item item)
+        {
+            float baseLayer = item.Def.apparel?.layers?.Max(layer => layer.drawOrder) ?? 0f;
+            Verse.DrawData? data = item.Def.apparel?.drawData;
+            return data != null ? (int)data.LayerForRot(Rot4.South, baseLayer) : (int)baseLayer;
+        }
+
+        private static int BodyPartOrder(Item item)
+        {
+            return (int)(BodyPartY(item) * 100f);
+        }
+
+        private static float BodyPartY(Item item)
+        {
+            BodyPartGroupDef? first = item.Def.apparel?.bodyPartGroups?.FirstOrDefault();
+            string name = first?.defName ?? "";
+            if (name.IndexOf("Head", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return EquipmentMannequinMetrics.HeadAnchorY;
+            }
+            if (name.IndexOf("Neck", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return EquipmentMannequinMetrics.NeckAnchorY;
+            }
+            if (name.IndexOf("Shoulder", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return EquipmentMannequinMetrics.ShoulderAnchorY;
+            }
+            if (name.IndexOf("Arm", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return EquipmentMannequinMetrics.ArmAnchorY;
+            }
+            if (name.IndexOf("Torso", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return EquipmentMannequinMetrics.TorsoAnchorY;
+            }
+            if (name.IndexOf("Leg", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return EquipmentMannequinMetrics.LegsAnchorY;
+            }
+            if (name.IndexOf("Foot", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return EquipmentMannequinMetrics.FeetAnchorY;
+            }
+            return EquipmentMannequinMetrics.DefaultAnchorY;
         }
     }
 }

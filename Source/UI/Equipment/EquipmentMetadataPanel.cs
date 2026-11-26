@@ -236,7 +236,7 @@ namespace OrderedWork.UI
             Rect body = rows.Remaining;
             if (state.Mannequin)
             {
-                EquipmentMannequinPreview.Draw(body, plan, catalog);
+                EquipmentMannequinPreview.Draw(body, plan);
                 return;
             }
             if (state.Compare)
