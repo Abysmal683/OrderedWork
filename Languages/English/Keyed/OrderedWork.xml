@@ -295,7 +295,8 @@
   <OrderedWork.Equipment.GizmoCurrent>Equip now · radius {0}</OrderedWork.Equipment.GizmoCurrent>
   <OrderedWork.Equipment.GizmoRadius>Equip now · radius {0}</OrderedWork.Equipment.GizmoRadius>
   <OrderedWork.Equipment.GizmoWholeMap>Equip now · whole map</OrderedWork.Equipment.GizmoWholeMap>
-  <OrderedWork.Equipment.GizmoOpen>Open Equipment</OrderedWork.Equipment.GizmoOpen>  <OrderedWork.Palette.EquipmentAssign>Assign equipment set...</OrderedWork.Palette.EquipmentAssign>
+  <OrderedWork.Equipment.GizmoOpen>Open Equipment</OrderedWork.Equipment.GizmoOpen>  <OrderedWork.Palette.EquipmentLabel>Equipment:</OrderedWork.Palette.EquipmentLabel>
+  <OrderedWork.Palette.EquipmentAssign>Assign equipment set...</OrderedWork.Palette.EquipmentAssign>
   <OrderedWork.Palette.EquipmentCreate>Create equipment set...</OrderedWork.Palette.EquipmentCreate>
   <OrderedWork.Palette.EquipmentOpen>Open editor</OrderedWork.Palette.EquipmentOpen>
   <OrderedWork.Palette.EquipmentUnassign>Unassign equipment set</OrderedWork.Palette.EquipmentUnassign>

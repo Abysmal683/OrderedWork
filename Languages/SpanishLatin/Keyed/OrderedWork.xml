@@ -295,7 +295,8 @@
   <OrderedWork.Equipment.GizmoCurrent>Equipar ahora · radio {0}</OrderedWork.Equipment.GizmoCurrent>
   <OrderedWork.Equipment.GizmoRadius>Equipar ahora · radio {0}</OrderedWork.Equipment.GizmoRadius>
   <OrderedWork.Equipment.GizmoWholeMap>Equipar ahora · mapa completo</OrderedWork.Equipment.GizmoWholeMap>
-  <OrderedWork.Equipment.GizmoOpen>Abrir equipo</OrderedWork.Equipment.GizmoOpen>  <OrderedWork.Palette.EquipmentAssign>Asignar conjunto de equipo...</OrderedWork.Palette.EquipmentAssign>
+  <OrderedWork.Equipment.GizmoOpen>Abrir equipo</OrderedWork.Equipment.GizmoOpen>  <OrderedWork.Palette.EquipmentLabel>Equipo:</OrderedWork.Palette.EquipmentLabel>
+  <OrderedWork.Palette.EquipmentAssign>Asignar conjunto de equipo...</OrderedWork.Palette.EquipmentAssign>
   <OrderedWork.Palette.EquipmentCreate>Crear conjunto de equipo...</OrderedWork.Palette.EquipmentCreate>
   <OrderedWork.Palette.EquipmentOpen>Abrir editor</OrderedWork.Palette.EquipmentOpen>
   <OrderedWork.Palette.EquipmentUnassign>Desasignar conjunto de equipo</OrderedWork.Palette.EquipmentUnassign>

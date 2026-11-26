@@ -4,12 +4,29 @@ using System.Linq;
 using OrderedWork.Config;
 using OrderedWork.Core;
 using RimWorld;
+using UnityEngine;
 using Verse;
 
 namespace OrderedWork.UI
 {
     internal static partial class WorkTypePaletteView
     {
+        private static Texture2D? equipmentIcon;
+
+        internal static Texture2D? EquipmentIcon()
+        {
+            if (equipmentIcon != null)
+            {
+                return equipmentIcon;
+            }
+
+            ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail("Apparel_Duster")
+                ?? DefDatabase<ThingDef>.GetNamedSilentFail("Apparel_TribalA")
+                ?? DefDatabase<ThingDef>.GetNamedSilentFail("Apparel_Pants");
+            equipmentIcon = def?.uiIcon;
+            return equipmentIcon;
+        }
+
         private static void OpenWorkTypeEquipmentMenu(WorkTypeDef type)
         {
             if (type == null)

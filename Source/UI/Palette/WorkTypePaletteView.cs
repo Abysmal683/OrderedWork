@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Text;
+using OrderedWork.Core;
 using OrderedWork.Services;
 using RimWorld;
 using UnityEngine;
@@ -117,10 +118,18 @@ namespace OrderedWork.UI
                         Widgets.DrawHighlight(chip);
                     }
 
+                    EquipmentSet? assignedSet = GetWorkTypeSet(type);
+                    Texture2D? clothingIcon = assignedSet != null ? EquipmentIcon() : null;
+                    float textWidth = chip.width - 9f - (clothingIcon != null ? 18f : 0f);
                     bool previousWrap = Text.WordWrap;
                     Text.WordWrap = false;
-                    Widgets.LabelEllipses(new Rect(chip.x + 5f, chip.y, chip.width - 9f, chip.height), DisplayName(type));
+                    Widgets.LabelEllipses(new Rect(chip.x + 5f, chip.y, textWidth, chip.height), DisplayName(type));
                     Text.WordWrap = previousWrap;
+                    if (clothingIcon != null)
+                    {
+                        GUI.DrawTexture(new Rect(chip.xMax - 17f, chip.y + 3f, 15f, 15f), clothingIcon,
+                            ScaleMode.ScaleToFit, true);
+                    }
 
                     bool rightClick = draggingType == null
                         && Event.current.type == EventType.MouseDown
@@ -202,10 +211,18 @@ namespace OrderedWork.UI
             }
 
             string label = incapable ? DisplayName(type) + OrderedWork.Localization.OrderedWorkText.T("OrderedWork.Palette.IncapableSuffix", " (Incapable)") : DisplayName(type);
+            EquipmentSet? assignedSet = GetWorkTypeSet(type);
+            Texture2D? clothingIcon = assignedSet != null ? EquipmentIcon() : null;
+            float labelWidth = Mathf.Max(10f, rect.xMax - x - 4f - (clothingIcon != null ? 20f : 0f));
             bool previousWrap = Text.WordWrap;
             Text.WordWrap = false;
-            Widgets.LabelEllipses(new Rect(x, rect.y, Mathf.Max(10f, rect.xMax - x - 4f), rect.height), label);
+            Widgets.LabelEllipses(new Rect(x, rect.y, labelWidth, rect.height), label);
             Text.WordWrap = previousWrap;
+            if (clothingIcon != null)
+            {
+                GUI.DrawTexture(new Rect(rect.xMax - 18f, rect.y + 6f, 15f, 15f), clothingIcon,
+                    ScaleMode.ScaleToFit, true);
+            }
         }
 
         internal static void DrawGhostSlot(Rect rect)

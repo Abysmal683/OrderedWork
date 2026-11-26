@@ -51,6 +51,7 @@ Right-click a drawn WorkType chip in the palette:
 - The same apparel may appear in different sets. Only duplicate alternatives inside one cell/set are rejected.
 - Inventory cards show icon, count and quantity buttons; local inventory rows keep the name.
 - `Open editor` is always available; it opens the assigned set, or the general editor when there is none.
+- A WorkType with an assigned set shows a clothing icon on its palette chip and drag card; the palette tooltip adds `Equipment: <set name>`. The icon is read-only (`Apparel_Duster` icon, with Tribal/Pants fallback).
 
 A WorkType owns one set. Deleting an equipment set clears every `WorkTypeConfig.EquipmentSetId` that points to it.
 

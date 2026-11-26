@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Text;
+using OrderedWork.Core;
 using OrderedWork.Services;
 using RimWorld;
 using UnityEngine;
@@ -19,6 +20,15 @@ namespace OrderedWork.UI
             if (!string.IsNullOrEmpty(type.description))
             {
                 builder.AppendLine().AppendLine(type.description);
+            }
+
+            EquipmentSet? assignedSet = GetWorkTypeSet(type);
+            if (assignedSet != null)
+            {
+                builder.AppendLine();
+                builder.Append(OrderedWork.Localization.OrderedWorkText.T(
+                    "OrderedWork.Palette.EquipmentLabel", "Equipment:"));
+                builder.Append(' ').Append(assignedSet.Name);
             }
 
             List<WorkGiverDef> givers = DefDatabase<WorkGiverDef>.AllDefsListForReading
