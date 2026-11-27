@@ -537,6 +537,14 @@ namespace OrderedWork.UI
                 options.Add(new FloatMenuOption(
                     T("OrderedWork.Equipment.DropOne", "Drop 1"),
                     delegate { DropEntry(entry, 1); }));
+                options.Add(new FloatMenuOption(
+                    T("OrderedWork.Equipment.DropX", "Drop X..."),
+                    delegate
+                    {
+                        Find.WindowStack.Add(new Dialog_Slider(
+                            T("OrderedWork.Equipment.DropX", "Drop X..."),
+                            1, entry.Count, amount => DropEntry(entry, amount), entry.Count, 1f));
+                    }));
             }
             options.Add(new FloatMenuOption(
                 entry.Count > 1
@@ -943,6 +951,13 @@ namespace OrderedWork.UI
                 Text.Font = GameFont.Small;
                 GUI.color = previous;
             }
+            if (selected)
+            {
+                Color previous = GUI.color;
+                GUI.color = UiColors.SelectionGreen;
+                Widgets.DrawBox(UiInset.All(rect, 2f), 2);
+                GUI.color = previous;
+            }
 
             string tooltip = CellName(cell);
             if (pieces != null && pieces.Count > 0)
@@ -1288,9 +1303,15 @@ namespace OrderedWork.UI
                 : addableMode == AddableMode.Inventory
                     ? ThingRequestGroup.HaulableEver
                     : ThingRequestGroup.Apparel;
-            List<Thing> things = pawn.Map?.listerThings?.ThingsInGroup(group) ?? new List<Thing>();
+            List<Thing> source = pawn.Map?.listerThings?.ThingsInGroup(group) ?? new List<Thing>();
+            List<Thing> things = new List<Thing>(source);
+            HashSet<Thing> seen = new HashSet<Thing>();
             foreach (Thing thing in things)
             {
+                if (thing == null || !seen.Add(thing))
+                {
+                    continue;
+                }
                 if (thing == null || thing.Destroyed || !thing.Spawned || thing.Map != pawn.Map
                     || thing.ParentHolder is Pawn_InventoryTracker
                     || thing.ParentHolder is Pawn_EquipmentTracker

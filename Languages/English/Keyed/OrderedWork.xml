@@ -304,6 +304,7 @@
   <OrderedWork.Equipment.AddFromMap>Add from map</OrderedWork.Equipment.AddFromMap>
   <OrderedWork.Equipment.WearAndCollect>Wear and collect replaced</OrderedWork.Equipment.WearAndCollect>
   <OrderedWork.Equipment.DropOne>Drop 1</OrderedWork.Equipment.DropOne>
+  <OrderedWork.Equipment.DropX>Drop X...</OrderedWork.Equipment.DropX>
   <OrderedWork.Equipment.DropAll>Drop all</OrderedWork.Equipment.DropAll>  <OrderedWork.Equipment.Carried>Carried</OrderedWork.Equipment.Carried>
   <OrderedWork.Equipment.InfoCard>Info card</OrderedWork.Equipment.InfoCard>
   <OrderedWork.Equipment.EquipInventoryWeapon>Equip weapon</OrderedWork.Equipment.EquipInventoryWeapon>
