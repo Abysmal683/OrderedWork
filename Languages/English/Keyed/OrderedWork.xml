@@ -297,6 +297,8 @@
   <OrderedWork.Equipment.PrimaryActionFailed>Could not move the primary weapon.</OrderedWork.Equipment.PrimaryActionFailed>
   <OrderedWork.Equipment.InventoryEquipFailed>Could not equip that inventory weapon.</OrderedWork.Equipment.InventoryEquipFailed>
   <OrderedWork.Equipment.InventoryWeaponTip>Right-click to equip exactly one weapon from inventory.</OrderedWork.Equipment.InventoryWeaponTip>
+  <OrderedWork.Equipment.Active>Active</OrderedWork.Equipment.Active>
+  <OrderedWork.Equipment.Equipping>Equipping</OrderedWork.Equipment.Equipping>
   <OrderedWork.Equipment.ActiveWork>Active Work</OrderedWork.Equipment.ActiveWork>
   <OrderedWork.Equipment.ForcedShort>Forced</OrderedWork.Equipment.ForcedShort>
   <OrderedWork.Equipment.PlanPieces>Plan pieces</OrderedWork.Equipment.PlanPieces>
@@ -308,7 +310,6 @@
   <OrderedWork.Equipment.Equipment>equipment</OrderedWork.Equipment.Equipment>
   <OrderedWork.Equipment.CellsLegendWorn>Green: covered by worn equipment. Yellow: reserved/blocked by a worn footprint. Gray: empty. L: vanilla forced. Click selects; Shift/Ctrl toggles; right-click acts on the worn item.</OrderedWork.Equipment.CellsLegendWorn>
   <OrderedWork.Equipment.ReservedByWorn>Reserved by a worn footprint.</OrderedWork.Equipment.ReservedByWorn>
-  <OrderedWork.Equipment.Hand>Hand</OrderedWork.Equipment.Hand>  <OrderedWork.Equipment.Active>Active</OrderedWork.Equipment.Active>
   <OrderedWork.Equipment.Role.Job>Job</OrderedWork.Equipment.Role.Job>
   <OrderedWork.Equipment.OpenEditor>Open editor</OrderedWork.Equipment.OpenEditor>
   <OrderedWork.Equipment.Assigned>assigned</OrderedWork.Equipment.Assigned>

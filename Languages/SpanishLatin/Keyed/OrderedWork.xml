@@ -297,6 +297,8 @@
   <OrderedWork.Equipment.PrimaryActionFailed>No se pudo mover el arma principal.</OrderedWork.Equipment.PrimaryActionFailed>
   <OrderedWork.Equipment.InventoryEquipFailed>No se pudo equipar esa arma del inventario.</OrderedWork.Equipment.InventoryEquipFailed>
   <OrderedWork.Equipment.InventoryWeaponTip>Clic derecho para equipar exactamente un arma del inventario.</OrderedWork.Equipment.InventoryWeaponTip>
+  <OrderedWork.Equipment.Active>Activo</OrderedWork.Equipment.Active>
+  <OrderedWork.Equipment.Equipping>Equipando</OrderedWork.Equipment.Equipping>
   <OrderedWork.Equipment.ActiveWork>Trabajo activo</OrderedWork.Equipment.ActiveWork>
   <OrderedWork.Equipment.ForcedShort>Forzados</OrderedWork.Equipment.ForcedShort>
   <OrderedWork.Equipment.PlanPieces>Piezas del plan</OrderedWork.Equipment.PlanPieces>
@@ -308,7 +310,6 @@
   <OrderedWork.Equipment.Equipment>equipo</OrderedWork.Equipment.Equipment>
   <OrderedWork.Equipment.CellsLegendWorn>Verde: cubierto por equipo puesto. Amarillo: reservado/bloqueado por el footprint de algo puesto. Gris: vacío. L: forzado vanilla. Clic selecciona; Shift/Ctrl alterna; clic derecho actúa sobre lo puesto.</OrderedWork.Equipment.CellsLegendWorn>
   <OrderedWork.Equipment.ReservedByWorn>Reservado por el footprint de algo puesto.</OrderedWork.Equipment.ReservedByWorn>
-  <OrderedWork.Equipment.Hand>Mano</OrderedWork.Equipment.Hand>  <OrderedWork.Equipment.Active>Activo</OrderedWork.Equipment.Active>
   <OrderedWork.Equipment.Role.Job>Trabajo</OrderedWork.Equipment.Role.Job>
   <OrderedWork.Equipment.OpenEditor>Abrir editor</OrderedWork.Equipment.OpenEditor>
   <OrderedWork.Equipment.Assigned>asignado</OrderedWork.Equipment.Assigned>

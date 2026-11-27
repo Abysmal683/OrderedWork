@@ -403,23 +403,19 @@ namespace OrderedWork.UI
             BuildWornCoverage(catalog, out Dictionary<ApparelSlotKey, List<Apparel>> direct,
                 out HashSet<ApparelSlotKey> blocked);
             Dictionary<ApparelSlotKey, Apparel> forcedPieces = BuildVanillaForcedCellMap(catalog);
+            Dictionary<ApparelSlotKey, List<Apparel>> pending = BuildPendingCoverage(catalog);
             int maxCells = selectedTab.Rows.Count == 0 ? 1 : selectedTab.Rows.Max(row => row.Cells.Count);
             Rect body = new Rect(area.x, area.y + 28f, area.width,
                 Mathf.Max(0f, area.height - 28f));
             float cellSize = Mathf.Clamp((body.width - 116f) / Mathf.Max(1, maxCells) - 6f, 24f, 34f);
             float contentHeight = Mathf.Max(body.height,
-                (selectedTab.Rows.Count + 1) * (cellSize + 10f) + 6f);
+                selectedTab.Rows.Count * (cellSize + 10f) + 6f);
             float contentWidth = 110f + maxCells * (cellSize + 6f);
             UiScrollPane.Draw(body, ref equipmentCellsScroll, contentHeight, cellsScrollOwner,
                 delegate(Rect view)
                 {
                     UiRows rows = new UiRows(new Rect(0f, 4f, view.width, view.height - 4f),
                         cellSize, 10f);
-                    Rect handRow = rows.Next();
-                    DrawRowLabel(handRow, cellSize, T("OrderedWork.Equipment.Hand", "Hand"));
-                    DrawHandCell(UiGrid.Cell(new Rect(handRow.x + 106f, handRow.y,
-                        Mathf.Max(0f, handRow.width - 110f), cellSize), 0, cellSize, 6f));
-
                     int rowIndex = 0;
                     foreach (EquipmentViewRow row in selectedTab.Rows)
                     {
@@ -434,7 +430,7 @@ namespace OrderedWork.UI
                         for (int i = 0; i < row.Cells.Count; i++)
                         {
                             DrawPawnCell(UiGrid.Cell(cellsArea, i, cellSize, 6f), row.Cells[i],
-                                direct, blocked, forcedPieces);
+                                direct, blocked, forcedPieces, pending);
                         }
                     }
                 }, true, contentWidth);
@@ -447,21 +443,31 @@ namespace OrderedWork.UI
             Widgets.LabelEllipses(new Rect(rowRect.x + 6f, y, 96f, lineHeight), label);
         }
 
-        private void DrawHandCell(Rect rect)
+
+        private Dictionary<ApparelSlotKey, List<Apparel>> BuildPendingCoverage(
+            EquipmentCatalogSnapshot catalog)
         {
-            ThingWithComps? hand = pawn.equipment?.Primary;
-            Widgets.DrawBoxSolid(rect, hand != null ? UiColors.PreviewFill : UiColors.Card);
-            Widgets.DrawBox(rect, 1);
-            if (hand?.def.uiIcon != null)
+            Dictionary<ApparelSlotKey, List<Apparel>> result =
+                new Dictionary<ApparelSlotKey, List<Apparel>>();
+            foreach (Apparel apparel in EquipmentDressTracker.PendingApparel(pawn))
             {
-                float iconSize = Mathf.Max(12f, Mathf.Min(rect.width, rect.height) - 14f);
-                GUI.DrawTexture(new Rect(rect.x + (rect.width - iconSize) * 0.5f,
-                    rect.y + (rect.height - iconSize) * 0.5f, iconSize, iconSize), hand.def.uiIcon,
-                    ScaleMode.ScaleToFit, true);
+                if (apparel == null
+                    || !catalog.Footprints.TryGetValue(apparel.def.defName, out ApparelFootprint? footprint)
+                    || footprint == null)
+                {
+                    continue;
+                }
+                foreach (ApparelSlotKey cell in footprint.Cells)
+                {
+                    if (!result.TryGetValue(cell, out List<Apparel>? list))
+                    {
+                        list = new List<Apparel>();
+                        result[cell] = list;
+                    }
+                    list.Add(apparel);
+                }
             }
-            TooltipHandler.TipRegion(rect,
-                T("OrderedWork.Equipment.Hand", "Hand") + ": "
-                + (hand?.LabelCap.ToString() ?? T("OrderedWork.Equipment.None", "None")));
+            return result;
         }
 
         private void BuildWornCoverage(EquipmentCatalogSnapshot catalog,
@@ -580,7 +586,8 @@ namespace OrderedWork.UI
         private void DrawPawnCell(Rect rect, ApparelSlotKey cell,
             IReadOnlyDictionary<ApparelSlotKey, List<Apparel>> direct,
             IReadOnlyCollection<ApparelSlotKey> blocked,
-            IReadOnlyDictionary<ApparelSlotKey, Apparel> forcedPieces)
+            IReadOnlyDictionary<ApparelSlotKey, Apparel> forcedPieces,
+            IReadOnlyDictionary<ApparelSlotKey, List<Apparel>> pending)
         {
             bool selected = selectedPawnCells.Contains(cell);
             direct.TryGetValue(cell, out List<Apparel>? pieces);
@@ -589,6 +596,9 @@ namespace OrderedWork.UI
             forcedPieces.TryGetValue(cell, out Apparel? forcedPiece);
             Apparel? shown = pieces?.FirstOrDefault() ?? forcedPiece;
             bool forced = forcedPiece != null || IsVanillaForced(shown);
+            pending.TryGetValue(cell, out List<Apparel>? pendingPieces);
+            Apparel? pendingPiece = pendingPieces?.FirstOrDefault();
+            bool hasPending = pendingPiece != null;
 
             Color fill = covered
                 ? UiColors.PreviewFill
@@ -609,6 +619,19 @@ namespace OrderedWork.UI
                 GUI.DrawTexture(new Rect(rect.x + (rect.width - iconSize) * 0.5f,
                     rect.y + (rect.height - iconSize) * 0.5f, iconSize, iconSize), shown.def.uiIcon,
                     ScaleMode.ScaleToFit, true);
+            }
+            if (pendingPiece?.def.uiIcon != null)
+            {
+                Color previous = GUI.color;
+                GUI.color = new Color(1f, 1f, 1f, covered ? 0.55f : 0.35f);
+                float ghostSize = covered
+                    ? 14f
+                    : Mathf.Max(12f, Mathf.Min(rect.width, rect.height) - 14f);
+                float ghostX = covered ? rect.xMax - ghostSize - 2f : rect.x + (rect.width - ghostSize) * 0.5f;
+                float ghostY = covered ? rect.yMax - ghostSize - 2f : rect.y + (rect.height - ghostSize) * 0.5f;
+                GUI.DrawTexture(new Rect(ghostX, ghostY, ghostSize, ghostSize),
+                    pendingPiece.def.uiIcon, ScaleMode.ScaleToFit, true);
+                GUI.color = previous;
             }
             if (forced)
             {

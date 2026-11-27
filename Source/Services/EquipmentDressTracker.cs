@@ -44,6 +44,38 @@ namespace OrderedWork.Services
                 && state.Jobs.Contains(job);
         }
 
+        public static List<Apparel> PendingApparel(Pawn? pawn)
+        {
+            List<Apparel> result = new List<Apparel>();
+            if (pawn?.jobs == null)
+            {
+                return result;
+            }
+
+            AddPending(pawn.jobs.curJob, result);
+            if (pawn.jobs.jobQueue != null)
+            {
+                foreach (QueuedJob queued in pawn.jobs.jobQueue)
+                {
+                    AddPending(queued?.job, result);
+                }
+            }
+            return result;
+        }
+
+        private static void AddPending(Job? job, List<Apparel> result)
+        {
+            if (job?.def != JobDefOf.Wear || !(job.targetA.Thing is Apparel apparel)
+                || apparel.Destroyed)
+            {
+                return;
+            }
+            if (!result.Contains(apparel))
+            {
+                result.Add(apparel);
+            }
+        }
+
         public static bool HasQueued(Pawn? pawn)
         {
             if (pawn?.jobs?.jobQueue == null || !states.TryGetValue(pawn, out State? state))
