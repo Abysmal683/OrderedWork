@@ -712,6 +712,21 @@ namespace OrderedWork.UI
                 }
                 Find.WindowStack.Add(new FloatMenu(options));
             }
+            Rect cellActions = new Rect(combo.xMax + 4f, combo.y, 24f, 22f);
+            if (UiButtonBar.Button(cellActions, "…",
+                pawn.apparel != null && pawn.apparel.WornApparel.Count > 0,
+                T("OrderedWork.Equipment.EquipmentActions", "Equipped item actions.")))
+            {
+                Find.WindowStack.Add(new FloatMenu(new List<FloatMenuOption>
+                {
+                    new FloatMenuOption(
+                        T("OrderedWork.Equipment.DropAllWorn", "Drop all equipped"),
+                        delegate { ApplyToAllWorn(false); }),
+                    new FloatMenuOption(
+                        T("OrderedWork.Equipment.StoreAllWorn", "Remove and store all"),
+                        delegate { ApplyToAllWorn(true); })
+                }));
+            }
 
             BuildWornCoverage(catalog, out Dictionary<ApparelSlotKey, List<Apparel>> direct,
                 out HashSet<ApparelSlotKey> blocked);
@@ -876,6 +891,14 @@ namespace OrderedWork.UI
             }
             pawn.outfits?.forcedHandler?.SetForced(apparel, false);
             InventoriesChanged();
+        }
+
+        private void ApplyToAllWorn(bool toInventory)
+        {
+            foreach (Apparel apparel in pawn.apparel.WornApparel.ToList())
+            {
+                RemoveWorn(apparel, toInventory);
+            }
         }
 
         private void RemoveWorn(Apparel apparel, bool toInventory)
