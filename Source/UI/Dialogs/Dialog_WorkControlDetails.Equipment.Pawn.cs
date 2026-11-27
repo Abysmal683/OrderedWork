@@ -457,7 +457,7 @@ namespace OrderedWork.UI
                     : DefLabel(targetDef);
             }
             List<FloatMenuOption> options = new List<FloatMenuOption>();
-            if (chosen != null || forced || wornPiece != null)
+            if (forced || wornPiece != null)
             {
                 options.Add(new FloatMenuOption(
                     forced
@@ -650,12 +650,12 @@ namespace OrderedWork.UI
             }
 
             string? shownDef = forcedDef ?? forcedPiece?.def.defName ?? wornPiece?.def.defName ?? chosen?.DefName;
+            bool plannedOnly = wornPiece == null && forcedPiece == null && chosen != null;
             if (shownDef != null)
             {
                 Texture2D? icon = ApparelIconResolver.IconOf(shownDef);
                 if (icon != null)
                 {
-                    bool plannedOnly = wornPiece == null && forcedPiece == null && chosen != null;
                     Color previousIconColor = GUI.color;
                     if (plannedOnly)
                     {
@@ -667,6 +667,15 @@ namespace OrderedWork.UI
                         ScaleMode.ScaleToFit, true);
                     GUI.color = previousIconColor;
                 }
+            }
+            if (plannedOnly)
+            {
+                Text.Font = GameFont.Tiny;
+                Color previous = GUI.color;
+                GUI.color = UiColors.WarningText;
+                Widgets.Label(new Rect(rect.x + 2f, rect.yMax - 12f, 12f, 12f), "P");
+                GUI.color = previous;
+                Text.Font = GameFont.Small;
             }
 
             if (forced)
