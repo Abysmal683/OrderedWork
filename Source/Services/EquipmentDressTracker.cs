@@ -137,7 +137,7 @@ namespace OrderedWork.Services
         private static void AddPendingInventory(Pawn pawn, Job? job,
             List<PendingInventoryJob> result)
         {
-            if (job?.def != JobDefOf.TakeInventory
+            if ((job?.def != JobDefOf.TakeInventory && job?.def != JobDefOf.TakeCountToInventory)
                 || !(job.targetA.Thing is Thing thing)
                 || thing.Destroyed
                 || pawn.inventory?.innerContainer == null

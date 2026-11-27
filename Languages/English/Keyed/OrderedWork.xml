@@ -301,6 +301,7 @@
   <OrderedWork.Equipment.Incoming>Incoming</OrderedWork.Equipment.Incoming>
   <OrderedWork.Equipment.Quality>Quality</OrderedWork.Equipment.Quality>
   <OrderedWork.Equipment.Durability>Durability</OrderedWork.Equipment.Durability>
+  <OrderedWork.Equipment.Carried>Carried</OrderedWork.Equipment.Carried>
   <OrderedWork.Equipment.InfoCard>Info card</OrderedWork.Equipment.InfoCard>
   <OrderedWork.Equipment.EquipInventoryWeapon>Equip weapon</OrderedWork.Equipment.EquipInventoryWeapon>
   <OrderedWork.Equipment.EquipInventoryApparel>Wear apparel</OrderedWork.Equipment.EquipInventoryApparel>

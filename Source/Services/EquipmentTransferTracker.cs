@@ -81,15 +81,19 @@ namespace OrderedWork.Services
                     continue;
                 }
 
-                if (thing.Spawned && pawn.inventory.innerContainer.TryAddOrTransfer(thing))
+                if (thing.Spawned)
                 {
-                    transfers.RemoveAt(i);
-                }
-                else if (thing.Spawned)
-                {
-                    // The item is already on the map but the inventory rejected it.
-                    // Do not retry every tick; leave it on the ground.
-                    transfers.RemoveAt(i);
+                    thing.DeSpawn();
+                    if (pawn.inventory.innerContainer.TryAdd(thing))
+                    {
+                        transfers.RemoveAt(i);
+                    }
+                    else
+                    {
+                        GenPlace.TryPlaceThing(thing, pawn.PositionHeld, pawn.MapHeld,
+                            ThingPlaceMode.Near);
+                        transfers.RemoveAt(i);
+                    }
                 }
             }
         }

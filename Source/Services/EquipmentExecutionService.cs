@@ -154,9 +154,25 @@ namespace OrderedWork.Services
             }
             try
             {
-                Job job = JobMaker.MakeJob(JobDefOf.Equip, weapon);
-                EquipmentDressTracker.Register(pawn, new[] { job });
-                pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
+                ThingWithComps? current = pawn.equipment.Primary;
+                if (current != null)
+                {
+                    if (!pawn.equipment.TryDropEquipment(current, out ThingWithComps dropped,
+                            pawn.PositionHeld, false))
+                    {
+                        return false;
+                    }
+                    if (!pawn.inventory.innerContainer.TryAdd(dropped))
+                    {
+                        GenPlace.TryPlaceThing(dropped, pawn.PositionHeld, pawn.MapHeld,
+                            ThingPlaceMode.Near);
+                    }
+                }
+                if (!pawn.inventory.innerContainer.Remove(weapon))
+                {
+                    return false;
+                }
+                pawn.equipment.AddEquipment(weapon);
                 return true;
             }
             catch (Exception exception)

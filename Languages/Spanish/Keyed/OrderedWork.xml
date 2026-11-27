@@ -301,6 +301,7 @@
   <OrderedWork.Equipment.Incoming>Entrando</OrderedWork.Equipment.Incoming>
   <OrderedWork.Equipment.Quality>Calidad</OrderedWork.Equipment.Quality>
   <OrderedWork.Equipment.Durability>Durabilidad</OrderedWork.Equipment.Durability>
+  <OrderedWork.Equipment.Carried>Cargando</OrderedWork.Equipment.Carried>
   <OrderedWork.Equipment.InfoCard>Ficha de información</OrderedWork.Equipment.InfoCard>
   <OrderedWork.Equipment.EquipInventoryWeapon>Equipar arma</OrderedWork.Equipment.EquipInventoryWeapon>
   <OrderedWork.Equipment.EquipInventoryApparel>Ponerse ropa</OrderedWork.Equipment.EquipInventoryApparel>

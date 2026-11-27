@@ -152,6 +152,14 @@ namespace OrderedWork.UI
             Rect card = rows.Next(Mathf.Min(UiCard.RowHeight(true), Mathf.Max(44f, rows.Remaining.height)));
             Widgets.DrawBoxSolid(card, UiColors.Card);
             Widgets.DrawBox(card, 1);
+            bool hovered = Mouse.IsOver(card) || card.Contains(Event.current.mousePosition);
+            if (hovered)
+            {
+                Color previousHover = GUI.color;
+                GUI.color = UiColors.AvailableHighlight;
+                Widgets.DrawBox(card, 2);
+                GUI.color = previousHover;
+            }
 
             Rect iconRect = new Rect(card.x + 6f, card.y + 5f, 38f,
                 Mathf.Max(34f, card.height - 10f));
@@ -159,14 +167,17 @@ namespace OrderedWork.UI
             {
                 GUI.DrawTexture(iconRect, primary.def.uiIcon, ScaleMode.ScaleToFit, true);
             }
-            else
+            else if (pending?.def.uiIcon != null)
             {
-                Widgets.DrawBox(iconRect, 1);
+                Color previousGhost = GUI.color;
+                GUI.color = new Color(1f, 1f, 1f, 0.35f);
+                GUI.DrawTexture(iconRect, pending.def.uiIcon, ScaleMode.ScaleToFit, true);
+                GUI.color = previousGhost;
             }
 
             Rect ghostRect = new Rect(card.xMax - 38f, card.y + 6f, 32f,
                 Mathf.Max(28f, card.height - 12f));
-            if (pending?.def.uiIcon != null)
+            if (primary != null && pending?.def.uiIcon != null)
             {
                 Color previous = GUI.color;
                 GUI.color = new Color(1f, 1f, 1f, 0.35f);
@@ -175,7 +186,8 @@ namespace OrderedWork.UI
             }
 
             float textX = iconRect.xMax + 8f;
-            float textWidth = Mathf.Max(0f, ghostRect.x - textX - 4f);
+            float textRight = primary != null ? ghostRect.x : card.xMax - 6f;
+            float textWidth = Mathf.Max(0f, textRight - textX - 4f);
             string quality = QualityLabel(display);
             string durability = display != null
                 ? display.HitPoints + "/" + display.MaxHitPoints
@@ -252,7 +264,9 @@ namespace OrderedWork.UI
                     {
                         InventoryEntry entry = entries[i];
                         Rect card = UiFlowGrid.Cell(view, i, columns, size);
-                        string tooltip = entry.Thing.LabelCap + " x" + entry.Count
+                        string tooltip = (entry.Carried
+                                ? T("OrderedWork.Equipment.Carried", "Carried") + ": "
+                                : "") + entry.Thing.LabelCap + " x" + entry.Count
                             + "\n" + T("OrderedWork.Equipment.Quality", "Quality") + ": "
                             + QualityLabel(entry.Thing)
                             + "\n" + T("OrderedWork.Equipment.Durability", "Durability") + ": "
@@ -287,16 +301,17 @@ namespace OrderedWork.UI
                             hovered ? UiColors.AvailableHighlight : null, null, true);
                         Text.Font = GameFont.Tiny;
                         Color previous = GUI.color;
+                        if (entry.Carried)
+                        {
+                            GUI.color = UiColors.CompareBlue;
+                            Widgets.Label(new Rect(card.x + 2f, card.y + 2f, 12f, 12f), "C");
+                        }
                         GUI.color = UiColors.WarningText;
                         Widgets.Label(new Rect(card.xMax - 28f, card.yMax - 14f, 26f, 12f),
                             "x" + entry.Count);
-                        string quality = QualityLabel(entry.Thing);
-                        if (quality != "—")
-                        {
-                            GUI.color = UiColors.SelectionGreen;
-                            Widgets.Label(new Rect(card.x + 2f, card.yMax - 14f, 26f, 12f),
-                                quality.Substring(0, 1));
-                        }
+                        GUI.color = Color.white;
+                        Widgets.LabelEllipses(new Rect(card.x + 2f, card.yMax - 12f,
+                            Mathf.Max(0f, card.width - 32f), 10f), entry.Thing.LabelCap);
                         GUI.color = previous;
                         Text.Font = GameFont.Small;
                     }
@@ -418,16 +433,7 @@ namespace OrderedWork.UI
             {
                 options.AddRange(usable.CompFloatMenuOptions(pawn));
             }
-            if (entry.Thing.def.IsIngestible)
-            {
-                options.Add(new FloatMenuOption(
-                    T("OrderedWork.Equipment.Consume", "Consume"),
-                    delegate
-                    {
-                        Job job = JobMaker.MakeJob(JobDefOf.Ingest, entry.Thing);
-                        pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
-                    }));
-            }
+
             options.Add(new FloatMenuOption(
                 T("OrderedWork.Equipment.InfoCard", "Info card"),
                 delegate
