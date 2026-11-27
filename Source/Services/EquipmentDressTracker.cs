@@ -76,6 +76,37 @@ namespace OrderedWork.Services
             }
         }
 
+        public static int CancelFor(Pawn? pawn, Thing? target)
+        {
+            if (pawn == null || target == null || !states.TryGetValue(pawn, out State? state)
+                || pawn.jobs == null)
+            {
+                return 0;
+            }
+
+            int removed = 0;
+            if (pawn.jobs.curJob != null && state.Jobs.Contains(pawn.jobs.curJob)
+                && JobTargets(pawn.jobs.curJob, target))
+            {
+                pawn.jobs.EndCurrentJob(JobCondition.InterruptForced);
+                removed++;
+            }
+            if (pawn.jobs.jobQueue != null)
+            {
+                int before = pawn.jobs.jobQueue.Count;
+                pawn.jobs.jobQueue.RemoveAll(pawn, job =>
+                    job != null && state.Jobs.Contains(job) && JobTargets(job, target));
+                removed += before - pawn.jobs.jobQueue.Count;
+            }
+            return removed;
+        }
+
+        private static bool JobTargets(Job job, Thing target)
+        {
+            return job.targetA.Thing == target || job.targetB.Thing == target
+                || job.targetC.Thing == target;
+        }
+
         public static int CancelQueued(Pawn? pawn)
         {
             if (pawn?.jobs?.jobQueue == null || !states.TryGetValue(pawn, out State? state))

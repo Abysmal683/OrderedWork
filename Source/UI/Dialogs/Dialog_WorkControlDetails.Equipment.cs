@@ -24,6 +24,7 @@ namespace OrderedWork.UI
         private string? dragEquipmentSetId;
         private EquipmentSetRole? dragEquipmentRole;
         private EquipmentCatalogSnapshot? equipmentCatalogCache;
+        private int equipmentCatalogTick = -1;
         private List<EquipmentSet>? equipmentSetsCache;
         private int equipmentSetsLoadedTick = -1;
         private bool equipmentOverridesView;
@@ -40,7 +41,7 @@ namespace OrderedWork.UI
             equipmentOverrideScroll = Vector2.zero;
             dragEquipmentSetId = null;
             dragEquipmentRole = null;
-            equipmentCatalogCache = null;
+            equipmentCatalogCache = null; equipmentCatalogTick = -1;
             equipmentSetsCache = null;
             equipmentSetsLoadedTick = -1;
             equipmentOverridesView = false;
@@ -95,9 +96,11 @@ namespace OrderedWork.UI
 
         private EquipmentCatalogSnapshot GetEquipmentCatalog()
         {
-            if (equipmentCatalogCache == null)
+            int tick = Find.TickManager != null ? Find.TickManager.TicksGame : 0;
+            if (equipmentCatalogCache == null || tick - equipmentCatalogTick > 60)
             {
                 equipmentCatalogCache = EquipmentCatalogBuilder.Build(pawn);
+                equipmentCatalogTick = tick;
             }
             return equipmentCatalogCache;
         }

@@ -306,7 +306,9 @@
   <OrderedWork.Equipment.ForcedShort>Forzados</OrderedWork.Equipment.ForcedShort>
   <OrderedWork.Equipment.PlanPieces>Piezas del plan</OrderedWork.Equipment.PlanPieces>  <OrderedWork.Equipment.CurrentSummary>Resumen actual</OrderedWork.Equipment.CurrentSummary>
   <OrderedWork.Equipment.MoveWornToInventory>Mover al inventario</OrderedWork.Equipment.MoveWornToInventory>
-  <OrderedWork.Equipment.DropWorn>Soltar en el suelo</OrderedWork.Equipment.DropWorn>  <OrderedWork.Equipment.Active>Activo</OrderedWork.Equipment.Active>
+  <OrderedWork.Equipment.DropWorn>Soltar en el suelo</OrderedWork.Equipment.DropWorn>  <OrderedWork.Equipment.LockEquipment>Bloquear {0}</OrderedWork.Equipment.LockEquipment>
+  <OrderedWork.Equipment.UnlockEquipment>Desbloquear {0}</OrderedWork.Equipment.UnlockEquipment>  <OrderedWork.Equipment.Equipment>equipo</OrderedWork.Equipment.Equipment>
+  <OrderedWork.Equipment.Active>Activo</OrderedWork.Equipment.Active>
   <OrderedWork.Equipment.Role.Job>Trabajo</OrderedWork.Equipment.Role.Job>
   <OrderedWork.Equipment.OpenEditor>Abrir editor</OrderedWork.Equipment.OpenEditor>
   <OrderedWork.Equipment.PawnPlan>Plan del pawn</OrderedWork.Equipment.PawnPlan>

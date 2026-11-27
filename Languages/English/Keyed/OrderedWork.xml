@@ -306,7 +306,9 @@
   <OrderedWork.Equipment.ForcedShort>Forced</OrderedWork.Equipment.ForcedShort>
   <OrderedWork.Equipment.PlanPieces>Plan pieces</OrderedWork.Equipment.PlanPieces>  <OrderedWork.Equipment.CurrentSummary>Current summary</OrderedWork.Equipment.CurrentSummary>
   <OrderedWork.Equipment.MoveWornToInventory>Move to inventory</OrderedWork.Equipment.MoveWornToInventory>
-  <OrderedWork.Equipment.DropWorn>Drop on the ground</OrderedWork.Equipment.DropWorn>  <OrderedWork.Equipment.Active>Active</OrderedWork.Equipment.Active>
+  <OrderedWork.Equipment.DropWorn>Drop on the ground</OrderedWork.Equipment.DropWorn>  <OrderedWork.Equipment.LockEquipment>Lock {0}</OrderedWork.Equipment.LockEquipment>
+  <OrderedWork.Equipment.UnlockEquipment>Unlock {0}</OrderedWork.Equipment.UnlockEquipment>  <OrderedWork.Equipment.Equipment>equipment</OrderedWork.Equipment.Equipment>
+  <OrderedWork.Equipment.Active>Active</OrderedWork.Equipment.Active>
   <OrderedWork.Equipment.Role.Job>Job</OrderedWork.Equipment.Role.Job>
   <OrderedWork.Equipment.OpenEditor>Open editor</OrderedWork.Equipment.OpenEditor>
   <OrderedWork.Equipment.PawnPlan>Pawn plan</OrderedWork.Equipment.PawnPlan>

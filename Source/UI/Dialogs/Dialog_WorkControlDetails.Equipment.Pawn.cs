@@ -31,7 +31,6 @@ namespace OrderedWork.UI
         private readonly HashSet<ApparelSlotKey> selectedPawnCells = new HashSet<ApparelSlotKey>();
         private int selectedPawnLayerTab;
         private bool addableWeaponsMode;
-        private string? addableMaterialDefName;
         private string equipmentAddSearch = "";
         private EquipmentViewLayout? equipmentPawnCellLayout;
         private EquipmentCatalogSnapshot? equipmentPawnCellLayoutCatalog;
@@ -57,7 +56,6 @@ namespace OrderedWork.UI
             selectedPawnCells.Clear();
             selectedPawnLayerTab = 0;
             addableWeaponsMode = false;
-            addableMaterialDefName = null;
             equipmentAddSearch = "";
             equipmentPawnCellLayout = null;
             equipmentPawnCellLayoutCatalog = null;
@@ -133,24 +131,8 @@ namespace OrderedWork.UI
         {
             UiRows rows = new UiRows(area, 22f, 4f);
             Rect header = rows.Next(22f);
-            Widgets.Label(new Rect(header.x, header.y, Mathf.Max(0f, header.width - 124f), header.height),
+            Widgets.Label(header,
                 T("OrderedWork.Equipment.WeaponsEquipables", "Weapons & equipables"));
-            Rect material = new Rect(header.xMax - 120f, header.y, 120f, 20f);
-            string materialLabel = addableMaterialDefName == null
-                ? T("OrderedWork.Equipment.AnyMaterial", "Any material")
-                : DefLabel(addableMaterialDefName);
-            if (UiButtonBar.Button(material, materialLabel, true,
-                T("OrderedWork.Equipment.MaterialTip",
-                    "Filter weapons by material. The picker lists every material in the game, not only the map.")))
-            {
-                OpenMaterialPicker();
-            }
-            if (Mouse.IsOver(material) && Event.current.type == EventType.MouseDown
-                && Event.current.button == 1)
-            {
-                addableMaterialDefName = null;
-                Event.current.Use();
-            }
 
             ThingWithComps? primary = pawn.equipment?.Primary;
             string planned = plan?.PrimaryEquipmentDefName != null
@@ -162,21 +144,21 @@ namespace OrderedWork.UI
                     ? T("OrderedWork.Equipment.Planned", "Planned") + ": " + planned
                     : T("OrderedWork.Equipment.None", "None"));
             string primaryTooltip = T("OrderedWork.Equipment.PrimaryTip",
-                    "Current primary weapon/tool. Click to filter Addable to map weapons; choose a material to narrow it.")
+                    "Current primary weapon/tool. Click to filter Addable to map weapons.")
                 + (string.IsNullOrWhiteSpace(planned) ? "" : "\n" + T("OrderedWork.Equipment.Planned", "Planned") + ": " + planned);
             Rect primaryRow = rows.Next(UiCard.RowHeight(true));
-            if (UiCard.Draw(primaryRow, T("OrderedWork.Equipment.PrimaryWeapon", "Primary weapon"),
-                primarySub, addableWeaponsMode, primary?.def.uiIcon, primaryTooltip))
-            {
-                addableWeaponsMode = true;
-                selectedPawnCells.Clear();
-            }
             if (Event.current.type == EventType.MouseDown && Event.current.button == 1
                 && (Mouse.IsOver(primaryRow) || primaryRow.Contains(Event.current.mousePosition)))
             {
                 OpenPrimaryMenu(primary);
                 Event.current.Use();
                 return;
+            }
+            if (UiCard.Draw(primaryRow, T("OrderedWork.Equipment.PrimaryWeapon", "Primary weapon"),
+                primarySub, addableWeaponsMode, primary?.def.uiIcon, primaryTooltip))
+            {
+                addableWeaponsMode = true;
+                selectedPawnCells.Clear();
             }
 
         }
@@ -340,21 +322,6 @@ namespace OrderedWork.UI
             Find.WindowStack.Add(new FloatMenu(options));
         }
 
-        private void OpenMaterialPicker()
-        {
-            List<ThingDef> stuffs = DefDatabase<ThingDef>.AllDefsListForReading
-                .Where(def => def != null && def.IsStuff)
-                .OrderBy(def => def.LabelCap.ToString(), StringComparer.OrdinalIgnoreCase)
-                .ThenBy(def => def.defName, StringComparer.Ordinal)
-                .ToList();
-            Find.WindowStack.Add(new Dialog_SearchableStuff(stuffs, delegate(string? material)
-            {
-                addableMaterialDefName = material;
-                addableWeaponsMode = true;
-                selectedPawnCells.Clear();
-            }));
-        }
-
         private void DrawPawnSummary(Rect area, EquipmentCatalogSnapshot catalog)
         {
             Widgets.Label(new Rect(area.x, area.y, area.width, 22f),
@@ -481,13 +448,21 @@ namespace OrderedWork.UI
             bool ourForced = TryGetForcedDef(entry, cell, out string? forcedDef);
             bool vanillaForced = forcedPiece != null || IsVanillaForced(wornPiece);
             bool forced = ourForced || vanillaForced;
+            string? target = (forcedPiece ?? wornPiece)?.LabelCap.ToString();
+            if (string.IsNullOrWhiteSpace(target))
+            {
+                string? targetDef = chosen?.DefName ?? forcedDef;
+                target = string.IsNullOrWhiteSpace(targetDef)
+                    ? T("OrderedWork.Equipment.Equipment", "equipment")
+                    : DefLabel(targetDef);
+            }
             List<FloatMenuOption> options = new List<FloatMenuOption>();
             if (chosen != null || forced || wornPiece != null)
             {
                 options.Add(new FloatMenuOption(
                     forced
-                        ? T("OrderedWork.Equipment.UnlockCell", "Unlock this cell")
-                        : T("OrderedWork.Equipment.LockCell", "Lock this cell"),
+                        ? string.Format(T("OrderedWork.Equipment.UnlockEquipment", "Unlock {0}"), target)
+                        : string.Format(T("OrderedWork.Equipment.LockEquipment", "Lock {0}"), target),
                     delegate
                     {
                         if (forced)
@@ -825,8 +800,6 @@ namespace OrderedWork.UI
             {
                 candidates = candidates
                     .Where(candidate => candidate.IsWeapon)
-                    .Where(candidate => addableMaterialDefName == null
-                        || string.Equals(candidate.MaterialDefName, addableMaterialDefName, StringComparison.Ordinal))
                     .ToList();
             }
             else if (selectedPawnCells.Count > 0)
@@ -1056,10 +1029,7 @@ namespace OrderedWork.UI
         {
             if (addableWeaponsMode)
             {
-                string material = addableMaterialDefName == null
-                    ? T("OrderedWork.Equipment.AnyMaterial", "Any material")
-                    : DefLabel(addableMaterialDefName);
-                return T("OrderedWork.Equipment.Weapons", "Weapons") + " · " + material;
+                return T("OrderedWork.Equipment.Weapons", "Weapons");
             }
             if (selectedPawnCells.Count == 0)
             {
