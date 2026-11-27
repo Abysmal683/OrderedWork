@@ -721,10 +721,10 @@ namespace OrderedWork.UI
                 {
                     new FloatMenuOption(
                         T("OrderedWork.Equipment.DropAllWorn", "Drop all equipped"),
-                        delegate { ApplyToAllWorn(false); }),
+                        delegate { ApplyToAllWorn(false, Event.current.shift); }),
                     new FloatMenuOption(
                         T("OrderedWork.Equipment.StoreAllWorn", "Remove and store all"),
-                        delegate { ApplyToAllWorn(true); })
+                        delegate { ApplyToAllWorn(true, Event.current.shift); })
                 }));
             }
 
@@ -893,22 +893,24 @@ namespace OrderedWork.UI
             InventoriesChanged();
         }
 
-        private void ApplyToAllWorn(bool toInventory)
+        private void ApplyToAllWorn(bool toInventory, bool queueOnly = false)
         {
-            foreach (Apparel apparel in pawn.apparel.WornApparel.ToList())
+            List<Apparel> worn = pawn.apparel.WornApparel.ToList();
+            for (int i = 0; i < worn.Count; i++)
             {
-                RemoveWorn(apparel, toInventory);
+                bool prioritize = i == 0 && (!queueOnly || pawn.jobs.curJob == null);
+                RemoveWorn(worn[i], toInventory, prioritize);
             }
         }
 
-        private void RemoveWorn(Apparel apparel, bool toInventory)
+        private void RemoveWorn(Apparel apparel, bool toInventory, bool prioritize = true)
         {
             EquipmentDressTracker.CancelFor(pawn, apparel);
             if (IsVanillaForced(apparel))
             {
                 pawn.outfits?.forcedHandler?.SetForced(apparel, false);
             }
-            if (!EquipmentExecutionService.RemoveWornApparel(pawn, apparel, toInventory))
+            if (!EquipmentExecutionService.RemoveWornApparel(pawn, apparel, toInventory, prioritize))
             {
                 Messages.Message(
                     T("OrderedWork.Equipment.RemoveWornFailed", "Could not remove the worn item."),

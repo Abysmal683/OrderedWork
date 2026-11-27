@@ -273,7 +273,7 @@ namespace OrderedWork.Services
             }
         }
 
-        public static bool RemoveWornApparel(Pawn pawn, Apparel apparel, bool toInventory)
+        public static bool RemoveWornApparel(Pawn pawn, Apparel apparel, bool toInventory, bool prioritize = true)
         {
             if (pawn?.apparel == null || apparel == null || apparel.Destroyed
                 || !pawn.apparel.WornApparel.Contains(apparel))
