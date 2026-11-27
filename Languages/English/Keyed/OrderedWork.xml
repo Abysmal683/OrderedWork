@@ -262,7 +262,7 @@
   <OrderedWork.Equipment.Addable>Addable</OrderedWork.Equipment.Addable>
   <OrderedWork.Equipment.SelectCell>Select a cell.</OrderedWork.Equipment.SelectCell>
   <OrderedWork.Equipment.NoCells>No apparel cells.</OrderedWork.Equipment.NoCells>
-  <OrderedWork.Equipment.AddSearchTip>Search apparel available on the map.</OrderedWork.Equipment.AddSearchTip>
+  <OrderedWork.Equipment.AddSearchTip>Search apparel, weapons or materials.</OrderedWork.Equipment.AddSearchTip>
   <OrderedWork.Equipment.NoAddable>No available copies.</OrderedWork.Equipment.NoAddable>
   <OrderedWork.Equipment.EquipDirect>Click to equip this exact copy.</OrderedWork.Equipment.EquipDirect>
   <OrderedWork.Equipment.EquipDirectBlocked>This copy does not fit the selected cell.</OrderedWork.Equipment.EquipDirectBlocked>
@@ -275,6 +275,7 @@
   <OrderedWork.Equipment.AssignSetHint>Assign this set to the role.</OrderedWork.Equipment.AssignSetHint>
   <OrderedWork.Equipment.SearchSets>Search saved sets.</OrderedWork.Equipment.SearchSets>
   <OrderedWork.Equipment.NoSets>No saved sets match.</OrderedWork.Equipment.NoSets>
+  <OrderedWork.Equipment.AllItems>All items</OrderedWork.Equipment.AllItems>
   <OrderedWork.Equipment.AllCells>All cells</OrderedWork.Equipment.AllCells>
   <OrderedWork.Equipment.CellCount>{0} cells</OrderedWork.Equipment.CellCount>
   <OrderedWork.Equipment.ChooseLayer>Choose the layer group.</OrderedWork.Equipment.ChooseLayer>
@@ -290,7 +291,8 @@
   <OrderedWork.Equipment.RoleReadHint>Sets in this role are read top to bottom. Drag to reorder; right-click removes; + assigns another.</OrderedWork.Equipment.RoleReadHint>
   <OrderedWork.Equipment.JobSetHint>The active WorkType set is global; edit it from the WorkType palette.</OrderedWork.Equipment.JobSetHint>
   <OrderedWork.Equipment.EquipWeaponQueued>Queued Equip for {0}.</OrderedWork.Equipment.EquipWeaponQueued>
-  <OrderedWork.Equipment.EquipWeaponFailed>Could not queue the Equip job.</OrderedWork.Equipment.EquipWeaponFailed>  <OrderedWork.Equipment.Role.Job>Job</OrderedWork.Equipment.Role.Job>
+  <OrderedWork.Equipment.EquipWeaponFailed>Could not queue the Equip job.</OrderedWork.Equipment.EquipWeaponFailed>  <OrderedWork.Equipment.Active>Active</OrderedWork.Equipment.Active>
+  <OrderedWork.Equipment.Role.Job>Job</OrderedWork.Equipment.Role.Job>
   <OrderedWork.Equipment.OpenEditor>Open editor</OrderedWork.Equipment.OpenEditor>
   <OrderedWork.Equipment.PawnPlan>Pawn plan</OrderedWork.Equipment.PawnPlan>
   <OrderedWork.Equipment.SetPreview>Set preview</OrderedWork.Equipment.SetPreview>

@@ -38,6 +38,10 @@ namespace OrderedWork.UI
         private Vector2 equipmentAddScroll;
         private Vector2 equipmentWeaponsScroll;
         private Vector2 equipmentSummaryScroll;
+        private readonly object cellsScrollOwner = new object();
+        private readonly object addScrollOwner = new object();
+        private readonly object weaponsScrollOwner = new object();
+        private readonly object summaryScrollOwner = new object();
         private List<AddableCandidate>? equipmentAddCandidates;
         private int equipmentAddCacheTick = -1;
         private Pawn? equipmentAddCachePawn;
@@ -144,7 +148,7 @@ namespace OrderedWork.UI
 
             float itemRowHeight = UiCard.RowHeight(false);
             UiScrollPane.Draw(inventoryArea, ref equipmentWeaponsScroll,
-                Mathf.Max(inventoryArea.height, current.Count * (itemRowHeight + 4f) + 4f), this,
+                Mathf.Max(inventoryArea.height, current.Count * (itemRowHeight + 4f) + 4f), weaponsScrollOwner,
                 delegate(Rect view)
                 {
                     UiRows listRows = new UiRows(view, itemRowHeight, 4f);
@@ -185,7 +189,8 @@ namespace OrderedWork.UI
             }
 
             List<EquipmentSummaryRow> summary = EquipmentSummaryBuilder.Build(
-                plan, catalog, pawn, plan.PrimaryEquipmentDefName, plan.Inventory);
+                plan, catalog, pawn, plan.PrimaryEquipmentDefName, plan.Inventory,
+                includeWeight: false);
             if (summary.Count == 0)
             {
                 Widgets.Label(list, T("OrderedWork.Equipment.NoSummary", "No summary rows."));
@@ -196,7 +201,7 @@ namespace OrderedWork.UI
             int sections = summary.Select(row => row.Section).Distinct(StringComparer.Ordinal).Count();
             float contentHeight = sections * 20f + summary.Count * (rowHeight + 4f) + 6f;
             UiScrollPane.Draw(list, ref equipmentSummaryScroll,
-                Mathf.Max(list.height, contentHeight), this, delegate(Rect view)
+                Mathf.Max(list.height, contentHeight), summaryScrollOwner, delegate(Rect view)
                 {
                     UiRows rows = new UiRows(view, rowHeight, 4f);
                     string section = "";
@@ -262,7 +267,7 @@ namespace OrderedWork.UI
             float cellSize = Mathf.Clamp((body.width - 116f) / Mathf.Max(1, maxCells) - 6f, 24f, 34f);
             float contentHeight = Mathf.Max(body.height, selectedTab.Rows.Count * (cellSize + 10f) + 6f);
             float contentWidth = 110f + maxCells * (cellSize + 6f);
-            UiScrollPane.Draw(body, ref equipmentCellsScroll, contentHeight, this,
+            UiScrollPane.Draw(body, ref equipmentCellsScroll, contentHeight, cellsScrollOwner,
                 delegate(Rect view)
                 {
                     UiRows rows = new UiRows(new Rect(0f, 4f, view.width, view.height - 4f),
@@ -467,7 +472,7 @@ namespace OrderedWork.UI
 
             float rowHeight = UiCard.RowHeight(true);
             UiScrollPane.Draw(list, ref equipmentAddScroll,
-                Mathf.Max(list.height, candidates.Count * (rowHeight + 4f) + 4f), this,
+                Mathf.Max(list.height, candidates.Count * (rowHeight + 4f) + 4f), addScrollOwner,
                 delegate(Rect view)
                 {
                     UiRows rows = new UiRows(view, rowHeight, 4f);

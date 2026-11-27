@@ -69,11 +69,14 @@ Use [validate-equipment-runtime.md](docs/how-to/validate-equipment-runtime.md) f
 - [ ] Pawn Equipment workspace: three columns (Cells/Weapons | Addable/Summary | Sets), framed sections, no overlap.
 - [ ] Cells shows worn/planned, layer combo matches editor groups, smaller cells, click/Shift-click selection.
 - [ ] Addable shows apparel and weapons with nothing selected; cell selection filters apparel; primary selection filters weapons; material picker lists all game materials.
-- [ ] Exact-copy click queues Wear or Equip and reports the job.
-- [ ] Summary shows weight/armor/features/body groups from the plan.
-- [ ] Set role lists show assigned sets only, zebra rows, read/handle tooltips, searchable `+` picker, drag reorder, right-click remove, Job only with active WorkType.
-- [ ] `Equip now` uses all assigned roles, not the selected set.
+- [ ] Exact-copy click queues Wear or Equip and reports the job; the queued copy disappears from Addable while pending.
+- [ ] Summary shows armor/features/body groups and no weight row.
+- [ ] All WorkType-assigned sets are listed; the active WorkType row shows Active.
+- [ ] Set role lists show assigned sets only, zebra rows, read/handle tooltips, searchable `+` picker, drag reorder, right-click remove.
+- [ ] `Equip now` uses all assigned roles, does not cancel a working pawn, and leaves vanilla behavior when there is no plan.
+- [ ] Addable and Summary scrollbars drag independently; wheel works in both.
 - [ ] Section backgrounds/scroll areas fit; no stray scrollbar with few rows.
+- [ ] Workspace strings are localized in EN/ES/ES-LatAm.
 - [ ] Short list/card rows with two lines remain readable (no clipped descenders).
 - [ ] WorkType palette Assign/Reassign/Unassign/Create/Open editor.
 - [ ] Equipment overrides: remove one, clear all, switch pawn.

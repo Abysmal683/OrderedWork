@@ -19,6 +19,8 @@ namespace OrderedWork.UI
         private Vector2 equipmentLeftScroll;
         private Vector2 equipmentRightScroll;
         private Vector2 equipmentOverrideScroll;
+        private readonly object setsScrollOwner = new object();
+        private readonly object overridesScrollOwner = new object();
         private string? dragEquipmentSetId;
         private EquipmentSetRole? dragEquipmentRole;
         private EquipmentCatalogSnapshot? equipmentCatalogCache;
@@ -160,8 +162,8 @@ namespace OrderedWork.UI
                 return;
             }
 
-            EquipmentSet? jobSet = ActiveWorkTypeSet(sets);
-            int assignedRows = 0;
+            List<WorkTypeSetBinding> workSets = GetWorkTypeSetBindings(sets);
+            int assignedRows = workSets.Count;
             int emptyRoleRows = 0;
             foreach (EquipmentSetRole role in new[]
             {
@@ -178,17 +180,13 @@ namespace OrderedWork.UI
                     emptyRoleRows++;
                 }
             }
-            if (jobSet != null)
-            {
-                assignedRows++;
-            }
 
             float setRowHeight = UiCard.RowHeight(false);
             float setListHeight = 8f + 3f * (22f + 4f)
                 + (assignedRows + emptyRoleRows) * (setRowHeight + 4f)
-                + (jobSet != null ? 22f + 4f : 0f);
+                + (workSets.Count > 0 ? 22f + 4f : 0f);
             UiScrollPane.Draw(list, ref equipmentRightScroll,
-                Mathf.Max(list.height, setListHeight), this,
+                Mathf.Max(list.height, setListHeight), setsScrollOwner,
                 delegate(Rect view)
                 {
                     UiRows rows = new UiRows(view, setRowHeight, 4f);
@@ -202,14 +200,24 @@ namespace OrderedWork.UI
                         DrawRoleHeader(rows, entry, role, sets);
                     }
 
-                    if (jobSet != null)
+                    if (workSets.Count > 0)
                     {
                         Rect header = rows.Next(22f);
                         Widgets.Label(header, RoleLabel(EquipmentSetRole.WorkType));
                         TooltipHandler.TipRegion(header,
                             OrderedWorkText.T("OrderedWork.Equipment.JobSetHint",
-                                "The active WorkType set is global; edit it from the WorkType palette."));
-                        DrawAssignedSetRow(rows, entry, EquipmentSetRole.WorkType, jobSet, 0);
+                                "WorkType sets are global. The active WorkType row is marked Active; edit assignments from the WorkType palette."));
+                        for (int i = 0; i < workSets.Count; i++)
+                        {
+                            WorkTypeSetBinding binding = workSets[i];
+                            string workLabel = DefLabel(binding.WorkTypeDefName);
+                            string suffix = " · " + workLabel
+                                + (binding.Active
+                                    ? " · " + OrderedWorkText.T("OrderedWork.Equipment.Active", "Active")
+                                    : "");
+                            DrawAssignedSetRow(rows, entry, EquipmentSetRole.WorkType, binding.Set, i,
+                                suffix, binding.Active ? UiColors.SelectionGreen : null);
+                        }
                     }
                 });
         }
@@ -269,7 +277,7 @@ namespace OrderedWork.UI
         }
 
         private void DrawAssignedSetRow(UiRows rows, PawnWorkOrder? entry, EquipmentSetRole role,
-            EquipmentSet item, int rowIndex)
+            EquipmentSet item, int rowIndex, string? suffix = null, Color? labelColor = null)
         {
             Rect row = rows.Next();
             bool hovered = Mouse.IsOver(row);
@@ -304,28 +312,63 @@ namespace OrderedWork.UI
             }
 
             string tooltip = role == EquipmentSetRole.WorkType
-                ? OrderedWorkText.T("OrderedWork.Equipment.WorkTypeHint", "Global WorkType set.")
+                ? OrderedWorkText.T("OrderedWork.Equipment.WorkTypeHint",
+                    "Global WorkType set. Active marks the set for the pawn's current WorkType.")
                 : OrderedWorkText.T("OrderedWork.Equipment.AssignedHint",
                     "Drag to reorder. Right-click to remove this assignment.");
+            if (!string.IsNullOrWhiteSpace(suffix))
+            {
+                tooltip += "\n" + suffix.Trim(' ', '·');
+            }
             Color? zebra = !selected && (rowIndex & 1) == 1 ? UiColors.RowZebra : (Color?)null;
-            if (UiCard.Draw(row, item.Name, null, selected, null, tooltip, null, zebra))
+            string label = item.Name + (suffix ?? "");
+            if (UiCard.Draw(row, label, null, selected, null, tooltip, null, zebra, true, labelColor))
             {
                 selectedEquipmentSetId = item.Id;
             }
         }
 
-        private EquipmentSet? ActiveWorkTypeSet(List<EquipmentSet> sets)
+        private sealed class WorkTypeSetBinding
         {
-            WorkTypeDef? active = ActiveWorkService.GetActiveWorkType(pawn);
+            public EquipmentSet Set = null!;
+            public string WorkTypeDefName = "";
+            public bool Active;
+        }
+
+        private List<WorkTypeSetBinding> GetWorkTypeSetBindings(List<EquipmentSet> sets)
+        {
             WorkConfigProfile? profile = WorkConfigStore.LoadCachedActive().Profile;
-            if (active == null || profile == null
-                || !profile.WorkTypes.TryGetValue(active.defName, out WorkTypeConfig? config)
-                || config == null || string.IsNullOrWhiteSpace(config.EquipmentSetId))
+            if (profile == null)
             {
-                return null;
+                return new List<WorkTypeSetBinding>();
             }
-            return sets.FirstOrDefault(set =>
-                string.Equals(set.Id, config.EquipmentSetId, StringComparison.Ordinal));
+
+            WorkTypeDef? active = ActiveWorkService.GetActiveWorkType(pawn);
+            List<WorkTypeSetBinding> result = new List<WorkTypeSetBinding>();
+            foreach (KeyValuePair<string, WorkTypeConfig> pair in profile.WorkTypes)
+            {
+                WorkTypeConfig? config = pair.Value;
+                if (config == null || string.IsNullOrWhiteSpace(config.EquipmentSetId))
+                {
+                    continue;
+                }
+                EquipmentSet? set = sets.FirstOrDefault(value =>
+                    string.Equals(value.Id, config.EquipmentSetId, StringComparison.Ordinal));
+                if (set == null)
+                {
+                    continue;
+                }
+                result.Add(new WorkTypeSetBinding
+                {
+                    Set = set,
+                    WorkTypeDefName = pair.Key,
+                    Active = active != null && string.Equals(active.defName, pair.Key, StringComparison.Ordinal)
+                });
+            }
+            return result
+                .OrderByDescending(binding => binding.Active)
+                .ThenBy(binding => DefLabel(binding.WorkTypeDefName), StringComparer.OrdinalIgnoreCase)
+                .ToList();
         }
 
         private EquipmentEffectivePlan? GetPawnPlan(PawnWorkOrder? entry, EquipmentCatalogSnapshot catalog, List<EquipmentSet> sets)
@@ -385,7 +428,7 @@ namespace OrderedWork.UI
             float overrideRowHeight = UiCard.RowHeight(true);
             Rect list = new Rect(area.x, area.y + 30f, area.width, area.height - 30f);
             UiScrollPane.Draw(list, ref equipmentOverrideScroll,
-                Mathf.Max(list.height, entry.equipmentOverrides.Count * (overrideRowHeight + 4f) + 4f), this,
+                Mathf.Max(list.height, entry.equipmentOverrides.Count * (overrideRowHeight + 4f) + 4f), overridesScrollOwner,
                 delegate(Rect view)
             {
                 UiRows rows = new UiRows(view, overrideRowHeight, 4f);

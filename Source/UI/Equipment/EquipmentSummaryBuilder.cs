@@ -64,7 +64,8 @@ namespace OrderedWork.UI
             Pawn? pawn,
             string? primaryDefName,
             IReadOnlyDictionary<string, int>? inventory,
-            IReadOnlyCollection<InventoryTarget>? fallbackInventory = null)
+            IReadOnlyCollection<InventoryTarget>? fallbackInventory = null,
+            bool includeWeight = true)
         {
             List<EquipmentSummaryRow> rows = new List<EquipmentSummaryRow>();
             if (plan == null)
@@ -75,7 +76,10 @@ namespace OrderedWork.UI
             List<InventoryTarget> weightInventory = inventory != null
                 ? inventory.Select(pair => new InventoryTarget { DefName = pair.Key, Expected = pair.Value }).ToList()
                 : (fallbackInventory != null ? fallbackInventory.ToList() : new List<InventoryTarget>());
-            AddWeight(rows, plan.Items, primaryDefName, weightInventory, pawn);
+            if (includeWeight)
+            {
+                AddWeight(rows, plan.Items, primaryDefName, weightInventory, pawn);
+            }
             AddGeneralBenefits(rows, plan.Items);
             AddFeatures(rows, plan.Items);
             AddBodyGroups(rows, plan.Items);

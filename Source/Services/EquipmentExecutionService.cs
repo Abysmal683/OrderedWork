@@ -303,6 +303,16 @@ namespace OrderedWork.Services
 
         private static void Queue(Pawn pawn, Job job, ref bool first)
         {
+            // Never cancel a pawn that is already working. Dress jobs wait in the
+            // queue until the current job ends; idle pawns start immediately.
+            bool working = pawn.jobs.curJob != null && !(pawn.jobs.curDriver is JobDriver_Wait);
+            if (working)
+            {
+                pawn.jobs.jobQueue.EnqueueLast(job, JobTag.Misc);
+                first = false;
+                return;
+            }
+
             if (first)
             {
                 pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
