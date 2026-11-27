@@ -301,6 +301,7 @@
   <OrderedWork.Equipment.Durability>Durabilidad</OrderedWork.Equipment.Durability>
   <OrderedWork.Equipment.Use>Usar</OrderedWork.Equipment.Use>
   <OrderedWork.Equipment.UseFailed>No se pudo usar ese objeto.</OrderedWork.Equipment.UseFailed>
+  <OrderedWork.Equipment.AddFromMap>Agregar desde el mapa</OrderedWork.Equipment.AddFromMap>
   <OrderedWork.Equipment.Carried>Cargando</OrderedWork.Equipment.Carried>
   <OrderedWork.Equipment.InfoCard>Ficha de información</OrderedWork.Equipment.InfoCard>
   <OrderedWork.Equipment.EquipInventoryWeapon>Equipar arma</OrderedWork.Equipment.EquipInventoryWeapon>

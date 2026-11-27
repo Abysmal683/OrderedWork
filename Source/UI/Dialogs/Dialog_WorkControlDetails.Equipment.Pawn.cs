@@ -73,6 +73,11 @@ namespace OrderedWork.UI
         private Pawn? equipmentAddCachePawn;
         private EquipmentEffectivePlan? equipmentAddCachePlan;
 
+        private void ToggleAddableMode(AddableMode mode)
+        {
+            SetAddableMode(addableMode == mode ? AddableMode.Wear : mode);
+        }
+
         private void SetAddableMode(AddableMode mode)
         {
             addableMode = mode;
@@ -237,7 +242,7 @@ namespace OrderedWork.UI
             }
             if (Widgets.ButtonInvisible(card))
             {
-                SetAddableMode(AddableMode.Primary);
+                ToggleAddableMode(AddableMode.Primary);
             }
         }
 
@@ -267,7 +272,7 @@ namespace OrderedWork.UI
                 + (pending.Count > 0 ? " + " + pending.Count : ""));
             if (Widgets.ButtonInvisible(inventoryHeader))
             {
-                SetAddableMode(AddableMode.Inventory);
+                ToggleAddableMode(AddableMode.Inventory);
             }
             if (entries.Count == 0 && pending.Count == 0)
             {
@@ -291,19 +296,20 @@ namespace OrderedWork.UI
             Rect gridArea = new Rect(0f, 0f, gridWidth, list.height);
             int columns = UiFlowGrid.Columns(gridArea);
             float size = UiFlowGrid.CellSize(gridArea, columns);
-            float contentHeight = UiFlowGrid.ContentHeight(entries.Count + pending.Count, columns, size);
+            float contentHeight = UiFlowGrid.ContentHeight(entries.Count + pending.Count + 1, columns, size);
             UiScrollPane.Draw(list, ref equipmentInventoryScroll, contentHeight, inventoryScrollOwner,
                 delegate(Rect view)
                 {
+                    DrawInventoryAddTile(UiFlowGrid.Cell(view, 0, columns, size));
                     for (int i = 0; i < pending.Count; i++)
                     {
                         DrawPendingInventoryCard(
-                            UiFlowGrid.Cell(view, i, columns, size), pending[i]);
+                            UiFlowGrid.Cell(view, 1 + i, columns, size), pending[i]);
                     }
                     for (int i = 0; i < entries.Count; i++)
                     {
                         InventoryEntry entry = entries[i];
-                        Rect card = UiFlowGrid.Cell(view, pending.Count + i, columns, size);
+                        Rect card = UiFlowGrid.Cell(view, 1 + pending.Count + i, columns, size);
                         string tooltip = (entry.Carried
                                 ? T("OrderedWork.Equipment.Carried", "Carried") + ": "
                                 : "") + entry.Thing.LabelCap + " x" + entry.Count
@@ -323,7 +329,7 @@ namespace OrderedWork.UI
                         if (Event.current.type == EventType.MouseDown && Event.current.button == 0
                             && (Mouse.IsOver(card) || card.Contains(Event.current.mousePosition)))
                         {
-                            SetAddableMode(AddableMode.Inventory);
+                            ToggleAddableMode(AddableMode.Inventory);
                             dragInventoryDef = entry.Key;
                         }
                         else if (dragInventoryDef != null && Event.current.type == EventType.MouseDrag
@@ -359,6 +365,28 @@ namespace OrderedWork.UI
                         Text.Font = GameFont.Small;
                     }
                 });
+        }
+
+        private void DrawInventoryAddTile(Rect card)
+        {
+            Widgets.DrawBoxSolid(card, UiColors.Card);
+            Color previous = GUI.color;
+            GUI.color = addableMode == AddableMode.Inventory
+                ? UiColors.SelectionGreen
+                : Color.white;
+            Widgets.DrawBox(card, addableMode == AddableMode.Inventory ? 2 : 1);
+            GUI.color = previous;
+            Text.Font = GameFont.Medium;
+            Text.Anchor = TextAnchor.MiddleCenter;
+            Widgets.Label(card, "+");
+            Text.Anchor = TextAnchor.UpperLeft;
+            Text.Font = GameFont.Small;
+            TooltipHandler.TipRegion(card,
+                T("OrderedWork.Equipment.AddFromMap", "Add from map"));
+            if (Widgets.ButtonInvisible(card))
+            {
+                ToggleAddableMode(AddableMode.Inventory);
+            }
         }
 
         private void DrawPendingInventoryCard(Rect card,
@@ -629,7 +657,6 @@ namespace OrderedWork.UI
                     options.Add(new FloatMenuOption(TabLabel(layout.Tabs[i].Id), delegate
                     {
                         selectedPawnLayerTab = index;
-                        selectedPawnCells.Clear();
                     }));
                 }
                 Find.WindowStack.Add(new FloatMenu(options));
@@ -941,6 +968,11 @@ namespace OrderedWork.UI
         {
             if (equipmentPawnCellLayout == null || equipmentPawnCellLayoutCatalog != catalog)
             {
+                string? currentTab = equipmentPawnCellLayout != null
+                    && selectedPawnLayerTab >= 0
+                    && selectedPawnLayerTab < equipmentPawnCellLayout.Tabs.Count
+                        ? equipmentPawnCellLayout.Tabs[selectedPawnLayerTab].Id
+                        : null;
                 List<ApparelSlotKey> orderedCells = catalog.Cells
                     .OrderBy(cell => LayerOrder(cell.ApparelLayerDefName))
                     .ThenBy(cell => cell.ApparelLayerDefName, StringComparer.Ordinal)
@@ -951,7 +983,19 @@ namespace OrderedWork.UI
                     TabFor,
                     cell => cell.BodyPartGroupDefName);
                 equipmentPawnCellLayoutCatalog = catalog;
-                selectedPawnLayerTab = 0;
+                int preserved = -1;
+                if (currentTab != null)
+                {
+                    for (int i = 0; i < equipmentPawnCellLayout.Tabs.Count; i++)
+                    {
+                        if (equipmentPawnCellLayout.Tabs[i].Id == currentTab)
+                        {
+                            preserved = i;
+                            break;
+                        }
+                    }
+                }
+                selectedPawnLayerTab = preserved >= 0 ? preserved : 0;
             }
             return equipmentPawnCellLayout;
         }
@@ -1025,6 +1069,13 @@ namespace OrderedWork.UI
                     {
                         Thing? copy = candidate.Copies.FirstOrDefault(IsAddableThingAvailable);
                         if (copy == null)
+                        {
+                            continue;
+                        }
+                        int freeCount = candidate.Copies
+                            .Where(IsAddableThingAvailable)
+                            .Sum(value => value.stackCount);
+                        if (freeCount <= 0)
                         {
                             continue;
                         }
@@ -1325,7 +1376,10 @@ namespace OrderedWork.UI
             {
                 parts.Add(thing.Stuff.LabelCap.ToString());
             }
-            parts.Add(thing.HitPoints + "/" + thing.MaxHitPoints);
+            if (thing.def.useHitPoints && thing.MaxHitPoints > 0)
+            {
+                parts.Add(thing.HitPoints + "/" + thing.MaxHitPoints);
+            }
             return string.Join(" · ", parts);
         }
 
