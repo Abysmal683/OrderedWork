@@ -359,14 +359,15 @@ namespace OrderedWork.UI
                 });
         }
 
-        private void DrawPawnCells(Rect area, PawnWorkOrder? entry, EquipmentEffectivePlan? plan, EquipmentCatalogSnapshot catalog)
+
+        private void DrawPawnCells(Rect area, EquipmentCatalogSnapshot catalog)
         {
             Rect header = new Rect(area.x, area.y, area.width, 22f);
             Widgets.Label(new Rect(header.x, header.y, 48f, header.height),
-                OrderedWorkText.T("OrderedWork.Equipment.Cells", "Cells"));
+                T("OrderedWork.Equipment.Cells", "Cells"));
             TooltipHandler.TipRegion(new Rect(header.x, header.y, 48f, header.height),
-                OrderedWorkText.T("OrderedWork.Equipment.CellsLegend",
-                    "Green: planned/equipped. Blue: alternative/fallback. Yellow: reserved or blocked. Gray: empty/hole. L: forced/locked. Click selects; Shift/Ctrl toggles; right-click opens lock/remove actions."));
+                T("OrderedWork.Equipment.CellsLegendWorn",
+                    "Green: covered by worn equipment. Yellow: reserved/blocked by a worn footprint. Gray: empty. L: vanilla forced. Click selects; Shift/Ctrl toggles; right-click acts on the worn item."));
             Text.Anchor = TextAnchor.MiddleRight;
             Widgets.Label(header, SelectedCellsLabel());
             Text.Anchor = TextAnchor.UpperLeft;
@@ -375,18 +376,17 @@ namespace OrderedWork.UI
             if (layout.Tabs.Count == 0)
             {
                 Widgets.Label(new Rect(area.x, area.y + 28f, area.width, 24f),
-                    OrderedWorkText.T("OrderedWork.Equipment.NoCells", "No apparel cells."));
+                    T("OrderedWork.Equipment.NoCells", "No apparel cells."));
                 return;
             }
 
             selectedPawnLayerTab = Mathf.Clamp(selectedPawnLayerTab, 0, layout.Tabs.Count - 1);
             EquipmentViewTab selectedTab = layout.Tabs[selectedPawnLayerTab];
-            Rect combo = new Rect(area.x + 52f, area.y, Mathf.Min(190f, Mathf.Max(80f, area.width - 70f)),
-                22f);
+            Rect combo = new Rect(area.x + 52f, area.y,
+                Mathf.Min(190f, Mathf.Max(80f, area.width - 70f)), 22f);
             if (UiButtonBar.Button(combo, TabLabel(selectedTab.Id), true,
-                OrderedWorkText.T("OrderedWork.Equipment.ChooseLayer", "Choose the layer group.")))
+                T("OrderedWork.Equipment.ChooseLayer", "Choose the layer group.")))
             {
-                int selected = selectedPawnLayerTab;
                 List<FloatMenuOption> options = new List<FloatMenuOption>();
                 for (int i = 0; i < layout.Tabs.Count; i++)
                 {
@@ -400,19 +400,26 @@ namespace OrderedWork.UI
                 Find.WindowStack.Add(new FloatMenu(options));
             }
 
-            Dictionary<ApparelSlotKey, Apparel> worn = BuildWornCellMap(catalog);
+            BuildWornCoverage(catalog, out Dictionary<ApparelSlotKey, List<Apparel>> direct,
+                out HashSet<ApparelSlotKey> blocked);
             Dictionary<ApparelSlotKey, Apparel> forcedPieces = BuildVanillaForcedCellMap(catalog);
             int maxCells = selectedTab.Rows.Count == 0 ? 1 : selectedTab.Rows.Max(row => row.Cells.Count);
             Rect body = new Rect(area.x, area.y + 28f, area.width,
                 Mathf.Max(0f, area.height - 28f));
             float cellSize = Mathf.Clamp((body.width - 116f) / Mathf.Max(1, maxCells) - 6f, 24f, 34f);
-            float contentHeight = Mathf.Max(body.height, selectedTab.Rows.Count * (cellSize + 10f) + 6f);
+            float contentHeight = Mathf.Max(body.height,
+                (selectedTab.Rows.Count + 1) * (cellSize + 10f) + 6f);
             float contentWidth = 110f + maxCells * (cellSize + 6f);
             UiScrollPane.Draw(body, ref equipmentCellsScroll, contentHeight, cellsScrollOwner,
                 delegate(Rect view)
                 {
                     UiRows rows = new UiRows(new Rect(0f, 4f, view.width, view.height - 4f),
                         cellSize, 10f);
+                    Rect handRow = rows.Next();
+                    DrawRowLabel(handRow, cellSize, T("OrderedWork.Equipment.Hand", "Hand"));
+                    DrawHandCell(UiGrid.Cell(new Rect(handRow.x + 106f, handRow.y,
+                        Mathf.Max(0f, handRow.width - 110f), cellSize), 0, cellSize, 6f));
+
                     int rowIndex = 0;
                     foreach (EquipmentViewRow row in selectedTab.Rows)
                     {
@@ -421,43 +428,86 @@ namespace OrderedWork.UI
                         {
                             Widgets.DrawBoxSolid(rowRect, UiColors.RowZebra);
                         }
-                        Rect labelRect = new Rect(rowRect.x + 6f, rowRect.y + 12f, 96f, 24f);
-                        Widgets.LabelEllipses(labelRect, RowLabel(row.Id));
+                        DrawRowLabel(rowRect, cellSize, RowLabel(row.Id));
                         Rect cellsArea = new Rect(rowRect.x + 106f, rowRect.y,
                             Mathf.Max(0f, rowRect.width - 110f), cellSize);
                         for (int i = 0; i < row.Cells.Count; i++)
                         {
-                            DrawPawnCell(UiGrid.Cell(cellsArea, i, cellSize, 6f), row.Cells[i], entry,
-                                plan, worn, forcedPieces);
+                            DrawPawnCell(UiGrid.Cell(cellsArea, i, cellSize, 6f), row.Cells[i],
+                                direct, blocked, forcedPieces);
                         }
                     }
                 }, true, contentWidth);
         }
 
-        private void OpenCellMenu(ApparelSlotKey cell, PawnWorkOrder? entry,
-            EquipmentEffectivePlan? plan, IReadOnlyDictionary<ApparelSlotKey, Apparel> worn,
+        private static void DrawRowLabel(Rect rowRect, float cellSize, string label)
+        {
+            float lineHeight = Text.LineHeight;
+            float y = rowRect.y + Mathf.Max(0f, (cellSize - lineHeight) * 0.5f);
+            Widgets.LabelEllipses(new Rect(rowRect.x + 6f, y, 96f, lineHeight), label);
+        }
+
+        private void DrawHandCell(Rect rect)
+        {
+            ThingWithComps? hand = pawn.equipment?.Primary;
+            Widgets.DrawBoxSolid(rect, hand != null ? UiColors.PreviewFill : UiColors.Card);
+            Widgets.DrawBox(rect, 1);
+            if (hand?.def.uiIcon != null)
+            {
+                float iconSize = Mathf.Max(12f, Mathf.Min(rect.width, rect.height) - 14f);
+                GUI.DrawTexture(new Rect(rect.x + (rect.width - iconSize) * 0.5f,
+                    rect.y + (rect.height - iconSize) * 0.5f, iconSize, iconSize), hand.def.uiIcon,
+                    ScaleMode.ScaleToFit, true);
+            }
+            TooltipHandler.TipRegion(rect,
+                T("OrderedWork.Equipment.Hand", "Hand") + ": "
+                + (hand?.LabelCap.ToString() ?? T("OrderedWork.Equipment.None", "None")));
+        }
+
+        private void BuildWornCoverage(EquipmentCatalogSnapshot catalog,
+            out Dictionary<ApparelSlotKey, List<Apparel>> direct,
+            out HashSet<ApparelSlotKey> blocked)
+        {
+            direct = new Dictionary<ApparelSlotKey, List<Apparel>>();
+            blocked = new HashSet<ApparelSlotKey>();
+            foreach (Apparel apparel in pawn.apparel?.WornApparel ?? new List<Apparel>())
+            {
+                if (apparel == null
+                    || !catalog.Footprints.TryGetValue(apparel.def.defName, out ApparelFootprint? footprint)
+                    || footprint == null)
+                {
+                    continue;
+                }
+                foreach (ApparelSlotKey cell in footprint.Cells)
+                {
+                    if (!direct.TryGetValue(cell, out List<Apparel>? list))
+                    {
+                        list = new List<Apparel>();
+                        direct[cell] = list;
+                    }
+                    list.Add(apparel);
+                }
+                foreach (ApparelSlotKey cell in footprint.BlockedCells)
+                {
+                    blocked.Add(cell);
+                }
+            }
+            blocked.ExceptWith(direct.Keys);
+        }
+
+
+        private void OpenCellMenu(ApparelSlotKey cell,
+            IReadOnlyDictionary<ApparelSlotKey, List<Apparel>> direct,
             IReadOnlyDictionary<ApparelSlotKey, Apparel> forcedPieces)
         {
-            EquipmentSelection? chosen = null;
-            if (plan != null)
-            {
-                plan.ByCell.TryGetValue(cell, out chosen);
-            }
-            worn.TryGetValue(cell, out Apparel? wornPiece);
+            direct.TryGetValue(cell, out List<Apparel>? pieces);
+            Apparel? wornPiece = pieces?.FirstOrDefault();
             forcedPieces.TryGetValue(cell, out Apparel? forcedPiece);
-            bool ourForced = TryGetForcedDef(entry, cell, out string? forcedDef);
-            bool vanillaForced = forcedPiece != null || IsVanillaForced(wornPiece);
-            bool forced = ourForced || vanillaForced;
-            string? target = (forcedPiece ?? wornPiece)?.LabelCap.ToString();
-            if (string.IsNullOrWhiteSpace(target))
-            {
-                string? targetDef = chosen?.DefName ?? forcedDef;
-                target = string.IsNullOrWhiteSpace(targetDef)
-                    ? T("OrderedWork.Equipment.Equipment", "equipment")
-                    : DefLabel(targetDef);
-            }
+            bool forced = forcedPiece != null || IsVanillaForced(wornPiece);
+            string target = (wornPiece ?? forcedPiece)?.LabelCap.ToString()
+                ?? T("OrderedWork.Equipment.Equipment", "equipment");
             List<FloatMenuOption> options = new List<FloatMenuOption>();
-            if (forced || wornPiece != null)
+            if (wornPiece != null || forcedPiece != null)
             {
                 options.Add(new FloatMenuOption(
                     forced
@@ -467,26 +517,21 @@ namespace OrderedWork.UI
                     {
                         if (forced)
                         {
-                            UnlockCell(cell, wornPiece ?? forcedPiece);
+                            UnlockWorn(wornPiece ?? forcedPiece);
                         }
-                        else
+                        else if (wornPiece != null)
                         {
-                            LockCell(cell, chosen?.DefName, wornPiece);
+                            pawn.outfits?.forcedHandler?.SetForced(wornPiece, true);
+                            InventoriesChanged();
                         }
                     }));
             }
             options.Add(new FloatMenuOption(
                 T("OrderedWork.Equipment.MoveWornToInventory", "Move to inventory"),
-                wornPiece != null ? (Action)delegate { RemoveWorn(cell, wornPiece, true); } : null));
+                wornPiece != null ? (Action)delegate { RemoveWorn(wornPiece, true); } : null));
             options.Add(new FloatMenuOption(
                 T("OrderedWork.Equipment.DropWorn", "Drop on the ground"),
-                wornPiece != null ? (Action)delegate { RemoveWorn(cell, wornPiece, false); } : null));
-            if (ourForced)
-            {
-                options.Add(new FloatMenuOption(
-                    T("OrderedWork.Equipment.ClearForced", "Clear forced item"),
-                    delegate { SetForcedApparel(cell, null); }));
-            }
+                wornPiece != null ? (Action)delegate { RemoveWorn(wornPiece, false); } : null));
             if (options.Count == 0)
             {
                 options.Add(new FloatMenuOption(
@@ -495,153 +540,62 @@ namespace OrderedWork.UI
             Find.WindowStack.Add(new FloatMenu(options));
         }
 
-        private static bool IsVanillaForced(Apparel? apparel)
+        private void UnlockWorn(Apparel? apparel)
         {
-            return apparel != null && apparel.Wearer?.outfits?.forcedHandler?.IsForced(apparel) == true;
-        }
-
-        private void LockCell(ApparelSlotKey cell, string? defName, Apparel? wornPiece)
-        {
-            if (wornPiece != null
-                && (string.IsNullOrWhiteSpace(defName)
-                    || string.Equals(wornPiece.def.defName, defName, StringComparison.Ordinal)))
+            if (apparel == null)
             {
-                pawn.outfits?.forcedHandler?.SetForced(wornPiece, true);
-                SetForcedApparel(cell, null);
                 return;
             }
-            SetForcedApparel(cell, defName);
+            pawn.outfits?.forcedHandler?.SetForced(apparel, false);
+            InventoriesChanged();
         }
 
-        private void UnlockCell(ApparelSlotKey cell, Apparel? wornPiece)
+        private void RemoveWorn(Apparel apparel, bool toInventory)
         {
-            if (wornPiece != null)
+            EquipmentDressTracker.CancelFor(pawn, apparel);
+            if (IsVanillaForced(apparel))
             {
-                pawn.outfits?.forcedHandler?.SetForced(wornPiece, false);
+                pawn.outfits?.forcedHandler?.SetForced(apparel, false);
             }
-            SetForcedApparel(cell, null);
-        }
-
-        private void RemoveWorn(ApparelSlotKey cell, Apparel wornPiece, bool toInventory)
-        {
-            if (IsVanillaForced(wornPiece))
-            {
-                pawn.outfits?.forcedHandler?.SetForced(wornPiece, false);
-            }
-            SetForcedApparel(cell, null);
-            if (!EquipmentExecutionService.RemoveWornApparel(pawn, wornPiece, toInventory))
+            if (!EquipmentExecutionService.RemoveWornApparel(pawn, apparel, toInventory))
             {
                 Messages.Message(
                     T("OrderedWork.Equipment.RemoveWornFailed", "Could not remove the worn item."),
                     MessageTypeDefOf.RejectInput, false);
             }
+            InventoriesChanged();
         }
 
-        private static bool TryGetForcedDef(PawnWorkOrder? entry, ApparelSlotKey cell,
-            out string? defName)
+        private void InventoriesChanged()
         {
-            defName = null;
-            if (entry?.equipmentOverrides == null)
-            {
-                return false;
-            }
-            foreach (PawnEquipmentOverride value in entry.equipmentOverrides)
-            {
-                if (value == null
-                    || !string.Equals(value.kind, "forced_apparel", StringComparison.Ordinal)
-                    || !string.Equals(value.bodyPartGroupDefName, cell.BodyPartGroupDefName, StringComparison.Ordinal)
-                    || !string.Equals(value.apparelLayerDefName, cell.ApparelLayerDefName, StringComparison.Ordinal))
-                {
-                    continue;
-                }
-                if (!string.IsNullOrWhiteSpace(value.bodyDefName)
-                    && !string.Equals(value.bodyDefName, cell.BodyDefName, StringComparison.Ordinal))
-                {
-                    continue;
-                }
-                if (!string.IsNullOrWhiteSpace(value.defName))
-                {
-                    defName = value.defName;
-                    return true;
-                }
-            }
-            return false;
-        }
-
-        private void SetForcedApparel(ApparelSlotKey cell, string? defName)
-        {
-            PawnWorkOrder? entry = OrderedWorkGameComponent.GetOrCreate()?.GetEntry(pawn);
-            if (entry == null)
-            {
-                return;
-            }
-            entry.equipmentOverrides.RemoveAll(value =>
-                value != null
-                && string.Equals(value.kind, "forced_apparel", StringComparison.Ordinal)
-                && (string.IsNullOrWhiteSpace(value.bodyDefName)
-                    || string.Equals(value.bodyDefName, cell.BodyDefName, StringComparison.Ordinal))
-                && string.Equals(value.bodyPartGroupDefName, cell.BodyPartGroupDefName, StringComparison.Ordinal)
-                && string.Equals(value.apparelLayerDefName, cell.ApparelLayerDefName, StringComparison.Ordinal));
-            if (!string.IsNullOrWhiteSpace(defName))
-            {
-                entry.equipmentOverrides.Add(new PawnEquipmentOverride
-                {
-                    kind = "forced_apparel",
-                    bodyDefName = cell.BodyDefName,
-                    bodyPartGroupDefName = cell.BodyPartGroupDefName,
-                    apparelLayerDefName = cell.ApparelLayerDefName,
-                    defName = defName
-                });
-            }
-            entry.NormalizePolicy();
-            entry.orderVersion++;
+            equipmentCatalogCache = null;
             equipmentPawnPlanCache = null;
         }
 
-        private EquipmentViewLayout GetPawnCellLayout(EquipmentCatalogSnapshot catalog)
+        private static bool IsVanillaForced(Apparel? apparel)
         {
-            if (equipmentPawnCellLayout == null || equipmentPawnCellLayoutCatalog != catalog)
-            {
-                List<ApparelSlotKey> orderedCells = catalog.Cells
-                    .OrderBy(cell => LayerOrder(cell.ApparelLayerDefName))
-                    .ThenBy(cell => cell.ApparelLayerDefName, StringComparer.Ordinal)
-                    .ThenBy(cell => cell.BodyPartGroupDefName, StringComparer.Ordinal)
-                    .ToList();
-                equipmentPawnCellLayout = EquipmentViewLayout.Build(
-                    orderedCells,
-                    TabFor,
-                    cell => cell.BodyPartGroupDefName);
-                equipmentPawnCellLayoutCatalog = catalog;
-                selectedPawnLayerTab = 0;
-            }
-            return equipmentPawnCellLayout;
+            return apparel != null && apparel.Wearer?.outfits?.forcedHandler?.IsForced(apparel) == true;
         }
 
-        private void DrawPawnCell(Rect rect, ApparelSlotKey cell, PawnWorkOrder? entry,
-            EquipmentEffectivePlan? plan, IReadOnlyDictionary<ApparelSlotKey, Apparel> worn,
+        private void DrawPawnCell(Rect rect, ApparelSlotKey cell,
+            IReadOnlyDictionary<ApparelSlotKey, List<Apparel>> direct,
+            IReadOnlyCollection<ApparelSlotKey> blocked,
             IReadOnlyDictionary<ApparelSlotKey, Apparel> forcedPieces)
         {
             bool selected = selectedPawnCells.Contains(cell);
-            EquipmentSelection? chosen = null;
-            plan?.ByCell.TryGetValue(cell, out chosen);
-            EquipmentCellState? state = null;
-            plan?.Cells.TryGetValue(cell, out state);
-            worn.TryGetValue(cell, out Apparel? wornPiece);
+            direct.TryGetValue(cell, out List<Apparel>? pieces);
+            bool covered = pieces != null && pieces.Count > 0;
+            bool reserved = !covered && blocked.Contains(cell);
             forcedPieces.TryGetValue(cell, out Apparel? forcedPiece);
-            bool ourForced = TryGetForcedDef(entry, cell, out string? forcedDef);
-            bool forced = ourForced || forcedPiece != null || IsVanillaForced(wornPiece);
-            Color fill = state?.Kind switch
-            {
-                EquipmentCellStateKind.Direct => UiColors.PreviewFill,
-                EquipmentCellStateKind.Alternative => UiColors.CompareBlueFill,
-                EquipmentCellStateKind.Interference => UiColors.PreviewWarningFill,
-                EquipmentCellStateKind.Hole => UiColors.Card,
-                _ => wornPiece != null || chosen != null ? UiColors.PreviewFill : UiColors.Card
-            };
-            bool hovered = Mouse.IsOver(rect);
-            Widgets.DrawBoxSolid(rect, selected ? UiColors.PinnedGreen : fill);
+            Apparel? shown = pieces?.FirstOrDefault() ?? forcedPiece;
+            bool forced = forcedPiece != null || IsVanillaForced(shown);
+
+            Color fill = covered
+                ? UiColors.PreviewFill
+                : reserved ? UiColors.PreviewWarningFill : UiColors.Card;
+            Widgets.DrawBoxSolid(rect, fill);
             Widgets.DrawBox(rect, selected ? 2 : 1);
-            if (hovered && !selected)
+            if (Mouse.IsOver(rect) && !selected)
             {
                 Color previous = GUI.color;
                 GUI.color = UiColors.AvailableHighlight;
@@ -649,85 +603,45 @@ namespace OrderedWork.UI
                 GUI.color = previous;
             }
 
-            string? shownDef = forcedDef ?? forcedPiece?.def.defName ?? wornPiece?.def.defName ?? chosen?.DefName;
-            bool plannedOnly = wornPiece == null && forcedPiece == null && chosen != null;
-            if (shownDef != null)
+            if (shown?.def.uiIcon != null)
             {
-                Texture2D? icon = ApparelIconResolver.IconOf(shownDef);
-                if (icon != null)
-                {
-                    Color previousIconColor = GUI.color;
-                    if (plannedOnly)
-                    {
-                        GUI.color = new Color(1f, 1f, 1f, 0.35f);
-                    }
-                    float iconSize = Mathf.Max(12f, Mathf.Min(rect.width, rect.height) - 14f);
-                    GUI.DrawTexture(new Rect(rect.x + (rect.width - iconSize) * 0.5f,
-                        rect.y + (rect.height - iconSize) * 0.5f, iconSize, iconSize), icon,
-                        ScaleMode.ScaleToFit, true);
-                    GUI.color = previousIconColor;
-                }
+                float iconSize = Mathf.Max(12f, Mathf.Min(rect.width, rect.height) - 14f);
+                GUI.DrawTexture(new Rect(rect.x + (rect.width - iconSize) * 0.5f,
+                    rect.y + (rect.height - iconSize) * 0.5f, iconSize, iconSize), shown.def.uiIcon,
+                    ScaleMode.ScaleToFit, true);
             }
-            if (plannedOnly)
-            {
-                Text.Font = GameFont.Tiny;
-                Color previous = GUI.color;
-                GUI.color = UiColors.WarningText;
-                Widgets.Label(new Rect(rect.x + 2f, rect.yMax - 12f, 12f, 12f), "P");
-                GUI.color = previous;
-                Text.Font = GameFont.Small;
-            }
-
             if (forced)
             {
-                Color previousColor = GUI.color;
+                Color previous = GUI.color;
                 GUI.color = UiColors.WarningText;
                 Widgets.DrawBox(rect, 2);
                 Text.Font = GameFont.Tiny;
                 Widgets.Label(new Rect(rect.xMax - 13f, rect.y + 1f, 12f, 12f), "L");
                 Text.Font = GameFont.Small;
-                GUI.color = previousColor;
+                GUI.color = previous;
             }
 
             string tooltip = CellName(cell);
+            if (pieces != null && pieces.Count > 0)
+            {
+                tooltip += "\n" + T("OrderedWork.Equipment.Worn", "Worn") + ": "
+                    + string.Join(", ", pieces.Select(value => value.LabelCap.ToString()));
+            }
+            else if (reserved)
+            {
+                tooltip += "\n" + T("OrderedWork.Equipment.ReservedByWorn",
+                    "Reserved by a worn footprint.");
+            }
             if (forced)
             {
                 tooltip += "\n" + T("OrderedWork.Equipment.Forced", "Forced / locked");
             }
-            if (wornPiece != null)
-            {
-                tooltip += "\n" + T("OrderedWork.Equipment.Worn", "Worn") + ": "
-                    + wornPiece.LabelCap + " (" + ApparelDetails(wornPiece) + ")";
-            }
-            if (chosen != null && (wornPiece == null
-                || !string.Equals(wornPiece.def.defName, chosen.DefName, StringComparison.Ordinal)))
-            {
-                tooltip += "\n" + T("OrderedWork.Equipment.Planned", "Planned") + ": "
-                    + DefLabel(chosen.DefName);
-            }
-            if (state != null)
-            {
-                if (state.Kind == EquipmentCellStateKind.Hole)
-                {
-                    tooltip += "\n" + T("OrderedWork.Equipment.Editor.Hole", "Hole");
-                }
-                else if (state.Kind == EquipmentCellStateKind.Interference
-                    && !string.IsNullOrWhiteSpace(state.DefName))
-                {
-                    tooltip += "\n" + T("OrderedWork.Equipment.Editor.ReservedBy", "Reserved by")
-                        + " " + DefLabel(state.DefName);
-                }
-                if (!string.IsNullOrWhiteSpace(state.Blocker))
-                {
-                    tooltip += "\n" + T("OrderedWork.Equipment.Editor.BlockedBy", "Blocked by")
-                        + " " + DefLabel(state.Blocker);
-                }
-            }
             TooltipHandler.TipRegion(rect, tooltip);
+
             if (Event.current.type == EventType.MouseDown && Event.current.button == 1
                 && (Mouse.IsOver(rect) || rect.Contains(Event.current.mousePosition)))
             {
-                OpenCellMenu(cell, entry, plan, worn, forcedPieces);
+                OpenCellMenu(cell, direct, forcedPieces);
                 Event.current.Use();
                 return;
             }
@@ -750,26 +664,24 @@ namespace OrderedWork.UI
             }
         }
 
-        private Dictionary<ApparelSlotKey, Apparel> BuildWornCellMap(EquipmentCatalogSnapshot catalog)
+
+        private EquipmentViewLayout GetPawnCellLayout(EquipmentCatalogSnapshot catalog)
         {
-            Dictionary<ApparelSlotKey, Apparel> result = new Dictionary<ApparelSlotKey, Apparel>();
-            foreach (Apparel apparel in pawn.apparel?.WornApparel ?? new List<Apparel>())
+            if (equipmentPawnCellLayout == null || equipmentPawnCellLayoutCatalog != catalog)
             {
-                if (apparel == null
-                    || !catalog.Footprints.TryGetValue(apparel.def.defName, out ApparelFootprint? footprint)
-                    || footprint == null)
-                {
-                    continue;
-                }
-                foreach (ApparelSlotKey cell in footprint.Cells)
-                {
-                    if (!result.ContainsKey(cell))
-                    {
-                        result[cell] = apparel;
-                    }
-                }
+                List<ApparelSlotKey> orderedCells = catalog.Cells
+                    .OrderBy(cell => LayerOrder(cell.ApparelLayerDefName))
+                    .ThenBy(cell => cell.ApparelLayerDefName, StringComparer.Ordinal)
+                    .ThenBy(cell => cell.BodyPartGroupDefName, StringComparer.Ordinal)
+                    .ToList();
+                equipmentPawnCellLayout = EquipmentViewLayout.Build(
+                    orderedCells,
+                    TabFor,
+                    cell => cell.BodyPartGroupDefName);
+                equipmentPawnCellLayoutCatalog = catalog;
+                selectedPawnLayerTab = 0;
             }
-            return result;
+            return equipmentPawnCellLayout;
         }
 
         private Dictionary<ApparelSlotKey, Apparel> BuildVanillaForcedCellMap(

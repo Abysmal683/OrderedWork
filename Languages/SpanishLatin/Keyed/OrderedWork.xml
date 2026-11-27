@@ -306,7 +306,9 @@
   <OrderedWork.Equipment.LockEquipment>Bloquear {0}</OrderedWork.Equipment.LockEquipment>
   <OrderedWork.Equipment.UnlockEquipment>Desbloquear {0}</OrderedWork.Equipment.UnlockEquipment>
   <OrderedWork.Equipment.Equipment>equipo</OrderedWork.Equipment.Equipment>
-  <OrderedWork.Equipment.Active>Activo</OrderedWork.Equipment.Active>
+  <OrderedWork.Equipment.CellsLegendWorn>Verde: cubierto por equipo puesto. Amarillo: reservado/bloqueado por el footprint de algo puesto. Gris: vacío. L: forzado vanilla. Clic selecciona; Shift/Ctrl alterna; clic derecho actúa sobre lo puesto.</OrderedWork.Equipment.CellsLegendWorn>
+  <OrderedWork.Equipment.ReservedByWorn>Reservado por el footprint de algo puesto.</OrderedWork.Equipment.ReservedByWorn>
+  <OrderedWork.Equipment.Hand>Mano</OrderedWork.Equipment.Hand>  <OrderedWork.Equipment.Active>Activo</OrderedWork.Equipment.Active>
   <OrderedWork.Equipment.Role.Job>Trabajo</OrderedWork.Equipment.Role.Job>
   <OrderedWork.Equipment.OpenEditor>Abrir editor</OrderedWork.Equipment.OpenEditor>
   <OrderedWork.Equipment.Assigned>asignado</OrderedWork.Equipment.Assigned>
