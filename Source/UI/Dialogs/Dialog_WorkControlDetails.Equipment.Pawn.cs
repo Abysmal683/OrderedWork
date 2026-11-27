@@ -127,61 +127,78 @@ namespace OrderedWork.UI
             }
         }
 
-        private void DrawPawnWeapons(Rect area, EquipmentEffectivePlan? plan)
+
+        private void DrawPawnWeapons(Rect area)
         {
             UiRows rows = new UiRows(area, 22f, 4f);
-            Rect header = rows.Next(22f);
-            Widgets.Label(header,
+            Widgets.Label(rows.Next(22f),
                 T("OrderedWork.Equipment.WeaponsEquipables", "Weapons & equipables"));
 
             ThingWithComps? primary = pawn.equipment?.Primary;
-            List<ThingWithComps> pendingEquip = EquipmentDressTracker.PendingEquip(pawn);
-            ThingWithComps? pendingWeapon = pendingEquip.FirstOrDefault();
-            string planned = plan?.PrimaryEquipmentDefName != null
-                ? DefLabel(plan.PrimaryEquipmentDefName)
-                : "";
-            string primarySub = primary != null
-                ? ThingDetails(primary)
-                : pendingWeapon != null
-                    ? T("OrderedWork.Equipment.Equipping", "Equipping") + ": " + pendingWeapon.LabelCap
-                    : (!string.IsNullOrWhiteSpace(planned)
-                        ? T("OrderedWork.Equipment.Planned", "Planned") + ": " + planned
-                        : T("OrderedWork.Equipment.None", "None"));
-            string primaryTooltip = T("OrderedWork.Equipment.PrimaryTip",
-                    "Current primary weapon/tool. Click to filter Addable to map weapons.")
-                + (string.IsNullOrWhiteSpace(planned) ? "" : "\n" + T("OrderedWork.Equipment.Planned", "Planned") + ": " + planned)
-                + (pendingWeapon == null ? "" : "\n" + T("OrderedWork.Equipment.Equipping", "Equipping") + ": " + pendingWeapon.LabelCap);
-            Rect primaryRow = rows.Next(UiCard.RowHeight(true));
+            ThingWithComps? pending = EquipmentDressTracker.PendingEquip(pawn).FirstOrDefault();
+            ThingWithComps? display = primary ?? pending;
+            Rect card = rows.Next(Mathf.Min(UiCard.RowHeight(true), Mathf.Max(44f, rows.Remaining.height)));
+            Widgets.DrawBoxSolid(card, UiColors.Card);
+            Widgets.DrawBox(card, 1);
+
+            Rect iconRect = new Rect(card.x + 6f, card.y + 5f, 38f,
+                Mathf.Max(34f, card.height - 10f));
+            if (primary?.def.uiIcon != null)
+            {
+                GUI.DrawTexture(iconRect, primary.def.uiIcon, ScaleMode.ScaleToFit, true);
+            }
+            else
+            {
+                Widgets.DrawBox(iconRect, 1);
+            }
+
+            Rect ghostRect = new Rect(card.xMax - 38f, card.y + 6f, 32f,
+                Mathf.Max(28f, card.height - 12f));
+            if (pending?.def.uiIcon != null)
+            {
+                Color previous = GUI.color;
+                GUI.color = new Color(1f, 1f, 1f, 0.35f);
+                GUI.DrawTexture(ghostRect, pending.def.uiIcon, ScaleMode.ScaleToFit, true);
+                GUI.color = previous;
+            }
+
+            float textX = iconRect.xMax + 8f;
+            float textWidth = Mathf.Max(0f, ghostRect.x - textX - 4f);
+            string quality = QualityLabel(display);
+            string durability = display != null
+                ? display.HitPoints + "/" + display.MaxHitPoints
+                : "—";
+            Widgets.Label(new Rect(textX, card.y + 4f, textWidth, 22f), quality);
+            Widgets.Label(new Rect(textX, card.y + 24f, textWidth, 20f), durability);
+
+            string tooltip = T("OrderedWork.Equipment.PrimaryWeapon", "Primary weapon")
+                + ": " + (primary?.LabelCap.ToString() ?? T("OrderedWork.Equipment.None", "None"));
+            if (pending != null)
+            {
+                tooltip += "\n" + T("OrderedWork.Equipment.Equipping", "Equipping") + ": "
+                    + pending.LabelCap;
+            }
+            TooltipHandler.TipRegion(card, tooltip);
+
             if (Event.current.type == EventType.MouseDown && Event.current.button == 1
-                && (Mouse.IsOver(primaryRow) || primaryRow.Contains(Event.current.mousePosition)))
+                && (Mouse.IsOver(card) || card.Contains(Event.current.mousePosition)))
             {
                 OpenPrimaryMenu(primary);
                 Event.current.Use();
                 return;
             }
-            if (UiCard.Draw(primaryRow, T("OrderedWork.Equipment.PrimaryWeapon", "Primary weapon"),
-                primarySub, addableWeaponsMode, primary?.def.uiIcon, primaryTooltip))
+            if (Widgets.ButtonInvisible(card))
             {
                 addableWeaponsMode = true;
                 selectedPawnCells.Clear();
             }
-            if (pendingWeapon?.def.uiIcon != null)
-            {
-                Color previous = GUI.color;
-                GUI.color = new Color(1f, 1f, 1f, primary == null ? 0.35f : 0.55f);
-                float ghostSize = primary == null
-                    ? Mathf.Max(12f, Mathf.Min(primaryRow.width, primaryRow.height) - 14f)
-                    : 14f;
-                float ghostX = primary == null
-                    ? primaryRow.x + 10f
-                    : primaryRow.xMax - ghostSize - 4f;
-                float ghostY = primary == null
-                    ? primaryRow.y + (primaryRow.height - ghostSize) * 0.5f
-                    : primaryRow.yMax - ghostSize - 3f;
-                GUI.DrawTexture(new Rect(ghostX, ghostY, ghostSize, ghostSize),
-                    pendingWeapon.def.uiIcon, ScaleMode.ScaleToFit, true);
-                GUI.color = previous;
-            }
+        }
+
+        private static string QualityLabel(Thing? thing)
+        {
+            return thing != null && thing.TryGetQuality(out QualityCategory quality)
+                ? QualityUtility.GetLabel(quality).CapitalizeFirst()
+                : "—";
         }
 
         private void DrawPawnInventory(Rect area)
