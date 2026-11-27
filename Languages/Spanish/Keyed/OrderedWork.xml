@@ -305,7 +305,12 @@
   <OrderedWork.Equipment.WearAndCollect>Vestir y recoger reemplazadas</OrderedWork.Equipment.WearAndCollect>
   <OrderedWork.Equipment.DropOne>Tirar 1</OrderedWork.Equipment.DropOne>
   <OrderedWork.Equipment.DropX>Tirar X...</OrderedWork.Equipment.DropX>
-  <OrderedWork.Equipment.DropAll>Tirar todo</OrderedWork.Equipment.DropAll>  <OrderedWork.Equipment.Carried>Cargando</OrderedWork.Equipment.Carried>
+  <OrderedWork.Equipment.DropAll>Tirar todo</OrderedWork.Equipment.DropAll>  <OrderedWork.Equipment.DropXTitle>Tirar {0} x {1}</OrderedWork.Equipment.DropXTitle>
+  <OrderedWork.Equipment.DropAllInventory>Tirar todo</OrderedWork.Equipment.DropAllInventory>
+  <OrderedWork.Equipment.DropAllInventoryTip>Tirar todos los objetos del inventario.</OrderedWork.Equipment.DropAllInventoryTip>
+  <OrderedWork.Equipment.EquipmentActions>Acciones del equipo puesto.</OrderedWork.Equipment.EquipmentActions>
+  <OrderedWork.Equipment.DropAllWorn>Tirar todo lo puesto</OrderedWork.Equipment.DropAllWorn>
+  <OrderedWork.Equipment.StoreAllWorn>Quitar y guardar todo</OrderedWork.Equipment.StoreAllWorn>  <OrderedWork.Equipment.Carried>Cargando</OrderedWork.Equipment.Carried>
   <OrderedWork.Equipment.InfoCard>Ficha de información</OrderedWork.Equipment.InfoCard>
   <OrderedWork.Equipment.EquipInventoryWeapon>Equipar arma</OrderedWork.Equipment.EquipInventoryWeapon>
   <OrderedWork.Equipment.EquipInventoryApparel>Ponerse ropa</OrderedWork.Equipment.EquipInventoryApparel>

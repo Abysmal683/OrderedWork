@@ -305,7 +305,12 @@
   <OrderedWork.Equipment.WearAndCollect>Wear and collect replaced</OrderedWork.Equipment.WearAndCollect>
   <OrderedWork.Equipment.DropOne>Drop 1</OrderedWork.Equipment.DropOne>
   <OrderedWork.Equipment.DropX>Drop X...</OrderedWork.Equipment.DropX>
-  <OrderedWork.Equipment.DropAll>Drop all</OrderedWork.Equipment.DropAll>  <OrderedWork.Equipment.Carried>Carried</OrderedWork.Equipment.Carried>
+  <OrderedWork.Equipment.DropAll>Drop all</OrderedWork.Equipment.DropAll>  <OrderedWork.Equipment.DropXTitle>Drop {0} x {1}</OrderedWork.Equipment.DropXTitle>
+  <OrderedWork.Equipment.DropAllInventory>Drop all</OrderedWork.Equipment.DropAllInventory>
+  <OrderedWork.Equipment.DropAllInventoryTip>Drop every inventory item.</OrderedWork.Equipment.DropAllInventoryTip>
+  <OrderedWork.Equipment.EquipmentActions>Equipped item actions.</OrderedWork.Equipment.EquipmentActions>
+  <OrderedWork.Equipment.DropAllWorn>Drop all equipped</OrderedWork.Equipment.DropAllWorn>
+  <OrderedWork.Equipment.StoreAllWorn>Remove and store all</OrderedWork.Equipment.StoreAllWorn>  <OrderedWork.Equipment.Carried>Carried</OrderedWork.Equipment.Carried>
   <OrderedWork.Equipment.InfoCard>Info card</OrderedWork.Equipment.InfoCard>
   <OrderedWork.Equipment.EquipInventoryWeapon>Equip weapon</OrderedWork.Equipment.EquipInventoryWeapon>
   <OrderedWork.Equipment.EquipInventoryApparel>Wear apparel</OrderedWork.Equipment.EquipInventoryApparel>

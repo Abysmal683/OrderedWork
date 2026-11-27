@@ -267,13 +267,21 @@ namespace OrderedWork.UI
             List<InventoryEntry> entries = GetInventoryEntries();
             List<EquipmentDressTracker.PendingInventoryJob> pending =
                 EquipmentDressTracker.PendingInventory(pawn);
-            Rect inventoryHeader = new Rect(area.x, area.y, area.width, 22f);
+            Rect dropAll = new Rect(area.xMax - 70f, area.y, 70f, 20f);
+            Rect inventoryHeader = new Rect(area.x, area.y, Mathf.Max(0f, area.width - 74f), 22f);
             Widgets.Label(inventoryHeader,
                 T("OrderedWork.Equipment.Inventory", "Inventory") + " · " + entries.Count
                 + (pending.Count > 0 ? " + " + pending.Count : ""));
             if (Widgets.ButtonInvisible(inventoryHeader))
             {
                 ToggleAddableMode(AddableMode.Inventory);
+            }
+            if (UiButtonBar.Button(dropAll,
+                T("OrderedWork.Equipment.DropAllInventory", "Drop all"),
+                entries.Count > 0,
+                T("OrderedWork.Equipment.DropAllInventoryTip", "Drop every inventory item.")))
+            {
+                DropAllInventory(entries);
             }
             if (entries.Count == 0 && pending.Count == 0)
             {
@@ -542,7 +550,9 @@ namespace OrderedWork.UI
                     delegate
                     {
                         Find.WindowStack.Add(new Dialog_Slider(
-                            T("OrderedWork.Equipment.DropX", "Drop X..."),
+                            amount => string.Format(
+                                T("OrderedWork.Equipment.DropXTitle", "Drop {0} x {1}"),
+                                amount, entry.Thing.LabelCap),
                             1, entry.Count, amount => DropEntry(entry, amount), entry.Count, 1f));
                     }));
             }
@@ -557,6 +567,14 @@ namespace OrderedWork.UI
             }
             Find.WindowStack.Add(new FloatMenu(options));
         }
+        private void DropAllInventory(List<InventoryEntry> entries)
+        {
+            foreach (InventoryEntry entry in entries.ToList())
+            {
+                DropEntry(entry, entry.Count);
+            }
+        }
+
         private void DropEntry(InventoryEntry entry, int count)
         {
             if (!EquipmentExecutionService.DropInventory(pawn, entry.Thing, count))
