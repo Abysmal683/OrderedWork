@@ -317,8 +317,10 @@ namespace OrderedWork.UI
                             + QualityLabel(entry.Thing)
                             + "\n" + T("OrderedWork.Equipment.Metadata.Material", "Material") + ": "
                             + (entry.Thing.Stuff?.LabelCap.ToString() ?? "—")
-                            + "\n" + T("OrderedWork.Equipment.Durability", "Durability") + ": "
-                            + entry.Thing.HitPoints + "/" + entry.Thing.MaxHitPoints;
+                            + (entry.Thing.def.useHitPoints
+                                ? "\n" + T("OrderedWork.Equipment.Durability", "Durability") + ": "
+                                    + entry.Thing.HitPoints + "/" + entry.Thing.MaxHitPoints
+                                : "");
                         if (Event.current.type == EventType.MouseDown && Event.current.button == 1
                             && (Mouse.IsOver(card) || card.Contains(Event.current.mousePosition)))
                         {
