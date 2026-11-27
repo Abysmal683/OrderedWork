@@ -61,9 +61,9 @@ namespace OrderedWork.UI
                 EquipmentEffectivePlan? plan = GetPawnPlan(entry, catalog, sets);
 
                 const float gap = 8f;
-                const float headerHeight = 108f;
+                const float headerHeight = 88f;
                 Rect headerPanel = new Rect(content.x, content.y, content.width, headerHeight);
-                UiPanel.Draw(headerPanel, UiColors.PanelBody, DrawPawnHeader);
+                UiPanel.Draw(headerPanel, UiColors.PanelBody, body => DrawPawnHeader(body, entry, plan, sets));
 
                 Rect main = new Rect(content.x, headerPanel.yMax + gap, content.width,
                     Mathf.Max(220f, content.yMax - headerPanel.yMax - gap));
@@ -74,7 +74,7 @@ namespace OrderedWork.UI
 
                 Rect leftTop = new Rect(cols[0].x, main.y, cols[0].width, topHeight);
                 Rect leftBottom = new Rect(cols[0].x, leftTop.yMax + gap, cols[0].width, bottomHeight);
-                UiPanel.Draw(leftTop, UiColors.PanelBody, body => DrawPawnCells(body, plan, catalog));
+                UiPanel.Draw(leftTop, UiColors.PanelBody, body => DrawPawnCells(body, entry, plan, catalog));
                 UiPanel.Draw(leftBottom, UiColors.PanelBody, body => DrawPawnWeapons(body, plan));
 
                 Rect middleTop = new Rect(cols[1].x, main.y, cols[1].width, topHeight);

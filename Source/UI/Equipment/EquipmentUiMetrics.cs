@@ -12,8 +12,8 @@ namespace OrderedWork.UI
         public const float StateStripInset = 1f;
         public const float StateStripVertical = 2f;
 
-        public const float PawnPortraitWidth = 72f;
-        public const float PawnPortraitHeight = 96f;
+        public const float PawnPortraitWidth = 64f;
+        public const float PawnPortraitHeight = 76f;
         public const float PawnPortraitGap = 8f;
         public const float PawnGearHeaderGap = 8f;
     }

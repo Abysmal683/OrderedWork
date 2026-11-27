@@ -302,7 +302,9 @@
   <OrderedWork.Equipment.DropPrimary>Soltar en el suelo</OrderedWork.Equipment.DropPrimary>
   <OrderedWork.Equipment.PrimaryActionFailed>No se pudo mover el arma principal.</OrderedWork.Equipment.PrimaryActionFailed>
   <OrderedWork.Equipment.InventoryEquipFailed>No se pudo equipar esa arma del inventario.</OrderedWork.Equipment.InventoryEquipFailed>
-  <OrderedWork.Equipment.InventoryWeaponTip>Clic derecho para equipar exactamente un arma del inventario.</OrderedWork.Equipment.InventoryWeaponTip>  <OrderedWork.Equipment.Active>Activo</OrderedWork.Equipment.Active>
+  <OrderedWork.Equipment.InventoryWeaponTip>Clic derecho para equipar exactamente un arma del inventario.</OrderedWork.Equipment.InventoryWeaponTip>  <OrderedWork.Equipment.ActiveWork>Trabajo activo</OrderedWork.Equipment.ActiveWork>
+  <OrderedWork.Equipment.ForcedShort>Forzados</OrderedWork.Equipment.ForcedShort>
+  <OrderedWork.Equipment.PlanPieces>Piezas del plan</OrderedWork.Equipment.PlanPieces>  <OrderedWork.Equipment.Active>Activo</OrderedWork.Equipment.Active>
   <OrderedWork.Equipment.Role.Job>Trabajo</OrderedWork.Equipment.Role.Job>
   <OrderedWork.Equipment.OpenEditor>Abrir editor</OrderedWork.Equipment.OpenEditor>
   <OrderedWork.Equipment.PawnPlan>Plan del pawn</OrderedWork.Equipment.PawnPlan>

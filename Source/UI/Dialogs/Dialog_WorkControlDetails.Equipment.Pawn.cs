@@ -39,10 +39,14 @@ namespace OrderedWork.UI
         private Vector2 equipmentAddScroll;
         private Vector2 equipmentWeaponsScroll;
         private Vector2 equipmentSummaryScroll;
+        private Vector2 equipmentInventoryScroll;
         private readonly object cellsScrollOwner = new object();
         private readonly object addScrollOwner = new object();
         private readonly object weaponsScrollOwner = new object();
         private readonly object summaryScrollOwner = new object();
+        private readonly object inventoryScrollOwner = new object();
+        private readonly List<string> inventoryOrder = new List<string>();
+        private string? dragInventoryDef;
         private List<AddableCandidate>? equipmentAddCandidates;
         private int equipmentAddCacheTick = -1;
         private Pawn? equipmentAddCachePawn;
@@ -67,7 +71,8 @@ namespace OrderedWork.UI
             equipmentAddCachePlan = null;
         }
 
-        private void DrawPawnHeader(Rect area)
+        private void DrawPawnHeader(Rect area, PawnWorkOrder? entry, EquipmentEffectivePlan? plan,
+            List<EquipmentSet> sets)
         {
             float capacity = pawn.GetStatValue(StatDefOf.CarryingCapacity);
             float gearMass = MassUtility.GearAndInventoryMass(pawn);
@@ -86,8 +91,42 @@ namespace OrderedWork.UI
                 OrderedWorkText.T("OrderedWork.Equipment.CurrentGear", "Current gear"));
             Widgets.Label(new Rect(textX, area.y + 22f, textWidth, 20f),
                 OrderedWorkText.T("OrderedWork.Equipment.Weight", "Weight") + ": " + weight);
+
+            float barX = textX + Mathf.Min(210f, Mathf.Max(0f, textWidth * 0.45f));
+            float barWidth = Mathf.Max(0f, textWidth - (barX - textX) - 4f);
+            if (barWidth > 30f)
+            {
+                Rect bar = new Rect(barX, area.y + 26f, Mathf.Min(barWidth, 260f), 10f);
+                Widgets.DrawBoxSolid(bar, UiColors.Card);
+                float ratio = capacity > 0f ? Mathf.Clamp01(gearMass / capacity) : 0f;
+                Widgets.DrawBoxSolid(new Rect(bar.x, bar.y, bar.width * ratio, bar.height),
+                    ratio >= 1f ? UiColors.WarningText : UiColors.PreviewFill);
+                Widgets.DrawBox(bar, 1);
+            }
             Widgets.Label(new Rect(textX, area.y + 42f, textWidth, 20f),
                 OrderedWorkText.T("OrderedWork.Equipment.Carrying", "Carrying") + ": " + carrying);
+
+            if (area.width > 620f)
+            {
+                float rightX = area.xMax - 300f;
+                WorkTypeSetBinding? active = GetWorkTypeSetBindings(sets)
+                    .FirstOrDefault(binding => binding.Active);
+                int forcedCount = entry?.equipmentOverrides?.Count(value =>
+                    value != null && string.Equals(value.kind, "forced_apparel", StringComparison.Ordinal)) ?? 0;
+                int wornCount = pawn.apparel?.WornApparel.Count ?? 0;
+                Widgets.Label(new Rect(rightX, area.y, 300f, 20f),
+                    OrderedWorkText.T("OrderedWork.Equipment.ActiveWork", "Active Work") + ": "
+                    + (active != null
+                        ? active.Set.Name + " · " + DefLabel(active.WorkTypeDefName)
+                        : "—"));
+                Widgets.Label(new Rect(rightX, area.y + 22f, 300f, 20f),
+                    OrderedWorkText.T("OrderedWork.Equipment.Worn", "Worn") + ": " + wornCount
+                    + "  ·  " + OrderedWorkText.T("OrderedWork.Equipment.ForcedShort", "Forced") + ": "
+                    + forcedCount);
+                Widgets.Label(new Rect(rightX, area.y + 42f, 300f, 20f),
+                    OrderedWorkText.T("OrderedWork.Equipment.PlanPieces", "Plan pieces") + ": "
+                    + (plan?.ByCell.Count ?? 0));
+            }
         }
 
         private void DrawPawnWeapons(Rect area, EquipmentEffectivePlan? plan)
@@ -140,40 +179,61 @@ namespace OrderedWork.UI
                 return;
             }
 
-            Widgets.Label(rows.Next(20f), T("OrderedWork.Equipment.Inventory", "Inventory"));
-            IEnumerable<Thing> inventoryThings = pawn.inventory?.innerContainer ?? Enumerable.Empty<Thing>();
-            Thing? carried = pawn.carryTracker?.CarriedThing;
-            if (carried != null)
+        }
+
+        private void DrawPawnInventory(Rect area)
+        {
+            List<IGrouping<string, Thing>> groups = GetInventoryGroups();
+            Widgets.Label(new Rect(area.x, area.y, area.width, 22f),
+                T("OrderedWork.Equipment.Inventory", "Inventory") + " · " + groups.Count);
+            if (groups.Count == 0)
             {
-                inventoryThings = inventoryThings.Concat(new[] { carried });
-            }
-            List<IGrouping<string, Thing>> current = inventoryThings
-                .Where(thing => thing != null)
-                .GroupBy(thing => thing.def.defName, StringComparer.Ordinal)
-                .OrderBy(group => group.Key, StringComparer.Ordinal)
-                .ToList();
-            Rect inventoryArea = rows.Remaining;
-            if (current.Count == 0)
-            {
-                Widgets.Label(inventoryArea, "—");
+                Widgets.Label(new Rect(area.x, area.y + 26f, area.width, 22f), "—");
                 return;
             }
+            if (inventoryOrder.Count == 0)
+            {
+                foreach (IGrouping<string, Thing> group in groups)
+                {
+                    inventoryOrder.Add(group.Key);
+                }
+            }
+            foreach (IGrouping<string, Thing> group in groups)
+            {
+                if (!inventoryOrder.Contains(group.Key))
+                {
+                    inventoryOrder.Add(group.Key);
+                }
+            }
+            groups = groups
+                .OrderBy(group => inventoryOrder.IndexOf(group.Key))
+                .ThenBy(group => group.Key, StringComparer.Ordinal)
+                .ToList();
 
-            float itemRowHeight = UiCard.RowHeight(false);
-            UiScrollPane.Draw(inventoryArea, ref equipmentWeaponsScroll,
-                Mathf.Max(inventoryArea.height, current.Count * (itemRowHeight + 4f) + 4f), weaponsScrollOwner,
+            Rect list = new Rect(area.x, area.y + 24f, area.width, Mathf.Max(0f, area.height - 24f));
+            float gridWidth = Mathf.Max(0f, list.width - 16f);
+            Rect gridArea = new Rect(0f, 0f, gridWidth, list.height);
+            int columns = UiFlowGrid.Columns(gridArea);
+            float size = UiFlowGrid.CellSize(gridArea, columns);
+            float contentHeight = UiFlowGrid.ContentHeight(groups.Count, columns, size);
+            UiScrollPane.Draw(list, ref equipmentInventoryScroll, contentHeight, inventoryScrollOwner,
                 delegate(Rect view)
                 {
-                    UiRows listRows = new UiRows(view, itemRowHeight, 4f);
-                    foreach (IGrouping<string, Thing> group in current)
+                    for (int i = 0; i < groups.Count; i++)
                     {
+                        IGrouping<string, Thing> group = groups[i];
+                        Rect card = UiFlowGrid.Cell(view, i, columns, size);
                         Thing first = group.First();
-                        Rect row = listRows.Next();
                         bool hasWeapon = group.Any(thing => thing is ThingWithComps comp
                             && comp.def.equipmentType == EquipmentType.Primary);
+                        string tooltip = first.LabelCap + " x" + group.Sum(thing => thing.stackCount)
+                            + (hasWeapon
+                                ? "\n" + T("OrderedWork.Equipment.InventoryWeaponTip",
+                                    "Right-click to equip exactly one weapon from inventory.")
+                                : "");
                         if (hasWeapon
                             && Event.current.type == EventType.MouseDown && Event.current.button == 1
-                            && (Mouse.IsOver(row) || row.Contains(Event.current.mousePosition)))
+                            && (Mouse.IsOver(card) || card.Contains(Event.current.mousePosition)))
                         {
                             ThingWithComps? weapon = group.OfType<ThingWithComps>()
                                 .FirstOrDefault(thing => thing.def.equipmentType == EquipmentType.Primary);
@@ -187,16 +247,64 @@ namespace OrderedWork.UI
                             Event.current.Use();
                             return;
                         }
-                        string tooltip = first.def.defName
-                            + (hasWeapon
-                                ? "\n" + T("OrderedWork.Equipment.InventoryWeaponTip",
-                                    "Right-click to equip exactly one weapon from inventory.")
-                                : "");
-                        UiCard.Draw(row, first.LabelCap.ToString(),
-                            "x" + group.Sum(thing => thing.stackCount),
-                            false, first.def.uiIcon, tooltip);
+                        if (Event.current.type == EventType.MouseDown && Event.current.button == 0
+                            && (Mouse.IsOver(card) || card.Contains(Event.current.mousePosition)))
+                        {
+                            dragInventoryDef = group.Key;
+                        }
+                        else if (dragInventoryDef != null && Event.current.type == EventType.MouseDrag
+                            && (Mouse.IsOver(card) || card.Contains(Event.current.mousePosition))
+                            && !string.Equals(dragInventoryDef, group.Key, StringComparison.Ordinal))
+                        {
+                            MoveInventoryOrder(dragInventoryDef, group.Key);
+                            dragInventoryDef = group.Key;
+                            Event.current.Use();
+                        }
+                        else if (Event.current.type == EventType.MouseUp)
+                        {
+                            dragInventoryDef = null;
+                        }
+
+                        bool hovered = Mouse.IsOver(card) || card.Contains(Event.current.mousePosition);
+                        UiCard.Draw(card, "", null, false, first.def.uiIcon, tooltip,
+                            hovered ? UiColors.AvailableHighlight : null, null, true);
+                        Text.Font = GameFont.Tiny;
+                        Color previous = GUI.color;
+                        GUI.color = UiColors.WarningText;
+                        Widgets.Label(new Rect(card.xMax - 26f, card.yMax - 14f, 24f, 12f),
+                            "x" + group.Sum(thing => thing.stackCount));
+                        GUI.color = previous;
+                        Text.Font = GameFont.Small;
                     }
                 });
+        }
+
+        private List<IGrouping<string, Thing>> GetInventoryGroups()
+        {
+            IEnumerable<Thing> inventoryThings = pawn.inventory?.innerContainer ?? Enumerable.Empty<Thing>();
+            Thing? carried = pawn.carryTracker?.CarriedThing;
+            if (carried != null)
+            {
+                inventoryThings = inventoryThings.Concat(new[] { carried });
+            }
+            return inventoryThings
+                .Where(thing => thing != null)
+                .GroupBy(thing => thing.def.defName, StringComparer.Ordinal)
+                .OrderBy(group => group.Key, StringComparer.Ordinal)
+                .ToList();
+        }
+
+        private void MoveInventoryOrder(string from, string to)
+        {
+            int fromIndex = inventoryOrder.IndexOf(from);
+            int toIndex = inventoryOrder.IndexOf(to);
+            if (fromIndex < 0 || toIndex < 0 || fromIndex == toIndex)
+            {
+                return;
+            }
+            string value = inventoryOrder[fromIndex];
+            inventoryOrder.RemoveAt(fromIndex);
+            inventoryOrder.Insert(toIndex, value);
         }
 
         private void OpenPrimaryMenu(ThingWithComps? primary)
@@ -292,7 +400,7 @@ namespace OrderedWork.UI
                 });
         }
 
-        private void DrawPawnCells(Rect area, EquipmentEffectivePlan? plan, EquipmentCatalogSnapshot catalog)
+        private void DrawPawnCells(Rect area, PawnWorkOrder? entry, EquipmentEffectivePlan? plan, EquipmentCatalogSnapshot catalog)
         {
             Rect header = new Rect(area.x, area.y, area.width, 22f);
             Widgets.Label(new Rect(header.x, header.y, 48f, header.height),
@@ -359,15 +467,15 @@ namespace OrderedWork.UI
                             Mathf.Max(0f, rowRect.width - 110f), cellSize);
                         for (int i = 0; i < row.Cells.Count; i++)
                         {
-                            DrawPawnCell(UiGrid.Cell(cellsArea, i, cellSize, 6f), row.Cells[i], plan,
-                                worn);
+                            DrawPawnCell(UiGrid.Cell(cellsArea, i, cellSize, 6f), row.Cells[i], entry,
+                                plan, worn);
                         }
                     }
                 }, true, contentWidth);
         }
 
-        private void OpenCellMenu(ApparelSlotKey cell, EquipmentEffectivePlan? plan,
-            IReadOnlyDictionary<ApparelSlotKey, Apparel> worn)
+        private void OpenCellMenu(ApparelSlotKey cell, PawnWorkOrder? entry,
+            EquipmentEffectivePlan? plan, IReadOnlyDictionary<ApparelSlotKey, Apparel> worn)
         {
             EquipmentSelection? chosen = null;
             if (plan != null)
@@ -375,15 +483,15 @@ namespace OrderedWork.UI
                 plan.ByCell.TryGetValue(cell, out chosen);
             }
             worn.TryGetValue(cell, out Apparel? wornPiece);
-            bool forced = chosen != null && chosen.Source == EquipmentSelectionSource.Forced;
+            bool forced = TryGetForcedDef(entry, cell, out string? forcedDef);
             List<FloatMenuOption> options = new List<FloatMenuOption>();
-            if (chosen != null)
+            if (chosen != null || forced)
             {
                 options.Add(new FloatMenuOption(
                     forced
                         ? T("OrderedWork.Equipment.UnlockCell", "Unlock this cell")
                         : T("OrderedWork.Equipment.LockCell", "Lock this cell"),
-                    delegate { SetForcedApparel(cell, forced ? null : chosen.DefName); }));
+                    delegate { SetForcedApparel(cell, forced ? null : chosen?.DefName); }));
             }
             if (wornPiece != null)
             {
@@ -414,6 +522,37 @@ namespace OrderedWork.UI
             Find.WindowStack.Add(new FloatMenu(options));
         }
 
+        private static bool TryGetForcedDef(PawnWorkOrder? entry, ApparelSlotKey cell,
+            out string? defName)
+        {
+            defName = null;
+            if (entry?.equipmentOverrides == null)
+            {
+                return false;
+            }
+            foreach (PawnEquipmentOverride value in entry.equipmentOverrides)
+            {
+                if (value == null
+                    || !string.Equals(value.kind, "forced_apparel", StringComparison.Ordinal)
+                    || !string.Equals(value.bodyPartGroupDefName, cell.BodyPartGroupDefName, StringComparison.Ordinal)
+                    || !string.Equals(value.apparelLayerDefName, cell.ApparelLayerDefName, StringComparison.Ordinal))
+                {
+                    continue;
+                }
+                if (!string.IsNullOrWhiteSpace(value.bodyDefName)
+                    && !string.Equals(value.bodyDefName, cell.BodyDefName, StringComparison.Ordinal))
+                {
+                    continue;
+                }
+                if (!string.IsNullOrWhiteSpace(value.defName))
+                {
+                    defName = value.defName;
+                    return true;
+                }
+            }
+            return false;
+        }
+
         private void SetForcedApparel(ApparelSlotKey cell, string? defName)
         {
             PawnWorkOrder? entry = OrderedWorkGameComponent.GetOrCreate()?.GetEntry(pawn);
@@ -424,7 +563,8 @@ namespace OrderedWork.UI
             entry.equipmentOverrides.RemoveAll(value =>
                 value != null
                 && string.Equals(value.kind, "forced_apparel", StringComparison.Ordinal)
-                && string.Equals(value.bodyDefName, cell.BodyDefName, StringComparison.Ordinal)
+                && (string.IsNullOrWhiteSpace(value.bodyDefName)
+                    || string.Equals(value.bodyDefName, cell.BodyDefName, StringComparison.Ordinal))
                 && string.Equals(value.bodyPartGroupDefName, cell.BodyPartGroupDefName, StringComparison.Ordinal)
                 && string.Equals(value.apparelLayerDefName, cell.ApparelLayerDefName, StringComparison.Ordinal));
             if (!string.IsNullOrWhiteSpace(defName))
@@ -462,8 +602,8 @@ namespace OrderedWork.UI
             return equipmentPawnCellLayout;
         }
 
-        private void DrawPawnCell(Rect rect, ApparelSlotKey cell, EquipmentEffectivePlan? plan,
-            IReadOnlyDictionary<ApparelSlotKey, Apparel> worn)
+        private void DrawPawnCell(Rect rect, ApparelSlotKey cell, PawnWorkOrder? entry,
+            EquipmentEffectivePlan? plan, IReadOnlyDictionary<ApparelSlotKey, Apparel> worn)
         {
             bool selected = selectedPawnCells.Contains(cell);
             EquipmentSelection? chosen = null;
@@ -471,6 +611,7 @@ namespace OrderedWork.UI
             EquipmentCellState? state = null;
             plan?.Cells.TryGetValue(cell, out state);
             worn.TryGetValue(cell, out Apparel? wornPiece);
+            bool forced = TryGetForcedDef(entry, cell, out string? forcedDef);
             Color fill = state?.Kind switch
             {
                 EquipmentCellStateKind.Direct => UiColors.PreviewFill,
@@ -490,7 +631,7 @@ namespace OrderedWork.UI
                 GUI.color = previous;
             }
 
-            string? shownDef = wornPiece?.def.defName ?? chosen?.DefName;
+            string? shownDef = forcedDef ?? wornPiece?.def.defName ?? chosen?.DefName;
             if (shownDef != null)
             {
                 Texture2D? icon = ApparelIconResolver.IconOf(shownDef);
@@ -503,7 +644,6 @@ namespace OrderedWork.UI
                 }
             }
 
-            bool forced = chosen != null && chosen.Source == EquipmentSelectionSource.Forced;
             if (forced)
             {
                 Color previousColor = GUI.color;
@@ -553,7 +693,7 @@ namespace OrderedWork.UI
             if (Event.current.type == EventType.MouseDown && Event.current.button == 1
                 && (Mouse.IsOver(rect) || rect.Contains(Event.current.mousePosition)))
             {
-                OpenCellMenu(cell, plan, worn);
+                OpenCellMenu(cell, entry, plan, worn);
                 Event.current.Use();
                 return;
             }
