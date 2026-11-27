@@ -278,7 +278,19 @@
   <OrderedWork.Equipment.AllCells>All cells</OrderedWork.Equipment.AllCells>
   <OrderedWork.Equipment.CellCount>{0} cells</OrderedWork.Equipment.CellCount>
   <OrderedWork.Equipment.ChooseLayer>Choose the layer group.</OrderedWork.Equipment.ChooseLayer>
-  <OrderedWork.Equipment.EquipNowTip>Builds the plan from every assigned role, not only the selected set.</OrderedWork.Equipment.EquipNowTip>  <OrderedWork.Equipment.Role.Job>Job</OrderedWork.Equipment.Role.Job>
+  <OrderedWork.Equipment.EquipNowTip>Builds the plan from every assigned role, not only the selected set.</OrderedWork.Equipment.EquipNowTip>  <OrderedWork.Equipment.WeaponsEquipables>Weapons &amp; equipables</OrderedWork.Equipment.WeaponsEquipables>
+  <OrderedWork.Equipment.Weapons>Weapons</OrderedWork.Equipment.Weapons>
+  <OrderedWork.Equipment.AnyMaterial>Any material</OrderedWork.Equipment.AnyMaterial>
+  <OrderedWork.Equipment.MaterialTip>Filter weapons by material. The picker lists every material in the game, not only the map.</OrderedWork.Equipment.MaterialTip>
+  <OrderedWork.Equipment.PrimaryWeapon>Primary weapon</OrderedWork.Equipment.PrimaryWeapon>
+  <OrderedWork.Equipment.PrimaryTip>Current primary weapon/tool. Click to filter Addable to map weapons; choose a material to narrow it.</OrderedWork.Equipment.PrimaryTip>
+  <OrderedWork.Equipment.None>None</OrderedWork.Equipment.None>
+  <OrderedWork.Equipment.NoSummary>No summary rows.</OrderedWork.Equipment.NoSummary>
+  <OrderedWork.Equipment.SetsReadHint>Sets are applied top to bottom within each role. Mandatory wins over Emergency, then Principal; Job is the active WorkType set. Drag rows to reorder; right-click removes an assignment.</OrderedWork.Equipment.SetsReadHint>
+  <OrderedWork.Equipment.RoleReadHint>Sets in this role are read top to bottom. Drag to reorder; right-click removes; + assigns another.</OrderedWork.Equipment.RoleReadHint>
+  <OrderedWork.Equipment.JobSetHint>The active WorkType set is global; edit it from the WorkType palette.</OrderedWork.Equipment.JobSetHint>
+  <OrderedWork.Equipment.EquipWeaponQueued>Queued Equip for {0}.</OrderedWork.Equipment.EquipWeaponQueued>
+  <OrderedWork.Equipment.EquipWeaponFailed>Could not queue the Equip job.</OrderedWork.Equipment.EquipWeaponFailed>  <OrderedWork.Equipment.Role.Job>Job</OrderedWork.Equipment.Role.Job>
   <OrderedWork.Equipment.OpenEditor>Open editor</OrderedWork.Equipment.OpenEditor>
   <OrderedWork.Equipment.PawnPlan>Pawn plan</OrderedWork.Equipment.PawnPlan>
   <OrderedWork.Equipment.SetPreview>Set preview</OrderedWork.Equipment.SetPreview>

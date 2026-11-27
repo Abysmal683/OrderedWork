@@ -278,7 +278,19 @@
   <OrderedWork.Equipment.AllCells>Todas las celdas</OrderedWork.Equipment.AllCells>
   <OrderedWork.Equipment.CellCount>{0} celdas</OrderedWork.Equipment.CellCount>
   <OrderedWork.Equipment.ChooseLayer>Elegir el grupo de capa.</OrderedWork.Equipment.ChooseLayer>
-  <OrderedWork.Equipment.EquipNowTip>Construye el plan con todos los roles asignados, no solo con el conjunto seleccionado.</OrderedWork.Equipment.EquipNowTip>  <OrderedWork.Equipment.Role.Job>Trabajo</OrderedWork.Equipment.Role.Job>
+  <OrderedWork.Equipment.EquipNowTip>Construye el plan con todos los roles asignados, no solo con el conjunto seleccionado.</OrderedWork.Equipment.EquipNowTip>  <OrderedWork.Equipment.WeaponsEquipables>Armas y equipables</OrderedWork.Equipment.WeaponsEquipables>
+  <OrderedWork.Equipment.Weapons>Armas</OrderedWork.Equipment.Weapons>
+  <OrderedWork.Equipment.AnyMaterial>Cualquier material</OrderedWork.Equipment.AnyMaterial>
+  <OrderedWork.Equipment.MaterialTip>Filtrar armas por material. El selector lista todos los materiales del juego, no solo los del mapa.</OrderedWork.Equipment.MaterialTip>
+  <OrderedWork.Equipment.PrimaryWeapon>Arma principal</OrderedWork.Equipment.PrimaryWeapon>
+  <OrderedWork.Equipment.PrimaryTip>Arma o herramienta principal actual. Clic para filtrar Agregable a las armas del mapa; elegí un material para acotar.</OrderedWork.Equipment.PrimaryTip>
+  <OrderedWork.Equipment.None>Ninguno</OrderedWork.Equipment.None>
+  <OrderedWork.Equipment.NoSummary>Sin filas de resumen.</OrderedWork.Equipment.NoSummary>
+  <OrderedWork.Equipment.SetsReadHint>Los conjuntos se aplican de arriba a abajo dentro de cada rol. Obligatorio gana sobre Emergencia y luego Principal; Trabajo es el conjunto global del WorkType activo. Arrastrá para reordenar; clic derecho quita una asignación.</OrderedWork.Equipment.SetsReadHint>
+  <OrderedWork.Equipment.RoleReadHint>Los conjuntos de este rol se leen de arriba a abajo. Arrastrá para reordenar; clic derecho quita; + asigna otro.</OrderedWork.Equipment.RoleReadHint>
+  <OrderedWork.Equipment.JobSetHint>El conjunto del WorkType activo es global; editalo desde la paleta de WorkType.</OrderedWork.Equipment.JobSetHint>
+  <OrderedWork.Equipment.EquipWeaponQueued>Equip encolado para {0}.</OrderedWork.Equipment.EquipWeaponQueued>
+  <OrderedWork.Equipment.EquipWeaponFailed>No se pudo encolar el trabajo Equip.</OrderedWork.Equipment.EquipWeaponFailed>  <OrderedWork.Equipment.Role.Job>Trabajo</OrderedWork.Equipment.Role.Job>
   <OrderedWork.Equipment.OpenEditor>Abrir editor</OrderedWork.Equipment.OpenEditor>
   <OrderedWork.Equipment.PawnPlan>Plan del pawn</OrderedWork.Equipment.PawnPlan>
   <OrderedWork.Equipment.SetPreview>Preview del set</OrderedWork.Equipment.SetPreview>

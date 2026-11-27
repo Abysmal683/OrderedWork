@@ -97,6 +97,28 @@ namespace OrderedWork.Services
             }
         }
 
+        /// <summary>Queues one vanilla Equip job for an exact primary equipment copy.</summary>
+        public static bool EquipPrimaryNow(Pawn pawn, ThingWithComps equipment)
+        {
+            if (pawn == null || pawn.jobs == null || pawn.equipment == null || equipment == null
+                || equipment.Destroyed || !equipment.Spawned || pawn.Map == null
+                || equipment.def.equipmentType != EquipmentType.Primary)
+            {
+                return false;
+            }
+
+            try
+            {
+                pawn.jobs.TryTakeOrderedJob(JobMaker.MakeJob(JobDefOf.Equip, equipment), JobTag.Misc);
+                return true;
+            }
+            catch (Exception exception)
+            {
+                Log.ErrorOnce("[Ordered Work] Direct equipment equip failed: " + exception, 817240);
+                return false;
+            }
+        }
+
         public static List<Job> BuildDressJobs(
             Pawn pawn,
             PawnWorkOrder? entry,

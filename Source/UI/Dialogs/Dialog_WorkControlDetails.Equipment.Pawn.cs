@@ -19,18 +19,25 @@ namespace OrderedWork.UI
             public string Label = "";
             public string Details = "";
             public string Tooltip = "";
-            public Apparel? Copy;
+            public Apparel? Apparel;
+            public ThingWithComps? Weapon;
+            public bool IsWeapon;
+            public string? MaterialDefName;
             public EquipmentCandidateColor Color;
             public List<ApparelSlotKey> Cells = new List<ApparelSlotKey>();
         }
 
         private readonly HashSet<ApparelSlotKey> selectedPawnCells = new HashSet<ApparelSlotKey>();
         private int selectedPawnLayerTab;
+        private bool addableWeaponsMode;
+        private string? addableMaterialDefName;
         private string equipmentAddSearch = "";
         private EquipmentViewLayout? equipmentPawnCellLayout;
         private EquipmentCatalogSnapshot? equipmentPawnCellLayoutCatalog;
         private Vector2 equipmentCellsScroll;
         private Vector2 equipmentAddScroll;
+        private Vector2 equipmentWeaponsScroll;
+        private Vector2 equipmentSummaryScroll;
         private List<AddableCandidate>? equipmentAddCandidates;
         private int equipmentAddCacheTick = -1;
         private Pawn? equipmentAddCachePawn;
@@ -40,11 +47,15 @@ namespace OrderedWork.UI
         {
             selectedPawnCells.Clear();
             selectedPawnLayerTab = 0;
+            addableWeaponsMode = false;
+            addableMaterialDefName = null;
             equipmentAddSearch = "";
             equipmentPawnCellLayout = null;
             equipmentPawnCellLayoutCatalog = null;
             equipmentCellsScroll = Vector2.zero;
             equipmentAddScroll = Vector2.zero;
+            equipmentWeaponsScroll = Vector2.zero;
+            equipmentSummaryScroll = Vector2.zero;
             equipmentAddCandidates = null;
             equipmentAddCacheTick = -1;
             equipmentAddCachePawn = null;
@@ -72,12 +83,138 @@ namespace OrderedWork.UI
                 OrderedWorkText.T("OrderedWork.Equipment.Weight", "Weight") + ": " + weight);
             Widgets.Label(new Rect(textX, area.y + 42f, textWidth, 20f),
                 OrderedWorkText.T("OrderedWork.Equipment.Carrying", "Carrying") + ": " + carrying);
-            string primary = pawn.equipment?.Primary?.LabelCap.ToString() ?? "—";
-            Widgets.Label(new Rect(textX, area.y + 62f, textWidth, 20f),
-                OrderedWorkText.T("OrderedWork.Equipment.Primary", "Primary") + ": " + primary);
-            int inventoryCount = pawn.inventory?.innerContainer?.Count ?? 0;
-            Widgets.Label(new Rect(textX, area.y + 82f, textWidth, 20f),
-                OrderedWorkText.T("OrderedWork.Equipment.Inventory", "Inventory") + ": " + inventoryCount);
+        }
+
+        private void DrawPawnWeapons(Rect area, EquipmentEffectivePlan? plan)
+        {
+            UiRows rows = new UiRows(area, 22f, 4f);
+            Rect header = rows.Next(22f);
+            Widgets.Label(new Rect(header.x, header.y, Mathf.Max(0f, header.width - 124f), header.height),
+                T("OrderedWork.Equipment.WeaponsEquipables", "Weapons & equipables"));
+            Rect material = new Rect(header.xMax - 120f, header.y, 120f, 20f);
+            string materialLabel = addableMaterialDefName == null
+                ? T("OrderedWork.Equipment.AnyMaterial", "Any material")
+                : DefLabel(addableMaterialDefName);
+            if (UiButtonBar.Button(material, materialLabel, true,
+                T("OrderedWork.Equipment.MaterialTip",
+                    "Filter weapons by material. The picker lists every material in the game, not only the map.")))
+            {
+                OpenMaterialPicker();
+            }
+            if (Mouse.IsOver(material) && Event.current.type == EventType.MouseDown
+                && Event.current.button == 1)
+            {
+                addableMaterialDefName = null;
+                Event.current.Use();
+            }
+
+            ThingWithComps? primary = pawn.equipment?.Primary;
+            string planned = plan?.PrimaryEquipmentDefName != null
+                ? DefLabel(plan.PrimaryEquipmentDefName)
+                : "";
+            string primarySub = primary != null
+                ? ThingDetails(primary)
+                : (!string.IsNullOrWhiteSpace(planned)
+                    ? T("OrderedWork.Equipment.Planned", "Planned") + ": " + planned
+                    : T("OrderedWork.Equipment.None", "None"));
+            string primaryTooltip = T("OrderedWork.Equipment.PrimaryTip",
+                    "Current primary weapon/tool. Click to filter Addable to map weapons; choose a material to narrow it.")
+                + (string.IsNullOrWhiteSpace(planned) ? "" : "\n" + T("OrderedWork.Equipment.Planned", "Planned") + ": " + planned);
+            Rect primaryRow = rows.Next(UiCard.RowHeight(true));
+            if (UiCard.Draw(primaryRow, T("OrderedWork.Equipment.PrimaryWeapon", "Primary weapon"),
+                primarySub, addableWeaponsMode, primary?.def.uiIcon, primaryTooltip))
+            {
+                addableWeaponsMode = true;
+                selectedPawnCells.Clear();
+            }
+
+            Widgets.Label(rows.Next(20f), T("OrderedWork.Equipment.Inventory", "Inventory"));
+            IEnumerable<Thing> inventoryThings = pawn.inventory?.innerContainer ?? Enumerable.Empty<Thing>();
+            List<IGrouping<string, Thing>> current = inventoryThings
+                .Where(thing => thing != null)
+                .GroupBy(thing => thing.def.defName, StringComparer.Ordinal)
+                .OrderBy(group => group.Key, StringComparer.Ordinal)
+                .ToList();
+            Rect inventoryArea = rows.Remaining;
+            if (current.Count == 0)
+            {
+                Widgets.Label(inventoryArea, "—");
+                return;
+            }
+
+            float itemRowHeight = UiCard.RowHeight(false);
+            UiScrollPane.Draw(inventoryArea, ref equipmentWeaponsScroll,
+                Mathf.Max(inventoryArea.height, current.Count * (itemRowHeight + 4f) + 4f), this,
+                delegate(Rect view)
+                {
+                    UiRows listRows = new UiRows(view, itemRowHeight, 4f);
+                    foreach (IGrouping<string, Thing> group in current)
+                    {
+                        Thing first = group.First();
+                        Rect row = listRows.Next();
+                        UiCard.Draw(row, first.LabelCap.ToString(), "x" + group.Sum(thing => thing.stackCount),
+                            false, first.def.uiIcon, first.def.defName);
+                    }
+                });
+        }
+
+        private void OpenMaterialPicker()
+        {
+            List<ThingDef> stuffs = DefDatabase<ThingDef>.AllDefsListForReading
+                .Where(def => def != null && def.IsStuff)
+                .OrderBy(def => def.LabelCap.ToString(), StringComparer.OrdinalIgnoreCase)
+                .ThenBy(def => def.defName, StringComparer.Ordinal)
+                .ToList();
+            Find.WindowStack.Add(new Dialog_SearchableStuff(stuffs, delegate(string? material)
+            {
+                addableMaterialDefName = material;
+                addableWeaponsMode = true;
+                selectedPawnCells.Clear();
+            }));
+        }
+
+        private void DrawPawnSummary(Rect area, EquipmentEffectivePlan? plan, EquipmentCatalogSnapshot catalog)
+        {
+            Widgets.Label(new Rect(area.x, area.y, area.width, 22f),
+                T("OrderedWork.Equipment.Metadata.Summary", "Summary"));
+            Rect list = new Rect(area.x, area.y + 28f, area.width, Mathf.Max(0f, area.height - 28f));
+            if (plan == null)
+            {
+                Widgets.Label(list, T("OrderedWork.Equipment.NoPlan", "No active equipment plan."));
+                return;
+            }
+
+            List<EquipmentSummaryRow> summary = EquipmentSummaryBuilder.Build(
+                plan, catalog, pawn, plan.PrimaryEquipmentDefName, plan.Inventory);
+            if (summary.Count == 0)
+            {
+                Widgets.Label(list, T("OrderedWork.Equipment.NoSummary", "No summary rows."));
+                return;
+            }
+
+            float rowHeight = UiCard.RowHeight(true);
+            int sections = summary.Select(row => row.Section).Distinct(StringComparer.Ordinal).Count();
+            float contentHeight = sections * 20f + summary.Count * (rowHeight + 4f) + 6f;
+            UiScrollPane.Draw(list, ref equipmentSummaryScroll,
+                Mathf.Max(list.height, contentHeight), this, delegate(Rect view)
+                {
+                    UiRows rows = new UiRows(view, rowHeight, 4f);
+                    string section = "";
+                    foreach (EquipmentSummaryRow row in summary)
+                    {
+                        if (!string.Equals(section, row.Section, StringComparison.Ordinal))
+                        {
+                            section = row.Section;
+                            Widgets.Label(rows.Next(20f), section);
+                        }
+                        Rect rowRect = rows.Next();
+                        Texture2D? icon = row.IconDefName != null
+                            ? ApparelIconResolver.IconOf(row.IconDefName)
+                            : null;
+                        UiCard.Draw(rowRect, row.Label, row.SubLabel, false, icon, row.Tooltip,
+                            null, null, false, row.TextColor);
+                    }
+                });
         }
 
         private void DrawPawnCells(Rect area, EquipmentEffectivePlan? plan, EquipmentCatalogSnapshot catalog)
@@ -244,6 +381,7 @@ namespace OrderedWork.UI
             TooltipHandler.TipRegion(rect, tooltip);
             if (Widgets.ButtonInvisible(rect))
             {
+                addableWeaponsMode = false;
                 bool additive = Event.current.shift || Event.current.control;
                 if (additive)
                 {
@@ -287,19 +425,28 @@ namespace OrderedWork.UI
             Rect header = new Rect(area.x, area.y, area.width, 22f);
             Widgets.Label(header, OrderedWorkText.T("OrderedWork.Equipment.Addable", "Addable"));
             Text.Anchor = TextAnchor.MiddleRight;
-            Widgets.Label(header, SelectedCellsLabel());
+            Widgets.Label(header, AddableContextLabel());
             Text.Anchor = TextAnchor.UpperLeft;
 
             Rect searchRect = new Rect(area.x, area.y + 26f, area.width, 24f);
             equipmentAddSearch = UiSearchField.Draw(searchRect, equipmentAddSearch,
                 OrderedWorkText.T("OrderedWork.Equipment.AddSearchTip",
-                    "Search apparel available on the map."));
+                    "Search apparel, weapons or materials."));
 
             Rect list = new Rect(area.x, area.y + 54f, area.width, Mathf.Max(0f, area.height - 54f));
             List<AddableCandidate> candidates = GetAddableCandidates(plan, catalog);
-            if (selectedPawnCells.Count > 0)
+            if (addableWeaponsMode)
             {
                 candidates = candidates
+                    .Where(candidate => candidate.IsWeapon)
+                    .Where(candidate => addableMaterialDefName == null
+                        || string.Equals(candidate.MaterialDefName, addableMaterialDefName, StringComparison.Ordinal))
+                    .ToList();
+            }
+            else if (selectedPawnCells.Count > 0)
+            {
+                candidates = candidates
+                    .Where(candidate => !candidate.IsWeapon)
                     .Where(candidate => candidate.Cells.Any(selectedPawnCells.Contains))
                     .ToList();
             }
@@ -339,9 +486,11 @@ namespace OrderedWork.UI
                             : candidate.Color == EquipmentCandidateColor.Blue
                                 ? UiColors.CompareBlue
                                 : null;
+                        Texture2D? icon = candidate.IsWeapon
+                            ? candidate.Weapon?.def.uiIcon
+                            : ApparelIconResolver.IconOf(candidate.DefName);
                         if (UiCard.Draw(row, candidate.Label, candidate.Details, false,
-                            ApparelIconResolver.IconOf(candidate.DefName), tooltip, null, null,
-                            !blocked, tint))
+                            icon, tooltip, null, null, !blocked, tint))
                         {
                             EquipCandidate(candidate);
                         }
@@ -389,9 +538,36 @@ namespace OrderedWork.UI
                     Label = def.LabelCap.ToString(),
                     Details = details,
                     Tooltip = def.LabelCap + "\n" + details,
-                    Copy = copy,
+                    Apparel = copy,
                     Color = evaluation.Color,
                     Cells = new List<ApparelSlotKey>(footprint.Cells)
+                });
+            }
+
+            foreach (ThingDef def in DefDatabase<ThingDef>.AllDefsListForReading
+                .Where(def => def.category == ThingCategory.Item
+                    && def.equipmentType == EquipmentType.Primary))
+            {
+                ThingWithComps? weapon = EquipmentStockService.FindAvailableEquipment(
+                    pawn, def.defName, null, false);
+                if (weapon == null)
+                {
+                    continue;
+                }
+                string details = ThingDetails(weapon);
+                result.Add(new AddableCandidate
+                {
+                    DefName = def.defName,
+                    Label = def.LabelCap.ToString(),
+                    Details = details,
+                    Tooltip = def.LabelCap + "\n" + details,
+                    Weapon = weapon,
+                    IsWeapon = true,
+                    MaterialDefName = weapon.Stuff?.defName,
+                    Color = plan != null
+                        && string.Equals(plan.PrimaryEquipmentDefName, def.defName, StringComparison.Ordinal)
+                        ? EquipmentCandidateColor.Green
+                        : EquipmentCandidateColor.Gray
                 });
             }
 
@@ -419,7 +595,11 @@ namespace OrderedWork.UI
 
         private void EquipCandidate(AddableCandidate candidate)
         {
-            if (candidate.Copy == null || candidate.Copy.Destroyed || candidate.Copy.Wearer != null)
+            bool valid = candidate.IsWeapon
+                ? candidate.Weapon != null && !candidate.Weapon.Destroyed && candidate.Weapon.Spawned
+                : candidate.Apparel != null && !candidate.Apparel.Destroyed
+                    && candidate.Apparel.Wearer == null;
+            if (!valid)
             {
                 equipmentAddCandidates = null;
                 Messages.Message(
@@ -428,35 +608,67 @@ namespace OrderedWork.UI
                     MessageTypeDefOf.RejectInput, false);
                 return;
             }
-            if (!EquipmentExecutionService.EquipApparelNow(pawn, candidate.Copy))
+
+            bool queued = candidate.IsWeapon
+                ? EquipmentExecutionService.EquipPrimaryNow(pawn, candidate.Weapon!)
+                : EquipmentExecutionService.EquipApparelNow(pawn, candidate.Apparel!);
+            if (!queued)
             {
                 Messages.Message(
-                    OrderedWorkText.T("OrderedWork.Equipment.EquipDirectFailed",
-                        "Could not queue the Wear job."),
+                    candidate.IsWeapon
+                        ? OrderedWorkText.T("OrderedWork.Equipment.EquipWeaponFailed",
+                            "Could not queue the Equip job.")
+                        : OrderedWorkText.T("OrderedWork.Equipment.EquipDirectFailed",
+                            "Could not queue the Wear job."),
                     MessageTypeDefOf.RejectInput, false);
                 return;
             }
 
             equipmentAddCandidates = null;
             Messages.Message(
-                string.Format(OrderedWorkText.T("OrderedWork.Equipment.EquipDirectQueued",
-                    "Queued Wear for {0}."), candidate.Label),
+                string.Format(candidate.IsWeapon
+                        ? OrderedWorkText.T("OrderedWork.Equipment.EquipWeaponQueued",
+                            "Queued Equip for {0}.")
+                        : OrderedWorkText.T("OrderedWork.Equipment.EquipDirectQueued",
+                            "Queued Wear for {0}."),
+                    candidate.Label),
                 MessageTypeDefOf.TaskCompletion, false);
         }
 
         private static string ApparelDetails(Apparel apparel)
         {
+            return ThingDetails(apparel);
+        }
+
+        private static string ThingDetails(Thing thing)
+        {
             List<string> parts = new List<string>();
-            if (apparel.TryGetQuality(out QualityCategory quality))
+            if (thing.TryGetQuality(out QualityCategory quality))
             {
                 parts.Add(QualityUtility.GetLabel(quality).CapitalizeFirst());
             }
-            if (apparel.Stuff != null)
+            if (thing.Stuff != null)
             {
-                parts.Add(apparel.Stuff.LabelCap.ToString());
+                parts.Add(thing.Stuff.LabelCap.ToString());
             }
-            parts.Add(apparel.HitPoints + "/" + apparel.MaxHitPoints);
+            parts.Add(thing.HitPoints + "/" + thing.MaxHitPoints);
             return string.Join(" · ", parts);
+        }
+
+        private string AddableContextLabel()
+        {
+            if (addableWeaponsMode)
+            {
+                string material = addableMaterialDefName == null
+                    ? T("OrderedWork.Equipment.AnyMaterial", "Any material")
+                    : DefLabel(addableMaterialDefName);
+                return T("OrderedWork.Equipment.Weapons", "Weapons") + " · " + material;
+            }
+            if (selectedPawnCells.Count == 0)
+            {
+                return T("OrderedWork.Equipment.AllItems", "All items");
+            }
+            return SelectedCellsLabel();
         }
 
         private string SelectedCellsLabel()

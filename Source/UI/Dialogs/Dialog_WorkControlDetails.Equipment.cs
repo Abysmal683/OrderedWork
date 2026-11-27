@@ -59,21 +59,28 @@ namespace OrderedWork.UI
                 EquipmentEffectivePlan? plan = GetPawnPlan(entry, catalog, sets);
 
                 const float gap = 8f;
-                float headerHeight = 116f;
-                float addHeight = Mathf.Clamp(content.height * 0.34f, 190f, 240f);
+                const float headerHeight = 108f;
                 Rect headerPanel = new Rect(content.x, content.y, content.width, headerHeight);
                 UiPanel.Draw(headerPanel, UiColors.PanelBody, DrawPawnHeader);
 
-                float topY = headerPanel.yMax + gap;
-                float topHeight = Mathf.Max(160f, content.yMax - topY - addHeight - gap * 2f);
-                Rect top = new Rect(content.x, topY, content.width, topHeight);
-                Rect[] cols = UiFlex.Columns(top, gap, 1.45f, 1f);
-                UiPanel.Draw(cols[0], UiColors.PanelBody, body => DrawPawnCells(body, plan, catalog));
-                UiPanel.Draw(cols[1], UiColors.PanelBody, body => DrawEquipmentSets(body, entry, sets, catalog));
+                Rect main = new Rect(content.x, headerPanel.yMax + gap, content.width,
+                    Mathf.Max(220f, content.yMax - headerPanel.yMax - gap));
+                Rect[] cols = UiFlex.Columns(main, gap, 1.25f, 0.95f, 0.9f);
+                float topHeight = Mathf.Clamp(main.height * 0.62f, 150f,
+                    Mathf.Max(150f, main.height - gap - 120f));
+                float bottomHeight = Mathf.Max(100f, main.height - topHeight - gap);
 
-                Rect addable = new Rect(content.x, top.yMax + gap, content.width,
-                    Mathf.Max(150f, content.yMax - top.yMax - gap));
-                UiPanel.Draw(addable, UiColors.PanelBody, body => DrawAddable(body, plan, catalog));
+                Rect leftTop = new Rect(cols[0].x, main.y, cols[0].width, topHeight);
+                Rect leftBottom = new Rect(cols[0].x, leftTop.yMax + gap, cols[0].width, bottomHeight);
+                UiPanel.Draw(leftTop, UiColors.PanelBody, body => DrawPawnCells(body, plan, catalog));
+                UiPanel.Draw(leftBottom, UiColors.PanelBody, body => DrawPawnWeapons(body, plan));
+
+                Rect middleTop = new Rect(cols[1].x, main.y, cols[1].width, topHeight);
+                Rect middleBottom = new Rect(cols[1].x, middleTop.yMax + gap, cols[1].width, bottomHeight);
+                UiPanel.Draw(middleTop, UiColors.PanelBody, body => DrawAddable(body, plan, catalog));
+                UiPanel.Draw(middleBottom, UiColors.PanelBody, body => DrawPawnSummary(body, plan, catalog));
+
+                UiPanel.Draw(cols[2], UiColors.PanelBody, body => DrawEquipmentSets(body, entry, sets, catalog));
             }
             catch (Exception exception)
             {
@@ -106,8 +113,12 @@ namespace OrderedWork.UI
             EquipmentCatalogSnapshot catalog)
         {
             UiRows headerRows = new UiRows(area, 22f, 4f);
-            Widgets.Label(headerRows.Next(22f),
+            Rect setsTitle = headerRows.Next(22f);
+            Widgets.Label(setsTitle,
                 OrderedWorkText.T("OrderedWork.Equipment.Sets", "Sets"));
+            TooltipHandler.TipRegion(setsTitle,
+                OrderedWorkText.T("OrderedWork.Equipment.SetsReadHint",
+                    "Sets are applied top to bottom within each role. Mandatory wins over Emergency, then Principal; Job is the active WorkType set. Drag rows to reorder; right-click removes an assignment."));
             Rect[] actions = UiFlex.Columns(headerRows.Next(24f), 4f, 1f, 1f, 1f);
             if (UiButtonBar.Button(actions[0],
                 OrderedWorkText.T("OrderedWork.Equipment.EquipNow", "Equip now"), entry != null,
@@ -195,7 +206,10 @@ namespace OrderedWork.UI
                     {
                         Rect header = rows.Next(22f);
                         Widgets.Label(header, RoleLabel(EquipmentSetRole.WorkType));
-                        DrawAssignedSetRow(rows, entry, EquipmentSetRole.WorkType, jobSet);
+                        TooltipHandler.TipRegion(header,
+                            OrderedWorkText.T("OrderedWork.Equipment.JobSetHint",
+                                "The active WorkType set is global; edit it from the WorkType palette."));
+                        DrawAssignedSetRow(rows, entry, EquipmentSetRole.WorkType, jobSet, 0);
                     }
                 });
         }
@@ -206,6 +220,9 @@ namespace OrderedWork.UI
             Rect header = rows.Next(22f);
             Widgets.Label(new Rect(header.x, header.y, Mathf.Max(0f, header.width - 24f), header.height),
                 RoleLabel(role));
+            TooltipHandler.TipRegion(header,
+                OrderedWorkText.T("OrderedWork.Equipment.RoleReadHint",
+                    "Sets in this role are read top to bottom. Drag to reorder; right-click removes; + assigns another."));
             List<string>? assignedIds = GetAssignedIds(entry, role);
             List<EquipmentSet> unassigned = sets
                 .Where(value => assignedIds == null || !assignedIds.Contains(value.Id))
@@ -245,14 +262,14 @@ namespace OrderedWork.UI
                 Widgets.Label(rows.Next(), "—");
                 return;
             }
-            foreach (EquipmentSet set in assigned)
+            for (int i = 0; i < assigned.Count; i++)
             {
-                DrawAssignedSetRow(rows, entry, role, set);
+                DrawAssignedSetRow(rows, entry, role, assigned[i], i);
             }
         }
 
         private void DrawAssignedSetRow(UiRows rows, PawnWorkOrder? entry, EquipmentSetRole role,
-            EquipmentSet item)
+            EquipmentSet item, int rowIndex)
         {
             Rect row = rows.Next();
             bool hovered = Mouse.IsOver(row);
@@ -290,7 +307,8 @@ namespace OrderedWork.UI
                 ? OrderedWorkText.T("OrderedWork.Equipment.WorkTypeHint", "Global WorkType set.")
                 : OrderedWorkText.T("OrderedWork.Equipment.AssignedHint",
                     "Drag to reorder. Right-click to remove this assignment.");
-            if (UiCard.Draw(row, item.Name, null, selected, null, tooltip))
+            Color? zebra = !selected && (rowIndex & 1) == 1 ? UiColors.RowZebra : (Color?)null;
+            if (UiCard.Draw(row, item.Name, null, selected, null, tooltip, null, zebra))
             {
                 selectedEquipmentSetId = item.Id;
             }

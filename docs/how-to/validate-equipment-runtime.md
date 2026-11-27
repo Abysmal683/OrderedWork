@@ -41,12 +41,15 @@ Expected log prefixes:
 
 - [x] Open a colonist's Equipment tab.
 - [ ] Confirm the compact header shows portrait, weight, carrying, primary and inventory count; there is no separate worn-apparel list.
+- [ ] Confirm the three-column layout: Cells/Weapons | Addable/Summary | Sets, with framed backgrounds and no overlap.
 - [ ] Confirm **Cells** shows the worn icon and plan colors; hover a cell and check `Worn`/`Planned` in the tooltip.
-- [ ] Switch layer tabs; select a cell; confirm **Addable** filters to that cell and shows quality/stuff/durability.
-- [ ] Click an available Addable row; confirm a `Wear` job is queued for that exact copy.
-- [ ] Confirm blocked Addable rows are warning-colored and do not queue.
-- [ ] Confirm set role lists show assigned sets only; `+` assigns, drag reorders, right-click removes.
+- [ ] Switch the layer combo; select one cell and Shift/Ctrl-select another.
+- [ ] With no cell selected, confirm **Addable** lists apparel and weapons; select a cell and confirm it filters apparel; click the primary weapon row and confirm it filters weapons; pick a material and confirm the list narrows.
+- [ ] Click an available Addable apparel row; confirm a `Wear` job. Click a weapon row; confirm an `Equip` job.
+- [ ] Confirm **Summary** shows weight/armor/features/body groups from the plan.
+- [ ] Confirm set role lists show assigned sets only with zebra rows and read/handle tooltips; `+` assigns, drag reorders, right-click removes.
 - [ ] Confirm `Job` appears only when the active WorkType has a global set.
+- [ ] Confirm `Equip now` uses all assigned roles, not the selected set.
 - [ ] Select another colonist; confirm the previous cell/addable selection and caches are gone.
 - [ ] Open `Overrides`; confirm it lists the current pawn's equipment overrides.
 - [ ] Add an override.
