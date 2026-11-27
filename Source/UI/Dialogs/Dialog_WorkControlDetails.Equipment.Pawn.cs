@@ -655,10 +655,17 @@ namespace OrderedWork.UI
                 Texture2D? icon = ApparelIconResolver.IconOf(shownDef);
                 if (icon != null)
                 {
+                    bool plannedOnly = wornPiece == null && forcedPiece == null && chosen != null;
+                    Color previousIconColor = GUI.color;
+                    if (plannedOnly)
+                    {
+                        GUI.color = new Color(1f, 1f, 1f, 0.35f);
+                    }
                     float iconSize = Mathf.Max(12f, Mathf.Min(rect.width, rect.height) - 14f);
                     GUI.DrawTexture(new Rect(rect.x + (rect.width - iconSize) * 0.5f,
                         rect.y + (rect.height - iconSize) * 0.5f, iconSize, iconSize), icon,
                         ScaleMode.ScaleToFit, true);
+                    GUI.color = previousIconColor;
                 }
             }
 
