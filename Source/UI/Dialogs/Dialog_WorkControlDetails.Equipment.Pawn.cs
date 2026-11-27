@@ -433,7 +433,13 @@ namespace OrderedWork.UI
             {
                 options.AddRange(usable.CompFloatMenuOptions(pawn));
             }
-
+            if (entry.Thing.def.IsIngestible
+                && FoodUtility.WillIngestFromInventoryNow(pawn, entry.Thing))
+            {
+                options.Add(new FloatMenuOption(
+                    T("OrderedWork.Equipment.Consume", "Consume"),
+                    delegate { FoodUtility.IngestFromInventoryNow(pawn, entry.Thing); }));
+            }
             options.Add(new FloatMenuOption(
                 T("OrderedWork.Equipment.InfoCard", "Info card"),
                 delegate

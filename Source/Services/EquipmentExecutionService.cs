@@ -157,14 +157,10 @@ namespace OrderedWork.Services
                 ThingWithComps? current = pawn.equipment.Primary;
                 if (current != null)
                 {
-                    if (!pawn.equipment.TryDropEquipment(current, out ThingWithComps dropped,
-                            pawn.PositionHeld, false))
+                    pawn.equipment.Remove(current);
+                    if (!pawn.inventory.innerContainer.TryAdd(current))
                     {
-                        return false;
-                    }
-                    if (!pawn.inventory.innerContainer.TryAdd(dropped))
-                    {
-                        GenPlace.TryPlaceThing(dropped, pawn.PositionHeld, pawn.MapHeld,
+                        GenPlace.TryPlaceThing(current, pawn.PositionHeld, pawn.MapHeld,
                             ThingPlaceMode.Near);
                     }
                 }
@@ -223,7 +219,15 @@ namespace OrderedWork.Services
                 {
                     return false;
                 }
-                pawn.apparel.Wear(apparel, true, false);
+                if (!GenPlace.TryPlaceThing(apparel, pawn.PositionHeld, pawn.MapHeld,
+                        ThingPlaceMode.Near))
+                {
+                    pawn.inventory.innerContainer.TryAdd(apparel);
+                    return false;
+                }
+                Job job = JobMaker.MakeJob(JobDefOf.Wear, apparel);
+                EquipmentDressTracker.Register(pawn, new[] { job });
+                pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
                 return true;
             }
             catch (Exception exception)
