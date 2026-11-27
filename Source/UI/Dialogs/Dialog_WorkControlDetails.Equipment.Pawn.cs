@@ -420,7 +420,7 @@ namespace OrderedWork.UI
                     T("OrderedWork.Equipment.EquipInventoryApparel", "Wear apparel"),
                     delegate
                     {
-                        if (!EquipmentExecutionService.EquipApparelNow(pawn, apparel))
+                        if (!EquipmentExecutionService.EquipApparelFromInventory(pawn, apparel))
                         {
                             Messages.Message(T("OrderedWork.Equipment.EquipDirectFailed",
                                 "Could not queue the Wear job."),

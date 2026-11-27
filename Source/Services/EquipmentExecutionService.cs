@@ -209,6 +209,30 @@ namespace OrderedWork.Services
             }
             return false;
         }
+        public static bool EquipApparelFromInventory(Pawn pawn, Apparel apparel)
+        {
+            if (pawn?.apparel == null || pawn.inventory?.innerContainer == null
+                || apparel == null || apparel.Destroyed
+                || !pawn.inventory.innerContainer.Contains(apparel))
+            {
+                return false;
+            }
+            try
+            {
+                if (!pawn.inventory.innerContainer.Remove(apparel))
+                {
+                    return false;
+                }
+                pawn.apparel.Wear(apparel, true, false);
+                return true;
+            }
+            catch (Exception exception)
+            {
+                Log.ErrorOnce("[Ordered Work] Equip apparel from inventory failed: " + exception, 817245);
+                return false;
+            }
+        }
+
         public static bool RemoveWornApparel(Pawn pawn, Apparel apparel, bool toInventory)
         {
             if (pawn?.apparel == null || apparel == null || apparel.Destroyed
