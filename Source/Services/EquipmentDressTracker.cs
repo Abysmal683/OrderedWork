@@ -1,6 +1,8 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using RimWorld;
+using UnityEngine;
 using Verse;
 using Verse.AI;
 
@@ -74,6 +76,85 @@ namespace OrderedWork.Services
             {
                 result.Add(apparel);
             }
+        }
+
+        public sealed class PendingInventoryJob
+        {
+            public Thing Thing = null!;
+            public int Count;
+        }
+
+        public static List<ThingWithComps> PendingEquip(Pawn? pawn)
+        {
+            List<ThingWithComps> result = new List<ThingWithComps>();
+            if (pawn?.jobs == null)
+            {
+                return result;
+            }
+            AddPendingEquip(pawn.jobs.curJob, result);
+            if (pawn.jobs.jobQueue != null)
+            {
+                foreach (QueuedJob queued in pawn.jobs.jobQueue)
+                {
+                    AddPendingEquip(queued?.job, result);
+                }
+            }
+            return result;
+        }
+
+        public static List<PendingInventoryJob> PendingInventory(Pawn? pawn)
+        {
+            List<PendingInventoryJob> result = new List<PendingInventoryJob>();
+            if (pawn?.jobs == null)
+            {
+                return result;
+            }
+            AddPendingInventory(pawn, pawn.jobs.curJob, result);
+            if (pawn.jobs.jobQueue != null)
+            {
+                foreach (QueuedJob queued in pawn.jobs.jobQueue)
+                {
+                    AddPendingInventory(pawn, queued?.job, result);
+                }
+            }
+            return result;
+        }
+
+        private static void AddPendingEquip(Job? job, List<ThingWithComps> result)
+        {
+            if (job?.def != JobDefOf.Equip
+                || !(job.targetA.Thing is ThingWithComps equipment)
+                || equipment.Destroyed)
+            {
+                return;
+            }
+            if (!result.Contains(equipment))
+            {
+                result.Add(equipment);
+            }
+        }
+
+        private static void AddPendingInventory(Pawn pawn, Job? job,
+            List<PendingInventoryJob> result)
+        {
+            if (job?.def != JobDefOf.TakeInventory
+                || !(job.targetA.Thing is Thing thing)
+                || thing.Destroyed
+                || pawn.inventory?.innerContainer == null
+                || pawn.inventory.innerContainer.Contains(thing))
+            {
+                return;
+            }
+            if (result.Any(value => value.Thing == thing))
+            {
+                return;
+            }
+            result.Add(new PendingInventoryJob
+            {
+                Thing = thing,
+                Count = Mathf.Max(1, Mathf.Min(job.count <= 0 ? thing.stackCount : job.count,
+                    thing.stackCount))
+            });
         }
 
         public static bool HasQueued(Pawn? pawn)

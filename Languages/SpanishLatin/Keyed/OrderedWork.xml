@@ -298,6 +298,7 @@
   <OrderedWork.Equipment.InventoryEquipFailed>No se pudo equipar esa arma del inventario.</OrderedWork.Equipment.InventoryEquipFailed>
   <OrderedWork.Equipment.InventoryWeaponTip>Clic derecho para equipar exactamente un arma del inventario.</OrderedWork.Equipment.InventoryWeaponTip>
   <OrderedWork.Equipment.Active>Activo</OrderedWork.Equipment.Active>
+  <OrderedWork.Equipment.Incoming>Entrando</OrderedWork.Equipment.Incoming>
   <OrderedWork.Equipment.Equipping>Equipando</OrderedWork.Equipment.Equipping>
   <OrderedWork.Equipment.ActiveWork>Trabajo activo</OrderedWork.Equipment.ActiveWork>
   <OrderedWork.Equipment.ForcedShort>Forzados</OrderedWork.Equipment.ForcedShort>

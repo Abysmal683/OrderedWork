@@ -135,17 +135,22 @@ namespace OrderedWork.UI
                 T("OrderedWork.Equipment.WeaponsEquipables", "Weapons & equipables"));
 
             ThingWithComps? primary = pawn.equipment?.Primary;
+            List<ThingWithComps> pendingEquip = EquipmentDressTracker.PendingEquip(pawn);
+            ThingWithComps? pendingWeapon = pendingEquip.FirstOrDefault();
             string planned = plan?.PrimaryEquipmentDefName != null
                 ? DefLabel(plan.PrimaryEquipmentDefName)
                 : "";
             string primarySub = primary != null
                 ? ThingDetails(primary)
-                : (!string.IsNullOrWhiteSpace(planned)
-                    ? T("OrderedWork.Equipment.Planned", "Planned") + ": " + planned
-                    : T("OrderedWork.Equipment.None", "None"));
+                : pendingWeapon != null
+                    ? T("OrderedWork.Equipment.Equipping", "Equipping") + ": " + pendingWeapon.LabelCap
+                    : (!string.IsNullOrWhiteSpace(planned)
+                        ? T("OrderedWork.Equipment.Planned", "Planned") + ": " + planned
+                        : T("OrderedWork.Equipment.None", "None"));
             string primaryTooltip = T("OrderedWork.Equipment.PrimaryTip",
                     "Current primary weapon/tool. Click to filter Addable to map weapons.")
-                + (string.IsNullOrWhiteSpace(planned) ? "" : "\n" + T("OrderedWork.Equipment.Planned", "Planned") + ": " + planned);
+                + (string.IsNullOrWhiteSpace(planned) ? "" : "\n" + T("OrderedWork.Equipment.Planned", "Planned") + ": " + planned)
+                + (pendingWeapon == null ? "" : "\n" + T("OrderedWork.Equipment.Equipping", "Equipping") + ": " + pendingWeapon.LabelCap);
             Rect primaryRow = rows.Next(UiCard.RowHeight(true));
             if (Event.current.type == EventType.MouseDown && Event.current.button == 1
                 && (Mouse.IsOver(primaryRow) || primaryRow.Contains(Event.current.mousePosition)))
@@ -160,15 +165,34 @@ namespace OrderedWork.UI
                 addableWeaponsMode = true;
                 selectedPawnCells.Clear();
             }
-
+            if (pendingWeapon?.def.uiIcon != null)
+            {
+                Color previous = GUI.color;
+                GUI.color = new Color(1f, 1f, 1f, primary == null ? 0.35f : 0.55f);
+                float ghostSize = primary == null
+                    ? Mathf.Max(12f, Mathf.Min(primaryRow.width, primaryRow.height) - 14f)
+                    : 14f;
+                float ghostX = primary == null
+                    ? primaryRow.x + 10f
+                    : primaryRow.xMax - ghostSize - 4f;
+                float ghostY = primary == null
+                    ? primaryRow.y + (primaryRow.height - ghostSize) * 0.5f
+                    : primaryRow.yMax - ghostSize - 3f;
+                GUI.DrawTexture(new Rect(ghostX, ghostY, ghostSize, ghostSize),
+                    pendingWeapon.def.uiIcon, ScaleMode.ScaleToFit, true);
+                GUI.color = previous;
+            }
         }
 
         private void DrawPawnInventory(Rect area)
         {
             List<IGrouping<string, Thing>> groups = GetInventoryGroups();
+            List<EquipmentDressTracker.PendingInventoryJob> pending =
+                EquipmentDressTracker.PendingInventory(pawn);
             Widgets.Label(new Rect(area.x, area.y, area.width, 22f),
-                T("OrderedWork.Equipment.Inventory", "Inventory") + " · " + groups.Count);
-            if (groups.Count == 0)
+                T("OrderedWork.Equipment.Inventory", "Inventory") + " · " + groups.Count
+                + (pending.Count > 0 ? " + " + pending.Count : ""));
+            if (groups.Count == 0 && pending.Count == 0)
             {
                 Widgets.Label(new Rect(area.x, area.y + 26f, area.width, 22f), "—");
                 return;
@@ -197,7 +221,7 @@ namespace OrderedWork.UI
             Rect gridArea = new Rect(0f, 0f, gridWidth, list.height);
             int columns = UiFlowGrid.Columns(gridArea);
             float size = UiFlowGrid.CellSize(gridArea, columns);
-            float contentHeight = UiFlowGrid.ContentHeight(groups.Count, columns, size);
+            float contentHeight = UiFlowGrid.ContentHeight(groups.Count + pending.Count, columns, size);
             UiScrollPane.Draw(list, ref equipmentInventoryScroll, contentHeight, inventoryScrollOwner,
                 delegate(Rect view)
                 {
