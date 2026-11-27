@@ -201,14 +201,8 @@
   <OrderedWork.Equipment.Editor.SelectCell>Selecciona una celda.</OrderedWork.Equipment.Editor.SelectCell>
   <OrderedWork.Equipment.Editor.NoAdded>No hay alternativas para esta celda.</OrderedWork.Equipment.Editor.NoAdded>
   <OrderedWork.Equipment.Editor.Saved>Conjunto de equipo guardado.</OrderedWork.Equipment.Editor.Saved>
-
   <OrderedWork.Equipment.Tabs.Middle>Medio</OrderedWork.Equipment.Tabs.Middle>
-
-
-
-
   <OrderedWork.Equipment.Tabs.Other>Otros</OrderedWork.Equipment.Tabs.Other>
-
   <OrderedWork.Equipment.Editor.SaveAs>Guardar como...</OrderedWork.Equipment.Editor.SaveAs>
   <OrderedWork.Equipment.Editor.SaveAsTitle>Guardar equipo como</OrderedWork.Equipment.Editor.SaveAsTitle>
   <OrderedWork.Equipment.Editor.CellTooltip>Seleccionar esta celda.</OrderedWork.Equipment.Editor.CellTooltip>
@@ -220,11 +214,10 @@
   <OrderedWork.Equipment.Editor.DeleteConfirm>¿Borrar este conjunto?</OrderedWork.Equipment.Editor.DeleteConfirm>
   <OrderedWork.Equipment.Editor.NameExists>Ese nombre ya existe.</OrderedWork.Equipment.Editor.NameExists>
   <OrderedWork.Equipment.Editor.NewTitle>Nuevo conjunto de equipo</OrderedWork.Equipment.Editor.NewTitle>
-
-
-    <OrderedWork.Equipment.Editor.SelectSetHint>Seleccionar este conjunto.</OrderedWork.Equipment.Editor.SelectSetHint>
+  <OrderedWork.Equipment.Editor.SelectSetHint>Seleccionar este conjunto.</OrderedWork.Equipment.Editor.SelectSetHint>
   <OrderedWork.Equipment.Editor.NameLabel>Nombre</OrderedWork.Equipment.Editor.NameLabel>
-  <OrderedWork.Equipment.Editor.SearchTip>Buscar ropa.</OrderedWork.Equipment.Editor.SearchTip>  <OrderedWork.Equipment.Editor.Equip>equipar</OrderedWork.Equipment.Editor.Equip>
+  <OrderedWork.Equipment.Editor.SearchTip>Buscar ropa.</OrderedWork.Equipment.Editor.SearchTip>
+  <OrderedWork.Equipment.Editor.Equip>equipar</OrderedWork.Equipment.Editor.Equip>
   <OrderedWork.Equipment.Metadata.Summary>Resumen</OrderedWork.Equipment.Metadata.Summary>
   <OrderedWork.Equipment.Metadata.Section.General>Beneficios generales</OrderedWork.Equipment.Metadata.Section.General>
   <OrderedWork.Equipment.Metadata.Section.Features>Características</OrderedWork.Equipment.Metadata.Section.Features>
@@ -241,12 +234,15 @@
   <OrderedWork.Equipment.Metadata.Select>Selecciona un objeto.</OrderedWork.Equipment.Metadata.Select>
   <OrderedWork.Equipment.Metadata.InfoCard>Ficha</OrderedWork.Equipment.Metadata.InfoCard>
   <OrderedWork.Equipment.Metadata.Material>Material</OrderedWork.Equipment.Metadata.Material>
-  <OrderedWork.Equipment.Metadata.NoMaterial>ninguno</OrderedWork.Equipment.Metadata.NoMaterial>  <OrderedWork.Equipment.Metadata.Quality>Calidad</OrderedWork.Equipment.Metadata.Quality>
-  <OrderedWork.Equipment.Metadata.DefaultQuality>Normal</OrderedWork.Equipment.Metadata.DefaultQuality>  <OrderedWork.Equipment.Metadata.Compare>Comparar</OrderedWork.Equipment.Metadata.Compare>
+  <OrderedWork.Equipment.Metadata.NoMaterial>ninguno</OrderedWork.Equipment.Metadata.NoMaterial>
+  <OrderedWork.Equipment.Metadata.Quality>Calidad</OrderedWork.Equipment.Metadata.Quality>
+  <OrderedWork.Equipment.Metadata.DefaultQuality>Normal</OrderedWork.Equipment.Metadata.DefaultQuality>
+  <OrderedWork.Equipment.Metadata.Compare>Comparar</OrderedWork.Equipment.Metadata.Compare>
   <OrderedWork.Equipment.Metadata.Pick>Elegir</OrderedWork.Equipment.Metadata.Pick>
   <OrderedWork.Equipment.Metadata.Insulation>Aislamiento</OrderedWork.Equipment.Metadata.Insulation>
   <OrderedWork.Equipment.Metadata.Cold>Frío</OrderedWork.Equipment.Metadata.Cold>
-  <OrderedWork.Equipment.Metadata.Heat>Calor</OrderedWork.Equipment.Metadata.Heat>  <OrderedWork.Equipment.Metadata.Failed>Metadata no disponible.</OrderedWork.Equipment.Metadata.Failed>
+  <OrderedWork.Equipment.Metadata.Heat>Calor</OrderedWork.Equipment.Metadata.Heat>
+  <OrderedWork.Equipment.Metadata.Failed>Metadata no disponible.</OrderedWork.Equipment.Metadata.Failed>
   <OrderedWork.Equipment.Open>Equipo</OrderedWork.Equipment.Open>
   <OrderedWork.Equipment.OpenTip>Conjuntos y editor de equipo</OrderedWork.Equipment.OpenTip>
   <OrderedWork.Equipment.CurrentGear>Equipo actual</OrderedWork.Equipment.CurrentGear>
@@ -260,7 +256,6 @@
   <OrderedWork.Equipment.Sets>Conjuntos</OrderedWork.Equipment.Sets>
   <OrderedWork.Equipment.Cells>Celdas</OrderedWork.Equipment.Cells>
   <OrderedWork.Equipment.Addable>Agregable</OrderedWork.Equipment.Addable>
-  <OrderedWork.Equipment.SelectCell>Selecciona una celda.</OrderedWork.Equipment.SelectCell>
   <OrderedWork.Equipment.NoCells>Sin celdas de ropa.</OrderedWork.Equipment.NoCells>
   <OrderedWork.Equipment.AddSearchTip>Buscar ropa, armas o materiales.</OrderedWork.Equipment.AddSearchTip>
   <OrderedWork.Equipment.NoAddable>No hay copias disponibles.</OrderedWork.Equipment.NoAddable>
@@ -279,10 +274,9 @@
   <OrderedWork.Equipment.AllCells>Todas las celdas</OrderedWork.Equipment.AllCells>
   <OrderedWork.Equipment.CellCount>{0} celdas</OrderedWork.Equipment.CellCount>
   <OrderedWork.Equipment.ChooseLayer>Elegir el grupo de capa.</OrderedWork.Equipment.ChooseLayer>
-  <OrderedWork.Equipment.EquipNowTip>Construye el plan con todos los roles asignados, no solo con el conjunto seleccionado.</OrderedWork.Equipment.EquipNowTip>  <OrderedWork.Equipment.WeaponsEquipables>Armas y equipables</OrderedWork.Equipment.WeaponsEquipables>
+  <OrderedWork.Equipment.EquipNowTip>Construye el plan con todos los roles asignados, no solo con el conjunto seleccionado.</OrderedWork.Equipment.EquipNowTip>
+  <OrderedWork.Equipment.WeaponsEquipables>Armas y equipables</OrderedWork.Equipment.WeaponsEquipables>
   <OrderedWork.Equipment.Weapons>Armas</OrderedWork.Equipment.Weapons>
-  <OrderedWork.Equipment.AnyMaterial>Cualquier material</OrderedWork.Equipment.AnyMaterial>
-  <OrderedWork.Equipment.MaterialTip>Filtrar armas por material. El selector lista todos los materiales del juego, no solo los del mapa.</OrderedWork.Equipment.MaterialTip>
   <OrderedWork.Equipment.PrimaryWeapon>Arma principal</OrderedWork.Equipment.PrimaryWeapon>
   <OrderedWork.Equipment.PrimaryTip>Arma o herramienta principal actual. Clic para filtrar Agregable a las armas del mapa; elige un material para acotar.</OrderedWork.Equipment.PrimaryTip>
   <OrderedWork.Equipment.None>Ninguno</OrderedWork.Equipment.None>
@@ -291,42 +285,44 @@
   <OrderedWork.Equipment.RoleReadHint>Los conjuntos de este rol se leen de arriba a abajo. Arrastra para reordenar; clic derecho quita; + asigna otro.</OrderedWork.Equipment.RoleReadHint>
   <OrderedWork.Equipment.JobSetHint>El conjunto del WorkType activo es global; edítalo desde la paleta de WorkType.</OrderedWork.Equipment.JobSetHint>
   <OrderedWork.Equipment.EquipWeaponQueued>Equip encolado para {0}.</OrderedWork.Equipment.EquipWeaponQueued>
-  <OrderedWork.Equipment.EquipWeaponFailed>No se pudo encolar el trabajo Equip.</OrderedWork.Equipment.EquipWeaponFailed>  <OrderedWork.Equipment.CellsLegend>Verde: planificado/equipado. Azul: alternativa/fallback. Amarillo: reservado o bloqueado. Gris: vacío/hueco. L: forzado/bloqueado. Clic selecciona; Shift/Ctrl alterna; clic derecho abre acciones de bloqueo/quitar.</OrderedWork.Equipment.CellsLegend>
+  <OrderedWork.Equipment.EquipWeaponFailed>No se pudo encolar el trabajo Equip.</OrderedWork.Equipment.EquipWeaponFailed>
+  <OrderedWork.Equipment.CellsLegend>Verde: planificado/equipado. Azul: alternativa/fallback. Amarillo: reservado o bloqueado. Gris: vacío/hueco. L: forzado/bloqueado. Clic selecciona; Shift/Ctrl alterna; clic derecho abre acciones de bloqueo/quitar.</OrderedWork.Equipment.CellsLegend>
   <OrderedWork.Equipment.Forced>Forzado / bloqueado</OrderedWork.Equipment.Forced>
-  <OrderedWork.Equipment.LockCell>Bloquear esta celda</OrderedWork.Equipment.LockCell>
-  <OrderedWork.Equipment.UnlockCell>Desbloquear esta celda</OrderedWork.Equipment.UnlockCell>
   <OrderedWork.Equipment.ClearForced>Limpiar objeto forzado</OrderedWork.Equipment.ClearForced>
   <OrderedWork.Equipment.RemoveWorn>Quitar objeto puesto</OrderedWork.Equipment.RemoveWorn>
   <OrderedWork.Equipment.RemoveWornFailed>No se pudo quitar el objeto puesto.</OrderedWork.Equipment.RemoveWornFailed>
-  <OrderedWork.Equipment.NoCellActions>No hay acciones para esta celda.</OrderedWork.Equipment.NoCellActions>  <OrderedWork.Equipment.MovePrimaryToInventory>Mover al inventario</OrderedWork.Equipment.MovePrimaryToInventory>
+  <OrderedWork.Equipment.NoCellActions>No hay acciones para esta celda.</OrderedWork.Equipment.NoCellActions>
+  <OrderedWork.Equipment.MovePrimaryToInventory>Mover al inventario</OrderedWork.Equipment.MovePrimaryToInventory>
   <OrderedWork.Equipment.DropPrimary>Soltar en el suelo</OrderedWork.Equipment.DropPrimary>
   <OrderedWork.Equipment.PrimaryActionFailed>No se pudo mover el arma principal.</OrderedWork.Equipment.PrimaryActionFailed>
   <OrderedWork.Equipment.InventoryEquipFailed>No se pudo equipar esa arma del inventario.</OrderedWork.Equipment.InventoryEquipFailed>
-  <OrderedWork.Equipment.InventoryWeaponTip>Clic derecho para equipar exactamente un arma del inventario.</OrderedWork.Equipment.InventoryWeaponTip>  <OrderedWork.Equipment.ActiveWork>Trabajo activo</OrderedWork.Equipment.ActiveWork>
+  <OrderedWork.Equipment.InventoryWeaponTip>Clic derecho para equipar exactamente un arma del inventario.</OrderedWork.Equipment.InventoryWeaponTip>
+  <OrderedWork.Equipment.ActiveWork>Trabajo activo</OrderedWork.Equipment.ActiveWork>
   <OrderedWork.Equipment.ForcedShort>Forzados</OrderedWork.Equipment.ForcedShort>
-  <OrderedWork.Equipment.PlanPieces>Piezas del plan</OrderedWork.Equipment.PlanPieces>  <OrderedWork.Equipment.CurrentSummary>Resumen actual</OrderedWork.Equipment.CurrentSummary>
+  <OrderedWork.Equipment.PlanPieces>Piezas del plan</OrderedWork.Equipment.PlanPieces>
+  <OrderedWork.Equipment.CurrentSummary>Resumen actual</OrderedWork.Equipment.CurrentSummary>
   <OrderedWork.Equipment.MoveWornToInventory>Mover al inventario</OrderedWork.Equipment.MoveWornToInventory>
-  <OrderedWork.Equipment.DropWorn>Soltar en el suelo</OrderedWork.Equipment.DropWorn>  <OrderedWork.Equipment.LockEquipment>Bloquear {0}</OrderedWork.Equipment.LockEquipment>
-  <OrderedWork.Equipment.UnlockEquipment>Desbloquear {0}</OrderedWork.Equipment.UnlockEquipment>  <OrderedWork.Equipment.Equipment>equipo</OrderedWork.Equipment.Equipment>
+  <OrderedWork.Equipment.DropWorn>Soltar en el suelo</OrderedWork.Equipment.DropWorn>
+  <OrderedWork.Equipment.LockEquipment>Bloquear {0}</OrderedWork.Equipment.LockEquipment>
+  <OrderedWork.Equipment.UnlockEquipment>Desbloquear {0}</OrderedWork.Equipment.UnlockEquipment>
+  <OrderedWork.Equipment.Equipment>equipo</OrderedWork.Equipment.Equipment>
   <OrderedWork.Equipment.Active>Activo</OrderedWork.Equipment.Active>
   <OrderedWork.Equipment.Role.Job>Trabajo</OrderedWork.Equipment.Role.Job>
   <OrderedWork.Equipment.OpenEditor>Abrir editor</OrderedWork.Equipment.OpenEditor>
-  <OrderedWork.Equipment.PawnPlan>Plan del pawn</OrderedWork.Equipment.PawnPlan>
-  <OrderedWork.Equipment.SetPreview>Preview del set</OrderedWork.Equipment.SetPreview>
-  <OrderedWork.Equipment.NoPlan>Sin plan de equipo activo.</OrderedWork.Equipment.NoPlan>
-  <OrderedWork.Equipment.SelectSet>Selecciona un conjunto.</OrderedWork.Equipment.SelectSet>
   <OrderedWork.Equipment.Assigned>asignado</OrderedWork.Equipment.Assigned>
   <OrderedWork.Equipment.Available>disponible</OrderedWork.Equipment.Available>
   <OrderedWork.Equipment.Role.Mandatory>Obligatorio</OrderedWork.Equipment.Role.Mandatory>
   <OrderedWork.Equipment.Role.Emergency>Emergencia</OrderedWork.Equipment.Role.Emergency>
-  <OrderedWork.Equipment.Role.WorkType>Trabajo</OrderedWork.Equipment.Role.WorkType>
   <OrderedWork.Equipment.Role.Principal>Principal</OrderedWork.Equipment.Role.Principal>
   <OrderedWork.Equipment.TabFailed>Pestaña de equipo no disponible.</OrderedWork.Equipment.TabFailed>
-  <OrderedWork.Tab.Equipment>Equipo</OrderedWork.Tab.Equipment>  <OrderedWork.Common.DropdownArrow>  ▼</OrderedWork.Common.DropdownArrow>
+  <OrderedWork.Tab.Equipment>Equipo</OrderedWork.Tab.Equipment>
+  <OrderedWork.Common.DropdownArrow>  ▼</OrderedWork.Common.DropdownArrow>
   <OrderedWork.WorkControl.Any>Cualquiera</OrderedWork.WorkControl.Any>
   <OrderedWork.ScheduleFocus.LevelShort>N{0}</OrderedWork.ScheduleFocus.LevelShort>
-  <OrderedWork.Stats.PercentLine>{0}: {1}%</OrderedWork.Stats.PercentLine>  <OrderedWork.Equipment.AssignHint>Clic derecho para asignar o quitar.</OrderedWork.Equipment.AssignHint>
-  <OrderedWork.Equipment.WorkTypeHint>Conjunto global de WorkType.</OrderedWork.Equipment.WorkTypeHint>  <OrderedWork.Equipment.NoOverrides>No hay overrides de equipo.</OrderedWork.Equipment.NoOverrides>
+  <OrderedWork.Stats.PercentLine>{0}: {1}%</OrderedWork.Stats.PercentLine>
+  <OrderedWork.Equipment.AssignHint>Clic derecho para asignar o quitar.</OrderedWork.Equipment.AssignHint>
+  <OrderedWork.Equipment.WorkTypeHint>Conjunto global de WorkType.</OrderedWork.Equipment.WorkTypeHint>
+  <OrderedWork.Equipment.NoOverrides>No hay overrides de equipo.</OrderedWork.Equipment.NoOverrides>
   <OrderedWork.Equipment.ClearOverrides>Limpiar overrides</OrderedWork.Equipment.ClearOverrides>
   <OrderedWork.Equipment.Overrides>Overrides</OrderedWork.Equipment.Overrides>
   <OrderedWork.Equipment.OverrideLine>{0} · {1}</OrderedWork.Equipment.OverrideLine>
@@ -348,13 +344,15 @@
   <OrderedWork.Equipment.Metadata.NoMaterials>Sin materiales.</OrderedWork.Equipment.Metadata.NoMaterials>
   <OrderedWork.Equipment.Metadata.PinFirst>Fija un ítem primero.</OrderedWork.Equipment.Metadata.PinFirst>
   <OrderedWork.Equipment.Metadata.NoPin>No hay ítem fijado.</OrderedWork.Equipment.Metadata.NoPin>
-  <OrderedWork.Equipment.Metadata.Inventory>Inventario</OrderedWork.Equipment.Metadata.Inventory>  <OrderedWork.Equipment.EquipNow>Equipar ahora</OrderedWork.Equipment.EquipNow>
+  <OrderedWork.Equipment.Metadata.Inventory>Inventario</OrderedWork.Equipment.Metadata.Inventory>
+  <OrderedWork.Equipment.EquipNow>Equipar ahora</OrderedWork.Equipment.EquipNow>
   <OrderedWork.Config.General.EquipmentSection>Sistema de equipo</OrderedWork.Config.General.EquipmentSection>
   <OrderedWork.Config.General.EquipmentEnabled>Activar sistema de equipo</OrderedWork.Config.General.EquipmentEnabled>
   <OrderedWork.Config.General.EquipmentEnabledTip>Apagado: oculta la UI de equipo y no crea jobs de equipo. Úsalo para evitar conflictos con otros mods de ropa/loadout.</OrderedWork.Config.General.EquipmentEnabledTip>
   <OrderedWork.Config.General.EquipmentSearchArea>Limitar búsqueda al área de mesa de trabajo</OrderedWork.Config.General.EquipmentSearchArea>
   <OrderedWork.Config.General.EquipmentSearchAreaTip>Activado: busca alrededor del área de trabajo actual. Desactivado: busca en todo el mapa.</OrderedWork.Config.General.EquipmentSearchAreaTip>
-  <OrderedWork.Config.General.EquipmentRadius>Radio de búsqueda: {0}</OrderedWork.Config.General.EquipmentRadius>  <OrderedWork.Config.General.EquipmentSearchDisabled>El área de búsqueda está inactiva mientras el sistema de equipo está desactivado.</OrderedWork.Config.General.EquipmentSearchDisabled>
+  <OrderedWork.Config.General.EquipmentRadius>Radio de búsqueda: {0}</OrderedWork.Config.General.EquipmentRadius>
+  <OrderedWork.Config.General.EquipmentSearchDisabled>El área de búsqueda está inactiva mientras el sistema de equipo está desactivado.</OrderedWork.Config.General.EquipmentSearchDisabled>
   <OrderedWork.Equipment.Gizmo>Equipo</OrderedWork.Equipment.Gizmo>
   <OrderedWork.Equipment.GizmoTip>Equipar ahora; clic derecho para radio/mapa completo o abrir la pestaña de equipo del colono.</OrderedWork.Equipment.GizmoTip>
   <OrderedWork.Equipment.GizmoCurrent>Equipar ahora · radio {0}</OrderedWork.Equipment.GizmoCurrent>
@@ -368,14 +366,16 @@
   <OrderedWork.Palette.EquipmentUnassign>Desasignar conjunto de equipo</OrderedWork.Palette.EquipmentUnassign>
   <OrderedWork.Palette.EquipmentNone>No hay conjuntos de equipo para este tipo de trabajo.</OrderedWork.Palette.EquipmentNone>
   <OrderedWork.Palette.EquipmentMissing>No se encontró el conjunto de equipo.</OrderedWork.Palette.EquipmentMissing>
-  <OrderedWork.Equipment.Editor.SaveFailed>No se pudo guardar el conjunto de equipo.</OrderedWork.Equipment.Editor.SaveFailed>  <OrderedWork.Palette.EquipmentReassign>Reasignar conjunto de equipo...</OrderedWork.Palette.EquipmentReassign>
+  <OrderedWork.Equipment.Editor.SaveFailed>No se pudo guardar el conjunto de equipo.</OrderedWork.Equipment.Editor.SaveFailed>
+  <OrderedWork.Palette.EquipmentReassign>Reasignar conjunto de equipo...</OrderedWork.Palette.EquipmentReassign>
   <OrderedWork.Overrides.Equipment>Overrides de equipo</OrderedWork.Overrides.Equipment>
   <OrderedWork.Equipment.OverrideRemoveHint>Clic derecho para quitar este override.</OrderedWork.Equipment.OverrideRemoveHint>
   <OrderedWork.Palette.EquipmentAssigned>Conjunto de equipo asignado.</OrderedWork.Palette.EquipmentAssigned>
   <OrderedWork.Palette.EquipmentUnassigned>Conjunto de equipo desasignado.</OrderedWork.Palette.EquipmentUnassigned>
   <OrderedWork.Equipment.EquipQueued>Se encolaron {0} trabajo(s) de equipo.</OrderedWork.Equipment.EquipQueued>
   <OrderedWork.Equipment.EquipNothing>No hay un plan de equipo activo.</OrderedWork.Equipment.EquipNothing>
-  <OrderedWork.Equipment.GizmoNothing>No se encolaron trabajos de equipo para {0} pawn(s) seleccionado(s): ya equipado, sin plan, o sin stock alcanzable/disponible.</OrderedWork.Equipment.GizmoNothing>  <OrderedWork.Equipment.Tabs.OnSkin>Piel</OrderedWork.Equipment.Tabs.OnSkin>
+  <OrderedWork.Equipment.GizmoNothing>No se encolaron trabajos de equipo para {0} pawn(s) seleccionado(s): ya equipado, sin plan, o sin stock alcanzable/disponible.</OrderedWork.Equipment.GizmoNothing>
+  <OrderedWork.Equipment.Tabs.OnSkin>Piel</OrderedWork.Equipment.Tabs.OnSkin>
   <OrderedWork.Equipment.Tabs.Shell>Exterior</OrderedWork.Equipment.Tabs.Shell>
   <OrderedWork.Equipment.Tabs.Belt>Utilidad</OrderedWork.Equipment.Tabs.Belt>
   <OrderedWork.Equipment.Tabs.Overhead>Cabeza</OrderedWork.Equipment.Tabs.Overhead>
@@ -397,8 +397,6 @@
   <OrderedWork.Equipment.Editor.EmptyActions>Click para seleccionar; click derecho o doble click para agregar desde Disponibles.</OrderedWork.Equipment.Editor.EmptyActions>
   <OrderedWork.Equipment.Editor.Global>Global</OrderedWork.Equipment.Editor.Global>
   <OrderedWork.Equipment.Editor.SearchAdded>Buscar ropa agregada.</OrderedWork.Equipment.Editor.SearchAdded>
-
-
   <OrderedWork.Equipment.Editor.Local>Local</OrderedWork.Equipment.Editor.Local>
   <OrderedWork.Equipment.Editor.RemoveItemConfirm>¿Eliminar esta celda y las prendas coincidentes de las demás?</OrderedWork.Equipment.Editor.RemoveItemConfirm>
   <OrderedWork.Equipment.Editor.RemoveItemTitle>Eliminar celdas que comparten prendas</OrderedWork.Equipment.Editor.RemoveItemTitle>
@@ -424,11 +422,8 @@
   <OrderedWork.Equipment.Editor.WeaponEmpty>Sin arma o herramienta principal</OrderedWork.Equipment.Editor.WeaponEmpty>
   <OrderedWork.Equipment.Editor.WeaponHint>Elige un equipo principal.</OrderedWork.Equipment.Editor.WeaponHint>
   <OrderedWork.Equipment.Editor.WeaponPrimary>Equipo principal</OrderedWork.Equipment.Editor.WeaponPrimary>
-
-
   <OrderedWork.Equipment.Editor.WeaponCandidates>Elegir arma / herramienta</OrderedWork.Equipment.Editor.WeaponCandidates>
   <OrderedWork.Equipment.Editor.WeaponSearchTip>Buscar armas y herramientas.</OrderedWork.Equipment.Editor.WeaponSearchTip>
-
   <OrderedWork.Equipment.Editor.WeaponTooltipChoose>Click para elegir este equipo principal.</OrderedWork.Equipment.Editor.WeaponTooltipChoose>
   <OrderedWork.Equipment.Editor.WeaponTooltipClear>Click izquierdo elige; click derecho quita.</OrderedWork.Equipment.Editor.WeaponTooltipClear>
   <OrderedWork.Equipment.Editor.WeaponRanged>Distancia</OrderedWork.Equipment.Editor.WeaponRanged>

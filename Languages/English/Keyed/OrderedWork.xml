@@ -201,14 +201,8 @@
   <OrderedWork.Equipment.Editor.SelectCell>Select a cell.</OrderedWork.Equipment.Editor.SelectCell>
   <OrderedWork.Equipment.Editor.NoAdded>No alternatives for this cell.</OrderedWork.Equipment.Editor.NoAdded>
   <OrderedWork.Equipment.Editor.Saved>Equipment set saved.</OrderedWork.Equipment.Editor.Saved>
-
   <OrderedWork.Equipment.Tabs.Middle>Middle</OrderedWork.Equipment.Tabs.Middle>
-
-
-
-
   <OrderedWork.Equipment.Tabs.Other>Other</OrderedWork.Equipment.Tabs.Other>
-
   <OrderedWork.Equipment.Editor.SaveAs>Save As...</OrderedWork.Equipment.Editor.SaveAs>
   <OrderedWork.Equipment.Editor.SaveAsTitle>Save equipment set as</OrderedWork.Equipment.Editor.SaveAsTitle>
   <OrderedWork.Equipment.Editor.CellTooltip>Select this cell.</OrderedWork.Equipment.Editor.CellTooltip>
@@ -220,11 +214,10 @@
   <OrderedWork.Equipment.Editor.DeleteConfirm>Delete this set?</OrderedWork.Equipment.Editor.DeleteConfirm>
   <OrderedWork.Equipment.Editor.NameExists>That name already exists.</OrderedWork.Equipment.Editor.NameExists>
   <OrderedWork.Equipment.Editor.NewTitle>New equipment set</OrderedWork.Equipment.Editor.NewTitle>
-
-
-    <OrderedWork.Equipment.Editor.SelectSetHint>Select this set.</OrderedWork.Equipment.Editor.SelectSetHint>
+  <OrderedWork.Equipment.Editor.SelectSetHint>Select this set.</OrderedWork.Equipment.Editor.SelectSetHint>
   <OrderedWork.Equipment.Editor.NameLabel>Name</OrderedWork.Equipment.Editor.NameLabel>
-  <OrderedWork.Equipment.Editor.SearchTip>Search apparel.</OrderedWork.Equipment.Editor.SearchTip>  <OrderedWork.Equipment.Editor.Equip>equip</OrderedWork.Equipment.Editor.Equip>
+  <OrderedWork.Equipment.Editor.SearchTip>Search apparel.</OrderedWork.Equipment.Editor.SearchTip>
+  <OrderedWork.Equipment.Editor.Equip>equip</OrderedWork.Equipment.Editor.Equip>
   <OrderedWork.Equipment.Metadata.Summary>Summary</OrderedWork.Equipment.Metadata.Summary>
   <OrderedWork.Equipment.Metadata.Section.General>General benefits</OrderedWork.Equipment.Metadata.Section.General>
   <OrderedWork.Equipment.Metadata.Section.Features>Features</OrderedWork.Equipment.Metadata.Section.Features>
@@ -241,12 +234,15 @@
   <OrderedWork.Equipment.Metadata.Select>Select an item.</OrderedWork.Equipment.Metadata.Select>
   <OrderedWork.Equipment.Metadata.InfoCard>Info</OrderedWork.Equipment.Metadata.InfoCard>
   <OrderedWork.Equipment.Metadata.Material>Material</OrderedWork.Equipment.Metadata.Material>
-  <OrderedWork.Equipment.Metadata.NoMaterial>none</OrderedWork.Equipment.Metadata.NoMaterial>  <OrderedWork.Equipment.Metadata.Quality>Quality</OrderedWork.Equipment.Metadata.Quality>
-  <OrderedWork.Equipment.Metadata.DefaultQuality>Normal</OrderedWork.Equipment.Metadata.DefaultQuality>  <OrderedWork.Equipment.Metadata.Compare>Compare</OrderedWork.Equipment.Metadata.Compare>
+  <OrderedWork.Equipment.Metadata.NoMaterial>none</OrderedWork.Equipment.Metadata.NoMaterial>
+  <OrderedWork.Equipment.Metadata.Quality>Quality</OrderedWork.Equipment.Metadata.Quality>
+  <OrderedWork.Equipment.Metadata.DefaultQuality>Normal</OrderedWork.Equipment.Metadata.DefaultQuality>
+  <OrderedWork.Equipment.Metadata.Compare>Compare</OrderedWork.Equipment.Metadata.Compare>
   <OrderedWork.Equipment.Metadata.Pick>Pick</OrderedWork.Equipment.Metadata.Pick>
   <OrderedWork.Equipment.Metadata.Insulation>Insulation</OrderedWork.Equipment.Metadata.Insulation>
   <OrderedWork.Equipment.Metadata.Cold>Cold</OrderedWork.Equipment.Metadata.Cold>
-  <OrderedWork.Equipment.Metadata.Heat>Heat</OrderedWork.Equipment.Metadata.Heat>  <OrderedWork.Equipment.Metadata.Failed>Metadata unavailable.</OrderedWork.Equipment.Metadata.Failed>
+  <OrderedWork.Equipment.Metadata.Heat>Heat</OrderedWork.Equipment.Metadata.Heat>
+  <OrderedWork.Equipment.Metadata.Failed>Metadata unavailable.</OrderedWork.Equipment.Metadata.Failed>
   <OrderedWork.Equipment.Open>Equipment</OrderedWork.Equipment.Open>
   <OrderedWork.Equipment.OpenTip>Equipment sets and editor</OrderedWork.Equipment.OpenTip>
   <OrderedWork.Equipment.CurrentGear>Current gear</OrderedWork.Equipment.CurrentGear>
@@ -260,7 +256,6 @@
   <OrderedWork.Equipment.Sets>Sets</OrderedWork.Equipment.Sets>
   <OrderedWork.Equipment.Cells>Cells</OrderedWork.Equipment.Cells>
   <OrderedWork.Equipment.Addable>Addable</OrderedWork.Equipment.Addable>
-  <OrderedWork.Equipment.SelectCell>Select a cell.</OrderedWork.Equipment.SelectCell>
   <OrderedWork.Equipment.NoCells>No apparel cells.</OrderedWork.Equipment.NoCells>
   <OrderedWork.Equipment.AddSearchTip>Search apparel, weapons or materials.</OrderedWork.Equipment.AddSearchTip>
   <OrderedWork.Equipment.NoAddable>No available copies.</OrderedWork.Equipment.NoAddable>
@@ -279,54 +274,55 @@
   <OrderedWork.Equipment.AllCells>All cells</OrderedWork.Equipment.AllCells>
   <OrderedWork.Equipment.CellCount>{0} cells</OrderedWork.Equipment.CellCount>
   <OrderedWork.Equipment.ChooseLayer>Choose the layer group.</OrderedWork.Equipment.ChooseLayer>
-  <OrderedWork.Equipment.EquipNowTip>Builds the plan from every assigned role, not only the selected set.</OrderedWork.Equipment.EquipNowTip>  <OrderedWork.Equipment.WeaponsEquipables>Weapons &amp; equipables</OrderedWork.Equipment.WeaponsEquipables>
+  <OrderedWork.Equipment.EquipNowTip>Builds the plan from every assigned role, not only the selected set.</OrderedWork.Equipment.EquipNowTip>
+  <OrderedWork.Equipment.WeaponsEquipables>Weapons &amp; equipables</OrderedWork.Equipment.WeaponsEquipables>
   <OrderedWork.Equipment.Weapons>Weapons</OrderedWork.Equipment.Weapons>
-  <OrderedWork.Equipment.AnyMaterial>Any material</OrderedWork.Equipment.AnyMaterial>
-  <OrderedWork.Equipment.MaterialTip>Filter weapons by material. The picker lists every material in the game, not only the map.</OrderedWork.Equipment.MaterialTip>
   <OrderedWork.Equipment.PrimaryWeapon>Primary weapon</OrderedWork.Equipment.PrimaryWeapon>
-  <OrderedWork.Equipment.PrimaryTip>Current primary weapon/tool. Click to filter Addable to map weapons; choose a material to narrow it.</OrderedWork.Equipment.PrimaryTip>
+  <OrderedWork.Equipment.PrimaryTip>Current primary weapon/tool. Click to filter Addable to map weapons.</OrderedWork.Equipment.PrimaryTip>
   <OrderedWork.Equipment.None>None</OrderedWork.Equipment.None>
   <OrderedWork.Equipment.NoSummary>No summary rows.</OrderedWork.Equipment.NoSummary>
   <OrderedWork.Equipment.SetsReadHint>Sets are applied top to bottom within each role. Mandatory wins over Emergency, then Principal; Job is the active WorkType set. Drag rows to reorder; right-click removes an assignment.</OrderedWork.Equipment.SetsReadHint>
   <OrderedWork.Equipment.RoleReadHint>Sets in this role are read top to bottom. Drag to reorder; right-click removes; + assigns another.</OrderedWork.Equipment.RoleReadHint>
   <OrderedWork.Equipment.JobSetHint>The active WorkType set is global; edit it from the WorkType palette.</OrderedWork.Equipment.JobSetHint>
   <OrderedWork.Equipment.EquipWeaponQueued>Queued Equip for {0}.</OrderedWork.Equipment.EquipWeaponQueued>
-  <OrderedWork.Equipment.EquipWeaponFailed>Could not queue the Equip job.</OrderedWork.Equipment.EquipWeaponFailed>  <OrderedWork.Equipment.CellsLegend>Green: planned/equipped. Blue: alternative/fallback. Yellow: reserved or blocked. Gray: empty/hole. L: forced/locked. Click selects; Shift/Ctrl toggles; right-click opens lock/remove actions.</OrderedWork.Equipment.CellsLegend>
+  <OrderedWork.Equipment.EquipWeaponFailed>Could not queue the Equip job.</OrderedWork.Equipment.EquipWeaponFailed>
+  <OrderedWork.Equipment.CellsLegend>Green: planned/equipped. Blue: alternative/fallback. Yellow: reserved or blocked. Gray: empty/hole. L: forced/locked. Click selects; Shift/Ctrl toggles; right-click opens lock/remove actions.</OrderedWork.Equipment.CellsLegend>
   <OrderedWork.Equipment.Forced>Forced / locked</OrderedWork.Equipment.Forced>
-  <OrderedWork.Equipment.LockCell>Lock this cell</OrderedWork.Equipment.LockCell>
-  <OrderedWork.Equipment.UnlockCell>Unlock this cell</OrderedWork.Equipment.UnlockCell>
   <OrderedWork.Equipment.ClearForced>Clear forced item</OrderedWork.Equipment.ClearForced>
   <OrderedWork.Equipment.RemoveWorn>Remove worn item</OrderedWork.Equipment.RemoveWorn>
   <OrderedWork.Equipment.RemoveWornFailed>Could not remove the worn item.</OrderedWork.Equipment.RemoveWornFailed>
-  <OrderedWork.Equipment.NoCellActions>No cell actions.</OrderedWork.Equipment.NoCellActions>  <OrderedWork.Equipment.MovePrimaryToInventory>Move to inventory</OrderedWork.Equipment.MovePrimaryToInventory>
+  <OrderedWork.Equipment.NoCellActions>No cell actions.</OrderedWork.Equipment.NoCellActions>
+  <OrderedWork.Equipment.MovePrimaryToInventory>Move to inventory</OrderedWork.Equipment.MovePrimaryToInventory>
   <OrderedWork.Equipment.DropPrimary>Drop on the ground</OrderedWork.Equipment.DropPrimary>
   <OrderedWork.Equipment.PrimaryActionFailed>Could not move the primary weapon.</OrderedWork.Equipment.PrimaryActionFailed>
   <OrderedWork.Equipment.InventoryEquipFailed>Could not equip that inventory weapon.</OrderedWork.Equipment.InventoryEquipFailed>
-  <OrderedWork.Equipment.InventoryWeaponTip>Right-click to equip exactly one weapon from inventory.</OrderedWork.Equipment.InventoryWeaponTip>  <OrderedWork.Equipment.ActiveWork>Active Work</OrderedWork.Equipment.ActiveWork>
+  <OrderedWork.Equipment.InventoryWeaponTip>Right-click to equip exactly one weapon from inventory.</OrderedWork.Equipment.InventoryWeaponTip>
+  <OrderedWork.Equipment.ActiveWork>Active Work</OrderedWork.Equipment.ActiveWork>
   <OrderedWork.Equipment.ForcedShort>Forced</OrderedWork.Equipment.ForcedShort>
-  <OrderedWork.Equipment.PlanPieces>Plan pieces</OrderedWork.Equipment.PlanPieces>  <OrderedWork.Equipment.CurrentSummary>Current summary</OrderedWork.Equipment.CurrentSummary>
+  <OrderedWork.Equipment.PlanPieces>Plan pieces</OrderedWork.Equipment.PlanPieces>
+  <OrderedWork.Equipment.CurrentSummary>Current summary</OrderedWork.Equipment.CurrentSummary>
   <OrderedWork.Equipment.MoveWornToInventory>Move to inventory</OrderedWork.Equipment.MoveWornToInventory>
-  <OrderedWork.Equipment.DropWorn>Drop on the ground</OrderedWork.Equipment.DropWorn>  <OrderedWork.Equipment.LockEquipment>Lock {0}</OrderedWork.Equipment.LockEquipment>
-  <OrderedWork.Equipment.UnlockEquipment>Unlock {0}</OrderedWork.Equipment.UnlockEquipment>  <OrderedWork.Equipment.Equipment>equipment</OrderedWork.Equipment.Equipment>
+  <OrderedWork.Equipment.DropWorn>Drop on the ground</OrderedWork.Equipment.DropWorn>
+  <OrderedWork.Equipment.LockEquipment>Lock {0}</OrderedWork.Equipment.LockEquipment>
+  <OrderedWork.Equipment.UnlockEquipment>Unlock {0}</OrderedWork.Equipment.UnlockEquipment>
+  <OrderedWork.Equipment.Equipment>equipment</OrderedWork.Equipment.Equipment>
   <OrderedWork.Equipment.Active>Active</OrderedWork.Equipment.Active>
   <OrderedWork.Equipment.Role.Job>Job</OrderedWork.Equipment.Role.Job>
   <OrderedWork.Equipment.OpenEditor>Open editor</OrderedWork.Equipment.OpenEditor>
-  <OrderedWork.Equipment.PawnPlan>Pawn plan</OrderedWork.Equipment.PawnPlan>
-  <OrderedWork.Equipment.SetPreview>Set preview</OrderedWork.Equipment.SetPreview>
-  <OrderedWork.Equipment.NoPlan>No active equipment plan.</OrderedWork.Equipment.NoPlan>
-  <OrderedWork.Equipment.SelectSet>Select a set.</OrderedWork.Equipment.SelectSet>
   <OrderedWork.Equipment.Assigned>assigned</OrderedWork.Equipment.Assigned>
   <OrderedWork.Equipment.Available>available</OrderedWork.Equipment.Available>
   <OrderedWork.Equipment.Role.Mandatory>Mandatory</OrderedWork.Equipment.Role.Mandatory>
   <OrderedWork.Equipment.Role.Emergency>Emergency</OrderedWork.Equipment.Role.Emergency>
-  <OrderedWork.Equipment.Role.WorkType>WorkType</OrderedWork.Equipment.Role.WorkType>
   <OrderedWork.Equipment.Role.Principal>Principal</OrderedWork.Equipment.Role.Principal>
   <OrderedWork.Equipment.TabFailed>Equipment tab unavailable.</OrderedWork.Equipment.TabFailed>
-  <OrderedWork.Tab.Equipment>Equipment</OrderedWork.Tab.Equipment>  <OrderedWork.Common.DropdownArrow>  ▼</OrderedWork.Common.DropdownArrow>
+  <OrderedWork.Tab.Equipment>Equipment</OrderedWork.Tab.Equipment>
+  <OrderedWork.Common.DropdownArrow>  ▼</OrderedWork.Common.DropdownArrow>
   <OrderedWork.WorkControl.Any>Any</OrderedWork.WorkControl.Any>
   <OrderedWork.ScheduleFocus.LevelShort>N{0}</OrderedWork.ScheduleFocus.LevelShort>
-  <OrderedWork.Stats.PercentLine>{0}: {1}%</OrderedWork.Stats.PercentLine>  <OrderedWork.Equipment.AssignHint>Right-click to assign or remove.</OrderedWork.Equipment.AssignHint>
-  <OrderedWork.Equipment.WorkTypeHint>Global WorkType set.</OrderedWork.Equipment.WorkTypeHint>  <OrderedWork.Equipment.NoOverrides>No equipment overrides.</OrderedWork.Equipment.NoOverrides>
+  <OrderedWork.Stats.PercentLine>{0}: {1}%</OrderedWork.Stats.PercentLine>
+  <OrderedWork.Equipment.AssignHint>Right-click to assign or remove.</OrderedWork.Equipment.AssignHint>
+  <OrderedWork.Equipment.WorkTypeHint>Global WorkType set.</OrderedWork.Equipment.WorkTypeHint>
+  <OrderedWork.Equipment.NoOverrides>No equipment overrides.</OrderedWork.Equipment.NoOverrides>
   <OrderedWork.Equipment.ClearOverrides>Clear all overrides</OrderedWork.Equipment.ClearOverrides>
   <OrderedWork.Equipment.Overrides>Overrides</OrderedWork.Equipment.Overrides>
   <OrderedWork.Equipment.OverrideLine>{0} · {1}</OrderedWork.Equipment.OverrideLine>
@@ -348,13 +344,15 @@
   <OrderedWork.Equipment.Metadata.NoMaterials>No materials.</OrderedWork.Equipment.Metadata.NoMaterials>
   <OrderedWork.Equipment.Metadata.PinFirst>Pin an item first.</OrderedWork.Equipment.Metadata.PinFirst>
   <OrderedWork.Equipment.Metadata.NoPin>No pinned item.</OrderedWork.Equipment.Metadata.NoPin>
-  <OrderedWork.Equipment.Metadata.Inventory>Inventory</OrderedWork.Equipment.Metadata.Inventory>  <OrderedWork.Equipment.EquipNow>Equip now</OrderedWork.Equipment.EquipNow>
+  <OrderedWork.Equipment.Metadata.Inventory>Inventory</OrderedWork.Equipment.Metadata.Inventory>
+  <OrderedWork.Equipment.EquipNow>Equip now</OrderedWork.Equipment.EquipNow>
   <OrderedWork.Config.General.EquipmentSection>Equipment system</OrderedWork.Config.General.EquipmentSection>
   <OrderedWork.Config.General.EquipmentEnabled>Enable equipment system</OrderedWork.Config.General.EquipmentEnabled>
   <OrderedWork.Config.General.EquipmentEnabledTip>Off: hides the equipment UI and skips equipment jobs. Use this to avoid conflicts with other apparel/loadout mods.</OrderedWork.Config.General.EquipmentEnabledTip>
   <OrderedWork.Config.General.EquipmentSearchArea>Limit search to workbench area</OrderedWork.Config.General.EquipmentSearchArea>
   <OrderedWork.Config.General.EquipmentSearchAreaTip>When enabled, searches around the active workbench/job area. When disabled, searches the map.</OrderedWork.Config.General.EquipmentSearchAreaTip>
-  <OrderedWork.Config.General.EquipmentRadius>Search radius: {0}</OrderedWork.Config.General.EquipmentRadius>  <OrderedWork.Config.General.EquipmentSearchDisabled>Search area is inactive while the equipment system is disabled.</OrderedWork.Config.General.EquipmentSearchDisabled>
+  <OrderedWork.Config.General.EquipmentRadius>Search radius: {0}</OrderedWork.Config.General.EquipmentRadius>
+  <OrderedWork.Config.General.EquipmentSearchDisabled>Search area is inactive while the equipment system is disabled.</OrderedWork.Config.General.EquipmentSearchDisabled>
   <OrderedWork.Equipment.Gizmo>Equipment</OrderedWork.Equipment.Gizmo>
   <OrderedWork.Equipment.GizmoTip>Equip now; right-click for radius/whole map or open the pawn equipment tab.</OrderedWork.Equipment.GizmoTip>
   <OrderedWork.Equipment.GizmoCurrent>Equip now · radius {0}</OrderedWork.Equipment.GizmoCurrent>
@@ -368,14 +366,16 @@
   <OrderedWork.Palette.EquipmentUnassign>Unassign equipment set</OrderedWork.Palette.EquipmentUnassign>
   <OrderedWork.Palette.EquipmentNone>No WorkType equipment sets.</OrderedWork.Palette.EquipmentNone>
   <OrderedWork.Palette.EquipmentMissing>Equipment set not found.</OrderedWork.Palette.EquipmentMissing>
-  <OrderedWork.Equipment.Editor.SaveFailed>The equipment set could not be saved.</OrderedWork.Equipment.Editor.SaveFailed>  <OrderedWork.Palette.EquipmentReassign>Reassign equipment set...</OrderedWork.Palette.EquipmentReassign>
+  <OrderedWork.Equipment.Editor.SaveFailed>The equipment set could not be saved.</OrderedWork.Equipment.Editor.SaveFailed>
+  <OrderedWork.Palette.EquipmentReassign>Reassign equipment set...</OrderedWork.Palette.EquipmentReassign>
   <OrderedWork.Overrides.Equipment>Equipment overrides</OrderedWork.Overrides.Equipment>
   <OrderedWork.Equipment.OverrideRemoveHint>Right-click to remove this override.</OrderedWork.Equipment.OverrideRemoveHint>
   <OrderedWork.Palette.EquipmentAssigned>Equipment set assigned.</OrderedWork.Palette.EquipmentAssigned>
   <OrderedWork.Palette.EquipmentUnassigned>Equipment set unassigned.</OrderedWork.Palette.EquipmentUnassigned>
   <OrderedWork.Equipment.EquipQueued>Queued {0} equipment job(s).</OrderedWork.Equipment.EquipQueued>
   <OrderedWork.Equipment.EquipNothing>No active equipment plan.</OrderedWork.Equipment.EquipNothing>
-  <OrderedWork.Equipment.GizmoNothing>No equipment jobs queued for {0} selected pawn(s): already equipped, no plan, or no reachable/available stock.</OrderedWork.Equipment.GizmoNothing>  <OrderedWork.Equipment.Tabs.OnSkin>Skin</OrderedWork.Equipment.Tabs.OnSkin>
+  <OrderedWork.Equipment.GizmoNothing>No equipment jobs queued for {0} selected pawn(s): already equipped, no plan, or no reachable/available stock.</OrderedWork.Equipment.GizmoNothing>
+  <OrderedWork.Equipment.Tabs.OnSkin>Skin</OrderedWork.Equipment.Tabs.OnSkin>
   <OrderedWork.Equipment.Tabs.Shell>Outer</OrderedWork.Equipment.Tabs.Shell>
   <OrderedWork.Equipment.Tabs.Belt>Utility</OrderedWork.Equipment.Tabs.Belt>
   <OrderedWork.Equipment.Tabs.Overhead>Headgear</OrderedWork.Equipment.Tabs.Overhead>
@@ -397,8 +397,6 @@
   <OrderedWork.Equipment.Editor.EmptyActions>Click to select; right-click or double-click to add from Available.</OrderedWork.Equipment.Editor.EmptyActions>
   <OrderedWork.Equipment.Editor.Global>Global</OrderedWork.Equipment.Editor.Global>
   <OrderedWork.Equipment.Editor.SearchAdded>Search added apparel.</OrderedWork.Equipment.Editor.SearchAdded>
-
-
   <OrderedWork.Equipment.Editor.Local>Local</OrderedWork.Equipment.Editor.Local>
   <OrderedWork.Equipment.Editor.RemoveItemConfirm>Remove this cell and the matching apparel from other cells?</OrderedWork.Equipment.Editor.RemoveItemConfirm>
   <OrderedWork.Equipment.Editor.RemoveItemTitle>Remove sharing cells</OrderedWork.Equipment.Editor.RemoveItemTitle>
@@ -424,11 +422,8 @@
   <OrderedWork.Equipment.Editor.WeaponEmpty>No primary weapon or tool</OrderedWork.Equipment.Editor.WeaponEmpty>
   <OrderedWork.Equipment.Editor.WeaponHint>Choose a primary equipment item.</OrderedWork.Equipment.Editor.WeaponHint>
   <OrderedWork.Equipment.Editor.WeaponPrimary>Primary equipment</OrderedWork.Equipment.Editor.WeaponPrimary>
-
-
   <OrderedWork.Equipment.Editor.WeaponCandidates>Choose weapon / tool</OrderedWork.Equipment.Editor.WeaponCandidates>
   <OrderedWork.Equipment.Editor.WeaponSearchTip>Search weapons and tools.</OrderedWork.Equipment.Editor.WeaponSearchTip>
-
   <OrderedWork.Equipment.Editor.WeaponTooltipChoose>Click to choose this primary equipment.</OrderedWork.Equipment.Editor.WeaponTooltipChoose>
   <OrderedWork.Equipment.Editor.WeaponTooltipClear>Left-click choose; right-click clear.</OrderedWork.Equipment.Editor.WeaponTooltipClear>
   <OrderedWork.Equipment.Editor.WeaponRanged>Ranged</OrderedWork.Equipment.Editor.WeaponRanged>
