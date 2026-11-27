@@ -301,6 +301,8 @@
   <OrderedWork.Equipment.Incoming>Entrando</OrderedWork.Equipment.Incoming>
   <OrderedWork.Equipment.Quality>Calidad</OrderedWork.Equipment.Quality>
   <OrderedWork.Equipment.Durability>Durabilidad</OrderedWork.Equipment.Durability>
+  <OrderedWork.Equipment.Use>Usar</OrderedWork.Equipment.Use>
+  <OrderedWork.Equipment.UseFailed>No se pudo usar ese objeto.</OrderedWork.Equipment.UseFailed>
   <OrderedWork.Equipment.Carried>Cargando</OrderedWork.Equipment.Carried>
   <OrderedWork.Equipment.InfoCard>Ficha de información</OrderedWork.Equipment.InfoCard>
   <OrderedWork.Equipment.EquipInventoryWeapon>Equipar arma</OrderedWork.Equipment.EquipInventoryWeapon>

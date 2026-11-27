@@ -163,26 +163,20 @@ namespace OrderedWork.UI
 
             Rect iconRect = new Rect(card.x + 6f, card.y + 5f, 38f,
                 Mathf.Max(34f, card.height - 10f));
-            if (primary?.def.uiIcon != null)
+            if (primary != null)
             {
-                GUI.DrawTexture(iconRect, primary.def.uiIcon, ScaleMode.ScaleToFit, true);
+                Widgets.ThingIcon(iconRect, primary, 1f, null, false, 1f, false);
             }
-            else if (pending?.def.uiIcon != null)
+            else if (pending != null)
             {
-                Color previousGhost = GUI.color;
-                GUI.color = new Color(1f, 1f, 1f, 0.35f);
-                GUI.DrawTexture(iconRect, pending.def.uiIcon, ScaleMode.ScaleToFit, true);
-                GUI.color = previousGhost;
+                Widgets.ThingIcon(iconRect, pending, 0.35f, null, false, 1f, false);
             }
 
             Rect ghostRect = new Rect(card.xMax - 38f, card.y + 6f, 32f,
                 Mathf.Max(28f, card.height - 12f));
-            if (primary != null && pending?.def.uiIcon != null)
+            if (primary != null && pending != null)
             {
-                Color previous = GUI.color;
-                GUI.color = new Color(1f, 1f, 1f, 0.35f);
-                GUI.DrawTexture(ghostRect, pending.def.uiIcon, ScaleMode.ScaleToFit, true);
-                GUI.color = previous;
+                Widgets.ThingIcon(ghostRect, pending, 0.35f, null, false, 1f, false);
             }
 
             float textX = iconRect.xMax + 8f;
@@ -225,6 +219,13 @@ namespace OrderedWork.UI
                 : "—";
         }
 
+        private static string QualityShortLabel(Thing? thing)
+        {
+            return thing != null && thing.TryGetQuality(out QualityCategory quality)
+                ? QualityUtility.GetLabelShort(quality).CapitalizeFirst()
+                : "";
+        }
+
 
         private void DrawPawnInventory(Rect area)
         {
@@ -260,10 +261,15 @@ namespace OrderedWork.UI
             UiScrollPane.Draw(list, ref equipmentInventoryScroll, contentHeight, inventoryScrollOwner,
                 delegate(Rect view)
                 {
+                    for (int i = 0; i < pending.Count; i++)
+                    {
+                        DrawPendingInventoryCard(
+                            UiFlowGrid.Cell(view, i, columns, size), pending[i]);
+                    }
                     for (int i = 0; i < entries.Count; i++)
                     {
                         InventoryEntry entry = entries[i];
-                        Rect card = UiFlowGrid.Cell(view, i, columns, size);
+                        Rect card = UiFlowGrid.Cell(view, pending.Count + i, columns, size);
                         string tooltip = (entry.Carried
                                 ? T("OrderedWork.Equipment.Carried", "Carried") + ": "
                                 : "") + entry.Thing.LabelCap + " x" + entry.Count
@@ -297,28 +303,34 @@ namespace OrderedWork.UI
                         }
 
                         bool hovered = Mouse.IsOver(card) || card.Contains(Event.current.mousePosition);
-                        UiCard.Draw(card, "", null, false, entry.Thing.def.uiIcon, tooltip,
-                            hovered ? UiColors.AvailableHighlight : null, null, true);
+                        Widgets.DrawBoxSolid(card, UiColors.Card);
+                        Widgets.DrawBox(card, 1);
+                        if (hovered)
+                        {
+                            Color hoverColor = GUI.color;
+                            GUI.color = UiColors.AvailableHighlight;
+                            Widgets.DrawBox(card, 2);
+                            GUI.color = hoverColor;
+                        }
+                        Widgets.ThingIcon(card.ContractedBy(4f), entry.Thing, 1f, null, false, 1f, false);
                         Text.Font = GameFont.Tiny;
                         Color previous = GUI.color;
-                        if (entry.Carried)
+                        string qualityShort = QualityShortLabel(entry.Thing);
+                        if (!string.IsNullOrEmpty(qualityShort))
                         {
-                            GUI.color = UiColors.CompareBlue;
-                            Widgets.Label(new Rect(card.x + 2f, card.y + 2f, 12f, 12f), "C");
+                            GUI.color = UiColors.SelectionGreen;
+                            Widgets.LabelEllipses(new Rect(card.x + 2f, card.y + 2f,
+                                Mathf.Max(0f, card.width - 28f), 11f), qualityShort);
                         }
                         GUI.color = UiColors.WarningText;
                         Widgets.Label(new Rect(card.xMax - 28f, card.yMax - 14f, 26f, 12f),
                             "x" + entry.Count);
                         GUI.color = Color.white;
                         Widgets.LabelEllipses(new Rect(card.x + 2f, card.yMax - 12f,
-                            Mathf.Max(0f, card.width - 32f), 10f), entry.Thing.LabelCap);
+                            Mathf.Max(0f, card.width - 4f), 10f),
+                            (entry.Carried ? "C · " : "") + entry.Thing.LabelCap);
                         GUI.color = previous;
                         Text.Font = GameFont.Small;
-                    }
-                    for (int i = 0; i < pending.Count; i++)
-                    {
-                        DrawPendingInventoryCard(
-                            UiFlowGrid.Cell(view, entries.Count + i, columns, size), pending[i]);
                     }
                 });
         }
@@ -328,14 +340,7 @@ namespace OrderedWork.UI
         {
             Widgets.DrawBoxSolid(card, UiColors.Card);
             Widgets.DrawBox(card, 1);
-            if (pending.Thing.def.uiIcon != null)
-            {
-                Color previous = GUI.color;
-                GUI.color = new Color(1f, 1f, 1f, 0.35f);
-                GUI.DrawTexture(card.ContractedBy(5f), pending.Thing.def.uiIcon,
-                    ScaleMode.ScaleToFit, true);
-                GUI.color = previous;
-            }
+            Widgets.ThingIcon(card.ContractedBy(5f), pending.Thing, 0.35f, null, false, 1f, false);
             Text.Font = GameFont.Tiny;
             Color textColor = GUI.color;
             GUI.color = UiColors.WarningText;
@@ -431,7 +436,19 @@ namespace OrderedWork.UI
             CompUsable? usable = entry.Thing.TryGetComp<CompUsable>();
             if (usable != null)
             {
-                options.AddRange(usable.CompFloatMenuOptions(pawn));
+                options.Add(new FloatMenuOption(
+                    T("OrderedWork.Equipment.Use", "Use"),
+                    delegate
+                    {
+                        if (!EquipmentExecutionService.DropInventory(pawn, entry.Thing, 1)
+                            || !usable.CanBeUsedBy(pawn, true, true).Accepted)
+                        {
+                            Messages.Message(T("OrderedWork.Equipment.UseFailed",
+                                "Could not use that item."), MessageTypeDefOf.RejectInput, false);
+                            return;
+                        }
+                        usable.TryStartUseJob(pawn, usable.GetExtraTarget(pawn), true);
+                    }));
             }
             if (entry.Thing.def.IsIngestible
                 && FoodUtility.WillIngestFromInventoryNow(pawn, entry.Thing))
@@ -814,25 +831,22 @@ namespace OrderedWork.UI
                 GUI.color = previous;
             }
 
-            if (shown?.def.uiIcon != null)
+            if (shown != null)
             {
                 float iconSize = Mathf.Max(12f, Mathf.Min(rect.width, rect.height) - 14f);
-                GUI.DrawTexture(new Rect(rect.x + (rect.width - iconSize) * 0.5f,
-                    rect.y + (rect.height - iconSize) * 0.5f, iconSize, iconSize), shown.def.uiIcon,
-                    ScaleMode.ScaleToFit, true);
+                Rect iconRect = new Rect(rect.x + (rect.width - iconSize) * 0.5f,
+                    rect.y + (rect.height - iconSize) * 0.5f, iconSize, iconSize);
+                Widgets.ThingIcon(iconRect, shown, 1f, null, false, 1f, false);
             }
-            if (pendingPiece?.def.uiIcon != null)
+            if (pendingPiece != null)
             {
-                Color previous = GUI.color;
-                GUI.color = new Color(1f, 1f, 1f, covered ? 0.55f : 0.35f);
                 float ghostSize = covered
                     ? 14f
                     : Mathf.Max(12f, Mathf.Min(rect.width, rect.height) - 14f);
                 float ghostX = covered ? rect.xMax - ghostSize - 2f : rect.x + (rect.width - ghostSize) * 0.5f;
                 float ghostY = covered ? rect.yMax - ghostSize - 2f : rect.y + (rect.height - ghostSize) * 0.5f;
-                GUI.DrawTexture(new Rect(ghostX, ghostY, ghostSize, ghostSize),
-                    pendingPiece.def.uiIcon, ScaleMode.ScaleToFit, true);
-                GUI.color = previous;
+                Widgets.ThingIcon(new Rect(ghostX, ghostY, ghostSize, ghostSize),
+                    pendingPiece, covered ? 0.55f : 0.35f, null, false, 1f, false);
             }
             if (forced)
             {

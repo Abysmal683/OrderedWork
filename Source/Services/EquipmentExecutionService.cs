@@ -158,6 +158,10 @@ namespace OrderedWork.Services
                 if (current != null)
                 {
                     pawn.equipment.Remove(current);
+                    if (current.Spawned)
+                    {
+                        current.DeSpawn();
+                    }
                     if (!pawn.inventory.innerContainer.TryAdd(current))
                     {
                         GenPlace.TryPlaceThing(current, pawn.PositionHeld, pawn.MapHeld,
