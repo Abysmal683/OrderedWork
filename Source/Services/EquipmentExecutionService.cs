@@ -182,6 +182,28 @@ namespace OrderedWork.Services
             }
         }
 
+        public static bool TakeInventoryNow(Pawn pawn, Thing thing, int count)
+        {
+            if (pawn?.jobs == null || pawn.inventory?.innerContainer == null
+                || thing == null || thing.Destroyed || !thing.Spawned
+                || thing.Map != pawn.Map || count <= 0)
+            {
+                return false;
+            }
+            try
+            {
+                Job job = JobMaker.MakeJob(JobDefOf.TakeCountToInventory, thing);
+                job.count = Mathf.Max(1, Mathf.Min(count, thing.stackCount));
+                pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
+                return true;
+            }
+            catch (Exception exception)
+            {
+                Log.ErrorOnce("[Ordered Work] Take inventory failed: " + exception, 817246);
+                return false;
+            }
+        }
+
         public static bool DropInventory(Pawn pawn, Thing thing, int count)
         {
             if (pawn?.inventory?.innerContainer == null || thing == null || thing.Destroyed
