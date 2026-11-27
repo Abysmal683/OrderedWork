@@ -74,15 +74,32 @@ namespace OrderedWork.UI
                 {
                     continue;
                 }
-                items.Add(new EquipmentEffectivePlan.Item
+                EquipmentEffectivePlan.Item item = new EquipmentEffectivePlan.Item
                 {
                     DefName = def.defName,
                     Def = def,
                     Stuff = apparel!.Stuff
-                });
+                };
+                string bodyDefName = pawn.RaceProps.body.defName;
+                foreach (BodyPartGroupDef group in def.apparel.bodyPartGroups
+                    ?? new List<BodyPartGroupDef>())
+                {
+                    foreach (ApparelLayerDef layer in def.apparel.layers
+                        ?? new List<ApparelLayerDef>())
+                    {
+                        ApparelSlotKey cell = new ApparelSlotKey(bodyDefName, group.defName,
+                            layer.defName);
+                        if (cell.IsValid)
+                        {
+                            item.Cells.Add(cell);
+                        }
+                    }
+                }
+                items.Add(item);
             }
             AddGeneralBenefits(rows, items);
             AddFeatures(rows, items, false);
+            AddResistances(rows, items);
             return rows;
         }
 

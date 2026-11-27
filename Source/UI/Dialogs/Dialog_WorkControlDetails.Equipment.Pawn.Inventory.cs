@@ -45,11 +45,6 @@ namespace OrderedWork.UI
             {
                 DropAllInventory(entries);
             }
-            if (entries.Count == 0 && pending.Count == 0)
-            {
-                Widgets.Label(new Rect(area.x, area.y + 26f, area.width, 22f), "—");
-                return;
-            }
             foreach (InventoryEntry entry in entries)
             {
                 if (!inventoryOrder.Contains(entry.Key))

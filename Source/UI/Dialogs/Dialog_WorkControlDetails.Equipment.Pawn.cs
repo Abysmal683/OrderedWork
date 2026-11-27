@@ -115,6 +115,14 @@ namespace OrderedWork.UI
             }
             Widgets.Label(new Rect(textX, area.y + 42f, textWidth, 20f),
                 OrderedWorkText.T("OrderedWork.Equipment.Carrying", "Carrying") + ": " + carrying);
+            float cold = pawn.GetStatValue(StatDefOf.Insulation_Cold);
+            float heat = pawn.GetStatValue(StatDefOf.Insulation_Heat);
+            Widgets.Label(new Rect(textX, area.y + 62f, textWidth, 20f),
+                OrderedWorkText.T("OrderedWork.Equipment.Metadata.Insulation", "Insulation") + ": "
+                + OrderedWorkText.T("OrderedWork.Equipment.Metadata.Cold", "Cold") + " "
+                + cold.ToString("0.#") + " · "
+                + OrderedWorkText.T("OrderedWork.Equipment.Metadata.Heat", "Heat") + " "
+                + heat.ToString("0.#"));
 
             if (area.width > 620f)
             {
