@@ -1,6 +1,6 @@
 # Features and limitations
 
-Last reviewed: **2026-11-24**. Version: `0.3.0-alpha.338`.
+Last reviewed: **2026-11-26**. Version: `0.3.0-alpha.338`.
 
 ## What it does
 
@@ -33,6 +33,7 @@ It does not delete WorkTypes or WorkGivers.
 - Multiple complementary sets are allowed for Mandatory/Emergency/Principal; one WorkType set per WorkType.
 - The editor is neutral; `Open editor` is both view and edit.
 - `Equip now` uses vanilla reservations and jobs.
+- Forced cells read vanilla `OutfitForcedHandler` plus Ordered Work overrides; removal/drop queues vanilla jobs.
 - Pre-work uses an allowlist and `StartJob` priority Last.
 - Interruption removes remaining dress jobs and preserves original work.
 - Inventory is queued after apparel and primary equipment.
@@ -45,7 +46,7 @@ It does not delete WorkTypes or WorkGivers.
 - Equipment search starts at the current worktable when one exists; otherwise at the pawn. Remote work has no workstation/home anchor yet.
 - Doctor non-urgent work, Growing cooldown, bulk zone, multi-pawn editing and assigned-workbench priority remain deferred.
 - Custom equipment reservations and advanced layout are not implemented.
-- Equipment mannequin preview is deferred: dressed-pawn and hologram footprint modes need a body-part rendering adapter.
+- The pawn Equipment workspace is three-column: Cells/Weapons, Addable/Summary, Sets. It uses actual worn gear for Summary and distinguishes planned items with `P`.
 - The color registry has no picker.
 - The `Sort by WorkType` header button is not implemented.
 - Not safe for a main save; use a throwaway colony.

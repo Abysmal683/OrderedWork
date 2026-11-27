@@ -1,6 +1,6 @@
 # Build verification
 
-Last reviewed: **2026-11-24**. Current suite: **57/57**.
+Last reviewed: **2026-11-26**. Current suite: **76/76**.
 
 ## `scripts/verify.ps1`
 

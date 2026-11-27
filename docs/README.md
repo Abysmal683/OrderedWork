@@ -1,7 +1,7 @@
 # Ordered Work documentation map
 
 Start with the need, not the file list.
-Last reviewed: **2026-11-24**.
+Last reviewed: **2026-11-26**.
 
 ## How-to
 
@@ -27,7 +27,8 @@ Last reviewed: **2026-11-24**.
 | Work Control behavior | [work-control.md](reference/work-control.md) |
 | Equipment assignments and overrides | [equipment-assignments.md](reference/equipment-assignments.md) |
 | Equipment execution | [equipment-execution.md](reference/equipment-execution.md) |
-| Equipment metadata panel | [equipment-metadata-panel.md](reference/equipment-metadata-panel.md) |
+| Equipment metadata panel (editor) | [equipment-metadata-panel.md](reference/equipment-metadata-panel.md) |
+| Equipment technical debt and simplification | [equipment-technical-debt.md](explanation/equipment-technical-debt.md) |
 | Equipment settings | [equipment-settings.md](reference/equipment-settings.md) |
 | Mod Settings behavior | [mod-settings.md](reference/mod-settings.md) |
 | Policy data model | [policy-data.md](reference/policy-data.md) |

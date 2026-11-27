@@ -18,11 +18,12 @@ bool clicked = UiCard.Draw(
 ```
 
 - Draws the shared card background/border.
-- Handles selected state.
+- Handles selected state and hover highlight/outline automatically.
 - Places an optional icon before the text.
 - Uses `Widgets.LabelEllipses`.
 - Returns the left-click result.
 - Use for apparel cells, candidate rows and set rows.
+- Short two-line rows collapse to a readable `label · sublabel` line.
 
 ## UiGrid
 
@@ -51,6 +52,7 @@ search = UiSearchField.Draw(rect, search, tooltip);
 - Use `UiButtonBar` for actions.
 - Use `UiTabBar` for tabs.
 - Use `UiScrollPane` for scrollable content.
+- Every scroll pane needs a distinct owner token; sharing `this` between sibling panes lets one scrollbar drag the other.
 - Use `UiZebra` for long rows.
 - Use `UiColors`; do not add literal colors in screens.
 - New repeated visual behavior must become a documented gadget instead of being copied.

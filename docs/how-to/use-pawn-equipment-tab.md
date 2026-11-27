@@ -1,58 +1,59 @@
 # How to use the pawn Equipment tab
 
-Last reviewed: **2026-11-24**.
+Last reviewed: **2026-11-26**.
 
+## Open it
 
 1. Select a pawn.
 2. Open `Details`.
 3. Open the `Equipment` tab.
+4. You can also use the pawn inspect-pane `Profile` tab or the Equipment gizmo
+   right-click menu.
 
-Current Gear:
+## Layout
 
-- Apparel with resolver-derived badges `F/M/E/W/P/U`
-- Primary
-- Inventory
-- Carrying
-- Weight
+```text
+[ header: portrait, weight, active Work/set, worn/forced/plan counts ]
+[ Cells        ] [ Addable ] [ Sets ]
+[ Weapons      ] [ Summary ] [      ]
+```
 
-Sets:
+- **Cells**: worn icon plus planned color/blocker. `P` marks a planned item that
+  is not worn; `L` marks a forced/locked item.
+- **Addable**: map apparel and primary weapons. With no cell selected it lists
+  everything; selecting cells filters apparel. Selecting the primary row filters
+  weapons.
+- **Weapons & equipables**: current primary weapon and actual inventory.
+- **Summary**: effects of the **currently worn** apparel only.
+- **Sets**: assigned sets by role. `Job` lists every WorkType with an assigned
+  set; the current WorkType is marked `Active`.
 
-- Mandatory
-- Emergency
-- WorkType
-- Principal
+## Selection
 
-Actions:
+- Click a cell: select one.
+- Shift/Ctrl click: add or remove a cell.
+- Right-click a cell: remove/move the worn item or lock/unlock the real item.
+- Right-click an inventory weapon square: equip exactly one weapon.
+- Right-click the primary row: move it to inventory or drop it.
+- Drag inventory squares to reorder the visual pickup order.
 
-- Click a set to select it.
-- `Open editor` opens it.
-- Right-click a Mandatory/Emergency/Principal set to assign/remove.
-- Drag assigned sets in the same role to reorder.
-- `Overrides` opens the current pawn equipment override list.
-- Right-click an override to remove it.
-- `Clear all overrides` removes every equipment override.
-- Switching pawns resets the Equipment tab state so no stale set or override list remains.
+## Forced and planned
 
-Metadata now uses the real worn item for material and quality when available. The neutral editor still uses defaults.
-
-Debug category: `Equipment` in the logging bitmask. It logs resolver summaries and assignment changes, never per-frame.
-
-## Metadata sections
-
-- Body: group · layer and armor.
-- Global: insulation per active item.
-- Equipment: actual pawn primary, or set primary in the editor.
-- Inventory: actual pawn stacks, or set targets in the editor.
-- Source icons show contributors; `+N` overflows with a tooltip.
+- A **worn** item can be locked through vanilla `OutfitForcedHandler`.
+- A **planned** item can be forced through Ordered Work overrides; it is not
+  treated as worn.
+- `P` means planned only. `L` means forced/locked.
+- Removing a worn item queues a vanilla `RemoveApparel` job and only moves it to
+  inventory after the job ends.
 
 ## Equip now
 
-`Equip now` resolves the assigned sets and queues vanilla `Wear`/`Equip` jobs for missing items. It does not force locked apparel, does not create a custom reservation ledger, and skips unavailable items.
+`Equip now` resolves every assigned role, not the selected set. It skips items
+already worn/equipped and does not cancel a pawn's current work.
 
-## Settings
+## Debugging
 
-- `Enable equipment system`: off hides the equipment UI/tab and skips jobs.
-- `Limit search to workbench area`: on uses the current worktable/job area; off searches the map.
-- `Search radius`: default 30.
-
-The editor catalog is not radius-filtered; this only affects `Equip now` searches.
+- Equipment debug category: see the mod logging settings.
+- Runtime validation: `docs/how-to/validate-equipment-runtime.md`.
+- If the workspace seems inconsistent, read
+  `docs/explanation/equipment-technical-debt.md` before adding another cache.

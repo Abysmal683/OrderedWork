@@ -120,8 +120,9 @@ The first dress job starts through the normal queue path. The original work is n
 
 ## Performance boundaries
 
-- The apparel catalog is cached by body def, apparel policy id and a signature of the allowed def names. The cache is cleared on game load/start and capped at 32 catalog snapshots with FIFO eviction.
+- The apparel catalog is cached by body def, apparel policy id, allowed def names and the currently worn/vanilla-forced defs. The cache is cleared on game load/start and capped at 32 catalog snapshots with FIFO eviction.
 - Equipment sets use `LoadCached()` with a 250-tick TTL; the gizmo path uses the cached list. Saves and deletes invalidate it.
+- Worn-item removal and primary drop queue vanilla `RemoveApparel`/`DropEquipment` jobs; `EquipmentTransferTracker` finishes an inventory destination after the job ends.
 - Execution uses `ListerThings.ThingsOfDef` and vanilla reservations; it never scans all pawns.
 - The resolver stays one bounded pass per invocation.
 - There is no per-tick re-equip loop. Pre-work only runs from `StartJob`; cancellation only from `EndCurrentJob`.

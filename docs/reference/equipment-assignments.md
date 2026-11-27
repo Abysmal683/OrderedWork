@@ -37,12 +37,12 @@ Overrides are normalized by kind + body/group/layer + def; the last value wins.
 
 ## Pawn Equipment workspace
 
-- The tab shows the actual pawn portrait, weight/carrying, primary weapon and inventory count as a compact header.
+- The tab shows the actual pawn portrait, weight/carrying, active WorkType/set and worn/forced/plan counts as a compact header.
 - The workspace is three columns: **Cells** over **Weapons & equipables** on the left; **Addable** over **Summary** in the middle; **Sets** full-height on the right.
 - **Cells** is a read-only layer/body grid grouped with the editor's `OnSkin`/`Middle`/`Shell`/`Belt`/`Overhead`/`EyeCover`/`Other` tabs; the layer selector is a combo float. The worn item icon comes from `pawn.apparel.WornApparel`; the plan color and blocker come from the shared resolver. The tooltip names `Worn` and `Planned` when they differ. Click selects one cell, Shift/Ctrl toggles cells, and the selected cells filter Addable.
 - **Weapons & equipables** shows the current primary weapon and inventory. Clicking the primary row filters Addable to available map primary weapons. The material picker lists every material in the game (not only map materials) and narrows the weapon list.
 - **Addable** shows map apparel and primary weapons when nothing is selected. Cell selection filters apparel; primary selection filters weapons. It lists only spawned, unforbidden, reachable copies with quality/stuff/durability. Clicking queues a vanilla `Wear` or `Equip` job for that exact copy; blocked candidates are warning-colored and non-interactive.
-- **Summary** renders the plan's weight, equipped stat offsets, features and body groups.
+- **Summary** renders the currently worn apparel's equipped offsets, features and body groups; it does not use the plan.
 - Set role lists show assigned sets only with zebra rows and read/handle tooltips. `+` opens a searchable set picker; drag reorders; right-click removes. `Job` appears only when the active WorkType has a global set. `Equip now` builds the plan from every assigned role, not the selected set.
 - The metadata detail panel and the separate worn-apparel list were removed from this tab; the editor keeps the metadata panel.
 

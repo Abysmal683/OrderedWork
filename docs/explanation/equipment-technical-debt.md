@@ -1,0 +1,154 @@
+# Equipment technical debt and simplification plan
+
+Last reviewed: **2026-11-26**.
+
+This document is the working plan for the pawn Equipment workspace. It does not
+describe new behavior; it describes what should be simplified next.
+
+## Why the workspace feels fragile
+
+The same piece can be represented in four places:
+
+1. `EquipmentEffectivePlan` (the resolved plan).
+2. `EquipmentCatalogSnapshot` (valid cells and footprints).
+3. `PawnWorkOrder.equipmentOverrides` (Ordered Work forced cells).
+4. `Pawn_OutfitTracker.forcedHandler` (vanilla forced apparel).
+
+The UI currently reads them independently. That is why a planned item can look
+equipped, a vanilla forced item can look unforced, and the summary can disagree
+with the cells until a cache refreshes.
+
+Current caches and refresh points:
+
+- `equipmentCatalogCache` (60 ticks in the pawn tab).
+- `equipmentPawnPlanCache` (order version + 60 ticks).
+- `equipmentAddCandidates` (30 ticks).
+- `equipmentSetsCache` (250 ticks).
+- `Inventory`/`Forced`/`Worn` maps rebuilt per draw.
+
+## Target model
+
+Create one pawn-scoped `PawnEquipmentSnapshot`:
+
+```text
+worn apparel
+vanilla forced apparel
+Ordered Work overrides
+resolved plan
+cells
+candidates (apparel + primary weapons)
+inventory groups
+environment version
+```
+
+The snapshot is rebuilt once per bounded refresh (30–60 ticks) and invalidated
+explicitly after:
+
+- assignment changes;
+- forced cell changes;
+- vanilla forced changes;
+- map stock changes that matter to Addable;
+- jobs that start or finish equipping/removing.
+
+Every view consumes the snapshot:
+`Cells`, `Addable`, `Weapons`, `Inventory`, `Summary`, and the header.
+
+## Forced-state service
+
+Create `EquipmentForcedState` with one API:
+
+```text
+IsForced(Thing)
+GetForced(cell)
+SetForced(item, bool)
+Clear(cell)
+Version
+```
+
+It owns the synchronization between vanilla `OutfitForcedHandler` and
+`PawnWorkOrder.equipmentOverrides`. The UI never reads or mutates either store
+directly.
+
+Rules:
+
+- A worn item is locked through vanilla.
+- A non-worn planned item is locked through the Ordered Work override.
+- Unlocking clears both sources.
+- Locking cancels a tracked wear/equip job for the same item.
+
+## Job boundary
+
+Keep job construction out of UI callbacks. One facade:
+
+```text
+EquipmentJobs.Wear(pawn, apparel)
+EquipmentJobs.Equip(pawn, thing)
+EquipmentJobs.Remove(pawn, apparel, destination)
+EquipmentJobs.Drop(pawn, thing)
+EquipmentJobs.CancelFor(pawn, thing)
+```
+
+`EquipmentExecutionService` should compose those operations, not contain direct
+inventory/equipment mutations.
+
+`EquipmentTransferTracker` should only finish a destination transfer after the
+vanilla job ends.
+
+## File split
+
+The pawn workspace partial is too large. Split it without changing behavior:
+
+- `PawnWorkspaceLayout`
+- `PawnHeaderView`
+- `PawnCellsView`
+- `PawnAddableView`
+- `PawnWeaponsView`
+- `PawnInventoryView`
+- `PawnSummaryView`
+- `PawnForcedActions`
+
+## Order of work
+
+1. Extract the snapshot and make Cells/Summary read it.
+2. Add `EquipmentForcedState` and move all lock/unlock paths to it.
+3. Move job creation behind `EquipmentJobs` and remove direct `AddEquipment`/
+   `Remove`/`TryAdd` calls from UI.
+4. Split the partial and remove duplicate cache fields.
+5. Add tests for:
+   - planned vs worn vs forced cells;
+   - lock/unlock across vanilla and Ordered Work;
+   - cancel current/queued jobs;
+   - removal destination and tracker;
+   - snapshot invalidation.
+6. Update the reference docs listed in the documentation plan.
+
+## Documentation plan
+
+Stale or incomplete:
+
+- `README.md` (test count was stale; now corrected).
+- `docs/reference/verification.md`.
+- `docs/how-to/use-pawn-equipment-tab.md` (describes the old list/badges).
+- `docs/reference/features.md`.
+- `docs/reference/equipment-assignments.md`.
+- `docs/reference/equipment-execution.md`.
+- `docs/reference/ui-gadgets.md` (hover/scroll owners).
+- `docs/how-to/validate-equipment-runtime.md`.
+
+New documents:
+
+- `docs/reference/pawn-equipment-workspace.md` — current UI and states.
+- `docs/reference/equipment-forced-and-jobs.md` — forced sources and job flow.
+- `docs/how-to/troubleshoot-equipment.md` — symptom → evidence → fix.
+
+Do not keep a second "current state" in the README. Link it to
+`STATUS.md`/`CHECKLIST.md` and generate or check test counts in `verify.ps1`.
+
+## Acceptance criteria
+
+- One refresh path owns the pawn workspace state.
+- No UI path reads `forcedHandler` or `equipmentOverrides` directly.
+- Planned-only items are visually distinct and cannot be locked as worn.
+- Lock/unlock/cancel work through one service.
+- Equipment view files stay under a bounded size.
+- `verify.ps1` checks docs links and required documents.
