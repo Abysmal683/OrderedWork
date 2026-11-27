@@ -299,7 +299,15 @@
   <OrderedWork.Equipment.InventoryWeaponTip>Right-click to equip exactly one weapon from inventory.</OrderedWork.Equipment.InventoryWeaponTip>
   <OrderedWork.Equipment.Active>Active</OrderedWork.Equipment.Active>
   <OrderedWork.Equipment.Incoming>Incoming</OrderedWork.Equipment.Incoming>
-  <OrderedWork.Equipment.Equipping>Equipping</OrderedWork.Equipment.Equipping>
+  <OrderedWork.Equipment.Quality>Quality</OrderedWork.Equipment.Quality>
+  <OrderedWork.Equipment.Durability>Durability</OrderedWork.Equipment.Durability>
+  <OrderedWork.Equipment.InfoCard>Info card</OrderedWork.Equipment.InfoCard>
+  <OrderedWork.Equipment.EquipInventoryWeapon>Equip weapon</OrderedWork.Equipment.EquipInventoryWeapon>
+  <OrderedWork.Equipment.EquipInventoryApparel>Wear apparel</OrderedWork.Equipment.EquipInventoryApparel>
+  <OrderedWork.Equipment.Consume>Consume</OrderedWork.Equipment.Consume>
+  <OrderedWork.Equipment.DropInventory>Drop on the ground</OrderedWork.Equipment.DropInventory>
+  <OrderedWork.Equipment.DropFailed>Could not drop the item.</OrderedWork.Equipment.DropFailed>
+  <OrderedWork.Equipment.NoActions>No actions.</OrderedWork.Equipment.NoActions>  <OrderedWork.Equipment.Equipping>Equipping</OrderedWork.Equipment.Equipping>
   <OrderedWork.Equipment.ActiveWork>Active Work</OrderedWork.Equipment.ActiveWork>
   <OrderedWork.Equipment.ForcedShort>Forced</OrderedWork.Equipment.ForcedShort>
   <OrderedWork.Equipment.PlanPieces>Plan pieces</OrderedWork.Equipment.PlanPieces>

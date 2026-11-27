@@ -4,6 +4,7 @@ using System.Linq;
 using OrderedWork.Core;
 using OrderedWork.Data;
 using RimWorld;
+using UnityEngine;
 using Verse;
 using Verse.AI;
 
@@ -165,6 +166,33 @@ namespace OrderedWork.Services
             }
         }
 
+        public static bool DropInventory(Pawn pawn, Thing thing, int count)
+        {
+            if (pawn?.inventory?.innerContainer == null || thing == null || thing.Destroyed
+                || count <= 0)
+            {
+                return false;
+            }
+            try
+            {
+                if (pawn.inventory.innerContainer.Contains(thing))
+                {
+                    return pawn.inventory.innerContainer.TryDrop(thing, ThingPlaceMode.Near,
+                        Mathf.Min(count, thing.stackCount), out _);
+                }
+                if (pawn.carryTracker?.CarriedThing == thing
+                    && pawn.carryTracker.innerContainer != null)
+                {
+                    return pawn.carryTracker.innerContainer.TryDrop(thing, ThingPlaceMode.Near,
+                        Mathf.Min(count, thing.stackCount), out _);
+                }
+            }
+            catch (Exception exception)
+            {
+                Log.ErrorOnce("[Ordered Work] Drop inventory item failed: " + exception, 817244);
+            }
+            return false;
+        }
         public static bool RemoveWornApparel(Pawn pawn, Apparel apparel, bool toInventory)
         {
             if (pawn?.apparel == null || apparel == null || apparel.Destroyed

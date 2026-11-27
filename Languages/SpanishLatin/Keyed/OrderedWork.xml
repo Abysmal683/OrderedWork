@@ -299,7 +299,15 @@
   <OrderedWork.Equipment.InventoryWeaponTip>Clic derecho para equipar exactamente un arma del inventario.</OrderedWork.Equipment.InventoryWeaponTip>
   <OrderedWork.Equipment.Active>Activo</OrderedWork.Equipment.Active>
   <OrderedWork.Equipment.Incoming>Entrando</OrderedWork.Equipment.Incoming>
-  <OrderedWork.Equipment.Equipping>Equipando</OrderedWork.Equipment.Equipping>
+  <OrderedWork.Equipment.Quality>Calidad</OrderedWork.Equipment.Quality>
+  <OrderedWork.Equipment.Durability>Durabilidad</OrderedWork.Equipment.Durability>
+  <OrderedWork.Equipment.InfoCard>Ficha de información</OrderedWork.Equipment.InfoCard>
+  <OrderedWork.Equipment.EquipInventoryWeapon>Equipar arma</OrderedWork.Equipment.EquipInventoryWeapon>
+  <OrderedWork.Equipment.EquipInventoryApparel>Ponerse ropa</OrderedWork.Equipment.EquipInventoryApparel>
+  <OrderedWork.Equipment.Consume>Consumir</OrderedWork.Equipment.Consume>
+  <OrderedWork.Equipment.DropInventory>Soltar en el suelo</OrderedWork.Equipment.DropInventory>
+  <OrderedWork.Equipment.DropFailed>No se pudo soltar el objeto.</OrderedWork.Equipment.DropFailed>
+  <OrderedWork.Equipment.NoActions>Sin acciones.</OrderedWork.Equipment.NoActions>  <OrderedWork.Equipment.Equipping>Equipando</OrderedWork.Equipment.Equipping>
   <OrderedWork.Equipment.ActiveWork>Trabajo activo</OrderedWork.Equipment.ActiveWork>
   <OrderedWork.Equipment.ForcedShort>Forzados</OrderedWork.Equipment.ForcedShort>
   <OrderedWork.Equipment.PlanPieces>Piezas del plan</OrderedWork.Equipment.PlanPieces>
