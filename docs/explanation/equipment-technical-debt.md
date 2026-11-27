@@ -96,7 +96,7 @@ vanilla job ends.
 
 ## File split
 
-Completed as a behavior-preserving split:
+Current summary scope: actual worn stat offsets and special comp features only; no weight, plan, weapon lines or body-group duplication.\n\nCompleted as a behavior-preserving split:
 
 - `.Pawn.cs` — state, reset, header, coordination.
 - `.Pawn.Cells.cs` — coverage, grid, cell menu, lock/remove.

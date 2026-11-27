@@ -83,7 +83,7 @@ namespace OrderedWork.UI
                 Rect middleTop = new Rect(cols[1].x, main.y, cols[1].width, topHeight);
                 Rect middleBottom = new Rect(cols[1].x, middleTop.yMax + gap, cols[1].width, bottomHeight);
                 UiPanel.Draw(middleTop, UiColors.PanelBody, body => DrawAddable(body, plan, catalog));
-                UiPanel.Draw(middleBottom, UiColors.PanelBody, body => DrawPawnSummary(body, catalog));
+                UiPanel.Draw(middleBottom, UiColors.PanelBody, body => DrawPawnSummary(body));
 
                 UiPanel.Draw(cols[2], UiColors.PanelBody, body => DrawEquipmentSets(body, entry, sets, catalog));
             }

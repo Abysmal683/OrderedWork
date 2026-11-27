@@ -58,11 +58,10 @@ namespace OrderedWork.UI
                 set.Inventory);
         }
 
-        public static List<EquipmentSummaryRow> BuildActual(Pawn? pawn,
-            EquipmentCatalogSnapshot catalog)
+        public static List<EquipmentSummaryRow> BuildActual(Pawn? pawn)
         {
             List<EquipmentSummaryRow> rows = new List<EquipmentSummaryRow>();
-            if (pawn?.apparel == null || catalog == null)
+            if (pawn?.apparel == null)
             {
                 return rows;
             }
@@ -75,22 +74,15 @@ namespace OrderedWork.UI
                 {
                     continue;
                 }
-                EquipmentEffectivePlan.Item item = new EquipmentEffectivePlan.Item
+                items.Add(new EquipmentEffectivePlan.Item
                 {
                     DefName = def.defName,
                     Def = def,
                     Stuff = apparel!.Stuff
-                };
-                if (catalog.Footprints.TryGetValue(def.defName, out ApparelFootprint? footprint)
-                    && footprint != null)
-                {
-                    item.Cells.AddRange(footprint.Cells);
-                }
-                items.Add(item);
+                });
             }
             AddGeneralBenefits(rows, items);
-            AddFeatures(rows, items);
-            AddBodyGroups(rows, items);
+            AddFeatures(rows, items, false);
             return rows;
         }
 
@@ -206,11 +198,14 @@ namespace OrderedWork.UI
             }
         }
 
-        private static void AddFeatures(List<EquipmentSummaryRow> rows, List<EquipmentEffectivePlan.Item> items)
+        private static void AddFeatures(List<EquipmentSummaryRow> rows, List<EquipmentEffectivePlan.Item> items,
+            bool includeWeaponLines = true)
         {
             foreach (EquipmentEffectivePlan.Item item in items)
             {
-                List<string> lines = new List<string>(EquipmentItemDetails.WeaponLines(item.Def));
+                List<string> lines = includeWeaponLines
+                    ? new List<string>(EquipmentItemDetails.WeaponLines(item.Def))
+                    : new List<string>();
                 if (item.Def.comps != null)
                 {
                     StatRequest request = StatRequest.For(item.Def, item.Stuff, QualityCategory.Normal);
