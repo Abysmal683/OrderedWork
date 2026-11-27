@@ -434,6 +434,7 @@ namespace OrderedWork.UI
             }
 
             Dictionary<ApparelSlotKey, Apparel> worn = BuildWornCellMap(catalog);
+            Dictionary<ApparelSlotKey, Apparel> forcedPieces = BuildVanillaForcedCellMap(catalog);
             int maxCells = selectedTab.Rows.Count == 0 ? 1 : selectedTab.Rows.Max(row => row.Cells.Count);
             Rect body = new Rect(area.x, area.y + 28f, area.width,
                 Mathf.Max(0f, area.height - 28f));
@@ -460,14 +461,15 @@ namespace OrderedWork.UI
                         for (int i = 0; i < row.Cells.Count; i++)
                         {
                             DrawPawnCell(UiGrid.Cell(cellsArea, i, cellSize, 6f), row.Cells[i], entry,
-                                plan, worn);
+                                plan, worn, forcedPieces);
                         }
                     }
                 }, true, contentWidth);
         }
 
         private void OpenCellMenu(ApparelSlotKey cell, PawnWorkOrder? entry,
-            EquipmentEffectivePlan? plan, IReadOnlyDictionary<ApparelSlotKey, Apparel> worn)
+            EquipmentEffectivePlan? plan, IReadOnlyDictionary<ApparelSlotKey, Apparel> worn,
+            IReadOnlyDictionary<ApparelSlotKey, Apparel> forcedPieces)
         {
             EquipmentSelection? chosen = null;
             if (plan != null)
@@ -475,8 +477,9 @@ namespace OrderedWork.UI
                 plan.ByCell.TryGetValue(cell, out chosen);
             }
             worn.TryGetValue(cell, out Apparel? wornPiece);
+            forcedPieces.TryGetValue(cell, out Apparel? forcedPiece);
             bool ourForced = TryGetForcedDef(entry, cell, out string? forcedDef);
-            bool vanillaForced = IsVanillaForced(wornPiece);
+            bool vanillaForced = forcedPiece != null || IsVanillaForced(wornPiece);
             bool forced = ourForced || vanillaForced;
             List<FloatMenuOption> options = new List<FloatMenuOption>();
             if (chosen != null || forced)
@@ -489,7 +492,7 @@ namespace OrderedWork.UI
                     {
                         if (forced)
                         {
-                            UnlockCell(cell, wornPiece);
+                            UnlockCell(cell, wornPiece ?? forcedPiece);
                         }
                         else
                         {
@@ -643,7 +646,8 @@ namespace OrderedWork.UI
         }
 
         private void DrawPawnCell(Rect rect, ApparelSlotKey cell, PawnWorkOrder? entry,
-            EquipmentEffectivePlan? plan, IReadOnlyDictionary<ApparelSlotKey, Apparel> worn)
+            EquipmentEffectivePlan? plan, IReadOnlyDictionary<ApparelSlotKey, Apparel> worn,
+            IReadOnlyDictionary<ApparelSlotKey, Apparel> forcedPieces)
         {
             bool selected = selectedPawnCells.Contains(cell);
             EquipmentSelection? chosen = null;
@@ -651,8 +655,9 @@ namespace OrderedWork.UI
             EquipmentCellState? state = null;
             plan?.Cells.TryGetValue(cell, out state);
             worn.TryGetValue(cell, out Apparel? wornPiece);
+            forcedPieces.TryGetValue(cell, out Apparel? forcedPiece);
             bool ourForced = TryGetForcedDef(entry, cell, out string? forcedDef);
-            bool forced = ourForced || IsVanillaForced(wornPiece);
+            bool forced = ourForced || forcedPiece != null || IsVanillaForced(wornPiece);
             Color fill = state?.Kind switch
             {
                 EquipmentCellStateKind.Direct => UiColors.PreviewFill,
@@ -672,7 +677,7 @@ namespace OrderedWork.UI
                 GUI.color = previous;
             }
 
-            string? shownDef = forcedDef ?? wornPiece?.def.defName ?? chosen?.DefName;
+            string? shownDef = forcedDef ?? forcedPiece?.def.defName ?? wornPiece?.def.defName ?? chosen?.DefName;
             if (shownDef != null)
             {
                 Texture2D? icon = ApparelIconResolver.IconOf(shownDef);
@@ -734,7 +739,7 @@ namespace OrderedWork.UI
             if (Event.current.type == EventType.MouseDown && Event.current.button == 1
                 && (Mouse.IsOver(rect) || rect.Contains(Event.current.mousePosition)))
             {
-                OpenCellMenu(cell, entry, plan, worn);
+                OpenCellMenu(cell, entry, plan, worn, forcedPieces);
                 Event.current.Use();
                 return;
             }
@@ -761,6 +766,31 @@ namespace OrderedWork.UI
         {
             Dictionary<ApparelSlotKey, Apparel> result = new Dictionary<ApparelSlotKey, Apparel>();
             foreach (Apparel apparel in pawn.apparel?.WornApparel ?? new List<Apparel>())
+            {
+                if (apparel == null
+                    || !catalog.Footprints.TryGetValue(apparel.def.defName, out ApparelFootprint? footprint)
+                    || footprint == null)
+                {
+                    continue;
+                }
+                foreach (ApparelSlotKey cell in footprint.Cells)
+                {
+                    if (!result.ContainsKey(cell))
+                    {
+                        result[cell] = apparel;
+                    }
+                }
+            }
+            return result;
+        }
+
+        private Dictionary<ApparelSlotKey, Apparel> BuildVanillaForcedCellMap(
+            EquipmentCatalogSnapshot catalog)
+        {
+            Dictionary<ApparelSlotKey, Apparel> result =
+                new Dictionary<ApparelSlotKey, Apparel>();
+            foreach (Apparel apparel in pawn.outfits?.forcedHandler?.ForcedApparel
+                ?? new List<Apparel>())
             {
                 if (apparel == null
                     || !catalog.Footprints.TryGetValue(apparel.def.defName, out ApparelFootprint? footprint)

@@ -128,17 +128,14 @@ namespace OrderedWork.Services
             }
             try
             {
-                if (!pawn.equipment.TryDropEquipment(primary, out ThingWithComps dropped,
-                        pawn.PositionHeld, false))
+                Job drop = JobMaker.MakeJob(JobDefOf.DropEquipment, primary);
+                pawn.jobs.TryTakeOrderedJob(drop, JobTag.Misc);
+                if (toInventory)
                 {
-                    return false;
+                    Job take = JobMaker.MakeJob(JobDefOf.TakeInventory, primary);
+                    take.count = 1;
+                    pawn.jobs.jobQueue.EnqueueLast(take, JobTag.Misc);
                 }
-                if (toInventory && pawn.inventory?.innerContainer != null
-                    && pawn.inventory.innerContainer.TryAdd(dropped))
-                {
-                    return true;
-                }
-                GenPlace.TryPlaceThing(dropped, pawn.PositionHeld, pawn.MapHeld, ThingPlaceMode.Near);
                 return true;
             }
             catch (Exception exception)
@@ -185,17 +182,14 @@ namespace OrderedWork.Services
             }
             try
             {
-                pawn.apparel.Remove(apparel);
-                if (pawn.apparel.WornApparel.Contains(apparel))
+                Job remove = JobMaker.MakeJob(JobDefOf.RemoveApparel, apparel);
+                pawn.jobs.TryTakeOrderedJob(remove, JobTag.Misc);
+                if (toInventory)
                 {
-                    return false;
+                    Job take = JobMaker.MakeJob(JobDefOf.TakeInventory, apparel);
+                    take.count = 1;
+                    pawn.jobs.jobQueue.EnqueueLast(take, JobTag.Misc);
                 }
-                if (toInventory && pawn.inventory?.innerContainer != null
-                    && pawn.inventory.innerContainer.TryAdd(apparel))
-                {
-                    return true;
-                }
-                GenPlace.TryPlaceThing(apparel, pawn.PositionHeld, pawn.MapHeld, ThingPlaceMode.Near);
                 return true;
             }
             catch (Exception exception)

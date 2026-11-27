@@ -59,7 +59,23 @@ namespace OrderedWork.Services
         {
             BodyDef body = pawn?.RaceProps?.body ?? BodyDefOf.Human;
             ApparelPolicy? policy = pawn?.outfits?.CurrentApparelPolicy;
-            string key = body.defName + "|" + PolicySignature(policy);
+            HashSet<string> extraAllowed = new HashSet<string>(StringComparer.Ordinal);
+            foreach (Apparel apparel in pawn?.apparel?.WornApparel ?? new List<Apparel>())
+            {
+                if (apparel?.def != null)
+                {
+                    extraAllowed.Add(apparel.def.defName);
+                }
+            }
+            foreach (Apparel apparel in pawn?.outfits?.forcedHandler?.ForcedApparel ?? new List<Apparel>())
+            {
+                if (apparel?.def != null)
+                {
+                    extraAllowed.Add(apparel.def.defName);
+                }
+            }
+            string key = body.defName + "|" + PolicySignature(policy) + "|"
+                + string.Join(",", extraAllowed.OrderBy(value => value, StringComparer.Ordinal));
             if (cache.TryGetValue(key, out EquipmentCatalogSnapshot? cached))
             {
                 return cached;
@@ -75,7 +91,8 @@ namespace OrderedWork.Services
                     continue;
                 }
 
-                if (policy != null && policy.filter != null && !policy.filter.Allows(def))
+                if (policy != null && policy.filter != null && !policy.filter.Allows(def)
+                    && !extraAllowed.Contains(def.defName))
                 {
                     continue;
                 }
