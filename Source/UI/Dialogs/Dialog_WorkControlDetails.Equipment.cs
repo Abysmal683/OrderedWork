@@ -68,14 +68,16 @@ namespace OrderedWork.UI
                 Rect main = new Rect(content.x, headerPanel.yMax + gap, content.width,
                     Mathf.Max(220f, content.yMax - headerPanel.yMax - gap));
                 Rect[] cols = UiFlex.Columns(main, gap, 1.25f, 0.95f, 0.9f);
-                float topHeight = Mathf.Clamp(main.height * 0.62f, 150f,
+                float topHeight = Mathf.Clamp(main.height * 0.58f, 150f,
                     Mathf.Max(150f, main.height - gap - 120f));
                 float bottomHeight = Mathf.Max(100f, main.height - topHeight - gap);
 
                 Rect leftTop = new Rect(cols[0].x, main.y, cols[0].width, topHeight);
                 Rect leftBottom = new Rect(cols[0].x, leftTop.yMax + gap, cols[0].width, bottomHeight);
                 UiPanel.Draw(leftTop, UiColors.PanelBody, body => DrawPawnCells(body, entry, plan, catalog));
-                UiPanel.Draw(leftBottom, UiColors.PanelBody, body => DrawPawnWeapons(body, plan));
+                Rect[] bottomCols = UiFlex.Columns(leftBottom, 4f, 0.8f, 1.2f);
+                UiPanel.Draw(bottomCols[0], UiColors.PanelBody, body => DrawPawnWeapons(body, plan));
+                UiPanel.Draw(bottomCols[1], UiColors.PanelBody, body => DrawPawnInventory(body));
 
                 Rect middleTop = new Rect(cols[1].x, main.y, cols[1].width, topHeight);
                 Rect middleBottom = new Rect(cols[1].x, middleTop.yMax + gap, cols[1].width, bottomHeight);

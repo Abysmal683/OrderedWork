@@ -88,6 +88,7 @@ namespace OrderedWork.Data
             {
                 HourFocusService.OnHourBoundary();
             }
+            EquipmentTransferTracker.Tick();
         }
 
         public PawnWorkOrder? GetEntry(Pawn? pawn)

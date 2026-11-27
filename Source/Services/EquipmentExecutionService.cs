@@ -132,9 +132,7 @@ namespace OrderedWork.Services
                 pawn.jobs.TryTakeOrderedJob(drop, JobTag.Misc);
                 if (toInventory)
                 {
-                    Job take = JobMaker.MakeJob(JobDefOf.TakeInventory, primary);
-                    take.count = 1;
-                    pawn.jobs.jobQueue.EnqueueLast(take, JobTag.Misc);
+                    EquipmentTransferTracker.Register(pawn, primary, true);
                 }
                 return true;
             }
@@ -186,9 +184,7 @@ namespace OrderedWork.Services
                 pawn.jobs.TryTakeOrderedJob(remove, JobTag.Misc);
                 if (toInventory)
                 {
-                    Job take = JobMaker.MakeJob(JobDefOf.TakeInventory, apparel);
-                    take.count = 1;
-                    pawn.jobs.jobQueue.EnqueueLast(take, JobTag.Misc);
+                    EquipmentTransferTracker.Register(pawn, apparel, true);
                 }
                 return true;
             }

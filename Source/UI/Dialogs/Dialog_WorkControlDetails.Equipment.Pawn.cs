@@ -482,7 +482,7 @@ namespace OrderedWork.UI
             bool vanillaForced = forcedPiece != null || IsVanillaForced(wornPiece);
             bool forced = ourForced || vanillaForced;
             List<FloatMenuOption> options = new List<FloatMenuOption>();
-            if (chosen != null || forced)
+            if (chosen != null || forced || wornPiece != null)
             {
                 options.Add(new FloatMenuOption(
                     forced
@@ -500,15 +500,12 @@ namespace OrderedWork.UI
                         }
                     }));
             }
-            if (wornPiece != null)
-            {
-                options.Add(new FloatMenuOption(
-                    T("OrderedWork.Equipment.MoveWornToInventory", "Move to inventory"),
-                    delegate { RemoveWorn(cell, wornPiece, true); }));
-                options.Add(new FloatMenuOption(
-                    T("OrderedWork.Equipment.DropWorn", "Drop on the ground"),
-                    delegate { RemoveWorn(cell, wornPiece, false); }));
-            }
+            options.Add(new FloatMenuOption(
+                T("OrderedWork.Equipment.MoveWornToInventory", "Move to inventory"),
+                wornPiece != null ? (Action)delegate { RemoveWorn(cell, wornPiece, true); } : null));
+            options.Add(new FloatMenuOption(
+                T("OrderedWork.Equipment.DropWorn", "Drop on the ground"),
+                wornPiece != null ? (Action)delegate { RemoveWorn(cell, wornPiece, false); } : null));
             if (ourForced)
             {
                 options.Add(new FloatMenuOption(
@@ -534,7 +531,7 @@ namespace OrderedWork.UI
                 && (string.IsNullOrWhiteSpace(defName)
                     || string.Equals(wornPiece.def.defName, defName, StringComparison.Ordinal)))
             {
-                wornPiece.Wearer?.outfits?.forcedHandler?.SetForced(wornPiece, true);
+                pawn.outfits?.forcedHandler?.SetForced(wornPiece, true);
                 SetForcedApparel(cell, null);
                 return;
             }
@@ -545,7 +542,7 @@ namespace OrderedWork.UI
         {
             if (wornPiece != null)
             {
-                wornPiece.Wearer?.outfits?.forcedHandler?.SetForced(wornPiece, false);
+                pawn.outfits?.forcedHandler?.SetForced(wornPiece, false);
             }
             SetForcedApparel(cell, null);
         }
@@ -554,7 +551,7 @@ namespace OrderedWork.UI
         {
             if (IsVanillaForced(wornPiece))
             {
-                wornPiece.Wearer?.outfits?.forcedHandler?.SetForced(wornPiece, false);
+                pawn.outfits?.forcedHandler?.SetForced(wornPiece, false);
             }
             SetForcedApparel(cell, null);
             if (!EquipmentExecutionService.RemoveWornApparel(pawn, wornPiece, toInventory))
