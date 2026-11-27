@@ -29,10 +29,18 @@ namespace OrderedWork.UI.Layout
         {
             Widgets.DrawBoxSolid(rect, fill ?? (selected ? UiColors.CardSelected : UiColors.Card));
             Widgets.DrawBox(rect, selected ? 2 : 1);
-            if (outline.HasValue)
+            bool hovered = interactive
+                && (Mouse.IsOver(rect) || rect.Contains(Event.current.mousePosition));
+            Color? effectiveOutline = outline;
+            if (hovered)
+            {
+                Widgets.DrawHighlight(rect);
+                effectiveOutline ??= UiColors.AvailableHighlight;
+            }
+            if (effectiveOutline.HasValue)
             {
                 Color previous = GUI.color;
-                GUI.color = outline.Value;
+                GUI.color = effectiveOutline.Value;
                 Widgets.DrawBox(rect, 2);
                 GUI.color = previous;
             }

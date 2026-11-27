@@ -291,7 +291,18 @@
   <OrderedWork.Equipment.RoleReadHint>Sets in this role are read top to bottom. Drag to reorder; right-click removes; + assigns another.</OrderedWork.Equipment.RoleReadHint>
   <OrderedWork.Equipment.JobSetHint>The active WorkType set is global; edit it from the WorkType palette.</OrderedWork.Equipment.JobSetHint>
   <OrderedWork.Equipment.EquipWeaponQueued>Queued Equip for {0}.</OrderedWork.Equipment.EquipWeaponQueued>
-  <OrderedWork.Equipment.EquipWeaponFailed>Could not queue the Equip job.</OrderedWork.Equipment.EquipWeaponFailed>  <OrderedWork.Equipment.Active>Active</OrderedWork.Equipment.Active>
+  <OrderedWork.Equipment.EquipWeaponFailed>Could not queue the Equip job.</OrderedWork.Equipment.EquipWeaponFailed>  <OrderedWork.Equipment.CellsLegend>Green: planned/equipped. Blue: alternative/fallback. Yellow: reserved or blocked. Gray: empty/hole. L: forced/locked. Click selects; Shift/Ctrl toggles; right-click opens lock/remove actions.</OrderedWork.Equipment.CellsLegend>
+  <OrderedWork.Equipment.Forced>Forced / locked</OrderedWork.Equipment.Forced>
+  <OrderedWork.Equipment.LockCell>Lock this cell</OrderedWork.Equipment.LockCell>
+  <OrderedWork.Equipment.UnlockCell>Unlock this cell</OrderedWork.Equipment.UnlockCell>
+  <OrderedWork.Equipment.ClearForced>Clear forced item</OrderedWork.Equipment.ClearForced>
+  <OrderedWork.Equipment.RemoveWorn>Remove worn item</OrderedWork.Equipment.RemoveWorn>
+  <OrderedWork.Equipment.RemoveWornFailed>Could not remove the worn item.</OrderedWork.Equipment.RemoveWornFailed>
+  <OrderedWork.Equipment.NoCellActions>No cell actions.</OrderedWork.Equipment.NoCellActions>  <OrderedWork.Equipment.MovePrimaryToInventory>Move to inventory</OrderedWork.Equipment.MovePrimaryToInventory>
+  <OrderedWork.Equipment.DropPrimary>Drop on the ground</OrderedWork.Equipment.DropPrimary>
+  <OrderedWork.Equipment.PrimaryActionFailed>Could not move the primary weapon.</OrderedWork.Equipment.PrimaryActionFailed>
+  <OrderedWork.Equipment.InventoryEquipFailed>Could not equip that inventory weapon.</OrderedWork.Equipment.InventoryEquipFailed>
+  <OrderedWork.Equipment.InventoryWeaponTip>Right-click to equip exactly one weapon from inventory.</OrderedWork.Equipment.InventoryWeaponTip>  <OrderedWork.Equipment.Active>Active</OrderedWork.Equipment.Active>
   <OrderedWork.Equipment.Role.Job>Job</OrderedWork.Equipment.Role.Job>
   <OrderedWork.Equipment.OpenEditor>Open editor</OrderedWork.Equipment.OpenEditor>
   <OrderedWork.Equipment.PawnPlan>Pawn plan</OrderedWork.Equipment.PawnPlan>

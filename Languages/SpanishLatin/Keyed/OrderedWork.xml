@@ -291,7 +291,18 @@
   <OrderedWork.Equipment.RoleReadHint>Los conjuntos de este rol se leen de arriba a abajo. Arrastra para reordenar; clic derecho quita; + asigna otro.</OrderedWork.Equipment.RoleReadHint>
   <OrderedWork.Equipment.JobSetHint>El conjunto del WorkType activo es global; edítalo desde la paleta de WorkType.</OrderedWork.Equipment.JobSetHint>
   <OrderedWork.Equipment.EquipWeaponQueued>Equip encolado para {0}.</OrderedWork.Equipment.EquipWeaponQueued>
-  <OrderedWork.Equipment.EquipWeaponFailed>No se pudo encolar el trabajo Equip.</OrderedWork.Equipment.EquipWeaponFailed>  <OrderedWork.Equipment.Active>Activo</OrderedWork.Equipment.Active>
+  <OrderedWork.Equipment.EquipWeaponFailed>No se pudo encolar el trabajo Equip.</OrderedWork.Equipment.EquipWeaponFailed>  <OrderedWork.Equipment.CellsLegend>Verde: planificado/equipado. Azul: alternativa/fallback. Amarillo: reservado o bloqueado. Gris: vacío/hueco. L: forzado/bloqueado. Clic selecciona; Shift/Ctrl alterna; clic derecho abre acciones de bloqueo/quitar.</OrderedWork.Equipment.CellsLegend>
+  <OrderedWork.Equipment.Forced>Forzado / bloqueado</OrderedWork.Equipment.Forced>
+  <OrderedWork.Equipment.LockCell>Bloquear esta celda</OrderedWork.Equipment.LockCell>
+  <OrderedWork.Equipment.UnlockCell>Desbloquear esta celda</OrderedWork.Equipment.UnlockCell>
+  <OrderedWork.Equipment.ClearForced>Limpiar objeto forzado</OrderedWork.Equipment.ClearForced>
+  <OrderedWork.Equipment.RemoveWorn>Quitar objeto puesto</OrderedWork.Equipment.RemoveWorn>
+  <OrderedWork.Equipment.RemoveWornFailed>No se pudo quitar el objeto puesto.</OrderedWork.Equipment.RemoveWornFailed>
+  <OrderedWork.Equipment.NoCellActions>No hay acciones para esta celda.</OrderedWork.Equipment.NoCellActions>  <OrderedWork.Equipment.MovePrimaryToInventory>Mover al inventario</OrderedWork.Equipment.MovePrimaryToInventory>
+  <OrderedWork.Equipment.DropPrimary>Soltar en el suelo</OrderedWork.Equipment.DropPrimary>
+  <OrderedWork.Equipment.PrimaryActionFailed>No se pudo mover el arma principal.</OrderedWork.Equipment.PrimaryActionFailed>
+  <OrderedWork.Equipment.InventoryEquipFailed>No se pudo equipar esa arma del inventario.</OrderedWork.Equipment.InventoryEquipFailed>
+  <OrderedWork.Equipment.InventoryWeaponTip>Clic derecho para equipar exactamente un arma del inventario.</OrderedWork.Equipment.InventoryWeaponTip>  <OrderedWork.Equipment.Active>Activo</OrderedWork.Equipment.Active>
   <OrderedWork.Equipment.Role.Job>Trabajo</OrderedWork.Equipment.Role.Job>
   <OrderedWork.Equipment.OpenEditor>Abrir editor</OrderedWork.Equipment.OpenEditor>
   <OrderedWork.Equipment.PawnPlan>Plan del pawn</OrderedWork.Equipment.PawnPlan>

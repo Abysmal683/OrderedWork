@@ -155,15 +155,17 @@ namespace OrderedWork.UI
                 }
                 StatDrawEntry entry = new StatDrawEntry(StatCategoryDefOf.EquippedStatOffsets,
                     pair.Key, pair.Value, StatRequest.ForEmpty(), ToStringNumberSense.Offset);
+                List<string> rowSources = sources.TryGetValue(pair.Key, out List<string>? list) && list != null
+                    ? list.Distinct(StringComparer.Ordinal).ToList()
+                    : new List<string>();
                 rows.Add(new EquipmentSummaryRow
                 {
                     Section = "General",
                     Label = pair.Key.LabelCap.ToString(),
                     SubLabel = entry.ValueString,
                     Tooltip = pair.Key.description,
-                    Sources = sources.TryGetValue(pair.Key, out List<string>? list) && list != null
-                        ? list.Distinct(StringComparer.Ordinal).ToList()
-                        : new List<string>()
+                    Sources = rowSources,
+                    IconDefName = rowSources.FirstOrDefault()
                 });
             }
         }

@@ -119,6 +119,92 @@ namespace OrderedWork.Services
             }
         }
 
+        public static bool DropPrimary(Pawn pawn, bool toInventory)
+        {
+            ThingWithComps? primary = pawn?.equipment?.Primary;
+            if (pawn == null || primary == null)
+            {
+                return false;
+            }
+            try
+            {
+                if (!pawn.equipment.TryDropEquipment(primary, out ThingWithComps dropped,
+                        pawn.PositionHeld, false))
+                {
+                    return false;
+                }
+                if (toInventory && pawn.inventory?.innerContainer != null
+                    && pawn.inventory.innerContainer.TryAdd(dropped))
+                {
+                    return true;
+                }
+                GenPlace.TryPlaceThing(dropped, pawn.PositionHeld, pawn.MapHeld, ThingPlaceMode.Near);
+                return true;
+            }
+            catch (Exception exception)
+            {
+                Log.ErrorOnce("[Ordered Work] Drop primary failed: " + exception, 817241);
+                return false;
+            }
+        }
+
+        public static bool EquipFromInventory(Pawn pawn, ThingWithComps weapon)
+        {
+            if (pawn?.inventory?.innerContainer == null || pawn.equipment == null || weapon == null
+                || weapon.Destroyed || weapon.def.equipmentType != EquipmentType.Primary
+                || !pawn.inventory.innerContainer.Contains(weapon))
+            {
+                return false;
+            }
+            try
+            {
+                if (pawn.equipment.Primary != null)
+                {
+                    DropPrimary(pawn, true);
+                }
+                if (!pawn.inventory.innerContainer.Remove(weapon))
+                {
+                    return false;
+                }
+                pawn.equipment.AddEquipment(weapon);
+                return true;
+            }
+            catch (Exception exception)
+            {
+                Log.ErrorOnce("[Ordered Work] Equip from inventory failed: " + exception, 817242);
+                return false;
+            }
+        }
+
+        public static bool RemoveWornApparel(Pawn pawn, Apparel apparel, bool toInventory)
+        {
+            if (pawn?.apparel == null || apparel == null || apparel.Destroyed
+                || !pawn.apparel.WornApparel.Contains(apparel))
+            {
+                return false;
+            }
+            try
+            {
+                pawn.apparel.Remove(apparel);
+                if (pawn.apparel.WornApparel.Contains(apparel))
+                {
+                    return false;
+                }
+                if (toInventory && pawn.inventory?.innerContainer != null
+                    && pawn.inventory.innerContainer.TryAdd(apparel))
+                {
+                    return true;
+                }
+                GenPlace.TryPlaceThing(apparel, pawn.PositionHeld, pawn.MapHeld, ThingPlaceMode.Near);
+                return true;
+            }
+            catch (Exception exception)
+            {
+                Log.ErrorOnce("[Ordered Work] Remove worn apparel failed: " + exception, 817243);
+                return false;
+            }
+        }
+
         public static List<Job> BuildDressJobs(
             Pawn pawn,
             PawnWorkOrder? entry,

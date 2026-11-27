@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using OrderedWork.Core;
+using OrderedWork.Data;
 using OrderedWork.Localization;
 using OrderedWork.Services;
 using OrderedWork.UI.Layout;
@@ -131,9 +132,21 @@ namespace OrderedWork.UI
                 addableWeaponsMode = true;
                 selectedPawnCells.Clear();
             }
+            if (Event.current.type == EventType.MouseDown && Event.current.button == 1
+                && (Mouse.IsOver(primaryRow) || primaryRow.Contains(Event.current.mousePosition)))
+            {
+                OpenPrimaryMenu(primary);
+                Event.current.Use();
+                return;
+            }
 
             Widgets.Label(rows.Next(20f), T("OrderedWork.Equipment.Inventory", "Inventory"));
             IEnumerable<Thing> inventoryThings = pawn.inventory?.innerContainer ?? Enumerable.Empty<Thing>();
+            Thing? carried = pawn.carryTracker?.CarriedThing;
+            if (carried != null)
+            {
+                inventoryThings = inventoryThings.Concat(new[] { carried });
+            }
             List<IGrouping<string, Thing>> current = inventoryThings
                 .Where(thing => thing != null)
                 .GroupBy(thing => thing.def.defName, StringComparer.Ordinal)
@@ -156,10 +169,67 @@ namespace OrderedWork.UI
                     {
                         Thing first = group.First();
                         Rect row = listRows.Next();
-                        UiCard.Draw(row, first.LabelCap.ToString(), "x" + group.Sum(thing => thing.stackCount),
-                            false, first.def.uiIcon, first.def.defName);
+                        bool hasWeapon = group.Any(thing => thing is ThingWithComps comp
+                            && comp.def.equipmentType == EquipmentType.Primary);
+                        if (hasWeapon
+                            && Event.current.type == EventType.MouseDown && Event.current.button == 1
+                            && (Mouse.IsOver(row) || row.Contains(Event.current.mousePosition)))
+                        {
+                            ThingWithComps? weapon = group.OfType<ThingWithComps>()
+                                .FirstOrDefault(thing => thing.def.equipmentType == EquipmentType.Primary);
+                            if (weapon != null
+                                && !EquipmentExecutionService.EquipFromInventory(pawn, weapon))
+                            {
+                                Messages.Message(T("OrderedWork.Equipment.InventoryEquipFailed",
+                                    "Could not equip that inventory weapon."),
+                                    MessageTypeDefOf.RejectInput, false);
+                            }
+                            Event.current.Use();
+                            return;
+                        }
+                        string tooltip = first.def.defName
+                            + (hasWeapon
+                                ? "\n" + T("OrderedWork.Equipment.InventoryWeaponTip",
+                                    "Right-click to equip exactly one weapon from inventory.")
+                                : "");
+                        UiCard.Draw(row, first.LabelCap.ToString(),
+                            "x" + group.Sum(thing => thing.stackCount),
+                            false, first.def.uiIcon, tooltip);
                     }
                 });
+        }
+
+        private void OpenPrimaryMenu(ThingWithComps? primary)
+        {
+            List<FloatMenuOption> options = new List<FloatMenuOption>();
+            if (primary != null)
+            {
+                options.Add(new FloatMenuOption(
+                    T("OrderedWork.Equipment.MovePrimaryToInventory", "Move to inventory"),
+                    delegate
+                    {
+                        if (!EquipmentExecutionService.DropPrimary(pawn, true))
+                        {
+                            Messages.Message(T("OrderedWork.Equipment.PrimaryActionFailed",
+                                "Could not move the primary weapon."), MessageTypeDefOf.RejectInput, false);
+                        }
+                    }));
+                options.Add(new FloatMenuOption(
+                    T("OrderedWork.Equipment.DropPrimary", "Drop on the ground"),
+                    delegate
+                    {
+                        if (!EquipmentExecutionService.DropPrimary(pawn, false))
+                        {
+                            Messages.Message(T("OrderedWork.Equipment.PrimaryActionFailed",
+                                "Could not drop the primary weapon."), MessageTypeDefOf.RejectInput, false);
+                        }
+                    }));
+            }
+            else
+            {
+                options.Add(new FloatMenuOption(T("OrderedWork.Equipment.None", "None"), null));
+            }
+            Find.WindowStack.Add(new FloatMenu(options));
         }
 
         private void OpenMaterialPicker()
@@ -227,6 +297,9 @@ namespace OrderedWork.UI
             Rect header = new Rect(area.x, area.y, area.width, 22f);
             Widgets.Label(new Rect(header.x, header.y, 48f, header.height),
                 OrderedWorkText.T("OrderedWork.Equipment.Cells", "Cells"));
+            TooltipHandler.TipRegion(new Rect(header.x, header.y, 48f, header.height),
+                OrderedWorkText.T("OrderedWork.Equipment.CellsLegend",
+                    "Green: planned/equipped. Blue: alternative/fallback. Yellow: reserved or blocked. Gray: empty/hole. L: forced/locked. Click selects; Shift/Ctrl toggles; right-click opens lock/remove actions."));
             Text.Anchor = TextAnchor.MiddleRight;
             Widgets.Label(header, SelectedCellsLabel());
             Text.Anchor = TextAnchor.UpperLeft;
@@ -293,6 +366,83 @@ namespace OrderedWork.UI
                 }, true, contentWidth);
         }
 
+        private void OpenCellMenu(ApparelSlotKey cell, EquipmentEffectivePlan? plan,
+            IReadOnlyDictionary<ApparelSlotKey, Apparel> worn)
+        {
+            EquipmentSelection? chosen = null;
+            if (plan != null)
+            {
+                plan.ByCell.TryGetValue(cell, out chosen);
+            }
+            worn.TryGetValue(cell, out Apparel? wornPiece);
+            bool forced = chosen != null && chosen.Source == EquipmentSelectionSource.Forced;
+            List<FloatMenuOption> options = new List<FloatMenuOption>();
+            if (chosen != null)
+            {
+                options.Add(new FloatMenuOption(
+                    forced
+                        ? T("OrderedWork.Equipment.UnlockCell", "Unlock this cell")
+                        : T("OrderedWork.Equipment.LockCell", "Lock this cell"),
+                    delegate { SetForcedApparel(cell, forced ? null : chosen.DefName); }));
+            }
+            if (wornPiece != null)
+            {
+                options.Add(new FloatMenuOption(
+                    T("OrderedWork.Equipment.RemoveWorn", "Remove worn item"),
+                    delegate
+                    {
+                        if (!EquipmentExecutionService.RemoveWornApparel(pawn, wornPiece, true))
+                        {
+                            Messages.Message(
+                                T("OrderedWork.Equipment.RemoveWornFailed",
+                                    "Could not remove the worn item."),
+                                MessageTypeDefOf.RejectInput, false);
+                        }
+                    }));
+            }
+            if (forced)
+            {
+                options.Add(new FloatMenuOption(
+                    T("OrderedWork.Equipment.ClearForced", "Clear forced item"),
+                    delegate { SetForcedApparel(cell, null); }));
+            }
+            if (options.Count == 0)
+            {
+                options.Add(new FloatMenuOption(
+                    T("OrderedWork.Equipment.NoCellActions", "No cell actions."), null));
+            }
+            Find.WindowStack.Add(new FloatMenu(options));
+        }
+
+        private void SetForcedApparel(ApparelSlotKey cell, string? defName)
+        {
+            PawnWorkOrder? entry = OrderedWorkGameComponent.GetOrCreate()?.GetEntry(pawn);
+            if (entry == null)
+            {
+                return;
+            }
+            entry.equipmentOverrides.RemoveAll(value =>
+                value != null
+                && string.Equals(value.kind, "forced_apparel", StringComparison.Ordinal)
+                && string.Equals(value.bodyDefName, cell.BodyDefName, StringComparison.Ordinal)
+                && string.Equals(value.bodyPartGroupDefName, cell.BodyPartGroupDefName, StringComparison.Ordinal)
+                && string.Equals(value.apparelLayerDefName, cell.ApparelLayerDefName, StringComparison.Ordinal));
+            if (!string.IsNullOrWhiteSpace(defName))
+            {
+                entry.equipmentOverrides.Add(new PawnEquipmentOverride
+                {
+                    kind = "forced_apparel",
+                    bodyDefName = cell.BodyDefName,
+                    bodyPartGroupDefName = cell.BodyPartGroupDefName,
+                    apparelLayerDefName = cell.ApparelLayerDefName,
+                    defName = defName
+                });
+            }
+            entry.NormalizePolicy();
+            entry.orderVersion++;
+            equipmentPawnPlanCache = null;
+        }
+
         private EquipmentViewLayout GetPawnCellLayout(EquipmentCatalogSnapshot catalog)
         {
             if (equipmentPawnCellLayout == null || equipmentPawnCellLayoutCatalog != catalog)
@@ -353,7 +503,23 @@ namespace OrderedWork.UI
                 }
             }
 
+            bool forced = chosen != null && chosen.Source == EquipmentSelectionSource.Forced;
+            if (forced)
+            {
+                Color previousColor = GUI.color;
+                GUI.color = UiColors.WarningText;
+                Widgets.DrawBox(rect, 2);
+                Text.Font = GameFont.Tiny;
+                Widgets.Label(new Rect(rect.xMax - 13f, rect.y + 1f, 12f, 12f), "L");
+                Text.Font = GameFont.Small;
+                GUI.color = previousColor;
+            }
+
             string tooltip = CellName(cell);
+            if (forced)
+            {
+                tooltip += "\n" + T("OrderedWork.Equipment.Forced", "Forced / locked");
+            }
             if (wornPiece != null)
             {
                 tooltip += "\n" + T("OrderedWork.Equipment.Worn", "Worn") + ": "
@@ -384,6 +550,13 @@ namespace OrderedWork.UI
                 }
             }
             TooltipHandler.TipRegion(rect, tooltip);
+            if (Event.current.type == EventType.MouseDown && Event.current.button == 1
+                && (Mouse.IsOver(rect) || rect.Contains(Event.current.mousePosition)))
+            {
+                OpenCellMenu(cell, plan, worn);
+                Event.current.Use();
+                return;
+            }
             if (Widgets.ButtonInvisible(rect))
             {
                 addableWeaponsMode = false;
