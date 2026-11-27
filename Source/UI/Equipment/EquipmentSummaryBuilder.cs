@@ -331,6 +331,55 @@ namespace OrderedWork.UI
             }
         }
 
+        private static void AddResistances(List<EquipmentSummaryRow> rows,
+            List<EquipmentEffectivePlan.Item> items)
+        {
+            Dictionary<string, List<EquipmentEffectivePlan.Item>> groups =
+                new Dictionary<string, List<EquipmentEffectivePlan.Item>>(StringComparer.Ordinal);
+            List<string> order = new List<string>();
+            foreach (EquipmentEffectivePlan.Item item in items)
+            {
+                foreach (string key in item.Cells
+                    .Select(cell => cell.BodyPartGroupDefName)
+                    .Distinct(StringComparer.Ordinal))
+                {
+                    if (!groups.TryGetValue(key, out List<EquipmentEffectivePlan.Item>? list)
+                        || list == null)
+                    {
+                        list = new List<EquipmentEffectivePlan.Item>();
+                        groups[key] = list;
+                        order.Add(key);
+                    }
+                    list.Add(item);
+                }
+            }
+
+            foreach (string key in order)
+            {
+                List<ArmorPiece> pieces = groups[key]
+                    .Select(ArmorOf)
+                    .Where(piece => piece.HasArmor)
+                    .ToList();
+                if (pieces.Count == 0)
+                {
+                    continue;
+                }
+                EquipmentEffectivePlan.Item first = pieces[0].Item;
+                rows.Add(new EquipmentSummaryRow
+                {
+                    Section = "Resistances",
+                    Label = GroupLabel(key),
+                    SubLabel = FormatArmor(pieces[0]),
+                    IconDefName = first.DefName,
+                    DefName = first.DefName,
+                    Tooltip = GroupTooltip(key, pieces),
+                    Sources = pieces.Skip(1)
+                        .Select(piece => piece.Item.DefName)
+                        .Distinct(StringComparer.Ordinal)
+                        .ToList()
+                });
+            }
+        }
         private static ArmorPiece ArmorOf(EquipmentEffectivePlan.Item item)
         {
             return new ArmorPiece

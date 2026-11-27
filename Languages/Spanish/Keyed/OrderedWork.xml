@@ -221,6 +221,7 @@
   <OrderedWork.Equipment.Metadata.Summary>Resumen</OrderedWork.Equipment.Metadata.Summary>
   <OrderedWork.Equipment.Metadata.Section.General>Beneficios generales</OrderedWork.Equipment.Metadata.Section.General>
   <OrderedWork.Equipment.Metadata.Section.Features>Características</OrderedWork.Equipment.Metadata.Section.Features>
+  <OrderedWork.Equipment.Metadata.Section.Resistances>Resistencias</OrderedWork.Equipment.Metadata.Section.Resistances>
   <OrderedWork.Equipment.Metadata.Section.Body>Partes del cuerpo</OrderedWork.Equipment.Metadata.Section.Body>
   <OrderedWork.Equipment.Metadata.Charges>Cargas</OrderedWork.Equipment.Metadata.Charges>
   <OrderedWork.Equipment.Metadata.DestroyOnEmpty>se destruye al vaciarse</OrderedWork.Equipment.Metadata.DestroyOnEmpty>
