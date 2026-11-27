@@ -1,6 +1,6 @@
 # Equipment technical debt and simplification plan
 
-Last reviewed: **2026-11-27**.
+Last reviewed: **2026-11-27**. Addable scanner is now incremental: 96 Things per UI batch, no full-map scan in one frame.
 
 This document is the working plan for the pawn Equipment workspace. It does not
 describe new behavior; it describes what should be simplified next.

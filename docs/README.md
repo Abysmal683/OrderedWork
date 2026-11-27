@@ -26,7 +26,7 @@ Last reviewed: **2026-11-27**.
 | Architecture and dependency rules | [architecture.md](reference/architecture.md) |
 | Work Control behavior | [work-control.md](reference/work-control.md) |
 | Equipment assignments and overrides | [equipment-assignments.md](reference/equipment-assignments.md) |
-| Equipment execution | [equipment-execution.md](reference/equipment-execution.md) |\n| Equipment and vanilla API boundaries | [equipment-vanilla-api.md](reference/equipment-vanilla-api.md) |
+| Equipment execution | [equipment-execution.md](reference/equipment-execution.md) |\n| Addable module | [addable.md](reference/addable.md) |\n| Equipment and vanilla API boundaries | [equipment-vanilla-api.md](reference/equipment-vanilla-api.md) |
 | Equipment metadata panel (editor) | [equipment-metadata-panel.md](reference/equipment-metadata-panel.md) |
 | Equipment technical debt and simplification | [equipment-technical-debt.md](explanation/equipment-technical-debt.md) |
 | Equipment settings | [equipment-settings.md](reference/equipment-settings.md) |
