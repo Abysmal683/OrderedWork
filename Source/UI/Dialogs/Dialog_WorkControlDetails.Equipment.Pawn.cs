@@ -72,6 +72,13 @@ namespace OrderedWork.UI
         private string equipmentAddCacheKey = "";
         private Pawn? equipmentAddCachePawn;
         private EquipmentEffectivePlan? equipmentAddCachePlan;
+        private List<Thing>? addableScanThings;
+        private int addableScanIndex;
+        private bool addableScanActive;
+        private string addableScanKey = "";
+        private Dictionary<string, AddableCandidate>? addableScanGroups;
+        private EquipmentEffectivePlan? addableScanPlan;
+        private EquipmentCatalogSnapshot? addableScanCatalog;
 
         private void ToggleAddableMode(AddableMode mode)
         {
@@ -1339,99 +1346,134 @@ namespace OrderedWork.UI
                 return equipmentAddCandidates;
             }
 
-            Dictionary<string, AddableCandidate> groups =
-                new Dictionary<string, AddableCandidate>(StringComparer.Ordinal);
+            if (!addableScanActive || addableScanKey != cacheKey)
+            {
+                StartAddableScan(plan, catalog, cacheKey);
+            }
+            ProcessAddableScan();
+            return equipmentAddCandidates ?? new List<AddableCandidate>();
+        }
+
+        private void StartAddableScan(EquipmentEffectivePlan? plan,
+            EquipmentCatalogSnapshot catalog, string cacheKey)
+        {
             ThingRequestGroup group = addableMode == AddableMode.Primary
                 ? ThingRequestGroup.Weapon
                 : addableMode == AddableMode.Inventory
                     ? ThingRequestGroup.HaulableEver
                     : ThingRequestGroup.Apparel;
-            List<Thing> source = pawn.Map?.listerThings?.ThingsInGroup(group) ?? new List<Thing>();
-            List<Thing> things = new List<Thing>(source);
-            HashSet<Thing> seen = new HashSet<Thing>();
-            foreach (Thing thing in things)
+            List<Thing> source = pawn.Map?.listerThings?.ThingsInGroup(group)
+                ?? new List<Thing>();
+            addableScanThings = new List<Thing>(source);
+            addableScanIndex = 0;
+            addableScanActive = true;
+            addableScanKey = cacheKey;
+            addableScanGroups = new Dictionary<string, AddableCandidate>(StringComparer.Ordinal);
+            addableScanPlan = plan;
+            addableScanCatalog = catalog;
+            equipmentAddCandidates = new List<AddableCandidate>();
+        }
+
+        private void ProcessAddableScan()
+        {
+            if (!addableScanActive || addableScanThings == null || addableScanGroups == null)
             {
-                if (thing == null || !seen.Add(thing))
-                {
-                    continue;
-                }
-                if (thing == null || thing.Destroyed || !thing.Spawned || thing.Map != pawn.Map
-                    || thing.ParentHolder is Pawn_InventoryTracker
-                    || thing.ParentHolder is Pawn_EquipmentTracker
-                    || thing.ParentHolder is Pawn_ApparelTracker
-                    || pawn.inventory.innerContainer.Contains(thing)
-                    || (thing is Apparel worn && worn.Wearer != null))
-                {
-                    continue;
-                }
-                if (!pawn.CanReserve(thing) || !pawn.CanReach(thing, PathEndMode.ClosestTouch,
-                        Danger.Deadly))
-                {
-                    continue;
-                }
-
-                bool isWeapon = thing is ThingWithComps equipment
-                    && equipment.def.equipmentType == EquipmentType.Primary;
-                if (addableMode == AddableMode.Primary && !isWeapon)
-                {
-                    continue;
-                }
-                if ((addableMode == AddableMode.Wear || addableMode == AddableMode.CellFilter)
-                    && !(thing is Apparel))
-                {
-                    continue;
-                }
-
-                List<ApparelSlotKey> cells = new List<ApparelSlotKey>();
-                if (thing is Apparel
-                    && catalog.Footprints.TryGetValue(thing.def.defName, out ApparelFootprint? footprint)
-                    && footprint != null)
-                {
-                    cells.AddRange(footprint.Cells);
-                }
-                if (addableMode == AddableMode.CellFilter
-                    && (selectedPawnCells.Count == 0 || !cells.Any(selectedPawnCells.Contains)))
-                {
-                    continue;
-                }
-                if (addableMode == AddableMode.Wear && !(thing is Apparel))
-                {
-                    continue;
-                }
-
-                string identity = AddableIdentity(thing);
-                if (!groups.TryGetValue(identity, out AddableCandidate? candidate))
-                {
-                    candidate = new AddableCandidate
-                    {
-                        DefName = thing.def.defName,
-                        Label = thing.LabelCap.ToString(),
-                        Details = ThingDetails(thing),
-                        Tooltip = thing.LabelCap + "\n" + ThingDetails(thing),
-                        Thing = thing,
-                        IsWeapon = isWeapon,
-                        IsForbidden = thing.IsForbidden(pawn),
-                        Color = plan?.EvaluateCandidate(thing.def.defName).Color
-                            ?? EquipmentCandidateColor.Gray,
-                        Cells = cells
-                    };
-                    groups[identity] = candidate;
-                }
-                candidate.Copies.Add(thing);
-                candidate.Count += thing.stackCount;
-                candidate.IsForbidden |= thing.IsForbidden(pawn);
+                return;
+            }
+            const int batch = 96;
+            int end = Mathf.Min(addableScanThings.Count, addableScanIndex + batch);
+            for (; addableScanIndex < end; addableScanIndex++)
+            {
+                ScanAddableThing(addableScanThings[addableScanIndex]);
+            }
+            if (addableScanIndex < addableScanThings.Count)
+            {
+                equipmentAddCandidates = addableScanGroups.Values.ToList();
+                return;
             }
 
-            equipmentAddCandidates = groups.Values
+            equipmentAddCandidates = addableScanGroups.Values
                 .OrderBy(candidate => CandidateRank(candidate.Color))
                 .ThenBy(candidate => candidate.Label, StringComparer.OrdinalIgnoreCase)
                 .Take(400)
                 .ToList();
             equipmentAddCachePawn = pawn;
-            equipmentAddCachePlan = plan;
-            equipmentAddCacheKey = cacheKey;
-            equipmentAddCacheTick = tick;
-            return equipmentAddCandidates;
+            equipmentAddCachePlan = addableScanPlan;
+            equipmentAddCacheKey = addableScanKey;
+            equipmentAddCacheTick = Find.TickManager != null ? Find.TickManager.TicksGame : 0;
+            addableScanActive = false;
+            addableScanThings = null;
+            addableScanGroups = null;
+        }
+
+        private void ScanAddableThing(Thing? thing)
+        {
+            if (thing == null || thing.Destroyed || !thing.Spawned || thing.Map != pawn.Map
+                || thing.ParentHolder is Pawn_InventoryTracker
+                || thing.ParentHolder is Pawn_EquipmentTracker
+                || thing.ParentHolder is Pawn_ApparelTracker
+                || pawn.inventory.innerContainer.Contains(thing)
+                || (thing is Apparel worn && worn.Wearer != null))
+            {
+                return;
+            }
+            if (!pawn.CanReserve(thing) || !pawn.CanReach(thing, PathEndMode.ClosestTouch,
+                    Danger.Deadly))
+            {
+                return;
+            }
+
+            bool isWeapon = thing is ThingWithComps equipment
+                && equipment.def.equipmentType == EquipmentType.Primary;
+            if (addableMode == AddableMode.Primary && !isWeapon)
+            {
+                return;
+            }
+            if ((addableMode == AddableMode.Wear || addableMode == AddableMode.CellFilter)
+                && !(thing is Apparel))
+            {
+                return;
+            }
+
+            List<ApparelSlotKey> cells = new List<ApparelSlotKey>();
+            if (thing is Apparel
+                && addableScanCatalog!.Footprints.TryGetValue(thing.def.defName,
+                    out ApparelFootprint? footprint)
+                && footprint != null)
+            {
+                cells.AddRange(footprint.Cells);
+            }
+            if (addableMode == AddableMode.CellFilter
+                && (selectedPawnCells.Count == 0 || !cells.Any(selectedPawnCells.Contains)))
+            {
+                return;
+            }
+            if (addableMode == AddableMode.Wear && !(thing is Apparel))
+            {
+                return;
+            }
+
+            string identity = AddableIdentity(thing);
+            if (!addableScanGroups!.TryGetValue(identity, out AddableCandidate? candidate))
+            {
+                candidate = new AddableCandidate
+                {
+                    DefName = thing.def.defName,
+                    Label = thing.LabelCap.ToString(),
+                    Details = ThingDetails(thing),
+                    Tooltip = thing.LabelCap + "\n" + ThingDetails(thing),
+                    Thing = thing,
+                    IsWeapon = isWeapon,
+                    IsForbidden = thing.IsForbidden(pawn),
+                    Color = addableScanPlan?.EvaluateCandidate(thing.def.defName).Color
+                        ?? EquipmentCandidateColor.Gray,
+                    Cells = cells
+                };
+                addableScanGroups[identity] = candidate;
+            }
+            candidate.Copies.Add(thing);
+            candidate.Count += thing.stackCount;
+            candidate.IsForbidden |= thing.IsForbidden(pawn);
         }
 
         private static string AddableIdentity(Thing thing)
