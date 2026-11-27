@@ -69,6 +69,7 @@ namespace OrderedWork.UI
         private string? dragInventoryDef;
         private List<AddableCandidate>? equipmentAddCandidates;
         private int equipmentAddCacheTick = -1;
+        private string equipmentAddCacheKey = "";
         private Pawn? equipmentAddCachePawn;
         private EquipmentEffectivePlan? equipmentAddCachePlan;
 
@@ -211,6 +212,15 @@ namespace OrderedWork.UI
 
             string tooltip = T("OrderedWork.Equipment.PrimaryWeapon", "Primary weapon")
                 + ": " + (primary?.LabelCap.ToString() ?? T("OrderedWork.Equipment.None", "None"));
+            if (primary != null)
+            {
+                tooltip += "\n" + T("OrderedWork.Equipment.Quality", "Quality") + ": "
+                    + QualityLabel(primary)
+                    + "\n" + T("OrderedWork.Equipment.Metadata.Material", "Material") + ": "
+                    + (primary.Stuff?.LabelCap.ToString() ?? "—")
+                    + "\n" + T("OrderedWork.Equipment.Durability", "Durability") + ": "
+                    + primary.HitPoints + "/" + primary.MaxHitPoints;
+            }
             if (pending != null)
             {
                 tooltip += "\n" + T("OrderedWork.Equipment.Equipping", "Equipping") + ": "
@@ -251,9 +261,14 @@ namespace OrderedWork.UI
             List<InventoryEntry> entries = GetInventoryEntries();
             List<EquipmentDressTracker.PendingInventoryJob> pending =
                 EquipmentDressTracker.PendingInventory(pawn);
-            Widgets.Label(new Rect(area.x, area.y, area.width, 22f),
+            Rect inventoryHeader = new Rect(area.x, area.y, area.width, 22f);
+            Widgets.Label(inventoryHeader,
                 T("OrderedWork.Equipment.Inventory", "Inventory") + " · " + entries.Count
                 + (pending.Count > 0 ? " + " + pending.Count : ""));
+            if (Widgets.ButtonInvisible(inventoryHeader))
+            {
+                SetAddableMode(AddableMode.Inventory);
+            }
             if (entries.Count == 0 && pending.Count == 0)
             {
                 Widgets.Label(new Rect(area.x, area.y + 26f, area.width, 22f), "—");
@@ -294,6 +309,8 @@ namespace OrderedWork.UI
                                 : "") + entry.Thing.LabelCap + " x" + entry.Count
                             + "\n" + T("OrderedWork.Equipment.Quality", "Quality") + ": "
                             + QualityLabel(entry.Thing)
+                            + "\n" + T("OrderedWork.Equipment.Metadata.Material", "Material") + ": "
+                            + (entry.Thing.Stuff?.LabelCap.ToString() ?? "—")
                             + "\n" + T("OrderedWork.Equipment.Durability", "Durability") + ": "
                             + entry.Thing.HitPoints + "/" + entry.Thing.MaxHitPoints;
                         if (Event.current.type == EventType.MouseDown && Event.current.button == 1
@@ -306,6 +323,7 @@ namespace OrderedWork.UI
                         if (Event.current.type == EventType.MouseDown && Event.current.button == 0
                             && (Mouse.IsOver(card) || card.Contains(Event.current.mousePosition)))
                         {
+                            SetAddableMode(AddableMode.Inventory);
                             dragInventoryDef = entry.Key;
                         }
                         else if (dragInventoryDef != null && Event.current.type == EventType.MouseDrag
@@ -334,20 +352,9 @@ namespace OrderedWork.UI
                         Widgets.ThingIcon(card.ContractedBy(4f), entry.Thing, 1f, null, false, 1f, false);
                         Text.Font = GameFont.Tiny;
                         Color previous = GUI.color;
-                        string qualityShort = QualityShortLabel(entry.Thing);
-                        if (!string.IsNullOrEmpty(qualityShort))
-                        {
-                            GUI.color = UiColors.SelectionGreen;
-                            Widgets.LabelEllipses(new Rect(card.x + 2f, card.y + 2f,
-                                Mathf.Max(0f, card.width - 28f), 11f), qualityShort);
-                        }
                         GUI.color = UiColors.WarningText;
-                        Widgets.Label(new Rect(card.xMax - 28f, card.yMax - 14f, 26f, 12f),
+                        Widgets.Label(new Rect(card.x + 2f, card.yMax - 14f, 30f, 12f),
                             "x" + entry.Count);
-                        GUI.color = Color.white;
-                        Widgets.LabelEllipses(new Rect(card.x + 2f, card.yMax - 12f,
-                            Mathf.Max(0f, card.width - 4f), 10f),
-                            (entry.Carried ? "C · " : "") + entry.Thing.LabelCap);
                         GUI.color = previous;
                         Text.Font = GameFont.Small;
                     }
@@ -904,7 +911,6 @@ namespace OrderedWork.UI
             }
             if (Widgets.ButtonInvisible(rect))
             {
-                addableMode = AddableMode.Wear;
                 bool additive = Event.current.shift || Event.current.control;
                 if (additive)
                 {
@@ -913,11 +919,20 @@ namespace OrderedWork.UI
                         selectedPawnCells.Remove(cell);
                     }
                 }
-                else if (!(selectedPawnCells.Count == 1 && selectedPawnCells.Contains(cell)))
+                else if (selectedPawnCells.Contains(cell))
+                {
+                    selectedPawnCells.Remove(cell);
+                }
+                else
                 {
                     selectedPawnCells.Clear();
                     selectedPawnCells.Add(cell);
                 }
+                addableMode = selectedPawnCells.Count > 0
+                    ? AddableMode.CellFilter
+                    : AddableMode.Wear;
+                equipmentAddCandidates = null;
+                equipmentAddCacheTick = -1;
             }
         }
 
@@ -1080,6 +1095,12 @@ namespace OrderedWork.UI
             {
                 return false;
             }
+            if (EquipmentDressTracker.PendingApparel(pawn).Any(value => value == thing)
+                || EquipmentDressTracker.PendingEquip(pawn).Any(value => value == thing)
+                || EquipmentDressTracker.PendingInventory(pawn).Any(value => value.Thing == thing))
+            {
+                return false;
+            }
             return pawn.CanReserve(thing)
                 && pawn.CanReach(thing, PathEndMode.ClosestTouch, Danger.Deadly);
         }
@@ -1162,7 +1183,15 @@ namespace OrderedWork.UI
             EquipmentCatalogSnapshot catalog)
         {
             int tick = Find.TickManager != null ? Find.TickManager.TicksGame : 0;
+            string cellKey = string.Join(",", selectedPawnCells
+                .OrderBy(cell => cell.BodyDefName, StringComparer.Ordinal)
+                .ThenBy(cell => cell.BodyPartGroupDefName, StringComparer.Ordinal)
+                .ThenBy(cell => cell.ApparelLayerDefName, StringComparer.Ordinal)
+                .Select(cell => cell.BodyDefName + ":" + cell.BodyPartGroupDefName + ":"
+                    + cell.ApparelLayerDefName));
+            string cacheKey = addableMode + "|" + cellKey;
             if (equipmentAddCandidates != null && equipmentAddCachePawn == pawn
+                && equipmentAddCacheKey == cacheKey
                 && ReferenceEquals(equipmentAddCachePlan, plan)
                 && tick - equipmentAddCacheTick < 30)
             {
@@ -1253,6 +1282,7 @@ namespace OrderedWork.UI
                 .ToList();
             equipmentAddCachePawn = pawn;
             equipmentAddCachePlan = plan;
+            equipmentAddCacheKey = cacheKey;
             equipmentAddCacheTick = tick;
             return equipmentAddCandidates;
         }

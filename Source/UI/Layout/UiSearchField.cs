@@ -15,6 +15,16 @@ namespace OrderedWork.UI.Layout
             {
                 TooltipHandler.TipRegion(rect, tooltip);
             }
+            if (Event.current.type == EventType.MouseDown
+                && !rect.Contains(Event.current.mousePosition))
+            {
+                GUI.FocusControl(null);
+            }
+            if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.Escape)
+            {
+                GUI.FocusControl(null);
+                Event.current.Use();
+            }
             return Widgets.TextField(rect, value ?? "");
         }
     }
