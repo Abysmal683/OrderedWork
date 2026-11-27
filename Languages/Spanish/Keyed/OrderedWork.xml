@@ -247,7 +247,6 @@
   <OrderedWork.Equipment.OpenTip>Conjuntos y editor de equipo</OrderedWork.Equipment.OpenTip>
   <OrderedWork.Equipment.CurrentGear>Equipo actual</OrderedWork.Equipment.CurrentGear>
   <OrderedWork.Equipment.Worn>Puesto</OrderedWork.Equipment.Worn>
-  <OrderedWork.Equipment.Planned>Planificado</OrderedWork.Equipment.Planned>
   <OrderedWork.Equipment.Weight>Peso</OrderedWork.Equipment.Weight>
   <OrderedWork.Equipment.Apparel>Ropa</OrderedWork.Equipment.Apparel>
   <OrderedWork.Equipment.Primary>Principal</OrderedWork.Equipment.Primary>
@@ -278,7 +277,7 @@
   <OrderedWork.Equipment.WeaponsEquipables>Armas y equipables</OrderedWork.Equipment.WeaponsEquipables>
   <OrderedWork.Equipment.Weapons>Armas</OrderedWork.Equipment.Weapons>
   <OrderedWork.Equipment.PrimaryWeapon>Arma principal</OrderedWork.Equipment.PrimaryWeapon>
-  <OrderedWork.Equipment.PrimaryTip>Arma o herramienta principal actual. Clic para filtrar Agregable a las armas del mapa; elige un material para acotar.</OrderedWork.Equipment.PrimaryTip>
+  <OrderedWork.Equipment.PrimaryTip>Arma o herramienta principal actual. Clic para filtrar Agregable a las armas del mapa.</OrderedWork.Equipment.PrimaryTip>
   <OrderedWork.Equipment.None>Ninguno</OrderedWork.Equipment.None>
   <OrderedWork.Equipment.NoSummary>Sin filas de resumen.</OrderedWork.Equipment.NoSummary>
   <OrderedWork.Equipment.SetsReadHint>Los conjuntos se aplican de arriba a abajo dentro de cada rol. Obligatorio gana sobre Emergencia y luego Principal; Trabajo es el conjunto global del WorkType activo. Arrastra para reordenar; clic derecho quita una asignación.</OrderedWork.Equipment.SetsReadHint>
@@ -296,7 +295,6 @@
   <OrderedWork.Equipment.DropPrimary>Soltar en el suelo</OrderedWork.Equipment.DropPrimary>
   <OrderedWork.Equipment.PrimaryActionFailed>No se pudo mover el arma principal.</OrderedWork.Equipment.PrimaryActionFailed>
   <OrderedWork.Equipment.InventoryEquipFailed>No se pudo equipar esa arma del inventario.</OrderedWork.Equipment.InventoryEquipFailed>
-  <OrderedWork.Equipment.InventoryWeaponTip>Clic derecho para equipar exactamente un arma del inventario.</OrderedWork.Equipment.InventoryWeaponTip>
   <OrderedWork.Equipment.Active>Activo</OrderedWork.Equipment.Active>
   <OrderedWork.Equipment.Incoming>Entrando</OrderedWork.Equipment.Incoming>
   <OrderedWork.Equipment.Quality>Calidad</OrderedWork.Equipment.Quality>
@@ -310,7 +308,8 @@
   <OrderedWork.Equipment.Consume>Consumir</OrderedWork.Equipment.Consume>
   <OrderedWork.Equipment.DropInventory>Soltar en el suelo</OrderedWork.Equipment.DropInventory>
   <OrderedWork.Equipment.DropFailed>No se pudo soltar el objeto.</OrderedWork.Equipment.DropFailed>
-  <OrderedWork.Equipment.NoActions>Sin acciones.</OrderedWork.Equipment.NoActions>  <OrderedWork.Equipment.Equipping>Equipando</OrderedWork.Equipment.Equipping>
+  <OrderedWork.Equipment.NoActions>Sin acciones.</OrderedWork.Equipment.NoActions>
+  <OrderedWork.Equipment.Equipping>Equipando</OrderedWork.Equipment.Equipping>
   <OrderedWork.Equipment.ActiveWork>Trabajo activo</OrderedWork.Equipment.ActiveWork>
   <OrderedWork.Equipment.ForcedShort>Forzados</OrderedWork.Equipment.ForcedShort>
   <OrderedWork.Equipment.PlanPieces>Piezas del plan</OrderedWork.Equipment.PlanPieces>

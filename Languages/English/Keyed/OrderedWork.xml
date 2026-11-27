@@ -247,7 +247,6 @@
   <OrderedWork.Equipment.OpenTip>Equipment sets and editor</OrderedWork.Equipment.OpenTip>
   <OrderedWork.Equipment.CurrentGear>Current gear</OrderedWork.Equipment.CurrentGear>
   <OrderedWork.Equipment.Worn>Worn</OrderedWork.Equipment.Worn>
-  <OrderedWork.Equipment.Planned>Planned</OrderedWork.Equipment.Planned>
   <OrderedWork.Equipment.Weight>Weight</OrderedWork.Equipment.Weight>
   <OrderedWork.Equipment.Apparel>Apparel</OrderedWork.Equipment.Apparel>
   <OrderedWork.Equipment.Primary>Primary</OrderedWork.Equipment.Primary>
@@ -296,7 +295,6 @@
   <OrderedWork.Equipment.DropPrimary>Drop on the ground</OrderedWork.Equipment.DropPrimary>
   <OrderedWork.Equipment.PrimaryActionFailed>Could not move the primary weapon.</OrderedWork.Equipment.PrimaryActionFailed>
   <OrderedWork.Equipment.InventoryEquipFailed>Could not equip that inventory weapon.</OrderedWork.Equipment.InventoryEquipFailed>
-  <OrderedWork.Equipment.InventoryWeaponTip>Right-click to equip exactly one weapon from inventory.</OrderedWork.Equipment.InventoryWeaponTip>
   <OrderedWork.Equipment.Active>Active</OrderedWork.Equipment.Active>
   <OrderedWork.Equipment.Incoming>Incoming</OrderedWork.Equipment.Incoming>
   <OrderedWork.Equipment.Quality>Quality</OrderedWork.Equipment.Quality>
@@ -310,7 +308,8 @@
   <OrderedWork.Equipment.Consume>Consume</OrderedWork.Equipment.Consume>
   <OrderedWork.Equipment.DropInventory>Drop on the ground</OrderedWork.Equipment.DropInventory>
   <OrderedWork.Equipment.DropFailed>Could not drop the item.</OrderedWork.Equipment.DropFailed>
-  <OrderedWork.Equipment.NoActions>No actions.</OrderedWork.Equipment.NoActions>  <OrderedWork.Equipment.Equipping>Equipping</OrderedWork.Equipment.Equipping>
+  <OrderedWork.Equipment.NoActions>No actions.</OrderedWork.Equipment.NoActions>
+  <OrderedWork.Equipment.Equipping>Equipping</OrderedWork.Equipment.Equipping>
   <OrderedWork.Equipment.ActiveWork>Active Work</OrderedWork.Equipment.ActiveWork>
   <OrderedWork.Equipment.ForcedShort>Forced</OrderedWork.Equipment.ForcedShort>
   <OrderedWork.Equipment.PlanPieces>Plan pieces</OrderedWork.Equipment.PlanPieces>

@@ -1,6 +1,6 @@
 # Equipment technical debt and simplification plan
 
-Last reviewed: **2026-11-26**.
+Last reviewed: **2026-11-27**.
 
 This document is the working plan for the pawn Equipment workspace. It does not
 describe new behavior; it describes what should be simplified next.
