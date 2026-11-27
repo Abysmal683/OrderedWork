@@ -58,6 +58,42 @@ namespace OrderedWork.UI
                 set.Inventory);
         }
 
+        public static List<EquipmentSummaryRow> BuildActual(Pawn? pawn,
+            EquipmentCatalogSnapshot catalog)
+        {
+            List<EquipmentSummaryRow> rows = new List<EquipmentSummaryRow>();
+            if (pawn?.apparel == null || catalog == null)
+            {
+                return rows;
+            }
+
+            List<EquipmentEffectivePlan.Item> items = new List<EquipmentEffectivePlan.Item>();
+            foreach (Apparel apparel in pawn.apparel.WornApparel)
+            {
+                ThingDef? def = apparel?.def;
+                if (def?.apparel == null)
+                {
+                    continue;
+                }
+                EquipmentEffectivePlan.Item item = new EquipmentEffectivePlan.Item
+                {
+                    DefName = def.defName,
+                    Def = def,
+                    Stuff = apparel!.Stuff
+                };
+                if (catalog.Footprints.TryGetValue(def.defName, out ApparelFootprint? footprint)
+                    && footprint != null)
+                {
+                    item.Cells.AddRange(footprint.Cells);
+                }
+                items.Add(item);
+            }
+            AddGeneralBenefits(rows, items);
+            AddFeatures(rows, items);
+            AddBodyGroups(rows, items);
+            return rows;
+        }
+
         public static List<EquipmentSummaryRow> Build(
             EquipmentEffectivePlan plan,
             EquipmentCatalogSnapshot catalog,

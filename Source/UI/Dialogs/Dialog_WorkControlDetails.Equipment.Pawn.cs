@@ -355,23 +355,15 @@ namespace OrderedWork.UI
             }));
         }
 
-        private void DrawPawnSummary(Rect area, EquipmentEffectivePlan? plan, EquipmentCatalogSnapshot catalog)
+        private void DrawPawnSummary(Rect area, EquipmentCatalogSnapshot catalog)
         {
             Widgets.Label(new Rect(area.x, area.y, area.width, 22f),
-                T("OrderedWork.Equipment.Metadata.Summary", "Summary"));
+                T("OrderedWork.Equipment.CurrentSummary", "Current summary"));
             Rect list = new Rect(area.x, area.y + 28f, area.width, Mathf.Max(0f, area.height - 28f));
-            if (plan == null)
-            {
-                Widgets.Label(list, T("OrderedWork.Equipment.NoPlan", "No active equipment plan."));
-                return;
-            }
-
-            List<EquipmentSummaryRow> summary = EquipmentSummaryBuilder.Build(
-                plan, catalog, pawn, plan.PrimaryEquipmentDefName, plan.Inventory,
-                includeWeight: false);
+            List<EquipmentSummaryRow> summary = EquipmentSummaryBuilder.BuildActual(pawn, catalog);
             if (summary.Count == 0)
             {
-                Widgets.Label(list, T("OrderedWork.Equipment.NoSummary", "No summary rows."));
+                Widgets.Label(list, T("OrderedWork.Equipment.NoSummary", "No worn gear."));
                 return;
             }
 
@@ -388,7 +380,7 @@ namespace OrderedWork.UI
                         if (!string.Equals(section, row.Section, StringComparison.Ordinal))
                         {
                             section = row.Section;
-                            Widgets.Label(rows.Next(20f), section);
+                            Widgets.Label(rows.Next(20f), SummarySectionLabel(section));
                         }
                         Rect rowRect = rows.Next();
                         Texture2D? icon = row.IconDefName != null
@@ -483,7 +475,9 @@ namespace OrderedWork.UI
                 plan.ByCell.TryGetValue(cell, out chosen);
             }
             worn.TryGetValue(cell, out Apparel? wornPiece);
-            bool forced = TryGetForcedDef(entry, cell, out string? forcedDef);
+            bool ourForced = TryGetForcedDef(entry, cell, out string? forcedDef);
+            bool vanillaForced = IsVanillaForced(wornPiece);
+            bool forced = ourForced || vanillaForced;
             List<FloatMenuOption> options = new List<FloatMenuOption>();
             if (chosen != null || forced)
             {
@@ -491,24 +485,28 @@ namespace OrderedWork.UI
                     forced
                         ? T("OrderedWork.Equipment.UnlockCell", "Unlock this cell")
                         : T("OrderedWork.Equipment.LockCell", "Lock this cell"),
-                    delegate { SetForcedApparel(cell, forced ? null : chosen?.DefName); }));
+                    delegate
+                    {
+                        if (forced)
+                        {
+                            UnlockCell(cell, wornPiece);
+                        }
+                        else
+                        {
+                            LockCell(cell, chosen?.DefName, wornPiece);
+                        }
+                    }));
             }
             if (wornPiece != null)
             {
                 options.Add(new FloatMenuOption(
-                    T("OrderedWork.Equipment.RemoveWorn", "Remove worn item"),
-                    delegate
-                    {
-                        if (!EquipmentExecutionService.RemoveWornApparel(pawn, wornPiece, true))
-                        {
-                            Messages.Message(
-                                T("OrderedWork.Equipment.RemoveWornFailed",
-                                    "Could not remove the worn item."),
-                                MessageTypeDefOf.RejectInput, false);
-                        }
-                    }));
+                    T("OrderedWork.Equipment.MoveWornToInventory", "Move to inventory"),
+                    delegate { RemoveWorn(cell, wornPiece, true); }));
+                options.Add(new FloatMenuOption(
+                    T("OrderedWork.Equipment.DropWorn", "Drop on the ground"),
+                    delegate { RemoveWorn(cell, wornPiece, false); }));
             }
-            if (forced)
+            if (ourForced)
             {
                 options.Add(new FloatMenuOption(
                     T("OrderedWork.Equipment.ClearForced", "Clear forced item"),
@@ -520,6 +518,48 @@ namespace OrderedWork.UI
                     T("OrderedWork.Equipment.NoCellActions", "No cell actions."), null));
             }
             Find.WindowStack.Add(new FloatMenu(options));
+        }
+
+        private static bool IsVanillaForced(Apparel? apparel)
+        {
+            return apparel != null && apparel.Wearer?.outfits?.forcedHandler?.IsForced(apparel) == true;
+        }
+
+        private void LockCell(ApparelSlotKey cell, string? defName, Apparel? wornPiece)
+        {
+            if (wornPiece != null
+                && (string.IsNullOrWhiteSpace(defName)
+                    || string.Equals(wornPiece.def.defName, defName, StringComparison.Ordinal)))
+            {
+                wornPiece.Wearer?.outfits?.forcedHandler?.SetForced(wornPiece, true);
+                SetForcedApparel(cell, null);
+                return;
+            }
+            SetForcedApparel(cell, defName);
+        }
+
+        private void UnlockCell(ApparelSlotKey cell, Apparel? wornPiece)
+        {
+            if (wornPiece != null)
+            {
+                wornPiece.Wearer?.outfits?.forcedHandler?.SetForced(wornPiece, false);
+            }
+            SetForcedApparel(cell, null);
+        }
+
+        private void RemoveWorn(ApparelSlotKey cell, Apparel wornPiece, bool toInventory)
+        {
+            if (IsVanillaForced(wornPiece))
+            {
+                wornPiece.Wearer?.outfits?.forcedHandler?.SetForced(wornPiece, false);
+            }
+            SetForcedApparel(cell, null);
+            if (!EquipmentExecutionService.RemoveWornApparel(pawn, wornPiece, toInventory))
+            {
+                Messages.Message(
+                    T("OrderedWork.Equipment.RemoveWornFailed", "Could not remove the worn item."),
+                    MessageTypeDefOf.RejectInput, false);
+            }
         }
 
         private static bool TryGetForcedDef(PawnWorkOrder? entry, ApparelSlotKey cell,
@@ -611,7 +651,8 @@ namespace OrderedWork.UI
             EquipmentCellState? state = null;
             plan?.Cells.TryGetValue(cell, out state);
             worn.TryGetValue(cell, out Apparel? wornPiece);
-            bool forced = TryGetForcedDef(entry, cell, out string? forcedDef);
+            bool ourForced = TryGetForcedDef(entry, cell, out string? forcedDef);
+            bool forced = ourForced || IsVanillaForced(wornPiece);
             Color fill = state?.Kind switch
             {
                 EquipmentCellStateKind.Direct => UiColors.PreviewFill,
@@ -971,6 +1012,17 @@ namespace OrderedWork.UI
             }
             parts.Add(thing.HitPoints + "/" + thing.MaxHitPoints);
             return string.Join(" · ", parts);
+        }
+
+        private static string SummarySectionLabel(string section)
+        {
+            return section switch
+            {
+                "General" => T("OrderedWork.Equipment.Metadata.Section.General", "General benefits"),
+                "Features" => T("OrderedWork.Equipment.Metadata.Section.Features", "Features"),
+                "Body" => T("OrderedWork.Equipment.Metadata.Section.Body", "Body parts"),
+                _ => section
+            };
         }
 
         private string AddableContextLabel()

@@ -304,7 +304,9 @@
   <OrderedWork.Equipment.InventoryEquipFailed>Could not equip that inventory weapon.</OrderedWork.Equipment.InventoryEquipFailed>
   <OrderedWork.Equipment.InventoryWeaponTip>Right-click to equip exactly one weapon from inventory.</OrderedWork.Equipment.InventoryWeaponTip>  <OrderedWork.Equipment.ActiveWork>Active Work</OrderedWork.Equipment.ActiveWork>
   <OrderedWork.Equipment.ForcedShort>Forced</OrderedWork.Equipment.ForcedShort>
-  <OrderedWork.Equipment.PlanPieces>Plan pieces</OrderedWork.Equipment.PlanPieces>  <OrderedWork.Equipment.Active>Active</OrderedWork.Equipment.Active>
+  <OrderedWork.Equipment.PlanPieces>Plan pieces</OrderedWork.Equipment.PlanPieces>  <OrderedWork.Equipment.CurrentSummary>Current summary</OrderedWork.Equipment.CurrentSummary>
+  <OrderedWork.Equipment.MoveWornToInventory>Move to inventory</OrderedWork.Equipment.MoveWornToInventory>
+  <OrderedWork.Equipment.DropWorn>Drop on the ground</OrderedWork.Equipment.DropWorn>  <OrderedWork.Equipment.Active>Active</OrderedWork.Equipment.Active>
   <OrderedWork.Equipment.Role.Job>Job</OrderedWork.Equipment.Role.Job>
   <OrderedWork.Equipment.OpenEditor>Open editor</OrderedWork.Equipment.OpenEditor>
   <OrderedWork.Equipment.PawnPlan>Pawn plan</OrderedWork.Equipment.PawnPlan>
