@@ -96,16 +96,15 @@ vanilla job ends.
 
 ## File split
 
-The pawn workspace partial is too large. Split it without changing behavior:
+Completed as a behavior-preserving split:
 
-- `PawnWorkspaceLayout`
-- `PawnHeaderView`
-- `PawnCellsView`
-- `PawnAddableView`
-- `PawnWeaponsView`
-- `PawnInventoryView`
-- `PawnSummaryView`
-- `PawnForcedActions`
+- `.Pawn.cs` — state, reset, header, coordination.
+- `.Pawn.Cells.cs` — coverage, grid, cell menu, lock/remove.
+- `.Pawn.Addable.cs` — modes, incremental scan, candidates/actions.
+- `.Pawn.Inventory.cs` — entries, cards, add tile, menus/drop.
+- `.Pawn.Weapons.cs` — primary card, ghost, menu.
+- `.Pawn.Summary.cs` — current-worn summary.
+- `.Pawn.Helpers.cs` — labels, quality, tab/layer helpers.
 
 ## Order of work
 
