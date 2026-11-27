@@ -302,7 +302,9 @@
   <OrderedWork.Equipment.Use>Usar</OrderedWork.Equipment.Use>
   <OrderedWork.Equipment.UseFailed>No se pudo usar ese objeto.</OrderedWork.Equipment.UseFailed>
   <OrderedWork.Equipment.AddFromMap>Agregar desde el mapa</OrderedWork.Equipment.AddFromMap>
-  <OrderedWork.Equipment.Carried>Cargando</OrderedWork.Equipment.Carried>
+  <OrderedWork.Equipment.WearAndCollect>Vestir y recoger reemplazadas</OrderedWork.Equipment.WearAndCollect>
+  <OrderedWork.Equipment.DropOne>Tirar 1</OrderedWork.Equipment.DropOne>
+  <OrderedWork.Equipment.DropAll>Tirar todo</OrderedWork.Equipment.DropAll>  <OrderedWork.Equipment.Carried>Cargando</OrderedWork.Equipment.Carried>
   <OrderedWork.Equipment.InfoCard>Ficha de información</OrderedWork.Equipment.InfoCard>
   <OrderedWork.Equipment.EquipInventoryWeapon>Equipar arma</OrderedWork.Equipment.EquipInventoryWeapon>
   <OrderedWork.Equipment.EquipInventoryApparel>Ponerse ropa</OrderedWork.Equipment.EquipInventoryApparel>

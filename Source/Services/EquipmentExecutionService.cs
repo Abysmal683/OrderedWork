@@ -231,7 +231,7 @@ namespace OrderedWork.Services
             }
             return false;
         }
-        public static bool EquipApparelFromInventory(Pawn pawn, Apparel apparel)
+        public static bool EquipApparelFromInventory(Pawn pawn, Apparel apparel, bool collectReplaced = false)
         {
             if (pawn?.apparel == null || pawn.inventory?.innerContainer == null
                 || apparel == null || apparel.Destroyed
@@ -241,6 +241,9 @@ namespace OrderedWork.Services
             }
             try
             {
+                List<Apparel> replaced = collectReplaced
+                    ? pawn.apparel.WornApparel.ToList()
+                    : new List<Apparel>();
                 if (!pawn.inventory.innerContainer.Remove(apparel))
                 {
                     return false;
@@ -254,6 +257,13 @@ namespace OrderedWork.Services
                 Job job = JobMaker.MakeJob(JobDefOf.Wear, apparel);
                 EquipmentDressTracker.Register(pawn, new[] { job });
                 pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
+                if (collectReplaced)
+                {
+                    foreach (Apparel old in replaced)
+                    {
+                        EquipmentTransferTracker.Register(pawn, old, true);
+                    }
+                }
                 return true;
             }
             catch (Exception exception)

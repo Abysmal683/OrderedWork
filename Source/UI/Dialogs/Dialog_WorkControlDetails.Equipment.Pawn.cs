@@ -488,6 +488,17 @@ namespace OrderedWork.UI
                                 MessageTypeDefOf.RejectInput, false);
                         }
                     }));
+                options.Add(new FloatMenuOption(
+                    T("OrderedWork.Equipment.WearAndCollect", "Wear and collect replaced"),
+                    delegate
+                    {
+                        if (!EquipmentExecutionService.EquipApparelFromInventory(pawn, apparel, true))
+                        {
+                            Messages.Message(T("OrderedWork.Equipment.EquipDirectFailed",
+                                "Could not queue the Wear job."),
+                                MessageTypeDefOf.RejectInput, false);
+                        }
+                    }));
             }
             CompUsable? usable = entry.Thing.TryGetComp<CompUsable>();
             if (usable != null)
@@ -519,22 +530,32 @@ namespace OrderedWork.UI
                 {
                     Find.WindowStack.Add(new Dialog_InfoCard(entry.Thing, null));
                 }));
+            if (entry.Count > 1)
+            {
+                options.Add(new FloatMenuOption(
+                    T("OrderedWork.Equipment.DropOne", "Drop 1"),
+                    delegate { DropEntry(entry, 1); }));
+            }
             options.Add(new FloatMenuOption(
-                T("OrderedWork.Equipment.DropInventory", "Drop on the ground"),
-                delegate
-                {
-                    if (!EquipmentExecutionService.DropInventory(pawn, entry.Thing, entry.Count))
-                    {
-                        Messages.Message(T("OrderedWork.Equipment.DropFailed",
-                            "Could not drop the item."), MessageTypeDefOf.RejectInput, false);
-                    }
-                }));
+                entry.Count > 1
+                    ? T("OrderedWork.Equipment.DropAll", "Drop all")
+                    : T("OrderedWork.Equipment.DropInventory", "Drop on the ground"),
+                delegate { DropEntry(entry, entry.Count); }));
             if (options.Count == 0)
             {
                 options.Add(new FloatMenuOption(T("OrderedWork.Equipment.NoActions", "No actions."), null));
             }
             Find.WindowStack.Add(new FloatMenu(options));
         }
+        private void DropEntry(InventoryEntry entry, int count)
+        {
+            if (!EquipmentExecutionService.DropInventory(pawn, entry.Thing, count))
+            {
+                Messages.Message(T("OrderedWork.Equipment.DropFailed",
+                    "Could not drop the item."), MessageTypeDefOf.RejectInput, false);
+            }
+        }
+
         private void MoveInventoryOrder(string from, string to)
         {
             int fromIndex = inventoryOrder.IndexOf(from);
@@ -1105,7 +1126,7 @@ namespace OrderedWork.UI
                         Color previous = GUI.color;
                         GUI.color = UiColors.WarningText;
                         Widgets.Label(new Rect(row.xMax - 30f, row.y + 4f, 26f, 12f),
-                            "x" + candidate.Count);
+                            "x" + freeCount);
                         if (candidate.IsForbidden || copy.IsForbidden(pawn))
                         {
                             GUI.color = UiColors.WarningText;
