@@ -283,15 +283,13 @@ namespace OrderedWork.Services
             try
             {
                 Job remove = JobMaker.MakeJob(JobDefOf.RemoveApparel, apparel);
-                bool busy = pawn.jobs.curJob != null
-                    && !(pawn.jobs.curDriver is JobDriver_Wait);
-                if (busy)
+                if (prioritize)
                 {
-                    pawn.jobs.jobQueue.EnqueueLast(remove, JobTag.Misc);
+                    pawn.jobs.StartJob(remove, JobCondition.InterruptForced);
                 }
                 else
                 {
-                    pawn.jobs.TryTakeOrderedJob(remove, JobTag.Misc);
+                    pawn.jobs.jobQueue.EnqueueLast(remove, JobTag.Misc);
                 }
                 if (toInventory)
                 {
