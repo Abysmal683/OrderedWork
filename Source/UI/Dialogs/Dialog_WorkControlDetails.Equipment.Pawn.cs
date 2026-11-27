@@ -178,11 +178,12 @@ namespace OrderedWork.UI
             Rect card = rows.Next(Mathf.Min(UiCard.RowHeight(true), Mathf.Max(44f, rows.Remaining.height)));
             Widgets.DrawBoxSolid(card, UiColors.Card);
             Widgets.DrawBox(card, 1);
+            bool primarySelected = addableMode == AddableMode.Primary;
             bool hovered = Mouse.IsOver(card) || card.Contains(Event.current.mousePosition);
-            if (hovered)
+            if (primarySelected || hovered)
             {
                 Color previousHover = GUI.color;
-                GUI.color = UiColors.AvailableHighlight;
+                GUI.color = primarySelected ? UiColors.SelectionGreen : UiColors.AvailableHighlight;
                 Widgets.DrawBox(card, 2);
                 GUI.color = previousHover;
             }
@@ -373,10 +374,11 @@ namespace OrderedWork.UI
         {
             Widgets.DrawBoxSolid(card, UiColors.Card);
             Color previous = GUI.color;
+            bool hovered = Mouse.IsOver(card) || card.Contains(Event.current.mousePosition);
             GUI.color = addableMode == AddableMode.Inventory
                 ? UiColors.SelectionGreen
-                : Color.white;
-            Widgets.DrawBox(card, addableMode == AddableMode.Inventory ? 2 : 1);
+                : hovered ? UiColors.AvailableHighlight : Color.white;
+            Widgets.DrawBox(card, addableMode == AddableMode.Inventory || hovered ? 2 : 1);
             GUI.color = previous;
             Text.Font = GameFont.Medium;
             Text.Anchor = TextAnchor.MiddleCenter;
@@ -898,8 +900,15 @@ namespace OrderedWork.UI
                 ? UiColors.PreviewFill
                 : reserved ? UiColors.PreviewWarningFill : UiColors.Card;
             Widgets.DrawBoxSolid(rect, fill);
-            Widgets.DrawBox(rect, selected ? 2 : 1);
-            if (Mouse.IsOver(rect) && !selected)
+            Widgets.DrawBox(rect, 1);
+            if (selected)
+            {
+                Color previous = GUI.color;
+                GUI.color = UiColors.SelectionGreen;
+                Widgets.DrawBox(rect, 2);
+                GUI.color = previous;
+            }
+            if ((Mouse.IsOver(rect) || rect.Contains(Event.current.mousePosition)) && !selected)
             {
                 Color previous = GUI.color;
                 GUI.color = UiColors.AvailableHighlight;
