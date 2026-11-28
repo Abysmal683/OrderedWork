@@ -72,3 +72,4 @@ Working files, not Diátaxis docs:
 - [STATUS.md](../STATUS.md)
 - [CHECKLIST.md](../CHECKLIST.md)
 - [CHANGELOG.md](../CHANGELOG.md)
+- [Equipment next batches](../odd/tasks/equipment-next-batches.md) — cleanup, set groups, gizmo, autonomous order.

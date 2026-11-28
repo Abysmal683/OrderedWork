@@ -108,6 +108,11 @@ Current summary scope: actual worn stat offsets and special comp features only; 
 
 ## Order of work
 
+The authoritative batch order is
+[`odd/tasks/equipment-next-batches.md`](../../odd/tasks/equipment-next-batches.md).
+B0 (inventory plan simplification) and B1 (general cleanup) are
+behavior-preserving prerequisites for set groups, the gizmo and autonomy.
+
 1. Extract the snapshot and make Cells/Summary read it.
 2. Add `EquipmentForcedState` and move all lock/unlock paths to it.
 3. Move job creation behind `EquipmentJobs` and remove direct `AddEquipment`/
