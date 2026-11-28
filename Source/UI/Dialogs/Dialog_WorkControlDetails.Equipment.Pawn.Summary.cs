@@ -42,15 +42,12 @@ namespace OrderedWork.UI
                             Widgets.Label(rows.Next(20f), SummarySectionLabel(section));
                         }
                         Rect rowRect = rows.Next();
-                        Texture2D? icon = row.IconDefName != null
-                            ? ApparelIconResolver.IconOf(row.IconDefName)
-                            : null;
-                        UiCard.Draw(rowRect, row.Label, row.SubLabel, false, icon, row.Tooltip,
+                        UiCard.Draw(rowRect, row.Label, row.SubLabel, false, null, row.Tooltip,
                             null, null, false, row.TextColor);
                         if (row.Sources.Count > 0)
                         {
-                            UiSourceIcons.Draw(new Rect(rowRect.xMax - 58f, rowRect.y,
-                                54f, rowRect.height), row.Sources);
+                            UiSourceIcons.Draw(new Rect(rowRect.xMax - 60f, rowRect.y,
+                                56f, rowRect.height), row.Sources, 2, 14f);
                         }
                     }
                 });

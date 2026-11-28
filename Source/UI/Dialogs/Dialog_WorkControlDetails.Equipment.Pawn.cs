@@ -101,18 +101,6 @@ namespace OrderedWork.UI
                 OrderedWorkText.T("OrderedWork.Equipment.CurrentGear", "Current gear"));
             Widgets.Label(new Rect(textX, area.y + 22f, textWidth, 20f),
                 OrderedWorkText.T("OrderedWork.Equipment.Weight", "Weight") + ": " + weight);
-
-            float barX = textX + Mathf.Min(210f, Mathf.Max(0f, textWidth * 0.45f));
-            float barWidth = Mathf.Max(0f, textWidth - (barX - textX) - 4f);
-            if (barWidth > 30f)
-            {
-                Rect bar = new Rect(barX, area.y + 26f, Mathf.Min(barWidth, 260f), 10f);
-                Widgets.DrawBoxSolid(bar, UiColors.Card);
-                float ratio = capacity > 0f ? Mathf.Clamp01(gearMass / capacity) : 0f;
-                Widgets.DrawBoxSolid(new Rect(bar.x, bar.y, bar.width * ratio, bar.height),
-                    ratio >= 1f ? UiColors.WarningText : UiColors.PreviewFill);
-                Widgets.DrawBox(bar, 1);
-            }
             Widgets.Label(new Rect(textX, area.y + 42f, textWidth, 20f),
                 OrderedWorkText.T("OrderedWork.Equipment.Carrying", "Carrying") + ": " + carrying);
             float cold = pawn.GetStatValue(StatDefOf.Insulation_Cold);

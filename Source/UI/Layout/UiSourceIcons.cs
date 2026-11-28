@@ -30,7 +30,9 @@ namespace OrderedWork.UI.Layout
             }
 
             int visible = Mathf.Min(maxVisible, unique.Count);
-            float x = rect.xMax - (visible * (iconSize + 2f));
+            int overflow = unique.Count - visible;
+            float overflowWidth = overflow > 0 ? 20f : 0f;
+            float x = rect.xMax - (visible * (iconSize + 2f)) - overflowWidth;
             for (int i = 0; i < visible; i++)
             {
                 Texture2D? icon = ApparelIconResolver.IconOf(unique[i]);
@@ -41,10 +43,9 @@ namespace OrderedWork.UI.Layout
                 x += iconSize + 2f;
             }
 
-            int overflow = unique.Count - visible;
             if (overflow > 0)
             {
-                Widgets.Label(new Rect(rect.xMax - iconSize - 4f, rect.y, iconSize + 4f, rect.height),
+                Widgets.Label(new Rect(rect.xMax - overflowWidth, rect.y, overflowWidth, rect.height),
                     "+" + overflow);
             }
 
