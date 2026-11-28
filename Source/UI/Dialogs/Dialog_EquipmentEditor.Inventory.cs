@@ -73,15 +73,22 @@ namespace OrderedWork.UI
                 null, false);
 
             Text.Font = GameFont.Tiny;
+            Text.Anchor = TextAnchor.UpperRight;
             Color oldColor = GUI.color;
             GUI.color = UiColors.WarningText;
-            Widgets.Label(new Rect(card.xMax - 25f, card.y + 2f, 22f, 14f), target.Expected.ToString());
+            Widgets.Label(new Rect(card.x + 2f, card.y + 1f, Mathf.Max(0f, card.width - 4f), 14f),
+                target.Expected.ToString());
             GUI.color = oldColor;
+            Text.Anchor = TextAnchor.UpperLeft;
             Text.Font = GameFont.Small;
 
             Rect minus = new Rect(card.x + 3f, card.yMax - 20f, 20f, 17f);
             Rect plus = new Rect(card.xMax - 23f, card.yMax - 20f, 20f, 17f);
-            int step = Event.current.control ? 10 : (Event.current.shift ? 100 : 1);
+            int step = UiQuantityStep.Current();
+            TooltipHandler.TipRegion(minus, T("OrderedWork.Equipment.QuantityStepTip",
+                "Shift x10 · Ctrl x100 · Ctrl+Shift x1000."));
+            TooltipHandler.TipRegion(plus, T("OrderedWork.Equipment.QuantityStepTip",
+                "Shift x10 · Ctrl x100 · Ctrl+Shift x1000."));
             if (Widgets.ButtonText(minus, "−"))
             {
                 ChangeInventory(target.DefName, -step);
@@ -243,14 +250,21 @@ namespace OrderedWork.UI
                         DrawLocalRow(row, entry.DefName, DefLabel(entry.DefName),
                             hovered ? BuildInventoryTooltip(entry.DefName) : null, hovered, false, false, false);
                         Text.Font = GameFont.Tiny;
+                        Text.Anchor = TextAnchor.UpperRight;
                         Color old = GUI.color;
                         GUI.color = UiColors.WarningText;
-                        Widgets.Label(new Rect(row.xMax - 62f, row.y + 4f, 20f, 14f), target.Expected.ToString());
+                        Widgets.Label(new Rect(row.xMax - 78f, row.y + 4f, 34f, 14f),
+                            target.Expected.ToString());
                         GUI.color = old;
+                        Text.Anchor = TextAnchor.UpperLeft;
                         Text.Font = GameFont.Small;
                         Rect minus = new Rect(row.xMax - 42f, row.y + 5f, 18f, 18f);
                         Rect plus = new Rect(row.xMax - 21f, row.y + 5f, 18f, 18f);
-                        int step = Event.current.control ? 10 : (Event.current.shift ? 100 : 1);
+                        int step = UiQuantityStep.Current();
+                        TooltipHandler.TipRegion(minus, T("OrderedWork.Equipment.QuantityStepTip",
+                            "Shift x10 · Ctrl x100 · Ctrl+Shift x1000."));
+                        TooltipHandler.TipRegion(plus, T("OrderedWork.Equipment.QuantityStepTip",
+                            "Shift x10 · Ctrl x100 · Ctrl+Shift x1000."));
                         if (Widgets.ButtonText(minus, "−"))
                         {
                             ChangeInventory(entry.DefName, -step);
@@ -326,8 +340,16 @@ namespace OrderedWork.UI
             {
                 return defName;
             }
-            return def.LabelCap + "\n\n" + def.description
-                + "\n\n" + T("OrderedWork.Equipment.Editor.InventoryTooltip", "Left-click select; double-click or right-click add.");
+            string tooltip = def.LabelCap + "\n\n" + def.description;
+            InventoryTarget? target = set?.Inventory.FirstOrDefault(value =>
+                string.Equals(value.DefName, defName, StringComparison.Ordinal));
+            if (target != null)
+            {
+                tooltip += "\n" + T("OrderedWork.Equipment.Quantity", "Quantity")
+                    + ": " + target.Expected;
+            }
+            return tooltip + "\n\n" + T("OrderedWork.Equipment.Editor.InventoryTooltip",
+                "Left-click select; double-click or right-click add.");
         }
     }
 }

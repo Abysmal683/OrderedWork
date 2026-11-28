@@ -86,7 +86,9 @@ namespace OrderedWork.UI
         private void DrawPawnHeader(Rect area, PawnWorkOrder? entry, EquipmentEffectivePlan? plan,
             List<EquipmentSet> sets)
         {
-            float capacity = pawn.GetStatValue(StatDefOf.CarryingCapacity);
+            // Mods that expand carrying capacity through MassUtility (e.g. backpack
+            // accessories) patch this helper instead of only the pawn stat.
+            float capacity = MassUtility.Capacity(pawn);
             float equipmentMass = pawn.equipment?.Primary?.GetStatValue(StatDefOf.Mass) ?? 0f;
             float apparelMass = pawn.apparel?.WornApparel
                 .Sum(value => value.GetStatValue(StatDefOf.Mass)) ?? 0f;

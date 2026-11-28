@@ -14,7 +14,8 @@ using Verse.AI;
 namespace OrderedWork.UI
 {
     public partial class Dialog_WorkControlDetails
-    {        private static string QualityLabel(Thing? thing)
+    {
+        private static string QualityLabel(Thing? thing)
         {
             return thing != null && thing.TryGetQuality(out QualityCategory quality)
                 ? QualityUtility.GetLabel(quality).CapitalizeFirst()

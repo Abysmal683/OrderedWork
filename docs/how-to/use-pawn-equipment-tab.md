@@ -51,7 +51,9 @@ The Inventory panel has two views:
   hovering explains `Sets`, `Override`, `Target`, `Actual` and `Mode`.
   - Sets are summed first.
   - The pawn override is a signed delta (`-` / `+` buttons).
+  - Quantity modifiers: Shift x10, Ctrl x100, Ctrl+Shift x1000.
   - `D` (Dynamic) only tops up; `F` (Fixed) also trims surplus while undrafted.
+  - Reducing a target to 0 keeps the card visible so the set origin remains clear.
   - `+` opens the generic def picker, not the exact-copy picker.
   - Right-click removes the pawn override or opens the Info card.
 

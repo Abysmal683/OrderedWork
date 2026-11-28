@@ -266,6 +266,8 @@
   <OrderedWork.Equipment.InventorySearchRequired>Buscar objetos de inventario.</OrderedWork.Equipment.InventorySearchRequired>
   <OrderedWork.Equipment.InventoryNoMatch>Ningún objeto coincide.</OrderedWork.Equipment.InventoryNoMatch>
   <OrderedWork.Equipment.InventoryPickRequiredTip>Añade este objeto al inventario requerido del peón.</OrderedWork.Equipment.InventoryPickRequiredTip>
+  <OrderedWork.Equipment.Quantity>Cantidad</OrderedWork.Equipment.Quantity>
+  <OrderedWork.Equipment.QuantityStepTip>Mayús x10 · Ctrl x100 · Ctrl+Mayús x1000.</OrderedWork.Equipment.QuantityStepTip>
   <OrderedWork.Equipment.Metadata.Cold>Frío</OrderedWork.Equipment.Metadata.Cold>
   <OrderedWork.Equipment.Metadata.Heat>Calor</OrderedWork.Equipment.Metadata.Heat>
   <OrderedWork.Equipment.Metadata.Failed>Metadata no disponible.</OrderedWork.Equipment.Metadata.Failed>

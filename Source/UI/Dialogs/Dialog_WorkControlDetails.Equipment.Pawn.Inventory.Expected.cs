@@ -88,7 +88,9 @@ namespace OrderedWork.UI
                 }
                 int actual = pawn.inventory?.innerContainer?.TotalStackCountOfDef(def) ?? 0;
                 plan.Inventory.TryGetValue(defName, out int target);
-                if (target <= 0 && actual <= 0)
+                bool hasPawnOverride = plan.InventoryFromOverrides.ContainsKey(defName)
+                    || plan.InventoryModes.ContainsKey(defName);
+                if (target <= 0 && actual <= 0 && !hasPawnOverride)
                 {
                     continue;
                 }
@@ -162,6 +164,9 @@ namespace OrderedWork.UI
                     + (item.Override >= 0 ? "+" : "") + item.Override
                 + "\n" + T("OrderedWork.Equipment.InventoryTarget", "Target") + ": " + item.Target
                 + "\n" + T("OrderedWork.Equipment.InventoryActual", "Actual") + ": " + item.Actual
+                + "\n" + T("OrderedWork.Equipment.Quantity", "Quantity") + ": "
+                    + T("OrderedWork.Equipment.QuantityStepTip",
+                        "Shift x10 · Ctrl x100 · Ctrl+Shift x1000.")
                 + "\n" + T("OrderedWork.Equipment.InventoryMode", "Mode") + ": " + modeLabel
                 + "\n" + (item.Mode == InventoryRetentionMode.Fixed
                     ? T("OrderedWork.Equipment.InventoryMode.FixedTip",
@@ -206,17 +211,20 @@ namespace OrderedWork.UI
 
             Rect minus = new Rect(card.x + 4f, card.yMax - 19f, 19f, 16f);
             Rect plus = new Rect(card.xMax - 23f, card.yMax - 19f, 19f, 16f);
+            int step = UiQuantityStep.Current();
             if (UiButtonBar.Button(minus, "−", entry != null,
-                T("OrderedWork.Equipment.InventoryDecrease", "Decrease the pawn override."))
+                T("OrderedWork.Equipment.InventoryDecrease",
+                    "Decrease the pawn override. Shift x10, Ctrl x100, both x1000."))
                 && entry != null)
             {
-                AdjustInventoryOverride(entry, item.Def.defName, -1);
+                AdjustInventoryOverride(entry, item.Def.defName, -step);
             }
             if (UiButtonBar.Button(plus, "+", entry != null,
-                T("OrderedWork.Equipment.InventoryIncrease", "Increase the pawn override."))
+                T("OrderedWork.Equipment.InventoryIncrease",
+                    "Increase the pawn override. Shift x10, Ctrl x100, both x1000."))
                 && entry != null)
             {
-                AdjustInventoryOverride(entry, item.Def.defName, 1);
+                AdjustInventoryOverride(entry, item.Def.defName, step);
             }
 
             if (Event.current.type == EventType.MouseDown && Event.current.button == 1
@@ -283,18 +291,19 @@ namespace OrderedWork.UI
             PawnEquipmentOverride? value = FindInventoryOverride(entry, defName);
             if (value == null)
             {
-                if (delta <= 0)
+                value = new PawnEquipmentOverride
                 {
-                    return;
-                }
-                AddInventoryOverride(entry, defName);
-                return;
+                    kind = "inventory",
+                    defName = defName,
+                    count = delta,
+                    mode = InventoryRetentionMode.Dynamic
+                };
+                entry.equipmentOverrides.Add(value);
             }
-            value.count += delta;
-            value.forbidden = false;
-            if (value.count == 0)
+            else
             {
-                entry.equipmentOverrides.Remove(value);
+                value.count += delta;
+                value.forbidden = false;
             }
             TouchEquipmentOverrides(entry);
         }

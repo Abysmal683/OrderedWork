@@ -266,6 +266,8 @@
   <OrderedWork.Equipment.InventorySearchRequired>Search inventory items.</OrderedWork.Equipment.InventorySearchRequired>
   <OrderedWork.Equipment.InventoryNoMatch>No inventory items match.</OrderedWork.Equipment.InventoryNoMatch>
   <OrderedWork.Equipment.InventoryPickRequiredTip>Add this item to the pawn's required inventory.</OrderedWork.Equipment.InventoryPickRequiredTip>
+  <OrderedWork.Equipment.Quantity>Quantity</OrderedWork.Equipment.Quantity>
+  <OrderedWork.Equipment.QuantityStepTip>Shift x10 · Ctrl x100 · Ctrl+Shift x1000.</OrderedWork.Equipment.QuantityStepTip>
   <OrderedWork.Equipment.Metadata.Cold>Cold</OrderedWork.Equipment.Metadata.Cold>
   <OrderedWork.Equipment.Metadata.Heat>Heat</OrderedWork.Equipment.Metadata.Heat>
   <OrderedWork.Equipment.Metadata.Failed>Metadata unavailable.</OrderedWork.Equipment.Metadata.Failed>

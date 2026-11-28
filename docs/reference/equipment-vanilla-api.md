@@ -63,9 +63,11 @@ is not the pawn's comfortable range. The header uses `ComfyTemperatureMin` /
 
 `MassUtility.GearAndInventoryMass(pawn)` covers equipment, worn apparel and
 inventory, but not `pawn.carryTracker.CarriedThing`. The workspace header adds
-that carried stack explicitly and divides by
-`pawn.GetStatValue(StatDefOf.CarryingCapacity)`. Its tooltip breaks the total
-into equipment, apparel, inventory, carried and capacity.
+that carried stack explicitly and divides by `MassUtility.Capacity(pawn)`. The
+capacity helper is the same one the vanilla stats panel and backpack-accessory
+mods patch; `GetStatValue(CarryingCapacity)` alone can miss their expanded
+capacity. Its tooltip breaks the total into equipment, apparel, inventory,
+carried and capacity.
 
 ## Inventory targets
 
