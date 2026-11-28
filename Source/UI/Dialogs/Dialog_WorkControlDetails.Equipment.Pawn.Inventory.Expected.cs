@@ -113,23 +113,6 @@ namespace OrderedWork.UI
             return result;
         }
 
-        private void PruneOrphanInventoryOverrides(PawnWorkOrder? entry,
-            EquipmentEffectivePlan plan)
-        {
-            if (entry?.equipmentOverrides == null)
-            {
-                return;
-            }
-            int removed = entry.equipmentOverrides.RemoveAll(value => value != null
-                && value.kind == "inventory"
-                && value.count <= 0
-                && !plan.InventoryFromSets.ContainsKey(value.defName));
-            if (removed > 0)
-            {
-                TouchEquipmentOverrides(entry);
-            }
-        }
-
         private void DrawExpectedAddTile(Rect card, PawnWorkOrder? entry)
         {
             Widgets.DrawBoxSolid(card, UiColors.Card);
@@ -268,101 +251,7 @@ namespace OrderedWork.UI
 
         private static string CompactCount(int value)
         {
-            if (value >= 10000)
-            {
-                return "9999+";
-            }
-            return value.ToString();
-        }
-
-        private PawnEquipmentOverride? FindInventoryOverride(PawnWorkOrder entry,
-            string defName)
-        {
-            return entry.equipmentOverrides.FirstOrDefault(value => value != null
-                && value.kind == "inventory"
-                && string.Equals(value.defName, defName, StringComparison.Ordinal));
-        }
-
-        private void AddInventoryOverride(PawnWorkOrder entry, string defName)
-        {
-            PawnEquipmentOverride? value = FindInventoryOverride(entry, defName);
-            if (value == null)
-            {
-                value = new PawnEquipmentOverride
-                {
-                    kind = "inventory",
-                    defName = defName,
-                    count = 1,
-                    mode = InventoryRetentionMode.Dynamic
-                };
-                entry.equipmentOverrides.Add(value);
-            }
-            else
-            {
-                value.count++;
-                value.forbidden = false;
-            }
-            TouchEquipmentOverrides(entry);
-        }
-
-        private void AdjustInventoryOverride(PawnWorkOrder entry, string defName, int delta)
-        {
-            PawnEquipmentOverride? value = FindInventoryOverride(entry, defName);
-            if (value == null)
-            {
-                value = new PawnEquipmentOverride
-                {
-                    kind = "inventory",
-                    defName = defName,
-                    count = delta,
-                    mode = InventoryRetentionMode.Dynamic
-                };
-                entry.equipmentOverrides.Add(value);
-            }
-            else
-            {
-                value.count += delta;
-                value.forbidden = false;
-            }
-            TouchEquipmentOverrides(entry);
-        }
-
-        private void SetInventoryMode(PawnWorkOrder entry, string defName,
-            InventoryRetentionMode mode)
-        {
-            PawnEquipmentOverride? value = FindInventoryOverride(entry, defName);
-            if (value == null)
-            {
-                value = new PawnEquipmentOverride
-                {
-                    kind = "inventory",
-                    defName = defName,
-                    count = 0,
-                    mode = mode
-                };
-                entry.equipmentOverrides.Add(value);
-            }
-            else
-            {
-                value.mode = mode;
-            }
-            TouchEquipmentOverrides(entry);
-        }
-
-        private void RemoveInventoryOverride(PawnWorkOrder entry, string defName)
-        {
-            entry.equipmentOverrides.RemoveAll(value => value != null
-                && value.kind == "inventory"
-                && string.Equals(value.defName, defName, StringComparison.Ordinal));
-            TouchEquipmentOverrides(entry);
-        }
-
-        private void TouchEquipmentOverrides(PawnWorkOrder entry)
-        {
-            entry.NormalizePolicy();
-            entry.orderVersion++;
-            equipmentPawnPlanCache = null;
-            equipmentPawnPlanTick = -1;
+            return value >= 10000 ? "9999+" : value.ToString();
         }
     }
 }

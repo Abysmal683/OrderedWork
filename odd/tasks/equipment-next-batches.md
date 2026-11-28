@@ -190,3 +190,5 @@ no duplicated selection or job logic.
 - L1: Batch plan created after the signed-inventory fix. B0 and B1 are
   behavior-preserving; B2/B3/B4 are ordered feature batches. Baseline
   `87d5879`, build 0/0, tests 77/77, localization 0/0.
+- L2: Required inventory order added as B1.5, after cleanup and before set groups. The target behavior is one cell per Def, summed set/override contributions, saved per-pawn order, set additions appended to existing list, drag persisted, and execution/search following that order. The actual session-only Actual inventory drag is explicitly not the model.
+- L3: B1 started and closed for its structural scope. Actual inventory split into data/action partials; Required mutation actions moved to their own partial; orphan pruning moved out of the rendering file; the dead session-only Actual drag path and its fields were removed; shared UiQuantityStep remains the only quantity modifier. Build 0/0, tests 77/77, localization 0/0. B0 (plan read model) and B1.5 (persisted order) remain.

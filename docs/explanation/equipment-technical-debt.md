@@ -101,7 +101,12 @@ Current summary scope: actual worn stat offsets and special comp features only; 
 - `.Pawn.cs` — state, reset, header, coordination.
 - `.Pawn.Cells.cs` — coverage, grid, cell menu, lock/remove.
 - `.Pawn.Addable.cs` — modes, incremental scan, candidates/actions.
-- `.Pawn.Inventory.cs` — entries, cards, add tile, menus/drop.
+- `.Pawn.Inventory.cs` — Inventory view dispatch and Actual cards/add tile.
+- `.Pawn.Inventory.Actual.Data.cs` — carried/inventory identity grouping.
+- `.Pawn.Inventory.Actual.Actions.cs` — equip/use/drop menus and session order.
+- `.Pawn.Inventory.Expected.cs` — Required cards and composition view.
+- `.Pawn.Inventory.Expected.Actions.cs` — override mutations, picker callback,
+  orphan pruning and plan invalidation.
 - `.Pawn.Weapons.cs` — primary card, ghost, menu.
 - `.Pawn.Summary.cs` — current-worn summary.
 - `.Pawn.Helpers.cs` — labels, quality, tab/layer helpers.

@@ -1,29 +1,16 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using OrderedWork.Core;
 using OrderedWork.Data;
-using OrderedWork.Localization;
 using OrderedWork.Services;
 using OrderedWork.UI.Layout;
 using RimWorld;
 using UnityEngine;
 using Verse;
-using Verse.AI;
 
 namespace OrderedWork.UI
 {
     public partial class Dialog_WorkControlDetails
-    {        private sealed class InventoryEntry
-        {
-            public Thing Thing = null!;
-            public int Count;
-            public string Key = "";
-            public bool Carried;
-
-            public bool IsWeapon => Thing is ThingWithComps comp
-                && comp.def.equipmentType == EquipmentType.Primary;
-        }
+    {
         private void DrawPawnInventory(Rect area, PawnWorkOrder? order,
             EquipmentEffectivePlan? plan)
         {
@@ -61,18 +48,6 @@ namespace OrderedWork.UI
             {
                 DropAllInventory(entries);
             }
-            foreach (InventoryEntry entry in entries)
-            {
-                if (!inventoryOrder.Contains(entry.Key))
-                {
-                    inventoryOrder.Add(entry.Key);
-                }
-            }
-            entries = entries
-                .OrderBy(entry => inventoryOrder.IndexOf(entry.Key))
-                .ThenBy(entry => entry.Key, StringComparer.Ordinal)
-                .ToList();
-
             Rect list = new Rect(area.x, area.y + 24f, area.width, Mathf.Max(0f, area.height - 24f));
             float gridWidth = Mathf.Max(0f, list.width - 16f);
             Rect gridArea = new Rect(0f, 0f, gridWidth, list.height);
@@ -114,19 +89,6 @@ namespace OrderedWork.UI
                             && (Mouse.IsOver(card) || card.Contains(Event.current.mousePosition)))
                         {
                             ToggleAddableMode(AddableMode.Inventory);
-                            dragInventoryDef = entry.Key;
-                        }
-                        else if (dragInventoryDef != null && Event.current.type == EventType.MouseDrag
-                            && (Mouse.IsOver(card) || card.Contains(Event.current.mousePosition))
-                            && !string.Equals(dragInventoryDef, entry.Key, StringComparison.Ordinal))
-                        {
-                            MoveInventoryOrder(dragInventoryDef, entry.Key);
-                            dragInventoryDef = entry.Key;
-                            Event.current.Use();
-                        }
-                        else if (Event.current.type == EventType.MouseUp)
-                        {
-                            dragInventoryDef = null;
                         }
 
                         bool hovered = Mouse.IsOver(card) || card.Contains(Event.current.mousePosition);
@@ -190,184 +152,6 @@ namespace OrderedWork.UI
             TooltipHandler.TipRegion(card,
                 T("OrderedWork.Equipment.Incoming", "Incoming") + ": "
                 + pending.Thing.LabelCap + " x" + pending.Count);
-        }
-
-        private List<InventoryEntry> GetInventoryEntries()
-        {
-            Dictionary<string, InventoryEntry> result =
-                new Dictionary<string, InventoryEntry>(StringComparer.Ordinal);
-            IEnumerable<Thing> inventoryThings = pawn.inventory?.innerContainer ?? Enumerable.Empty<Thing>();
-            foreach (Thing thing in inventoryThings)
-            {
-                AddInventoryEntry(result, thing, false);
-            }
-            Thing? carried = pawn.carryTracker?.CarriedThing;
-            if (carried != null)
-            {
-                AddInventoryEntry(result, carried, true);
-            }
-            return result.Values
-                .OrderBy(entry => entry.Key, StringComparer.Ordinal)
-                .ToList();
-        }
-
-        private static void AddInventoryEntry(Dictionary<string, InventoryEntry> result,
-            Thing? thing, bool carried)
-        {
-            if (thing == null || thing.Destroyed)
-            {
-                return;
-            }
-            string quality = thing.TryGetQuality(out QualityCategory value)
-                ? QualityUtility.GetLabel(value)
-                : "";
-            string identity = thing.def.defName + "|" + (thing.Stuff?.defName ?? "") + "|"
-                + quality + "|" + (thing.def.stackLimit > 1
-                    ? "stack|" + thing.HitPoints
-                    : "thing|" + thing.thingIDNumber)
-                + "|" + (carried ? "carried" : "inventory");
-            if (result.TryGetValue(identity, out InventoryEntry? entry))
-            {
-                entry.Count += thing.stackCount;
-                return;
-            }
-            result[identity] = new InventoryEntry
-            {
-                Thing = thing,
-                Count = thing.stackCount,
-                Key = identity,
-                Carried = carried
-            };
-        }
-
-        private void OpenInventoryMenu(InventoryEntry entry)
-        {
-            List<FloatMenuOption> options = new List<FloatMenuOption>();
-            if (entry.IsWeapon)
-            {
-                options.Add(new FloatMenuOption(
-                    T("OrderedWork.Equipment.EquipInventoryWeapon", "Equip weapon"),
-                    delegate
-                    {
-                        if (!EquipmentExecutionService.EquipFromInventory(pawn,
-                                (ThingWithComps)entry.Thing))
-                        {
-                            Messages.Message(T("OrderedWork.Equipment.InventoryEquipFailed",
-                                "Could not equip that inventory weapon."),
-                                MessageTypeDefOf.RejectInput, false);
-                        }
-                    }));
-            }
-            if (entry.Thing is Apparel apparel)
-            {
-                options.Add(new FloatMenuOption(
-                    T("OrderedWork.Equipment.EquipInventoryApparel", "Wear apparel"),
-                    delegate
-                    {
-                        if (!EquipmentExecutionService.EquipApparelFromInventory(pawn, apparel))
-                        {
-                            Messages.Message(T("OrderedWork.Equipment.EquipDirectFailed",
-                                "Could not queue the Wear job."),
-                                MessageTypeDefOf.RejectInput, false);
-                        }
-                    }));
-                options.Add(new FloatMenuOption(
-                    T("OrderedWork.Equipment.WearAndCollect", "Wear and collect replaced"),
-                    delegate
-                    {
-                        if (!EquipmentExecutionService.EquipApparelFromInventory(pawn, apparel, true))
-                        {
-                            Messages.Message(T("OrderedWork.Equipment.EquipDirectFailed",
-                                "Could not queue the Wear job."),
-                                MessageTypeDefOf.RejectInput, false);
-                        }
-                    }));
-            }
-            CompUsable? usable = entry.Thing.TryGetComp<CompUsable>();
-            if (usable != null)
-            {
-                options.Add(new FloatMenuOption(
-                    T("OrderedWork.Equipment.Use", "Use"),
-                    delegate
-                    {
-                        if (!EquipmentExecutionService.DropInventory(pawn, entry.Thing, 1)
-                            || !usable.CanBeUsedBy(pawn, true, true).Accepted)
-                        {
-                            Messages.Message(T("OrderedWork.Equipment.UseFailed",
-                                "Could not use that item."), MessageTypeDefOf.RejectInput, false);
-                            return;
-                        }
-                        usable.TryStartUseJob(pawn, usable.GetExtraTarget(pawn), true);
-                    }));
-            }
-            if (entry.Thing.def.IsIngestible
-                && FoodUtility.WillIngestFromInventoryNow(pawn, entry.Thing))
-            {
-                options.Add(new FloatMenuOption(
-                    T("OrderedWork.Equipment.Consume", "Consume"),
-                    delegate { FoodUtility.IngestFromInventoryNow(pawn, entry.Thing); }));
-            }
-            options.Add(new FloatMenuOption(
-                T("OrderedWork.Equipment.InfoCard", "Info card"),
-                delegate
-                {
-                    Find.WindowStack.Add(new Dialog_InfoCard(entry.Thing, null));
-                }));
-            if (entry.Count > 1)
-            {
-                options.Add(new FloatMenuOption(
-                    T("OrderedWork.Equipment.DropOne", "Drop 1"),
-                    delegate { DropEntry(entry, 1); }));
-                options.Add(new FloatMenuOption(
-                    T("OrderedWork.Equipment.DropX", "Drop X..."),
-                    delegate
-                    {
-                        Find.WindowStack.Add(new Dialog_Slider(
-                            amount => string.Format(
-                                T("OrderedWork.Equipment.DropXTitle", "Drop {0} x {1}"),
-                                amount, entry.Thing.LabelCap),
-                            1, entry.Count, amount => DropEntry(entry, amount), entry.Count, 1f));
-                    }));
-            }
-            options.Add(new FloatMenuOption(
-                entry.Count > 1
-                    ? T("OrderedWork.Equipment.DropAll", "Drop all")
-                    : T("OrderedWork.Equipment.DropInventory", "Drop on the ground"),
-                delegate { DropEntry(entry, entry.Count); }));
-            if (options.Count == 0)
-            {
-                options.Add(new FloatMenuOption(T("OrderedWork.Equipment.NoActions", "No actions."), null));
-            }
-            Find.WindowStack.Add(new FloatMenu(options));
-        }
-        private void DropAllInventory(List<InventoryEntry> entries)
-        {
-            foreach (InventoryEntry entry in entries.ToList())
-            {
-                DropEntry(entry, entry.Count);
-            }
-        }
-
-        private void DropEntry(InventoryEntry entry, int count)
-        {
-            if (!EquipmentExecutionService.DropInventory(pawn, entry.Thing, count))
-            {
-                Messages.Message(T("OrderedWork.Equipment.DropFailed",
-                    "Could not drop the item."), MessageTypeDefOf.RejectInput, false);
-            }
-        }
-
-        private void MoveInventoryOrder(string from, string to)
-        {
-            int fromIndex = inventoryOrder.IndexOf(from);
-            int toIndex = inventoryOrder.IndexOf(to);
-            if (fromIndex < 0 || toIndex < 0 || fromIndex == toIndex)
-            {
-                return;
-            }
-            string value = inventoryOrder[fromIndex];
-            inventoryOrder.RemoveAt(fromIndex);
-            inventoryOrder.Insert(toIndex, value);
         }
 
     }

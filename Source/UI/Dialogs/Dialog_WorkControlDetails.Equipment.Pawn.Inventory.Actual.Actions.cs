@@ -1,0 +1,133 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using OrderedWork.Localization;
+using OrderedWork.Services;
+using RimWorld;
+using Verse;
+
+namespace OrderedWork.UI
+{
+    public partial class Dialog_WorkControlDetails
+    {
+        private void OpenInventoryMenu(InventoryEntry entry)
+        {
+            List<FloatMenuOption> options = new List<FloatMenuOption>();
+            if (entry.IsWeapon)
+            {
+                options.Add(new FloatMenuOption(
+                    T("OrderedWork.Equipment.EquipInventoryWeapon", "Equip weapon"),
+                    delegate
+                    {
+                        if (!EquipmentExecutionService.EquipFromInventory(pawn,
+                                (ThingWithComps)entry.Thing))
+                        {
+                            Messages.Message(T("OrderedWork.Equipment.InventoryEquipFailed",
+                                "Could not equip that inventory weapon."),
+                                MessageTypeDefOf.RejectInput, false);
+                        }
+                    }));
+            }
+            if (entry.Thing is Apparel apparel)
+            {
+                options.Add(new FloatMenuOption(
+                    T("OrderedWork.Equipment.EquipInventoryApparel", "Wear apparel"),
+                    delegate
+                    {
+                        if (!EquipmentExecutionService.EquipApparelFromInventory(pawn, apparel))
+                        {
+                            Messages.Message(T("OrderedWork.Equipment.EquipDirectFailed",
+                                "Could not queue the Wear job."),
+                                MessageTypeDefOf.RejectInput, false);
+                        }
+                    }));
+                options.Add(new FloatMenuOption(
+                    T("OrderedWork.Equipment.WearAndCollect", "Wear and collect replaced"),
+                    delegate
+                    {
+                        if (!EquipmentExecutionService.EquipApparelFromInventory(pawn, apparel, true))
+                        {
+                            Messages.Message(T("OrderedWork.Equipment.EquipDirectFailed",
+                                "Could not queue the Wear job."),
+                                MessageTypeDefOf.RejectInput, false);
+                        }
+                    }));
+            }
+            CompUsable? usable = entry.Thing.TryGetComp<CompUsable>();
+            if (usable != null)
+            {
+                options.Add(new FloatMenuOption(
+                    T("OrderedWork.Equipment.Use", "Use"),
+                    delegate
+                    {
+                        if (!EquipmentExecutionService.DropInventory(pawn, entry.Thing, 1)
+                            || !usable.CanBeUsedBy(pawn, true, true).Accepted)
+                        {
+                            Messages.Message(T("OrderedWork.Equipment.UseFailed",
+                                "Could not use that item."), MessageTypeDefOf.RejectInput, false);
+                            return;
+                        }
+                        usable.TryStartUseJob(pawn, usable.GetExtraTarget(pawn), true);
+                    }));
+            }
+            if (entry.Thing.def.IsIngestible
+                && FoodUtility.WillIngestFromInventoryNow(pawn, entry.Thing))
+            {
+                options.Add(new FloatMenuOption(
+                    T("OrderedWork.Equipment.Consume", "Consume"),
+                    delegate { FoodUtility.IngestFromInventoryNow(pawn, entry.Thing); }));
+            }
+            options.Add(new FloatMenuOption(
+                T("OrderedWork.Equipment.InfoCard", "Info card"),
+                delegate
+                {
+                    Find.WindowStack.Add(new Dialog_InfoCard(entry.Thing, null));
+                }));
+            if (entry.Count > 1)
+            {
+                options.Add(new FloatMenuOption(
+                    T("OrderedWork.Equipment.DropOne", "Drop 1"),
+                    delegate { DropEntry(entry, 1); }));
+                options.Add(new FloatMenuOption(
+                    T("OrderedWork.Equipment.DropX", "Drop X..."),
+                    delegate
+                    {
+                        Find.WindowStack.Add(new Dialog_Slider(
+                            amount => string.Format(
+                                T("OrderedWork.Equipment.DropXTitle", "Drop {0} x {1}"),
+                                amount, entry.Thing.LabelCap),
+                            1, entry.Count, amount => DropEntry(entry, amount), entry.Count, 1f));
+                    }));
+            }
+            options.Add(new FloatMenuOption(
+                entry.Count > 1
+                    ? T("OrderedWork.Equipment.DropAll", "Drop all")
+                    : T("OrderedWork.Equipment.DropInventory", "Drop on the ground"),
+                delegate { DropEntry(entry, entry.Count); }));
+            if (options.Count == 0)
+            {
+                options.Add(new FloatMenuOption(T("OrderedWork.Equipment.NoActions", "No actions."),
+                    null));
+            }
+            Find.WindowStack.Add(new FloatMenu(options));
+        }
+
+        private void DropAllInventory(List<InventoryEntry> entries)
+        {
+            foreach (InventoryEntry entry in entries.ToList())
+            {
+                DropEntry(entry, entry.Count);
+            }
+        }
+
+        private void DropEntry(InventoryEntry entry, int count)
+        {
+            if (!EquipmentExecutionService.DropInventory(pawn, entry.Thing, count))
+            {
+                Messages.Message(T("OrderedWork.Equipment.DropFailed",
+                    "Could not drop the item."), MessageTypeDefOf.RejectInput, false);
+            }
+        }
+
+    }
+}

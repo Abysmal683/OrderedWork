@@ -32,8 +32,6 @@ namespace OrderedWork.UI
         private readonly object weaponsScrollOwner = new object();
         private readonly object summaryScrollOwner = new object();
         private readonly object inventoryScrollOwner = new object();
-        private readonly List<string> inventoryOrder = new List<string>();
-        private string? dragInventoryDef;
         private List<AddableCandidate>? equipmentAddCandidates;
         private int equipmentAddCacheTick = -1;
         private string equipmentAddCacheKey = "";
