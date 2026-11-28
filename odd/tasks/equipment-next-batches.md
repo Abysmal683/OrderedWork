@@ -17,8 +17,8 @@ Status: planning only. No code changes in this document.
   Required view, execution and the future gizmo/autonomous paths.
 - S4: B1 owns general workspace cleanup. It must reduce duplicate state and
   file size without changing output.
-- S5: Set groups (B2) start only after B0/B1 close. Group composition must use
-  the B0 plan contract; it must not add a second resolver.
+- S5: Set groups (B2) start only after B0/B1/B1.5 close. Group composition must
+  use the B0 plan contract; it must not add a second resolver.
 - S6: The gizmo (B3) is an action layer over the B0/B2 plan contract. It must not
   rebuild equipment logic.
 - S7: Autonomous execution (B4) is last. It reuses the same plan and action
@@ -26,6 +26,16 @@ Status: planning only. No code changes in this document.
   draft, mental-state or forced-job rules.
 - S8: Every batch updates its documentation and records verification evidence
   in this file and the relevant reference docs.
+- S9: Required inventory has one cell per Def. A set contribution and a pawn
+  override for the same Def merge into that cell; they never create a second
+  cell.
+- S10: The final required order is persisted per pawn in
+  `PawnWorkOrder.inventoryOrder`. It is the order used by the Required view and
+  by inventory execution/search. A saved order is preserved; new Defs are
+  appended; removed Defs are pruned; a Def that reappears is appended again.
+- S11: Ordering never blocks progress. If the first Def has no reachable stock,
+  the next Def is still attempted. Missing stock is skipped, not turned into a
+  permanent blocker.
 
 ## Tasks
 
@@ -80,6 +90,58 @@ green plus new characterization tests; `verify.ps1` 0/0, localization 0/0.
 **Acceptance:** no user-visible behavior change; tests 77+ characterization;
 localization keys and UI strings unchanged; `verify.ps1` 0/0.
 
+### B1.5 — Required inventory order
+
+**Goal:** let the player decide which required Def the pawn searches for first,
+without creating duplicate cells and without changing composition counts.
+
+**Ordering contract:**
+
+1. Composition first merges every active set and pawn override by Def.
+2. The resulting target is rendered in `PawnWorkOrder.inventoryOrder`.
+3. Saved order wins. Existing Def positions are never reset by a plan refresh.
+4. A new Def is appended after the current list:
+   - override-only Defs in override order;
+   - then set-contributed Defs in active-set/execution order. The set is the
+     last source, as requested.
+5. A Def already present keeps its position and its count is summed.
+6. A Def with no set contribution and no positive override is removed from the
+   order; if it reappears later it is appended again.
+7. Drag/reorder in Required writes the final order; it is saved with the pawn,
+   not with the set and not only in the window session.
+8. Inventory execution walks the ordered entries; each Def uses the existing
+   quality/durability/material/distance stock search.
+
+- B1.5.1 Add `inventoryOrder` to `PawnWorkOrder` with scribe/default
+  normalization (unique, non-empty Def names).
+- B1.5.2 Add a pure ordering helper:
+  `MergeInventoryOrder(saved, overrideDefs, setDefs, activeDefs)`; append
+  override-only Defs first and set-contributed Defs last, preserve existing,
+  prune inactive.
+- B1.5.3 Make `EquipmentPlan.InventoryEntries` follow that order; use the same
+  ordered list for the Required view and `AddInventoryJobs`.
+- B1.5.4 Make Required cards drag-reorder with the shared card/grid geometry;
+  persist on drop, not per-frame.
+- B1.5.5 When a Def is added from the generic picker, append it only if absent;
+  otherwise use the existing cell and increment the override.
+- B1.5.6 Add pure tests for merge, append, preserved position, removal and
+  reappearance, missing-stock continuation and execution order.
+- B1.5.7 Remove or isolate the old session-only Actual inventory drag if B1
+  identifies it as dead; do not present it as persisted ordering.
+- B1.5.8 Update `docs/reference/equipment-assignments.md`,
+  `docs/reference/equipment-execution.md`,
+  `docs/reference/policy-data.md`,
+  `docs/how-to/use-pawn-equipment-tab.md` and this file.
+
+**Assumption to confirm before implementation:** saved entries and custom
+override entries keep their positions; newly discovered set entries are
+appended after them. If a different precedence is wanted, change only the
+`MergeInventoryOrder` contract and its tests.
+
+**Acceptance:** no duplicate cells for a Def; drag order survives close/reopen
+and save/load; execution queues the ordered Defs; missing stock never blocks a
+later Def; tests pass and docs describe the saved order.
+
 ### B2 — Set groups
 
 **Goal:** add explicit group composition without changing existing flat role
@@ -114,7 +176,7 @@ no duplicated selection or job logic.
 **Goal:** let assigned pawns prepare equipment without a manual gizmo.
 
 - B4.1 Define trigger, cooldown/hysteresis and allowlist; no per-frame map scan.
-- B4.2 Reuse the B0/B2 plan and B3 action facade.
+- B4.2 Reuse the B0/B1.5/B2 plan and B3 action facade.
 - B4.3 Respect drafted, mental state, player-forced jobs, reservations and
   `Dynamic`/`Fixed`.
 - B4.4 Add settings, debug evidence, runtime checklist and failure recovery.
