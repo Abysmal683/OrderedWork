@@ -273,6 +273,7 @@
   <OrderedWork.Equipment.OpenTip>Equipment sets and editor</OrderedWork.Equipment.OpenTip>
   <OrderedWork.Equipment.CurrentGear>Current gear</OrderedWork.Equipment.CurrentGear>
   <OrderedWork.Equipment.Worn>Worn</OrderedWork.Equipment.Worn>
+  <OrderedWork.Equipment.WeightTip>Equipment: {0} kg · Apparel: {1} kg · Inventory: {2} kg · Carried: {3} kg · Capacity: {4} kg</OrderedWork.Equipment.WeightTip>
   <OrderedWork.Equipment.Weight>Weight</OrderedWork.Equipment.Weight>
   <OrderedWork.Equipment.Apparel>Apparel</OrderedWork.Equipment.Apparel>
   <OrderedWork.Equipment.Primary>Primary</OrderedWork.Equipment.Primary>

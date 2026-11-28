@@ -149,8 +149,8 @@ namespace OrderedWork.UI
                 GUI.color = hoverColor;
             }
 
-            Rect icon = new Rect(card.x + 18f, card.y + 16f,
-                Mathf.Max(0f, card.width - 30f), Mathf.Max(0f, card.height - 38f));
+            Rect icon = new Rect(card.x + 4f, card.y + 16f,
+                Mathf.Max(0f, card.width - 8f), Mathf.Max(0f, card.height - 34f));
             GUI.DrawTexture(icon, item.Def.uiIcon, ScaleMode.ScaleToFit, true);
             string name = item.Def.LabelCap.ToString();
             string modeLabel = item.Mode == InventoryRetentionMode.Fixed
@@ -169,7 +169,7 @@ namespace OrderedWork.UI
                     : T("OrderedWork.Equipment.InventoryMode.DynamicTip",
                         "Never trims surplus; only tops up the target while undrafted.")));
 
-            Rect modeRect = new Rect(card.x + 2f, card.y + 2f, 22f, 16f);
+            Rect modeRect = new Rect(card.x + 2f, card.y + 2f, 18f, 14f);
             Color modeColor = item.Mode == InventoryRetentionMode.Fixed
                 ? UiColors.SelectionGreen
                 : UiColors.WarningText;
@@ -198,14 +198,14 @@ namespace OrderedWork.UI
             GUI.color = item.Actual < item.Target
                 ? UiColors.WarningText
                 : UiColors.SelectionGreen;
-            Widgets.Label(new Rect(card.xMax - 44f, card.y + 2f, 41f, 15f),
-                item.Target + "/" + item.Actual);
+            Widgets.Label(new Rect(card.xMax - 32f, card.y + 1f, 30f, 14f),
+                CompactCount(item.Target));
             GUI.color = countColor;
             Text.Anchor = TextAnchor.UpperLeft;
             Text.Font = GameFont.Small;
 
-            Rect minus = new Rect(card.xMax - 42f, card.yMax - 18f, 18f, 16f);
-            Rect plus = new Rect(card.xMax - 22f, card.yMax - 18f, 18f, 16f);
+            Rect minus = new Rect(card.x + 4f, card.yMax - 19f, 19f, 16f);
+            Rect plus = new Rect(card.xMax - 23f, card.yMax - 19f, 19f, 16f);
             if (UiButtonBar.Button(minus, "−", entry != null,
                 T("OrderedWork.Equipment.InventoryDecrease", "Decrease the pawn override."))
                 && entry != null)
@@ -237,6 +237,15 @@ namespace OrderedWork.UI
                 }));
                 Event.current.Use();
             }
+        }
+
+        private static string CompactCount(int value)
+        {
+            if (value >= 10000)
+            {
+                return "9999+";
+            }
+            return value.ToString();
         }
 
         private PawnEquipmentOverride? FindInventoryOverride(PawnWorkOrder entry,

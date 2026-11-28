@@ -87,9 +87,18 @@ namespace OrderedWork.UI
             List<EquipmentSet> sets)
         {
             float capacity = pawn.GetStatValue(StatDefOf.CarryingCapacity);
-            float gearMass = MassUtility.GearAndInventoryMass(pawn);
+            float equipmentMass = pawn.equipment?.Primary?.GetStatValue(StatDefOf.Mass) ?? 0f;
+            float apparelMass = pawn.apparel?.WornApparel
+                .Sum(value => value.GetStatValue(StatDefOf.Mass)) ?? 0f;
+            float inventoryMass = pawn.inventory?.innerContainer
+                .Sum(value => value.GetStatValue(StatDefOf.Mass) * value.stackCount) ?? 0f;
+            Thing? carriedThing = pawn.carryTracker?.CarriedThing;
+            float carriedMass = carriedThing != null
+                ? carriedThing.GetStatValue(StatDefOf.Mass) * carriedThing.stackCount
+                : 0f;
+            float gearMass = equipmentMass + apparelMass + inventoryMass + carriedMass;
             string weight = gearMass.ToString("0.#") + " / " + capacity.ToString("0.#") + " kg";
-            string carrying = pawn.carryTracker?.CarriedThing?.LabelCap.ToString() ?? "—";
+            string carrying = carriedThing?.LabelCap.ToString() ?? "—";
 
             Rect portrait = new Rect(area.x, area.y, EquipmentUiMetrics.PawnPortraitWidth,
                 EquipmentUiMetrics.PawnPortraitHeight);
@@ -101,8 +110,15 @@ namespace OrderedWork.UI
             float textWidth = Mathf.Max(0f, area.width - portrait.width - EquipmentUiMetrics.PawnPortraitGap);
             Widgets.Label(new Rect(textX, area.y, textWidth, 22f),
                 OrderedWorkText.T("OrderedWork.Equipment.CurrentGear", "Current gear"));
-            Widgets.Label(new Rect(textX, area.y + 22f, textWidth, 20f),
+            Rect weightRect = new Rect(textX, area.y + 22f, textWidth, 20f);
+            Widgets.Label(weightRect,
                 OrderedWorkText.T("OrderedWork.Equipment.Weight", "Weight") + ": " + weight);
+            TooltipHandler.TipRegion(weightRect, string.Format(
+                OrderedWorkText.T("OrderedWork.Equipment.WeightTip",
+                    "Equipment: {0} kg\nApparel: {1} kg\nInventory: {2} kg\nCarried: {3} kg\nCapacity: {4} kg"),
+                equipmentMass.ToString("0.#"), apparelMass.ToString("0.#"),
+                inventoryMass.ToString("0.#"), carriedMass.ToString("0.#"),
+                capacity.ToString("0.#")));
             Widgets.Label(new Rect(textX, area.y + 42f, textWidth, 20f),
                 OrderedWorkText.T("OrderedWork.Equipment.Carrying", "Carrying") + ": " + carrying);
             float cold = pawn.GetStatValue(StatDefOf.ComfyTemperatureMin);

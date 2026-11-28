@@ -59,6 +59,14 @@ Use the pawn stats, not the apparel insulation offsets:
 is not the pawn's comfortable range. The header uses `ComfyTemperatureMin` /
 `ComfyTemperatureMax` and formats them with `ToStringTemperature()`.
 
+## Carried weight
+
+`MassUtility.GearAndInventoryMass(pawn)` covers equipment, worn apparel and
+inventory, but not `pawn.carryTracker.CarriedThing`. The workspace header adds
+that carried stack explicitly and divides by
+`pawn.GetStatValue(StatDefOf.CarryingCapacity)`. Its tooltip breaks the total
+into equipment, apparel, inventory, carried and capacity.
+
 ## Inventory targets
 
 - Set demand: `InventoryTarget.Expected`, summed across every active set.

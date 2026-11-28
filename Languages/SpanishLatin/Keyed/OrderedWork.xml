@@ -273,6 +273,7 @@
   <OrderedWork.Equipment.OpenTip>Conjuntos y editor de equipo</OrderedWork.Equipment.OpenTip>
   <OrderedWork.Equipment.CurrentGear>Equipo actual</OrderedWork.Equipment.CurrentGear>
   <OrderedWork.Equipment.Worn>Puesto</OrderedWork.Equipment.Worn>
+  <OrderedWork.Equipment.WeightTip>Equipo: {0} kg · Ropa: {1} kg · Inventario: {2} kg · Cargado: {3} kg · Capacidad: {4} kg</OrderedWork.Equipment.WeightTip>
   <OrderedWork.Equipment.Weight>Peso</OrderedWork.Equipment.Weight>
   <OrderedWork.Equipment.Apparel>Ropa</OrderedWork.Equipment.Apparel>
   <OrderedWork.Equipment.Primary>Principal</OrderedWork.Equipment.Primary>
