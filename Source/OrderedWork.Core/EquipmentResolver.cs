@@ -49,6 +49,12 @@ namespace OrderedWork.Core
         public List<ApparelSlotKey> MandatoryUncovered { get; } = new List<ApparelSlotKey>();
         public Dictionary<string, int> Inventory { get; } =
             new Dictionary<string, int>(StringComparer.Ordinal);
+        public Dictionary<string, int> InventoryFromSets { get; } =
+            new Dictionary<string, int>(StringComparer.Ordinal);
+        public Dictionary<string, int> InventoryFromOverrides { get; } =
+            new Dictionary<string, int>(StringComparer.Ordinal);
+        public Dictionary<string, InventoryRetentionMode> InventoryModes { get; } =
+            new Dictionary<string, InventoryRetentionMode>(StringComparer.Ordinal);
         public string? PrimaryEquipmentDefName { get; set; }
         public List<string> PrimaryEquipmentAlternatives { get; set; } = new List<string>();
         public List<EquipmentEntry> ExecutionOrder { get; set; } = new List<EquipmentEntry>();
@@ -564,11 +570,10 @@ namespace OrderedWork.Core
             {
                 foreach (InventoryTarget entry in set.Inventory)
                 {
-                    if (!plan.Inventory.ContainsKey(entry.DefName))
-                    {
-                        plan.Inventory[entry.DefName] = 0;
-                    }
-                    plan.Inventory[entry.DefName] += entry.Expected;
+                    plan.InventoryFromSets.TryGetValue(entry.DefName, out int setCount);
+                    plan.InventoryFromSets[entry.DefName] = setCount + entry.Expected;
+                    plan.Inventory.TryGetValue(entry.DefName, out int total);
+                    plan.Inventory[entry.DefName] = total + entry.Expected;
                 }
             }
         }
@@ -599,6 +604,8 @@ namespace OrderedWork.Core
                 }
                 else
                 {
+                    plan.InventoryFromSets.TryGetValue(alternatives[0], out int setCount);
+                    plan.InventoryFromSets[alternatives[0]] = setCount + 1;
                     plan.Inventory.TryGetValue(alternatives[0], out int count);
                     plan.Inventory[alternatives[0]] = count + 1;
                 }
@@ -609,7 +616,19 @@ namespace OrderedWork.Core
         {
             foreach (KeyValuePair<string, int> entry in context.Overrides.Inventory)
             {
-                plan.Inventory[entry.Key] = entry.Value;
+                plan.Inventory.TryGetValue(entry.Key, out int setTotal);
+                int target = entry.Value < 0
+                    ? 0
+                    : Math.Max(0, setTotal + entry.Value);
+                plan.Inventory[entry.Key] = target;
+                plan.InventoryFromOverrides[entry.Key] = entry.Value < 0
+                    ? -setTotal
+                    : entry.Value;
+                plan.InventoryModes[entry.Key] =
+                    context.Overrides.InventoryModes.TryGetValue(entry.Key,
+                        out InventoryRetentionMode mode)
+                        ? mode
+                        : InventoryRetentionMode.Dynamic;
             }
         }
     }

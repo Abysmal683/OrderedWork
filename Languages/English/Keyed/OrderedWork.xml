@@ -241,6 +241,31 @@
   <OrderedWork.Equipment.Metadata.Compare>Compare</OrderedWork.Equipment.Metadata.Compare>
   <OrderedWork.Equipment.Metadata.Pick>Pick</OrderedWork.Equipment.Metadata.Pick>
   <OrderedWork.Equipment.Metadata.Insulation>Insulation</OrderedWork.Equipment.Metadata.Insulation>
+  <OrderedWork.Equipment.Metadata.Comfort>Comfort</OrderedWork.Equipment.Metadata.Comfort>
+  <OrderedWork.Equipment.Metadata.ComfortTip>The pawn's comfortable temperature range after worn apparel. This is the pawn stat ComfyTemperatureMin/Max, not the apparel insulation offset.</OrderedWork.Equipment.Metadata.ComfortTip>
+  <OrderedWork.Equipment.InventoryView.Actual>Actual</OrderedWork.Equipment.InventoryView.Actual>
+  <OrderedWork.Equipment.InventoryView.ActualTip>Show what this pawn is carrying right now.</OrderedWork.Equipment.InventoryView.ActualTip>
+  <OrderedWork.Equipment.InventoryView.Required>Required</OrderedWork.Equipment.InventoryView.Required>
+  <OrderedWork.Equipment.InventoryView.RequiredTip>Show what the sets and this pawn require the pawn to retain.</OrderedWork.Equipment.InventoryView.RequiredTip>
+  <OrderedWork.Equipment.InventoryRequired>Required inventory</OrderedWork.Equipment.InventoryRequired>
+  <OrderedWork.Equipment.InventoryRequiredTip>Sets are summed first. The pawn override adjusts that total; Fixed trims surplus only while undrafted.</OrderedWork.Equipment.InventoryRequiredTip>
+  <OrderedWork.Equipment.InventoryAddRequiredTip>Add a required item. The pawn will search for the best available copy.</OrderedWork.Equipment.InventoryAddRequiredTip>
+  <OrderedWork.Equipment.InventoryMode.Dynamic>Dynamic</OrderedWork.Equipment.InventoryMode.Dynamic>
+  <OrderedWork.Equipment.InventoryMode.Fixed>Fixed</OrderedWork.Equipment.InventoryMode.Fixed>
+  <OrderedWork.Equipment.InventoryMode.DynamicTip>Never trims surplus; only tops up the target while undrafted.</OrderedWork.Equipment.InventoryMode.DynamicTip>
+  <OrderedWork.Equipment.InventoryMode.FixedTip>Keeps the exact target while undrafted and trims surplus.</OrderedWork.Equipment.InventoryMode.FixedTip>
+  <OrderedWork.Equipment.InventorySets>Sets</OrderedWork.Equipment.InventorySets>
+  <OrderedWork.Equipment.InventoryOverride>Override</OrderedWork.Equipment.InventoryOverride>
+  <OrderedWork.Equipment.InventoryTarget>Target</OrderedWork.Equipment.InventoryTarget>
+  <OrderedWork.Equipment.InventoryActual>Actual</OrderedWork.Equipment.InventoryActual>
+  <OrderedWork.Equipment.InventoryMode>Mode</OrderedWork.Equipment.InventoryMode>
+  <OrderedWork.Equipment.InventoryDecrease>Decrease the pawn override.</OrderedWork.Equipment.InventoryDecrease>
+  <OrderedWork.Equipment.InventoryIncrease>Increase the pawn override.</OrderedWork.Equipment.InventoryIncrease>
+  <OrderedWork.Equipment.RemoveInventoryOverride>Remove pawn override</OrderedWork.Equipment.RemoveInventoryOverride>
+  <OrderedWork.Equipment.InventoryAddRequired>Add required item</OrderedWork.Equipment.InventoryAddRequired>
+  <OrderedWork.Equipment.InventorySearchRequired>Search inventory items.</OrderedWork.Equipment.InventorySearchRequired>
+  <OrderedWork.Equipment.InventoryNoMatch>No inventory items match.</OrderedWork.Equipment.InventoryNoMatch>
+  <OrderedWork.Equipment.InventoryPickRequiredTip>Add this item to the pawn's required inventory.</OrderedWork.Equipment.InventoryPickRequiredTip>
   <OrderedWork.Equipment.Metadata.Cold>Cold</OrderedWork.Equipment.Metadata.Cold>
   <OrderedWork.Equipment.Metadata.Heat>Heat</OrderedWork.Equipment.Metadata.Heat>
   <OrderedWork.Equipment.Metadata.Failed>Metadata unavailable.</OrderedWork.Equipment.Metadata.Failed>

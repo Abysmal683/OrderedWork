@@ -78,7 +78,8 @@ namespace OrderedWork.UI
                 {
                     DefName = def.defName,
                     Def = def,
-                    Stuff = apparel!.Stuff
+                    Stuff = apparel!.Stuff,
+                    ActualThing = apparel
                 };
                 string bodyDefName = pawn.RaceProps.body.defName;
                 foreach (BodyPartGroupDef group in def.apparel.bodyPartGroups
@@ -381,30 +382,50 @@ namespace OrderedWork.UI
                 {
                     continue;
                 }
-                EquipmentEffectivePlan.Item first = pieces[0].Item;
+                ArmorPiece best = BestArmor(pieces);
+                EquipmentEffectivePlan.Item first = best.Item;
                 rows.Add(new EquipmentSummaryRow
                 {
                     Section = "Resistances",
                     Label = GroupLabel(key),
-                    SubLabel = FormatArmor(pieces[0]),
+                    SubLabel = FormatArmor(best),
                     IconDefName = first.DefName,
                     DefName = first.DefName,
                     Tooltip = GroupTooltip(key, pieces),
-                    Sources = pieces
-                        .Select(piece => piece.Item.DefName)
+                    Sources = new[] { best.Item.DefName }
+                        .Concat(pieces.Select(piece => piece.Item.DefName))
                         .Distinct(StringComparer.Ordinal)
                         .ToList()
                 });
             }
         }
+        private static ArmorPiece BestArmor(List<ArmorPiece> pieces)
+        {
+            return pieces
+                .OrderByDescending(piece => piece.Sharp + piece.Blunt + piece.Heat)
+                .ThenByDescending(piece => piece.Sharp)
+                .ThenByDescending(piece => piece.Blunt)
+                .ThenByDescending(piece => piece.Heat)
+                .ThenBy(piece => piece.Item.DefName, StringComparer.Ordinal)
+                .First();
+        }
+
         private static ArmorPiece ArmorOf(EquipmentEffectivePlan.Item item)
         {
+            Thing? actual = item.ActualThing;
+            bool useActual = actual != null && !actual.Destroyed;
             return new ArmorPiece
             {
                 Item = item,
-                Sharp = item.Def.GetStatValueAbstract(StatDefOf.ArmorRating_Sharp, item.Stuff),
-                Blunt = item.Def.GetStatValueAbstract(StatDefOf.ArmorRating_Blunt, item.Stuff),
-                Heat = item.Def.GetStatValueAbstract(StatDefOf.ArmorRating_Heat, item.Stuff)
+                Sharp = useActual
+                    ? actual!.GetStatValue(StatDefOf.ArmorRating_Sharp)
+                    : item.Def.GetStatValueAbstract(StatDefOf.ArmorRating_Sharp, item.Stuff),
+                Blunt = useActual
+                    ? actual!.GetStatValue(StatDefOf.ArmorRating_Blunt)
+                    : item.Def.GetStatValueAbstract(StatDefOf.ArmorRating_Blunt, item.Stuff),
+                Heat = useActual
+                    ? actual!.GetStatValue(StatDefOf.ArmorRating_Heat)
+                    : item.Def.GetStatValueAbstract(StatDefOf.ArmorRating_Heat, item.Stuff)
             };
         }
 

@@ -13,10 +13,14 @@ Last reviewed: **2026-11-26**.
 ## Layout
 
 ```text
-[ header: portrait, weight, active Work/set, worn/forced/plan counts ]
+[ header: portrait, comfort, carrying, active Work/set ]
 [ Cells        ] [ Addable ] [ Sets ]
 [ Weapons      ] [ Summary ] [      ]
+[ Inventory    ] [            ]
 ```
+
+The header shows the pawn's comfortable temperature range from
+`ComfyTemperatureMin` / `ComfyTemperatureMax`; the weight bar was removed.
 
 - **Cells**: worn icon plus planned color/blocker. `P` marks a planned item that
   is not worn; `L` marks a forced/locked item.
@@ -36,6 +40,24 @@ Last reviewed: **2026-11-26**.
 - Right-click an inventory weapon square: equip exactly one weapon.
 - Right-click the primary row: move it to inventory or drop it.
 - Drag inventory squares to reorder the visual pickup order.
+
+## Inventory views
+
+The Inventory panel has two views:
+
+- **Actual**: one card per carried identity (def, stuff, quality, durability).
+  The top-right count is the stack count; carrying is marked `C`.
+- **Required**: one card per def. The top-right count is `target/actual`;
+  hovering explains `Sets`, `Override`, `Target`, `Actual` and `Mode`.
+  - Sets are summed first.
+  - The pawn override is a signed delta (`-` / `+` buttons).
+  - `D` (Dynamic) only tops up; `F` (Fixed) also trims surplus while undrafted.
+  - `+` opens the generic def picker, not the exact-copy picker.
+  - Right-click removes the pawn override or opens the Info card.
+
+The stock search prefers the best available quality, then the most intact copy,
+then material value, then distance. Fixed/Dynamic inventory jobs are skipped
+while the pawn is drafted.
 
 ## Forced and planned
 

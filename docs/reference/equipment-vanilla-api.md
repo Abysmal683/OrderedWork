@@ -46,6 +46,29 @@ from the window:
 `JobDefOf.RemoveApparel` and `DropEquipment` take time. If the destination is
 the inventory, finish the transfer after the job ends.
 
+## Temperature
+
+Use the pawn stats, not the apparel insulation offsets:
+
+- `StatDefOf.ComfyTemperatureMin` (`ComfyTemperatureMin`, default 0 °C) adds
+  `Insulation_Cold` through `StatPart_GearStatOffset` with `subtract=true`.
+- `StatDefOf.ComfyTemperatureMax` (`ComfyTemperatureMax`, default 40 °C) adds
+  `Insulation_Heat`.
+
+`pawn.GetStatValue(StatDefOf.Insulation_Cold/Heat)` reads the apparel stat and
+is not the pawn's comfortable range. The header uses `ComfyTemperatureMin` /
+`ComfyTemperatureMax` and formats them with `ToStringTemperature()`.
+
+## Inventory targets
+
+- Set demand: `InventoryTarget.Expected`, summed across every active set.
+- Pawn adjustment: `PawnEquipmentOverride(kind="inventory")`, stored as a signed
+  delta and a `mode` (`Dynamic` or `Fixed`).
+- Effective target: `max(0, set sum + pawn delta)`.
+- `Dynamic` only tops up and never trims surplus.
+- `Fixed` tops up and trims surplus while the pawn is undrafted.
+- Inventory execution is skipped while `pawn.Drafted`.
+
 ## Inventory transfer
 
 Do not use `ThingOwner.TryAdd` for a spawned map item:

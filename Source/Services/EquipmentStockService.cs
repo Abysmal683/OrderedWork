@@ -65,9 +65,19 @@ namespace OrderedWork.Services
             int? searchRadiusOverride,
             bool wholeMap)
         {
-            if (pawn.Map == null || remaining <= 0)
+            return FindAvailableInventoryThings(pawn, def, searchRadiusOverride, wholeMap)
+                .FirstOrDefault();
+        }
+
+        public static List<Thing> FindAvailableInventoryThings(
+            Pawn pawn,
+            ThingDef def,
+            int? searchRadiusOverride,
+            bool wholeMap)
+        {
+            if (pawn.Map == null || pawn.inventory?.innerContainer == null)
             {
-                return null;
+                return new List<Thing>();
             }
 
             return pawn.Map.listerThings.ThingsOfDef(def)
@@ -76,8 +86,24 @@ namespace OrderedWork.Services
                 .Where(value => pawn.CanReserve(value))
                 .Where(value => pawn.CanReach(value, PathEndMode.ClosestTouch, Danger.Deadly))
                 .Where(value => InSearchArea(pawn, value, searchRadiusOverride, wholeMap))
-                .OrderBy(value => value.Position.DistanceToSquared(pawn.Position))
-                .FirstOrDefault(value => pawn.inventory.innerContainer.CanAcceptAnyOf(value, true));
+                .Where(value => pawn.inventory.innerContainer.CanAcceptAnyOf(value, true))
+                .OrderByDescending(InventoryQuality)
+                .ThenByDescending(InventoryDurability)
+                .ThenByDescending(value => value.MarketValue)
+                .ThenBy(value => value.Position.DistanceToSquared(pawn.Position))
+                .ToList();
+        }
+
+        private static int InventoryQuality(Thing thing)
+        {
+            return thing.TryGetQuality(out QualityCategory quality) ? (int)quality : 0;
+        }
+
+        private static float InventoryDurability(Thing thing)
+        {
+            return thing.def.useHitPoints && thing.MaxHitPoints > 0
+                ? (float)thing.HitPoints / thing.MaxHitPoints
+                : 0f;
         }
 
         private static bool InSearchArea(Pawn pawn, Thing thing, int? searchRadiusOverride, bool wholeMap)

@@ -1,15 +1,15 @@
 # Ordered Work — Current Checklist
 
-Last updated: **2026-11-25**
+Last updated: **2026-11-28**
 Version: `0.3.0-alpha.338`
-Automated state: build **0/0**, tests **76/76**, localization **0/0**.
+Automated state: build **0/0**, tests **77/77**, localization **0/0**.
 
 This checklist is current scope only. Historical alpha-by-alpha checklists are archived at [archive/checklist-through-alpha338.md](docs/explanation/archive/checklist-through-alpha338.md).
 
 ## Automated verification
 
 - [x] Core/profile build clean.
-- [x] 76 tests pass.
+- [x] 77 tests pass.
 - [x] EN/ES/ES-LatAm key parity.
 - [x] No live clothing code, fields or tests.
 - [x] Equipment plan, coverage repair and pre-work rules covered by Core tests.
@@ -74,7 +74,7 @@ Use [validate-equipment-runtime.md](docs/how-to/validate-equipment-runtime.md) f
 - [ ] All WorkType-assigned sets are listed; the active WorkType row shows Active.
 - [ ] Set role lists show assigned sets only, zebra rows, read/handle tooltips, searchable `+` picker, drag reorder, right-click remove.
 - [ ] `Equip now` uses all assigned roles, does not cancel a working pawn, and leaves vanilla behavior when there is no plan.
-- [ ] Addable and Summary scrollbars drag independently; wheel works in both.\n- [ ] Addable hover outline works; queued copies disappear; grabbed/reserved copies vanish immediately.\n- [ ] Weapons has no material selector; primary right-click opens before card input.\n- [ ] Lock label names the equipment and cancels its tracked wear/equip job.\n- [ ] Compact header shows weight bar, active WorkType/set, worn/forced/plan counts.\n- [ ] Weapons and Inventory share the row under Cells; inventory squares reflect real carried contents and drag order.\n- [ ] Forced state stays in sync with the policy menu.\n- [ ] Cell right-click always lists inventory/ground (disabled if no worn) and lock/unlock; forced items outside policy get a cell/L; removal queues vanilla jobs and inventory transfer completes after removal.\n- [ ] Primary right-click moves to inventory/drops; inventory right-click equips one weapon and includes carried items.\n- [ ] Summary is actual worn gear (no planned scarf lie) and shows source apparel icons.
+- [ ] Addable and Summary scrollbars drag independently; wheel works in both.\n- [ ] Addable hover outline works; queued copies disappear; grabbed/reserved copies vanish immediately.\n- [ ] Weapons has no material selector; primary right-click opens before card input.\n- [ ] Lock label names the equipment and cancels its tracked wear/equip job.\n- [ ] Compact header shows comfort range, active WorkType/set, worn/forced/plan counts; the weight bar is removed.\n- [ ] Weapons and Inventory share the row under Cells; inventory squares reflect real carried contents and drag order.\n- [ ] Forced state stays in sync with the policy menu.\n- [ ] Cell right-click always lists inventory/ground (disabled if no worn) and lock/unlock; forced items outside policy get a cell/L; removal queues vanilla jobs and inventory transfer completes after removal.\n- [ ] Primary right-click moves to inventory/drops; inventory right-click equips one weapon and includes carried items.\n- [ ] Summary is actual worn gear (no planned scarf lie) and shows source apparel icons.
 - [ ] Section backgrounds/scroll areas fit; no stray scrollbar with few rows.
 - [ ] Workspace strings are localized in EN/ES/ES-LatAm.
 - [ ] Short list/card rows with two lines remain readable (no clipped descenders).

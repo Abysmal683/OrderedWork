@@ -78,7 +78,7 @@ namespace OrderedWork.UI
                 UiPanel.Draw(leftTop, UiColors.PanelBody, body => DrawPawnCells(body, catalog));
                 Rect[] bottomCols = UiFlex.Columns(leftBottom, 4f, 0.8f, 1.2f);
                 UiPanel.Draw(bottomCols[0], UiColors.PanelBody, body => DrawPawnWeapons(body));
-                UiPanel.Draw(bottomCols[1], UiColors.PanelBody, body => DrawPawnInventory(body));
+                UiPanel.Draw(bottomCols[1], UiColors.PanelBody, body => DrawPawnInventory(body, entry, plan));
 
                 Rect middleTop = new Rect(cols[1].x, main.y, cols[1].width, topHeight);
                 Rect middleBottom = new Rect(cols[1].x, middleTop.yMax + gap, cols[1].width, bottomHeight);

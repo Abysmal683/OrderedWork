@@ -71,6 +71,7 @@ namespace OrderedWork.Tests
             Run("Equipment resolver lets WorkType replace Principal", TestEquipmentResolverWorkTypeWins);
             Run("Equipment resolver claims multi-cell footprints", TestEquipmentResolverMultiCell);
             Run("Equipment resolver unions inventory and overflows primary", TestEquipmentResolverInventory);
+            Run("Equipment resolver applies pawn inventory adjustments", TestEquipmentResolverInventoryOverride);
             Run("Equipment resolver keeps ordered primary alternatives", TestEquipmentResolverPrimaryAlternatives);
             Run("Equipment resolver preserves forced cells", TestEquipmentResolverForced);
             Run("Equipment resolver reports mandatory coverage", TestEquipmentResolverMandatoryCoverage);
@@ -1165,6 +1166,35 @@ namespace OrderedWork.Tests
             AssertEqual(5, plan.Inventory["Food"]);
             Assert(plan.PrimaryEquipmentDefName == "Rifle", "first primary wins");
             AssertEqual(1, plan.Inventory["Pistol"]);
+        }
+
+        private static void TestEquipmentResolverInventoryOverride()
+        {
+            EquipmentSet set = new EquipmentSet
+            {
+                Id = "principal",
+                Role = EquipmentSetRole.Principal,
+                Inventory = new List<InventoryTarget>
+                {
+                    new InventoryTarget { DefName = "Food", Expected = 5 }
+                }
+            };
+            EquipmentOverrides overrides = new EquipmentOverrides();
+            overrides.Inventory["Food"] = 2;
+            overrides.InventoryModes["Food"] = InventoryRetentionMode.Fixed;
+            EquipmentResolutionContext context = Context(
+                new[] { set },
+                Array.Empty<string>(),
+                new Dictionary<string, ApparelFootprint>(StringComparer.Ordinal),
+                overrides: overrides);
+
+            EquipmentPlan plan = EquipmentResolver.Resolve(context);
+
+            AssertEqual(7, plan.Inventory["Food"]);
+            AssertEqual(5, plan.InventoryFromSets["Food"]);
+            AssertEqual(2, plan.InventoryFromOverrides["Food"]);
+            Assert(plan.InventoryModes["Food"] == InventoryRetentionMode.Fixed,
+                "inventory retention mode is preserved");
         }
 
         private static void TestEquipmentResolverForced()

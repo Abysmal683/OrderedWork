@@ -241,6 +241,31 @@
   <OrderedWork.Equipment.Metadata.Compare>Comparar</OrderedWork.Equipment.Metadata.Compare>
   <OrderedWork.Equipment.Metadata.Pick>Elegir</OrderedWork.Equipment.Metadata.Pick>
   <OrderedWork.Equipment.Metadata.Insulation>Aislamiento</OrderedWork.Equipment.Metadata.Insulation>
+  <OrderedWork.Equipment.Metadata.Comfort>Confort</OrderedWork.Equipment.Metadata.Comfort>
+  <OrderedWork.Equipment.Metadata.ComfortTip>Rango de temperatura cómoda del peón tras la ropa puesta. Es la estadística ComfyTemperatureMin/Max del peón, no el aislante de la prenda.</OrderedWork.Equipment.Metadata.ComfortTip>
+  <OrderedWork.Equipment.InventoryView.Actual>Actual</OrderedWork.Equipment.InventoryView.Actual>
+  <OrderedWork.Equipment.InventoryView.ActualTip>Muestra lo que el peón lleva ahora mismo.</OrderedWork.Equipment.InventoryView.ActualTip>
+  <OrderedWork.Equipment.InventoryView.Required>Requerido</OrderedWork.Equipment.InventoryView.Required>
+  <OrderedWork.Equipment.InventoryView.RequiredTip>Muestra lo que los sets y este peón exigen que retenga.</OrderedWork.Equipment.InventoryView.RequiredTip>
+  <OrderedWork.Equipment.InventoryRequired>Inventario requerido</OrderedWork.Equipment.InventoryRequired>
+  <OrderedWork.Equipment.InventoryRequiredTip>Los sets se suman primero. El override del peón ajusta ese total; Fijo retira el exceso solo fuera de combate.</OrderedWork.Equipment.InventoryRequiredTip>
+  <OrderedWork.Equipment.InventoryAddRequiredTip>Añade un objeto requerido. El peón buscará la mejor copia disponible.</OrderedWork.Equipment.InventoryAddRequiredTip>
+  <OrderedWork.Equipment.InventoryMode.Dynamic>Dinámico</OrderedWork.Equipment.InventoryMode.Dynamic>
+  <OrderedWork.Equipment.InventoryMode.Fixed>Fijo</OrderedWork.Equipment.InventoryMode.Fixed>
+  <OrderedWork.Equipment.InventoryMode.DynamicTip>Nunca retira el exceso; solo completa el objetivo fuera de combate.</OrderedWork.Equipment.InventoryMode.DynamicTip>
+  <OrderedWork.Equipment.InventoryMode.FixedTip>Mantiene la cantidad exacta fuera de combate y retira el exceso.</OrderedWork.Equipment.InventoryMode.FixedTip>
+  <OrderedWork.Equipment.InventorySets>Sets</OrderedWork.Equipment.InventorySets>
+  <OrderedWork.Equipment.InventoryOverride>Override</OrderedWork.Equipment.InventoryOverride>
+  <OrderedWork.Equipment.InventoryTarget>Objetivo</OrderedWork.Equipment.InventoryTarget>
+  <OrderedWork.Equipment.InventoryActual>Actual</OrderedWork.Equipment.InventoryActual>
+  <OrderedWork.Equipment.InventoryMode>Modo</OrderedWork.Equipment.InventoryMode>
+  <OrderedWork.Equipment.InventoryDecrease>Reduce el override del peón.</OrderedWork.Equipment.InventoryDecrease>
+  <OrderedWork.Equipment.InventoryIncrease>Aumenta el override del peón.</OrderedWork.Equipment.InventoryIncrease>
+  <OrderedWork.Equipment.RemoveInventoryOverride>Quitar override del peón</OrderedWork.Equipment.RemoveInventoryOverride>
+  <OrderedWork.Equipment.InventoryAddRequired>Añadir objeto requerido</OrderedWork.Equipment.InventoryAddRequired>
+  <OrderedWork.Equipment.InventorySearchRequired>Buscar objetos de inventario.</OrderedWork.Equipment.InventorySearchRequired>
+  <OrderedWork.Equipment.InventoryNoMatch>Ningún objeto coincide.</OrderedWork.Equipment.InventoryNoMatch>
+  <OrderedWork.Equipment.InventoryPickRequiredTip>Añade este objeto al inventario requerido del peón.</OrderedWork.Equipment.InventoryPickRequiredTip>
   <OrderedWork.Equipment.Metadata.Cold>Frío</OrderedWork.Equipment.Metadata.Cold>
   <OrderedWork.Equipment.Metadata.Heat>Calor</OrderedWork.Equipment.Metadata.Heat>
   <OrderedWork.Equipment.Metadata.Failed>Metadata no disponible.</OrderedWork.Equipment.Metadata.Failed>

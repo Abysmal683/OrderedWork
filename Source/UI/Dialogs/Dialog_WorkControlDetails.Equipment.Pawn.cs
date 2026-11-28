@@ -79,6 +79,8 @@ namespace OrderedWork.UI
             equipmentAddCacheTick = -1;
             equipmentAddCachePawn = null;
             equipmentAddCachePlan = null;
+            equipmentInventoryExpectedView = false;
+            equipmentInventoryExpectedScroll = Vector2.zero;
         }
 
         private void DrawPawnHeader(Rect area, PawnWorkOrder? entry, EquipmentEffectivePlan? plan,
@@ -103,14 +105,14 @@ namespace OrderedWork.UI
                 OrderedWorkText.T("OrderedWork.Equipment.Weight", "Weight") + ": " + weight);
             Widgets.Label(new Rect(textX, area.y + 42f, textWidth, 20f),
                 OrderedWorkText.T("OrderedWork.Equipment.Carrying", "Carrying") + ": " + carrying);
-            float cold = pawn.GetStatValue(StatDefOf.Insulation_Cold);
-            float heat = pawn.GetStatValue(StatDefOf.Insulation_Heat);
+            float cold = pawn.GetStatValue(StatDefOf.ComfyTemperatureMin);
+            float heat = pawn.GetStatValue(StatDefOf.ComfyTemperatureMax);
             Widgets.Label(new Rect(textX, area.y + 62f, textWidth, 20f),
-                OrderedWorkText.T("OrderedWork.Equipment.Metadata.Insulation", "Insulation") + ": "
-                + OrderedWorkText.T("OrderedWork.Equipment.Metadata.Cold", "Cold") + " "
-                + cold.ToString("0.#") + " · "
-                + OrderedWorkText.T("OrderedWork.Equipment.Metadata.Heat", "Heat") + " "
-                + heat.ToString("0.#"));
+                OrderedWorkText.T("OrderedWork.Equipment.Metadata.Comfort", "Comfort") + ": "
+                + cold.ToStringTemperature() + " – " + heat.ToStringTemperature());
+            TooltipHandler.TipRegion(new Rect(textX, area.y + 62f, textWidth, 20f),
+                OrderedWorkText.T("OrderedWork.Equipment.Metadata.ComfortTip",
+                    "The pawn's comfortable temperature range after worn apparel. This is the pawn stat ComfyTemperatureMin/Max, not the apparel insulation offset."));
 
             if (area.width > 620f)
             {

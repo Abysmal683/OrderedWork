@@ -5,6 +5,16 @@ using System.Linq;
 namespace OrderedWork.Core
 {
     /// <summary>
+    /// How a per-pawn inventory target treats surplus stock.
+    /// Dynamic keeps surplus; Fixed trims it back to the target while undrafted.
+    /// </summary>
+    public enum InventoryRetentionMode
+    {
+        Dynamic = 0,
+        Fixed = 1
+    }
+
+    /// <summary>
     /// Stable identity of one apparel cell: body, body-part group and layer.
     /// UI order, tab names and row grouping must never change this value.
     /// </summary>
@@ -217,6 +227,8 @@ namespace OrderedWork.Core
         public string? PrimaryEquipmentDefName { get; set; }
         public Dictionary<string, int> Inventory { get; set; } =
             new Dictionary<string, int>(StringComparer.Ordinal);
+        public Dictionary<string, InventoryRetentionMode> InventoryModes { get; set; } =
+            new Dictionary<string, InventoryRetentionMode>(StringComparer.Ordinal);
 
         public bool IsEmpty =>
             ForcedApparel.Count == 0 &&

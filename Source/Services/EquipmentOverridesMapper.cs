@@ -53,6 +53,7 @@ namespace OrderedWork.Services
                         break;
                     case "inventory":
                         result.Inventory[defName] = value.forbidden ? -1 : value.count;
+                        result.InventoryModes[defName] = value.mode;
                         break;
                 }
             }

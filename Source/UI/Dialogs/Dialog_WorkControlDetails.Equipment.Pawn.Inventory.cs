@@ -24,13 +24,29 @@ namespace OrderedWork.UI
             public bool IsWeapon => Thing is ThingWithComps comp
                 && comp.def.equipmentType == EquipmentType.Primary;
         }
-        private void DrawPawnInventory(Rect area)
+        private void DrawPawnInventory(Rect area, PawnWorkOrder? order,
+            EquipmentEffectivePlan? plan)
         {
+            if (equipmentInventoryExpectedView)
+            {
+                DrawExpectedInventory(area, order, plan);
+                return;
+            }
+
             List<InventoryEntry> entries = GetInventoryEntries();
             List<EquipmentDressTracker.PendingInventoryJob> pending =
                 EquipmentDressTracker.PendingInventory(pawn);
+            Rect viewToggle = new Rect(area.x, area.y, 62f, 20f);
+            if (UiButtonBar.Button(viewToggle, T("OrderedWork.Equipment.InventoryView.Actual", "Actual"),
+                true, T("OrderedWork.Equipment.InventoryView.ActualTip",
+                    "Show what this pawn is carrying right now.")))
+            {
+                equipmentInventoryExpectedView = true;
+                equipmentInventoryExpectedScroll = Vector2.zero;
+            }
             Rect dropAll = new Rect(area.xMax - 70f, area.y, 70f, 20f);
-            Rect inventoryHeader = new Rect(area.x, area.y, Mathf.Max(0f, area.width - 74f), 22f);
+            Rect inventoryHeader = new Rect(area.x + 66f, area.y,
+                Mathf.Max(0f, area.width - 140f), 22f);
             Widgets.Label(inventoryHeader,
                 T("OrderedWork.Equipment.Inventory", "Inventory") + " · " + entries.Count
                 + (pending.Count > 0 ? " + " + pending.Count : ""));

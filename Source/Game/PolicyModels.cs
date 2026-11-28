@@ -112,6 +112,7 @@ namespace OrderedWork.Data
         public string defName = "";
         public int count;
         public bool forbidden;
+        public InventoryRetentionMode mode = InventoryRetentionMode.Dynamic;
 
         public void ExposeData()
         {
@@ -122,6 +123,7 @@ namespace OrderedWork.Data
             Scribe_Values.Look(ref defName, "defName", "");
             Scribe_Values.Look(ref count, "count", 0);
             Scribe_Values.Look(ref forbidden, "forbidden", false);
+            Scribe_Values.Look(ref mode, "mode", InventoryRetentionMode.Dynamic);
         }
     }
     internal static class PolicyValidation
@@ -265,6 +267,10 @@ namespace OrderedWork.Data
                 value.bodyPartGroupDefName = (value.bodyPartGroupDefName ?? "").Trim();
                 value.apparelLayerDefName = (value.apparelLayerDefName ?? "").Trim();
                 value.defName = (value.defName ?? "").Trim();
+                if (!Enum.IsDefined(typeof(InventoryRetentionMode), value.mode))
+                {
+                    value.mode = InventoryRetentionMode.Dynamic;
+                }
                 if (!EquipmentAssignmentRules.IsValidOverride(
                     value.kind,
                     value.bodyDefName,

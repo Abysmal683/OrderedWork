@@ -330,6 +330,10 @@ namespace OrderedWork.Services
                 sets,
                 available,
                 activeWorkOverride);
+            if (!pawn.Drafted)
+            {
+                TrimFixedInventory(pawn, plan);
+            }
             if (plan.Selections.Count == 0 && string.IsNullOrWhiteSpace(plan.PrimaryEquipmentDefName)
                 && plan.Inventory.Count == 0)
             {
@@ -431,6 +435,46 @@ namespace OrderedWork.Services
                 && OrderedWorkMod.Settings != null && OrderedWorkMod.Settings.equipmentEnabled;
         }
 
+        private static void TrimFixedInventory(Pawn pawn, EquipmentPlan plan)
+        {
+            if (pawn.inventory?.innerContainer == null)
+            {
+                return;
+            }
+
+            foreach (KeyValuePair<string, InventoryRetentionMode> entry in plan.InventoryModes)
+            {
+                if (entry.Value != InventoryRetentionMode.Fixed)
+                {
+                    continue;
+                }
+                ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail(entry.Key);
+                if (def == null)
+                {
+                    continue;
+                }
+                plan.Inventory.TryGetValue(entry.Key, out int target);
+                int excess = pawn.inventory.innerContainer.TotalStackCountOfDef(def) - target;
+                if (excess <= 0)
+                {
+                    continue;
+                }
+                foreach (Thing thing in pawn.inventory.innerContainer
+                    .Where(value => value.def == def).ToList())
+                {
+                    if (excess <= 0)
+                    {
+                        break;
+                    }
+                    int count = Math.Min(excess, thing.stackCount);
+                    if (DropInventory(pawn, thing, count))
+                    {
+                        excess -= count;
+                    }
+                }
+            }
+        }
+
         private static void AddInventoryJobs(
             Pawn pawn,
             EquipmentPlan plan,
@@ -438,7 +482,7 @@ namespace OrderedWork.Services
             bool wholeMap,
             List<Job> jobs)
         {
-            if (pawn.inventory?.innerContainer == null || plan.Inventory.Count == 0)
+            if (pawn.Drafted || pawn.inventory?.innerContainer == null || plan.Inventory.Count == 0)
             {
                 return;
             }
@@ -463,26 +507,24 @@ namespace OrderedWork.Services
                     continue;
                 }
 
-                Thing? thing = EquipmentStockService.FindAvailableInventoryThing(
-                    pawn,
-                    def,
-                    remaining,
-                    searchRadiusOverride,
-                    wholeMap);
-                if (thing == null)
+                foreach (Thing thing in EquipmentStockService.FindAvailableInventoryThings(
+                    pawn, def, searchRadiusOverride, wholeMap))
                 {
-                    continue;
-                }
+                    if (remaining <= 0)
+                    {
+                        break;
+                    }
+                    int count = Math.Min(remaining, thing.stackCount);
+                    if (count <= 0 || !pawn.inventory.innerContainer.CanAcceptAnyOf(thing, true))
+                    {
+                        continue;
+                    }
 
-                int count = Math.Min(remaining, thing.stackCount);
-                if (count <= 0 || !pawn.inventory.innerContainer.CanAcceptAnyOf(thing, true))
-                {
-                    continue;
+                    Job job = JobMaker.MakeJob(JobDefOf.TakeInventory, thing);
+                    job.count = count;
+                    jobs.Add(job);
+                    remaining -= count;
                 }
-
-                Job job = JobMaker.MakeJob(JobDefOf.TakeInventory, thing);
-                job.count = count;
-                jobs.Add(job);
             }
         }
 

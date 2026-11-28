@@ -30,8 +30,19 @@ namespace OrderedWork.UI.Layout
             }
 
             int visible = Mathf.Min(maxVisible, unique.Count);
-            int overflow = unique.Count - visible;
-            float overflowWidth = overflow > 0 ? 20f : 0f;
+            int overflow;
+            float overflowWidth;
+            while (true)
+            {
+                overflow = unique.Count - visible;
+                overflowWidth = overflow > 0 ? 20f : 0f;
+                float needed = visible * (iconSize + 2f) + overflowWidth;
+                if (needed <= rect.width || visible <= 1)
+                {
+                    break;
+                }
+                visible--;
+            }
             float x = rect.xMax - (visible * (iconSize + 2f)) - overflowWidth;
             for (int i = 0; i < visible; i++)
             {

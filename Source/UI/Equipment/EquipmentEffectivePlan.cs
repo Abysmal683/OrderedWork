@@ -21,6 +21,7 @@ namespace OrderedWork.UI
             public string DefName = "";
             public ThingDef Def = null!;
             public ThingDef? Stuff;
+            public Thing? ActualThing;
             public List<ApparelSlotKey> Cells = new List<ApparelSlotKey>();
         }
 
@@ -52,6 +53,12 @@ namespace OrderedWork.UI
         public string? PrimaryEquipmentDefName { get; private set; }
         public Dictionary<string, int> Inventory { get; } =
             new Dictionary<string, int>(StringComparer.Ordinal);
+        public Dictionary<string, int> InventoryFromSets { get; } =
+            new Dictionary<string, int>(StringComparer.Ordinal);
+        public Dictionary<string, int> InventoryFromOverrides { get; } =
+            new Dictionary<string, int>(StringComparer.Ordinal);
+        public Dictionary<string, InventoryRetentionMode> InventoryModes { get; } =
+            new Dictionary<string, InventoryRetentionMode>(StringComparer.Ordinal);
 
         private EquipmentSet? previewSet;
         private EquipmentPlan? resolvedPlan;
@@ -295,6 +302,21 @@ namespace OrderedWork.UI
             foreach (KeyValuePair<string, int> pair in resolved.Inventory)
             {
                 Inventory[pair.Key] = pair.Value;
+            }
+            InventoryFromSets.Clear();
+            foreach (KeyValuePair<string, int> pair in resolved.InventoryFromSets)
+            {
+                InventoryFromSets[pair.Key] = pair.Value;
+            }
+            InventoryFromOverrides.Clear();
+            foreach (KeyValuePair<string, int> pair in resolved.InventoryFromOverrides)
+            {
+                InventoryFromOverrides[pair.Key] = pair.Value;
+            }
+            InventoryModes.Clear();
+            foreach (KeyValuePair<string, InventoryRetentionMode> pair in resolved.InventoryModes)
+            {
+                InventoryModes[pair.Key] = pair.Value;
             }
         }
 
