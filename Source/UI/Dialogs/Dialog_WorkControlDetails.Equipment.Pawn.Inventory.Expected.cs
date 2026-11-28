@@ -41,7 +41,7 @@ namespace OrderedWork.UI
                 equipmentInventoryScroll = Vector2.zero;
             }
 
-            List<ExpectedInventoryEntry> entries = BuildExpectedInventory(plan);
+            List<ExpectedInventoryEntry> entries = BuildExpectedInventory(plan, entry);
             Rect header = new Rect(area.x + 72f, area.y,
                 Mathf.Max(0f, area.width - 76f), 22f);
             Widgets.Label(header,
@@ -70,7 +70,8 @@ namespace OrderedWork.UI
                 });
         }
 
-        private List<ExpectedInventoryEntry> BuildExpectedInventory(EquipmentEffectivePlan? plan)
+        private List<ExpectedInventoryEntry> BuildExpectedInventory(EquipmentEffectivePlan? plan,
+            PawnWorkOrder? entry)
         {
             List<ExpectedInventoryEntry> result = new List<ExpectedInventoryEntry>();
             if (plan == null)
@@ -78,6 +79,7 @@ namespace OrderedWork.UI
                 return result;
             }
 
+            PruneOrphanInventoryOverrides(entry, plan);
             foreach (string defName in plan.Inventory.Keys.OrderBy(value => value,
                 StringComparer.Ordinal))
             {
@@ -86,29 +88,46 @@ namespace OrderedWork.UI
                 {
                     continue;
                 }
-                int actual = pawn.inventory?.innerContainer?.TotalStackCountOfDef(def) ?? 0;
-                plan.Inventory.TryGetValue(defName, out int target);
-                bool hasPawnOverride = plan.InventoryFromOverrides.ContainsKey(defName)
-                    || plan.InventoryModes.ContainsKey(defName);
-                if (target <= 0 && actual <= 0 && !hasPawnOverride)
+                int sets = plan.InventoryFromSets.TryGetValue(defName, out int setCount)
+                    ? setCount
+                    : 0;
+                int value = plan.InventoryFromOverrides.TryGetValue(defName, out int delta)
+                    ? delta
+                    : 0;
+                if (sets <= 0 && value <= 0)
                 {
                     continue;
                 }
                 result.Add(new ExpectedInventoryEntry
                 {
                     Def = def,
-                    Sets = plan.InventoryFromSets.TryGetValue(defName, out int sets) ? sets : 0,
-                    Override = plan.InventoryFromOverrides.TryGetValue(defName, out int value)
-                        ? value
-                        : 0,
-                    Target = target,
-                    Actual = actual,
+                    Sets = sets,
+                    Override = value,
+                    Target = Math.Max(0, sets + value),
+                    Actual = pawn.inventory?.innerContainer?.TotalStackCountOfDef(def) ?? 0,
                     Mode = plan.InventoryModes.TryGetValue(defName, out InventoryRetentionMode mode)
                         ? mode
                         : InventoryRetentionMode.Dynamic
                 });
             }
             return result;
+        }
+
+        private void PruneOrphanInventoryOverrides(PawnWorkOrder? entry,
+            EquipmentEffectivePlan plan)
+        {
+            if (entry?.equipmentOverrides == null)
+            {
+                return;
+            }
+            int removed = entry.equipmentOverrides.RemoveAll(value => value != null
+                && value.kind == "inventory"
+                && value.count <= 0
+                && !plan.InventoryFromSets.ContainsKey(value.defName));
+            if (removed > 0)
+            {
+                TouchEquipmentOverrides(entry);
+            }
         }
 
         private void DrawExpectedAddTile(Rect card, PawnWorkOrder? entry)

@@ -616,19 +616,24 @@ namespace OrderedWork.Core
         {
             foreach (KeyValuePair<string, int> entry in context.Overrides.Inventory)
             {
+                if (context.Overrides.ForbiddenInventory.Contains(entry.Key))
+                {
+                    continue;
+                }
                 plan.Inventory.TryGetValue(entry.Key, out int setTotal);
-                int target = entry.Value < 0
-                    ? 0
-                    : Math.Max(0, setTotal + entry.Value);
-                plan.Inventory[entry.Key] = target;
-                plan.InventoryFromOverrides[entry.Key] = entry.Value < 0
-                    ? -setTotal
-                    : entry.Value;
+                plan.Inventory[entry.Key] = Math.Max(0, setTotal + entry.Value);
+                plan.InventoryFromOverrides[entry.Key] = entry.Value;
                 plan.InventoryModes[entry.Key] =
                     context.Overrides.InventoryModes.TryGetValue(entry.Key,
                         out InventoryRetentionMode mode)
                         ? mode
                         : InventoryRetentionMode.Dynamic;
+            }
+            foreach (string defName in context.Overrides.ForbiddenInventory)
+            {
+                plan.Inventory.TryGetValue(defName, out int setTotal);
+                plan.Inventory[defName] = 0;
+                plan.InventoryFromOverrides[defName] = -setTotal;
             }
         }
     }

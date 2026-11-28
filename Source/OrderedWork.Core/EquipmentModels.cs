@@ -229,10 +229,13 @@ namespace OrderedWork.Core
             new Dictionary<string, int>(StringComparer.Ordinal);
         public Dictionary<string, InventoryRetentionMode> InventoryModes { get; set; } =
             new Dictionary<string, InventoryRetentionMode>(StringComparer.Ordinal);
+        public HashSet<string> ForbiddenInventory { get; set; } =
+            new HashSet<string>(StringComparer.Ordinal);
 
         public bool IsEmpty =>
             ForcedApparel.Count == 0 &&
             string.IsNullOrWhiteSpace(PrimaryEquipmentDefName) &&
-            Inventory.Count == 0;
+            Inventory.Count == 0 &&
+            ForbiddenInventory.Count == 0;
     }
 }

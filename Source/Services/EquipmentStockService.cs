@@ -58,17 +58,6 @@ namespace OrderedWork.Services
                 .FirstOrDefault();
         }
 
-        public static Thing? FindAvailableInventoryThing(
-            Pawn pawn,
-            ThingDef def,
-            int remaining,
-            int? searchRadiusOverride,
-            bool wholeMap)
-        {
-            return FindAvailableInventoryThings(pawn, def, searchRadiusOverride, wholeMap)
-                .FirstOrDefault();
-        }
-
         public static List<Thing> FindAvailableInventoryThings(
             Pawn pawn,
             ThingDef def,

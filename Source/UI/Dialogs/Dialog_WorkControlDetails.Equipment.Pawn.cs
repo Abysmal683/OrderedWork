@@ -90,10 +90,22 @@ namespace OrderedWork.UI
             // accessories) patch this helper instead of only the pawn stat.
             float capacity = MassUtility.Capacity(pawn);
             float equipmentMass = pawn.equipment?.Primary?.GetStatValue(StatDefOf.Mass) ?? 0f;
-            float apparelMass = pawn.apparel?.WornApparel
-                .Sum(value => value.GetStatValue(StatDefOf.Mass)) ?? 0f;
-            float inventoryMass = pawn.inventory?.innerContainer
-                .Sum(value => value.GetStatValue(StatDefOf.Mass) * value.stackCount) ?? 0f;
+            float apparelMass = 0f;
+            if (pawn.apparel?.WornApparel != null)
+            {
+                foreach (Apparel apparel in pawn.apparel.WornApparel)
+                {
+                    apparelMass += apparel.GetStatValue(StatDefOf.Mass);
+                }
+            }
+            float inventoryMass = 0f;
+            if (pawn.inventory?.innerContainer != null)
+            {
+                foreach (Thing thing in pawn.inventory.innerContainer)
+                {
+                    inventoryMass += thing.GetStatValue(StatDefOf.Mass) * thing.stackCount;
+                }
+            }
             Thing? carriedThing = pawn.carryTracker?.CarriedThing;
             float carriedMass = carriedThing != null
                 ? carriedThing.GetStatValue(StatDefOf.Mass) * carriedThing.stackCount

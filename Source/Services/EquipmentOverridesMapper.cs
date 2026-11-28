@@ -52,7 +52,12 @@ namespace OrderedWork.Services
                         result.PrimaryEquipmentDefName = defName;
                         break;
                     case "inventory":
-                        result.Inventory[defName] = value.forbidden ? -1 : value.count;
+                        if (value.forbidden)
+                        {
+                            result.ForbiddenInventory.Add(defName);
+                            break;
+                        }
+                        result.Inventory[defName] = value.count;
                         result.InventoryModes[defName] = value.mode;
                         break;
                 }
