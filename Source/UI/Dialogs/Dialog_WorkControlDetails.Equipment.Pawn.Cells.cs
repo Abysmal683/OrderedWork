@@ -57,8 +57,22 @@ namespace OrderedWork.UI
                 pawn.apparel != null && pawn.apparel.WornApparel.Count > 0,
                 T("OrderedWork.Equipment.EquipmentActions", "Equipped item actions.")))
             {
+                List<Apparel> worn = pawn.apparel?.WornApparel ?? new List<Apparel>();
+                bool allLocked = worn.Count > 0 && worn.All(IsVanillaForced);
                 Find.WindowStack.Add(new FloatMenu(new List<FloatMenuOption>
                 {
+                    new FloatMenuOption(
+                        allLocked
+                            ? T("OrderedWork.Equipment.UnlockAllWorn", "Unlock all equipped")
+                            : T("OrderedWork.Equipment.LockAllWorn", "Lock all equipped"),
+                        delegate
+                        {
+                            foreach (Apparel apparel in worn)
+                            {
+                                pawn.outfits?.forcedHandler?.SetForced(apparel, !allLocked);
+                            }
+                            InventoriesChanged();
+                        }),
                     new FloatMenuOption(
                         T("OrderedWork.Equipment.DropAllWorn", "Drop all equipped"),
                         delegate { ApplyToAllWorn(false, Event.current.shift); }),

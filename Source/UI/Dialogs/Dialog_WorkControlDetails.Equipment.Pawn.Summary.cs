@@ -47,6 +47,11 @@ namespace OrderedWork.UI
                             : null;
                         UiCard.Draw(rowRect, row.Label, row.SubLabel, false, icon, row.Tooltip,
                             null, null, false, row.TextColor);
+                        if (row.Sources.Count > 0)
+                        {
+                            UiSourceIcons.Draw(new Rect(rowRect.xMax - 58f, rowRect.y,
+                                54f, rowRect.height), row.Sources);
+                        }
                     }
                 });
         }

@@ -390,7 +390,7 @@ namespace OrderedWork.UI
                     IconDefName = first.DefName,
                     DefName = first.DefName,
                     Tooltip = GroupTooltip(key, pieces),
-                    Sources = pieces.Skip(1)
+                    Sources = pieces
                         .Select(piece => piece.Item.DefName)
                         .Distinct(StringComparer.Ordinal)
                         .ToList()
@@ -416,7 +416,11 @@ namespace OrderedWork.UI
 
         private static string GroupTooltip(string key, List<ArmorPiece> pieces)
         {
-            List<string> lines = new List<string> { GroupLabel(key) };
+            List<string> lines = new List<string>
+            {
+                GroupLabel(key),
+                OrderedWorkText.T("OrderedWork.Equipment.Metadata.Layers", "Layers") + ": " + pieces.Count
+            };
             foreach (ArmorPiece piece in pieces)
             {
                 lines.Add(piece.Item.Def.LabelCap + ": " + FormatArmor(piece));
