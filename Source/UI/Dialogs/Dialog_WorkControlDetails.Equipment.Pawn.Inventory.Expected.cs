@@ -42,7 +42,7 @@ namespace OrderedWork.UI
         private bool ExpectedDragMoved(Vector2 mouse)
         {
             if (!dragExpectedMoved
-                && (mouse - dragExpectedStart).sqrMagnitude > 16f)
+                && (mouse - dragExpectedStart).sqrMagnitude > 64f)
             {
                 dragExpectedMoved = true;
             }
@@ -319,6 +319,9 @@ namespace OrderedWork.UI
                 }));
                 Event.current.Use();
             }
+            // Register the card as a GUI control so the parent Window's whole-panel
+            // drag cannot steal the pointer. The return value is intentionally unused.
+            Widgets.ButtonInvisible(card);
         }
 
         private void MoveExpectedInventoryOrder(PawnWorkOrder? entry, string from, string to)

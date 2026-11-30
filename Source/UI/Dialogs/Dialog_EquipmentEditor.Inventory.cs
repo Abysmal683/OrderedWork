@@ -50,7 +50,7 @@ namespace OrderedWork.UI
         private bool EditorDragMoved(Vector2 mouse)
         {
             if (!editorDragMoved
-                && (mouse - editorDragStart).sqrMagnitude > 16f)
+                && (mouse - editorDragStart).sqrMagnitude > 64f)
             {
                 editorDragMoved = true;
             }

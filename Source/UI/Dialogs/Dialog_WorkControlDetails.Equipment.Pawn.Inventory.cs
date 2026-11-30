@@ -14,6 +14,10 @@ namespace OrderedWork.UI
         private void DrawPawnInventory(Rect area, PawnWorkOrder? order,
             EquipmentEffectivePlan? plan)
         {
+            if (Event.current.type == EventType.MouseDown)
+            {
+                ClearExpectedDragState();
+            }
             if (equipmentInventoryExpectedView)
             {
                 DrawExpectedInventory(area, order, plan);

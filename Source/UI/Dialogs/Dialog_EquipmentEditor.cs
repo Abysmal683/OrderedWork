@@ -77,9 +77,7 @@ namespace OrderedWork.UI
             doCloseX = true;
             doCloseButton = false;
             resizeable = true;
-            // Internal inventory/alternative drags need the pointer; the whole window
-            // drag would win precedence and steal their mouse events.
-            draggable = false;
+            draggable = true;
             absorbInputAroundWindow = false;
             closeOnClickedOutside = false;
             LoadCatalog();
@@ -102,6 +100,10 @@ namespace OrderedWork.UI
 
         public override void DoWindowContents(Rect inRect)
         {
+            if (Event.current.type == EventType.MouseDown)
+            {
+                ClearInventoryDragState();
+            }
             Text.Font = GameFont.Medium;
             Widgets.Label(new Rect(0f, 0f, inRect.width, 28f), T("OrderedWork.Equipment.Editor.Title", "Equipment editor"));
             Text.Font = GameFont.Small;

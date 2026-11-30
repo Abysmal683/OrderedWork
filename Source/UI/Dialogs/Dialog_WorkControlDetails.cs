@@ -107,8 +107,7 @@ namespace OrderedWork.UI
             HandleTimeHotkeys();
             HandleCameraHotkeys();
             EnforceMinimumWindowSize();
-            draggable = detailTab != DetailTab.Schedule && detailTab != DetailTab.Work
-                && detailTab != DetailTab.Equipment;
+            draggable = detailTab != DetailTab.Schedule && detailTab != DetailTab.Work;
             if (workPanel == null && pawn != null)
             {
                 workPanel = new WorkPanel(pawn);
