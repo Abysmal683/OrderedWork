@@ -20,7 +20,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The pawn Equipment tab portrait is compact and sits beside the current-gear header, and the carried item moved into that header instead of the list.
 
 ### Changed
-- Inventory cards and local rows register GUI controls so they win precedence over the parent window drag; the Equipment tab and set editor remain draggable by their background.
+- Parent window dragging is suppressed temporarily while the pointer is over cards, cells or Added/Local rows, then restored on empty background. Added and Inventory drags keep their controls, and a drag ghost requires a real target.
 - Scroll panes now yield MouseDrag to an active editor/Required drag, so the panel cannot scroll while a module is being reordered.
 - Drag requires an 8 px movement threshold: a click no longer arms a move, and tooltips are suppressed while a ghost is active.
 - Drag handling now has one owner per editor surface: Added global/local, Inventory card/local and Required no longer share or steal another panel's drag state. Scroll-view hit tests use `Mouse.IsOver`; drag state clears on tab/context change and on MouseUp.

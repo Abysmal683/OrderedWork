@@ -89,6 +89,7 @@ namespace OrderedWork.UI
 
         private void DrawCell(Rect rect, ApparelSlotKey cell)
         {
+            BlockWindowDragOver(rect);
             bool selected = selectedCells.Contains(cell);
             CellRule? rule = set?.Cells.FirstOrDefault(value => value.Cell == cell);
             int count = rule?.Alternatives.Count ?? 0;

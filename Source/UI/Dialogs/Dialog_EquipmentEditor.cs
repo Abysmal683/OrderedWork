@@ -104,6 +104,10 @@ namespace OrderedWork.UI
             {
                 ClearInventoryDragState();
             }
+            // Parent dragging is enabled only when the pointer is over empty
+            // background; module rectangles temporarily suppress it.
+            draggable = false;
+            windowDragBlocked = false;
             Text.Font = GameFont.Medium;
             Widgets.Label(new Rect(0f, 0f, inRect.width, 28f), T("OrderedWork.Equipment.Editor.Title", "Equipment editor"));
             Text.Font = GameFont.Small;
@@ -160,6 +164,7 @@ namespace OrderedWork.UI
             {
                 ClearInventoryDragState();
             }
+            draggable = !windowDragBlocked && dragSurface == EditorDragSurface.None;
         }
 
         private void BuildEffectivePlanIfNeeded()

@@ -85,6 +85,7 @@ namespace OrderedWork.UI
                             ? selectedCells.Contains(entry.Cell)
                             : selectedGlobalEntryKey == entry.Key;
                         Rect row = rows.Next();
+                        BlockWindowDragOver(row);
                         bool hovered = Mouse.IsOver(row);
                         if (hovered)
                         {
@@ -440,6 +441,7 @@ namespace OrderedWork.UI
                     {
                         string defName = alternatives[i];
                         Rect row = rows.Next();
+                        BlockWindowDragOver(row);
                         bool hovered = Mouse.IsOver(row);
                         if ((Event.current.type == EventType.MouseDown && Event.current.button == 1
                                 || Event.current.type == EventType.MouseDown && Event.current.button == 0
@@ -540,6 +542,7 @@ namespace OrderedWork.UI
                 {
                     CellAlternative alternative = alternatives[i];
                     Rect row = rows.Next();
+                        BlockWindowDragOver(row);
                     string sub = DefLabel(alternative.DefName);
                     if (Mouse.IsOver(row))
                     {
@@ -692,6 +695,7 @@ namespace OrderedWork.UI
                     string cellName = (order > 0 ? "#" + order + "  " : "")
                         + RowLabel(rule.Cell.BodyPartGroupDefName) + " · " + LayerLabel(rule.Cell.ApparelLayerDefName);
                     Rect header = new Rect(0f, y, view.width, 20f);
+                    BlockWindowDragOver(header);
                     Widgets.Label(header, cellName);
                     EquipmentEntry? entry = set.ExecutionOrder.FirstOrDefault(value =>
                         value != null && value.Kind == EquipmentEntryKind.ApparelCell && value.Cell == rule.Cell);

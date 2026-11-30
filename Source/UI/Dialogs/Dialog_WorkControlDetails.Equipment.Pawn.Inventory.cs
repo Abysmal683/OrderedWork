@@ -72,6 +72,10 @@ namespace OrderedWork.UI
                     {
                         InventoryEntry entry = entries[i];
                         Rect card = UiFlowGrid.Cell(view, 1 + pending.Count + i, columns, size);
+                        if (Mouse.IsOver(card))
+                        {
+                            windowDragBlocked = true;
+                        }
                         string tooltip = (entry.Carried
                                 ? T("OrderedWork.Equipment.Carried", "Carried") + ": "
                                 : "") + entry.Thing.LabelCap + " x" + entry.Count

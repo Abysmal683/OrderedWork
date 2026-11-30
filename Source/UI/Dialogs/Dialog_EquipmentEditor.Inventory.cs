@@ -29,6 +29,7 @@ namespace OrderedWork.UI
         }
 
         private EditorDragSurface dragSurface;
+        private bool windowDragBlocked;
         private string? dragInventoryCardDef;
         private string? dragInventoryCardTarget;
         private string? dragEntryTargetKey;
@@ -45,6 +46,14 @@ namespace OrderedWork.UI
             dragEntryTargetKey = null;
             inventoryCardDragged = false;
             editorDragMoved = false;
+        }
+
+        private void BlockWindowDragOver(Rect rect)
+        {
+            if (Mouse.IsOver(rect))
+            {
+                windowDragBlocked = true;
+            }
         }
 
         private bool EditorDragMoved(Vector2 mouse)
@@ -182,6 +191,7 @@ namespace OrderedWork.UI
         private void DrawInventoryCard(Rect view, int index, int columns, float size, InventoryTarget target)
         {
             Rect card = UiFlowGrid.Cell(view, index, columns, size);
+            BlockWindowDragOver(card);
             bool hovered = Mouse.IsOver(card);
             if (Event.current.type == EventType.MouseDown && Event.current.button == 1
                 && Mouse.IsOver(card))
@@ -510,6 +520,7 @@ namespace OrderedWork.UI
                     foreach (ThingDef def in candidates)
                     {
                         Rect row = rows.Next();
+                        BlockWindowDragOver(row);
                         bool hovered = Mouse.IsOver(row);
                         if (Event.current.type == EventType.MouseDown && Event.current.button == 1
                             && Mouse.IsOver(row))

@@ -30,6 +30,7 @@ namespace OrderedWork.UI
         private int detailPawnIndex;
         private DetailTab detailTab;
         private Vector2 detailTabScroll;
+        private bool windowDragBlocked;
         private WorkPanel? workPanel;
 
         public Dialog_WorkControlDetails(Pawn pawn)
@@ -107,7 +108,8 @@ namespace OrderedWork.UI
             HandleTimeHotkeys();
             HandleCameraHotkeys();
             EnforceMinimumWindowSize();
-            draggable = detailTab != DetailTab.Schedule && detailTab != DetailTab.Work;
+            windowDragBlocked = false;
+            draggable = false;
             if (workPanel == null && pawn != null)
             {
                 workPanel = new WorkPanel(pawn);
@@ -183,6 +185,8 @@ namespace OrderedWork.UI
                     workPanel?.Draw(content);
                     break;
             }
+            draggable = detailTab != DetailTab.Schedule && detailTab != DetailTab.Work
+                && !windowDragBlocked;
         }
 
         private static List<Pawn> BuildDetailPawnList(Pawn? current)
