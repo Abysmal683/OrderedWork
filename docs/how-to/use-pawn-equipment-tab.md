@@ -54,7 +54,7 @@ The Inventory panel has two views:
   - Quantity modifiers: Shift x10, Ctrl x100, Ctrl+Shift x1000.
   - `D` (Dynamic) only tops up; `F` (Fixed) also trims surplus while undrafted.
   - Reducing a target to 0 keeps the card visible so the set origin remains clear.
-  - Drag cards to preview the order; dropping commits it and the order is saved per pawn.
+  - Drag cards past the movement threshold to preview the order; dropping commits it and the order is saved per pawn.
   - `+` opens the generic def picker, not the exact-copy picker.
   - Right-click removes the pawn override or opens the Info card.
 

@@ -29,11 +29,24 @@ namespace OrderedWork.UI
         private readonly object inventoryExpectedScrollOwner = new object();
         private string? dragExpectedInventoryDef;
         private string? dragExpectedInventoryTarget;
+        private Vector2 dragExpectedStart;
+        private bool dragExpectedMoved;
 
         private void ClearExpectedDragState()
         {
             dragExpectedInventoryDef = null;
             dragExpectedInventoryTarget = null;
+            dragExpectedMoved = false;
+        }
+
+        private bool ExpectedDragMoved(Vector2 mouse)
+        {
+            if (!dragExpectedMoved
+                && (mouse - dragExpectedStart).sqrMagnitude > 16f)
+            {
+                dragExpectedMoved = true;
+            }
+            return dragExpectedMoved;
         }
 
         private void DrawExpectedInventory(Rect area, PawnWorkOrder? entry,
@@ -87,7 +100,7 @@ namespace OrderedWork.UI
                 });
             if (Event.current.type == EventType.MouseUp)
             {
-                if (dragExpectedInventoryDef != null && dragExpectedInventoryTarget != null
+                if (dragExpectedMoved && dragExpectedInventoryDef != null && dragExpectedInventoryTarget != null
                     && !string.Equals(dragExpectedInventoryDef, dragExpectedInventoryTarget,
                         StringComparison.Ordinal))
                 {
@@ -96,8 +109,9 @@ namespace OrderedWork.UI
                 }
                 dragExpectedInventoryDef = null;
                 dragExpectedInventoryTarget = null;
+                dragExpectedMoved = false;
             }
-            else if (dragExpectedInventoryDef != null && dragExpectedInventoryTarget != null)
+            else if (dragExpectedMoved && dragExpectedInventoryDef != null && dragExpectedInventoryTarget != null)
             {
                 ThingDef? dragDef = DefDatabase<ThingDef>.GetNamedSilentFail(
                     dragExpectedInventoryDef);
@@ -193,7 +207,9 @@ namespace OrderedWork.UI
             string modeLabel = item.Mode == InventoryRetentionMode.Fixed
                 ? T("OrderedWork.Equipment.InventoryMode.Fixed", "Fixed")
                 : T("OrderedWork.Equipment.InventoryMode.Dynamic", "Dynamic");
-            TooltipHandler.TipRegion(card, name
+            if (dragExpectedInventoryDef == null || !dragExpectedMoved)
+            {
+                TooltipHandler.TipRegion(card, name
                 + "\n" + T("OrderedWork.Equipment.InventorySets", "Sets") + ": " + item.Sets
                 + "\n" + T("OrderedWork.Equipment.InventoryOverride", "Override") + ": "
                     + (item.Override >= 0 ? "+" : "") + item.Override
@@ -208,6 +224,7 @@ namespace OrderedWork.UI
                         "Keeps the exact target while undrafted and trims surplus.")
                     : T("OrderedWork.Equipment.InventoryMode.DynamicTip",
                         "Never trims surplus; only tops up the target while undrafted.")));
+            }
 
             Rect modeRect = new Rect(card.x + 2f, card.y + 2f, 18f, 14f);
             Color modeColor = item.Mode == InventoryRetentionMode.Fixed
@@ -253,8 +270,11 @@ namespace OrderedWork.UI
             {
                 dragExpectedInventoryDef = item.Def.defName;
                 dragExpectedInventoryTarget = null;
+                dragExpectedStart = Event.current.mousePosition;
+                dragExpectedMoved = false;
             }
             else if (dragExpectedInventoryDef != null && Mouse.IsOver(card)
+                && ExpectedDragMoved(Event.current.mousePosition)
                 && !string.Equals(dragExpectedInventoryDef, item.Def.defName,
                     StringComparison.Ordinal))
             {

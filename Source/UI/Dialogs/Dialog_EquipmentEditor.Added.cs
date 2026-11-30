@@ -138,10 +138,12 @@ namespace OrderedWork.UI
                             dragSurface = EditorDragSurface.AddedGlobal;
                             dragEntryKey = entry.Key;
                             dragEntryTargetIndex = set.ExecutionOrder.IndexOf(entry);
+                            editorDragStart = Event.current.mousePosition;
+                            editorDragMoved = false;
                         }
                         else if (dragSurface == EditorDragSurface.AddedGlobal
                             && dragEntryKey != null && Event.current.type == EventType.MouseDrag
-                            && Mouse.IsOver(row)
+                            && Mouse.IsOver(row) && EditorDragMoved(Event.current.mousePosition)
                             && !string.Equals(dragEntryKey, entry.Key, StringComparison.Ordinal))
                         {
                             EquipmentSetEditing.MoveExecutionGroup(set, dragEntryKey, set.ExecutionOrder.IndexOf(entry));
@@ -154,7 +156,7 @@ namespace OrderedWork.UI
                         string sub = EntrySubLabel(entry, order);
                         if (UiCard.Draw(row, label, sub, selected,
                             EntryIcon(entry),
-                            hovered ? EntryTooltip(entry) : null,
+                            hovered && (dragSurface == EditorDragSurface.None || !editorDragMoved) ? EntryTooltip(entry) : null,
                             outline, fill))
                         {
                             SelectGlobalEntry(entry);
@@ -464,10 +466,12 @@ namespace OrderedWork.UI
                             dragAddedDefName = defName;
                             dragAddedTargetIndex = i;
                             metadataState.SelectedDefName = defName;
+                            editorDragStart = Event.current.mousePosition;
+                            editorDragMoved = false;
                         }
                         else if (dragSurface == EditorDragSurface.AddedAlternative
                             && dragAddedDefName != null && Event.current.type == EventType.MouseDrag
-                            && Mouse.IsOver(row)
+                            && Mouse.IsOver(row) && EditorDragMoved(Event.current.mousePosition)
                             && !string.Equals(dragAddedDefName, defName, StringComparison.Ordinal))
                         {
                             if (EquipmentSetEditing.MovePrimaryAlternative(set, dragAddedDefName, i))
@@ -480,7 +484,7 @@ namespace OrderedWork.UI
                         bool dragging = dragSurface == EditorDragSurface.AddedAlternative
                             && dragAddedTargetIndex == i && dragAddedDefName != null;
                         if (DrawLocalRow(row, defName, DefLabel(defName),
-                            hovered ? BuildWeaponTooltip(defName) : null, hovered, dragging, true))
+                            hovered && (dragSurface == EditorDragSurface.None || !editorDragMoved) ? BuildWeaponTooltip(defName) : null, hovered, dragging, true))
                         {
                             metadataState.SelectedDefName = defName;
                         }
@@ -589,10 +593,12 @@ namespace OrderedWork.UI
                         dragAddedTargetIndex = i;
                         dragGroupedCell = null;
                         metadataState.SelectedDefName = alternative.DefName;
+                        editorDragStart = Event.current.mousePosition;
+                        editorDragMoved = false;
                     }
                     else if (dragSurface == EditorDragSurface.AddedAlternative
                         && dragAddedDefName != null && Event.current.type == EventType.MouseDrag
-                        && Mouse.IsOver(row)
+                        && Mouse.IsOver(row) && EditorDragMoved(Event.current.mousePosition)
                         && !string.Equals(dragAddedDefName, alternative.DefName, StringComparison.Ordinal))
                     {
                         MoveAlternativeInSelection(dragAddedDefName, i);
@@ -603,7 +609,8 @@ namespace OrderedWork.UI
                     bool dragging = dragSurface == EditorDragSurface.AddedAlternative
                         && dragAddedTargetIndex == i && dragAddedDefName != null;
                     if (DrawLocalRow(row, alternative.DefName, sub,
-                        Mouse.IsOver(row) ? BuildApparelTooltip(alternative.DefName, null, alternatives.Count, 0, true) : null,
+                        Mouse.IsOver(row) && (dragSurface == EditorDragSurface.None || !editorDragMoved)
+                        ? BuildApparelTooltip(alternative.DefName, null, alternatives.Count, 0, true) : null,
                         Mouse.IsOver(row), dragging, true, true, LocalAlternativeColor(rules[0], alternative.DefName),
                         LocalPrimaryDef(rules[0], alternative.DefName)))
                     {
@@ -696,10 +703,12 @@ namespace OrderedWork.UI
                             dragSurface = EditorDragSurface.AddedCell;
                             dragEntryKey = entry.Key;
                             dragGroupedCell = null;
+                            editorDragStart = Event.current.mousePosition;
+                            editorDragMoved = false;
                         }
                         else if (dragSurface == EditorDragSurface.AddedCell
                             && dragEntryKey != null && Event.current.type == EventType.MouseDrag
-                            && Mouse.IsOver(header)
+                            && Mouse.IsOver(header) && EditorDragMoved(Event.current.mousePosition)
                             && !string.Equals(dragEntryKey, entry.Key, StringComparison.Ordinal))
                         {
                             if (EquipmentSetEditing.MoveExecutionEntry(set, dragEntryKey,
@@ -745,12 +754,14 @@ namespace OrderedWork.UI
                             dragGroupedCell = rule.Cell;
                             metadataState.SelectedDefName = alternative.DefName;
                             SelectTabForCell(rule.Cell);
+                            editorDragStart = Event.current.mousePosition;
+                            editorDragMoved = false;
                         }
                         else if (dragSurface == EditorDragSurface.AddedAlternative
                             && dragAddedDefName != null
                             && dragGroupedCell == rule.Cell
                             && Event.current.type == EventType.MouseDrag
-                            && Mouse.IsOver(row)
+                            && Mouse.IsOver(row) && EditorDragMoved(Event.current.mousePosition)
                             && !string.Equals(dragAddedDefName, alternative.DefName, StringComparison.Ordinal))
                         {
                             int targetIndex = rule.Alternatives.IndexOf(alternative);
@@ -764,7 +775,8 @@ namespace OrderedWork.UI
                         }
 
                         DrawLocalRow(row, alternative.DefName, DefLabel(alternative.DefName),
-                            hovered ? BuildApparelTooltip(alternative.DefName, null, 0, 0, true) : null,
+                            hovered && (dragSurface == EditorDragSurface.None || !editorDragMoved)
+                            ? BuildApparelTooltip(alternative.DefName, null, 0, 0, true) : null,
                             hovered, dragging, false, false, LocalAlternativeColor(rule, alternative.DefName),
                             LocalPrimaryDef(rule, alternative.DefName));
                         y += 32f;
