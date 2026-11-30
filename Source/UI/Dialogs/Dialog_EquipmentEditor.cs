@@ -77,7 +77,9 @@ namespace OrderedWork.UI
             doCloseX = true;
             doCloseButton = false;
             resizeable = true;
-            draggable = true;
+            // Internal inventory/alternative drags need the pointer; the whole window
+            // drag would win precedence and steal their mouse events.
+            draggable = false;
             absorbInputAroundWindow = false;
             closeOnClickedOutside = false;
             LoadCatalog();
