@@ -134,17 +134,13 @@ namespace OrderedWork.UI
                         }
 
                         if (Event.current.type == EventType.MouseDown && Event.current.button == 0
-                            && Mouse.IsOver(row) && dragSurface == EditorDragSurface.None)
+                            && Mouse.IsOver(row))
                         {
-                            dragSurface = EditorDragSurface.AddedGlobal;
                             dragEntryKey = entry.Key;
                             dragEntryTargetIndex = set.ExecutionOrder.IndexOf(entry);
-                            editorDragStart = Event.current.mousePosition;
-                            editorDragMoved = false;
                         }
-                        else if (dragSurface == EditorDragSurface.AddedGlobal
-                            && dragEntryKey != null && Event.current.type == EventType.MouseDrag
-                            && Mouse.IsOver(row) && EditorDragMoved(Event.current.mousePosition)
+                        else if (dragEntryKey != null && Event.current.type == EventType.MouseDrag
+                            && Mouse.IsOver(row)
                             && !string.Equals(dragEntryKey, entry.Key, StringComparison.Ordinal))
                         {
                             EquipmentSetEditing.MoveExecutionGroup(set, dragEntryKey, set.ExecutionOrder.IndexOf(entry));
@@ -462,18 +458,14 @@ namespace OrderedWork.UI
                         }
 
                         if (Event.current.type == EventType.MouseDown && Event.current.button == 0
-                            && Mouse.IsOver(row) && dragSurface == EditorDragSurface.None)
+                            && Mouse.IsOver(row))
                         {
-                            dragSurface = EditorDragSurface.AddedAlternative;
                             dragAddedDefName = defName;
                             dragAddedTargetIndex = i;
                             metadataState.SelectedDefName = defName;
-                            editorDragStart = Event.current.mousePosition;
-                            editorDragMoved = false;
                         }
-                        else if (dragSurface == EditorDragSurface.AddedAlternative
-                            && dragAddedDefName != null && Event.current.type == EventType.MouseDrag
-                            && Mouse.IsOver(row) && EditorDragMoved(Event.current.mousePosition)
+                        else if (dragAddedDefName != null && Event.current.type == EventType.MouseDrag
+                            && Mouse.IsOver(row)
                             && !string.Equals(dragAddedDefName, defName, StringComparison.Ordinal))
                         {
                             if (EquipmentSetEditing.MovePrimaryAlternative(set, dragAddedDefName, i))
@@ -589,19 +581,15 @@ namespace OrderedWork.UI
                     }
 
                     if (Event.current.type == EventType.MouseDown && Event.current.button == 0
-                        && Mouse.IsOver(row) && dragSurface == EditorDragSurface.None)
+                        && Mouse.IsOver(row))
                     {
-                        dragSurface = EditorDragSurface.AddedAlternative;
                         dragAddedDefName = alternative.DefName;
                         dragAddedTargetIndex = i;
                         dragGroupedCell = null;
                         metadataState.SelectedDefName = alternative.DefName;
-                        editorDragStart = Event.current.mousePosition;
-                        editorDragMoved = false;
                     }
-                    else if (dragSurface == EditorDragSurface.AddedAlternative
-                        && dragAddedDefName != null && Event.current.type == EventType.MouseDrag
-                        && Mouse.IsOver(row) && EditorDragMoved(Event.current.mousePosition)
+                    else if (dragAddedDefName != null && Event.current.type == EventType.MouseDrag
+                        && Mouse.IsOver(row)
                         && !string.Equals(dragAddedDefName, alternative.DefName, StringComparison.Ordinal))
                     {
                         MoveAlternativeInSelection(dragAddedDefName, i);
@@ -702,17 +690,13 @@ namespace OrderedWork.UI
                     if (entry != null)
                     {
                         if (Event.current.type == EventType.MouseDown && Event.current.button == 0
-                            && Mouse.IsOver(header) && dragSurface == EditorDragSurface.None)
+                            && Mouse.IsOver(header))
                         {
-                            dragSurface = EditorDragSurface.AddedCell;
                             dragEntryKey = entry.Key;
                             dragGroupedCell = null;
-                            editorDragStart = Event.current.mousePosition;
-                            editorDragMoved = false;
                         }
-                        else if (dragSurface == EditorDragSurface.AddedCell
-                            && dragEntryKey != null && Event.current.type == EventType.MouseDrag
-                            && Mouse.IsOver(header) && EditorDragMoved(Event.current.mousePosition)
+                        else if (dragEntryKey != null && Event.current.type == EventType.MouseDrag
+                            && Mouse.IsOver(header)
                             && !string.Equals(dragEntryKey, entry.Key, StringComparison.Ordinal))
                         {
                             if (EquipmentSetEditing.MoveExecutionEntry(set, dragEntryKey,
@@ -750,22 +734,18 @@ namespace OrderedWork.UI
                             && dragAddedTargetIndex == itemIndex
                             && dragAddedDefName != null;
                         if (Event.current.type == EventType.MouseDown && Event.current.button == 0
-                            && Mouse.IsOver(row) && dragSurface == EditorDragSurface.None)
+                            && Mouse.IsOver(row))
                         {
-                            dragSurface = EditorDragSurface.AddedAlternative;
                             dragAddedDefName = alternative.DefName;
                             dragAddedTargetIndex = itemIndex;
                             dragGroupedCell = rule.Cell;
                             metadataState.SelectedDefName = alternative.DefName;
                             SelectTabForCell(rule.Cell);
-                            editorDragStart = Event.current.mousePosition;
-                            editorDragMoved = false;
                         }
-                        else if (dragSurface == EditorDragSurface.AddedAlternative
-                            && dragAddedDefName != null
+                        else if (dragAddedDefName != null
                             && dragGroupedCell == rule.Cell
                             && Event.current.type == EventType.MouseDrag
-                            && Mouse.IsOver(row) && EditorDragMoved(Event.current.mousePosition)
+                            && Mouse.IsOver(row)
                             && !string.Equals(dragAddedDefName, alternative.DefName, StringComparison.Ordinal))
                         {
                             int targetIndex = rule.Alternatives.IndexOf(alternative);

@@ -100,7 +100,8 @@ namespace OrderedWork.UI
 
         public override void DoWindowContents(Rect inRect)
         {
-            if (Event.current.type == EventType.MouseDown)
+            if (Event.current.type == EventType.MouseDown
+                || (Event.current.type != EventType.MouseUp && !Input.GetMouseButton(0)))
             {
                 ClearInventoryDragState();
             }

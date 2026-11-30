@@ -22,7 +22,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 - Parent window dragging is suppressed temporarily while the pointer is over cards, cells or Added/Local rows, then restored on empty background. Added and Inventory drags keep their controls, and a drag ghost requires a real target.
 - Scroll panes now yield MouseDrag to an active editor/Required drag, so the panel cannot scroll while a module is being reordered.
-- Drag requires an 8 px movement threshold: a click no longer arms a move, and tooltips are suppressed while a ghost is active.
+- Inventory card/local and Required drags require an 8 px movement threshold; Added rows keep their immediate reorder path. Ghosts require a target and stale state clears when the mouse button is not held.
 - Drag handling now has one owner per editor surface: Added global/local, Inventory card/local and Required no longer share or steal another panel's drag state. Scroll-view hit tests use `Mouse.IsOver`; drag state clears on tab/context change and on MouseUp.
 - Set-editor Inventory cards and `Added → Local` rows share `ExecutionOrder`; dragging either surface shows a ghost, commits the move on drop, and a click still opens Local.
 - Required inventory drag also uses a ghost/target preview and commits only on drop, avoiding reorder noise while the pointer moves.
