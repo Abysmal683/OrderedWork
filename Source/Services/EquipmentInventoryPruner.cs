@@ -18,6 +18,7 @@ namespace OrderedWork.Services
             int removed = entry.equipmentOverrides.RemoveAll(value => value != null
                 && value.kind == "inventory"
                 && value.count <= 0
+                && !string.IsNullOrEmpty(value.defName)
                 && !plan.InventoryFromSets.ContainsKey(value.defName));
             if (removed > 0)
             {

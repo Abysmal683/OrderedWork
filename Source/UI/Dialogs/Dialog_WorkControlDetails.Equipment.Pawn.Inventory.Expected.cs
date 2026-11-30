@@ -30,6 +30,12 @@ namespace OrderedWork.UI
         private string? dragExpectedInventoryDef;
         private string? dragExpectedInventoryTarget;
 
+        private void ClearExpectedDragState()
+        {
+            dragExpectedInventoryDef = null;
+            dragExpectedInventoryTarget = null;
+        }
+
         private void DrawExpectedInventory(Rect area, PawnWorkOrder? entry,
             EquipmentEffectivePlan? plan)
         {
@@ -41,6 +47,7 @@ namespace OrderedWork.UI
             {
                 equipmentInventoryExpectedView = false;
                 equipmentInventoryScroll = Vector2.zero;
+                ClearExpectedDragState();
             }
 
             List<ExpectedInventoryEntry> entries = BuildExpectedInventory(plan);
@@ -112,6 +119,10 @@ namespace OrderedWork.UI
 
             foreach (InventoryPlanEntry item in plan.InventoryEntries)
             {
+                if (item == null || string.IsNullOrEmpty(item.DefName))
+                {
+                    continue;
+                }
                 ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail(item.DefName);
                 if (def == null || (item.FromSets <= 0 && item.Delta <= 0 && !item.Forbidden))
                 {
@@ -174,7 +185,10 @@ namespace OrderedWork.UI
 
             Rect icon = new Rect(card.x + 4f, card.y + 16f,
                 Mathf.Max(0f, card.width - 8f), Mathf.Max(0f, card.height - 34f));
-            GUI.DrawTexture(icon, item.Def.uiIcon, ScaleMode.ScaleToFit, true);
+            if (item.Def.uiIcon != null)
+            {
+                GUI.DrawTexture(icon, item.Def.uiIcon, ScaleMode.ScaleToFit, true);
+            }
             string name = item.Def.LabelCap.ToString();
             string modeLabel = item.Mode == InventoryRetentionMode.Fixed
                 ? T("OrderedWork.Equipment.InventoryMode.Fixed", "Fixed")

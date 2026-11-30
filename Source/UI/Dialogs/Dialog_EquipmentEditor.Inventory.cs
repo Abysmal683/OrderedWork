@@ -23,6 +23,15 @@ namespace OrderedWork.UI
         private string? dragEntryTargetKey;
         private bool inventoryCardDragged;
 
+        private void ClearInventoryDragState()
+        {
+            dragInventoryCardDef = null;
+            dragInventoryCardTarget = null;
+            dragEntryKey = null;
+            dragEntryTargetKey = null;
+            inventoryCardDragged = false;
+        }
+
         private void DrawInventory(Rect area)
         {
             Widgets.Label(new Rect(area.x, area.y, area.width, 20f),

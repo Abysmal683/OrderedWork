@@ -79,8 +79,7 @@ namespace OrderedWork.UI
             equipmentAddCachePlan = null;
             equipmentInventoryExpectedView = false;
             equipmentInventoryExpectedScroll = Vector2.zero;
-            dragExpectedInventoryDef = null;
-            dragExpectedInventoryTarget = null;
+            ClearExpectedDragState();
         }
 
         private void DrawPawnHeader(Rect area, PawnWorkOrder? entry, EquipmentEffectivePlan? plan,

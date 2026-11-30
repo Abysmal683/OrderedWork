@@ -17,11 +17,13 @@ namespace OrderedWork.UI
         private void ResetContextForSetLoad()
         {
             context.Reset();
+            ClearInventoryDragState();
         }
 
         private void ResetContextForTabChange()
         {
             context.ResetForTabChange();
+            ClearInventoryDragState();
         }
 
         /// <summary>

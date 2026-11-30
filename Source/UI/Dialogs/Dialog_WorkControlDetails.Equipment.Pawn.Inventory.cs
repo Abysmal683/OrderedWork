@@ -30,6 +30,7 @@ namespace OrderedWork.UI
             {
                 equipmentInventoryExpectedView = true;
                 equipmentInventoryExpectedScroll = Vector2.zero;
+                ClearExpectedDragState();
             }
             Rect dropAll = new Rect(area.xMax - 70f, area.y, 70f, 20f);
             Rect inventoryHeader = new Rect(area.x + 66f, area.y,
