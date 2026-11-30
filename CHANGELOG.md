@@ -20,7 +20,8 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The pawn Equipment tab portrait is compact and sits beside the current-gear header, and the carried item moved into that header instead of the list.
 
 ### Changed
-- Set-editor Inventory cards and `Added → Local` rows share `ExecutionOrder`; dragging either surface moves the same inventory entry, while a click still opens Local.
+- Set-editor Inventory cards and `Added → Local` rows share `ExecutionOrder`; dragging either surface shows a ghost, commits the move on drop, and a click still opens Local.
+- Required inventory drag also uses a ghost/target preview and commits only on drop, avoiding reorder noise while the pointer moves.
 - Required inventory now has a persisted per-pawn order: saved positions are preserved, override-only Defs are appended before set Defs, duplicate Defs merge into one cell, and drag reordering determines execution/search priority. Set saves/deletes refresh the pawn plan immediately.
 - Structural cleanup: split the Actual inventory into data/action partials and the Required inventory mutations/pruning into their own partial; removed the dead session-only Actual drag fields. Behavior and UI are unchanged.
 - Pawn Equipment tab Detail now uses the real pawn plan by default: `Pawn plan | Set preview`, active-role union analysis, real stock/availability, Summary from the resolved plan, and the real pawn portrait. Added a Core union-analysis test; suite 76.

@@ -28,6 +28,7 @@ namespace OrderedWork.UI
         private Vector2 equipmentInventoryExpectedScroll;
         private readonly object inventoryExpectedScrollOwner = new object();
         private string? dragExpectedInventoryDef;
+        private string? dragExpectedInventoryTarget;
 
         private void DrawExpectedInventory(Rect area, PawnWorkOrder? entry,
             EquipmentEffectivePlan? plan)
@@ -49,7 +50,7 @@ namespace OrderedWork.UI
             }
             if (Event.current.type == EventType.MouseUp)
             {
-                dragExpectedInventoryDef = null;
+                dragExpectedInventoryTarget = null;
             }
             Rect header = new Rect(area.x + 72f, area.y,
                 Mathf.Max(0f, area.width - 76f), 22f);
@@ -77,6 +78,28 @@ namespace OrderedWork.UI
                             UiFlowGrid.Cell(view, 1 + i, columns, size), entries[i], entry);
                     }
                 });
+            if (Event.current.type == EventType.MouseUp)
+            {
+                if (dragExpectedInventoryDef != null && dragExpectedInventoryTarget != null
+                    && !string.Equals(dragExpectedInventoryDef, dragExpectedInventoryTarget,
+                        StringComparison.Ordinal))
+                {
+                    MoveExpectedInventoryOrder(entry, dragExpectedInventoryDef,
+                        dragExpectedInventoryTarget);
+                }
+                dragExpectedInventoryDef = null;
+                dragExpectedInventoryTarget = null;
+            }
+            else if (dragExpectedInventoryDef != null && dragExpectedInventoryTarget != null)
+            {
+                ThingDef? dragDef = DefDatabase<ThingDef>.GetNamedSilentFail(
+                    dragExpectedInventoryDef);
+                if (dragDef != null)
+                {
+                    UiInventoryDragGhost.Draw(dragDef.uiIcon, dragDef.LabelCap.ToString(),
+                        Event.current.mousePosition);
+                }
+            }
         }
 
         private List<ExpectedInventoryEntry> BuildExpectedInventory(EquipmentEffectivePlan? plan)
@@ -139,10 +162,12 @@ namespace OrderedWork.UI
             Widgets.DrawBoxSolid(card, UiColors.Card);
             Widgets.DrawBox(card, 1);
             bool hovered = Mouse.IsOver(card) || card.Contains(Event.current.mousePosition);
-            if (hovered)
+            bool dragTarget = string.Equals(dragExpectedInventoryTarget,
+                item.Def.defName, StringComparison.Ordinal);
+            if (hovered || dragTarget)
             {
                 Color hoverColor = GUI.color;
-                GUI.color = UiColors.AvailableHighlight;
+                GUI.color = dragTarget ? UiColors.SelectionGreen : UiColors.AvailableHighlight;
                 Widgets.DrawBox(card, 2);
                 GUI.color = hoverColor;
             }
@@ -214,18 +239,17 @@ namespace OrderedWork.UI
                 && card.Contains(mouse) && !overControls && entry != null)
             {
                 dragExpectedInventoryDef = item.Def.defName;
-                Event.current.Use();
+                dragExpectedInventoryTarget = null;
             }
-            else if (dragExpectedInventoryDef != null
-                && Event.current.type == EventType.MouseDrag
-                && card.Contains(mouse)
+            else if (dragExpectedInventoryDef != null && card.Contains(mouse)
                 && !string.Equals(dragExpectedInventoryDef, item.Def.defName,
                     StringComparison.Ordinal))
             {
-                MoveExpectedInventoryOrder(entry, dragExpectedInventoryDef,
-                    item.Def.defName);
-                dragExpectedInventoryDef = item.Def.defName;
-                Event.current.Use();
+                dragExpectedInventoryTarget = item.Def.defName;
+                if (Event.current.type == EventType.MouseDrag)
+                {
+                    Event.current.Use();
+                }
             }
 
             int step = UiQuantityStep.Current();

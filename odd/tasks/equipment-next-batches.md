@@ -150,10 +150,10 @@ rows share one order.
 - B1.6.1 Canonical order is `EquipmentSet.ExecutionOrder`; cards are rendered
   in that order, with any inventory entry missing from it appended in
   `set.Inventory` order.
-- B1.6.2 Dragging a card moves its inventory execution entry to the target
-  card's execution index. The local list follows immediately.
-- B1.6.3 Dragging a local inventory row uses the same execution-order move; the
-  card grid follows immediately.
+- B1.6.2 Dragging a card shows a ghost target mark and commits the execution
+  entry move on drop; the grid does not reshuffle during pointer movement.
+- B1.6.3 Dragging a local inventory row uses the same preview/drop behavior; the
+  card grid follows after the drop.
 - B1.6.4 A plain click still opens the local inventory context. Dragging from a
   card does not require opening the local view.
 - B1.6.5 `+/-` and right-click remove areas do not start a card drag.
@@ -218,3 +218,4 @@ no duplicated selection or job logic.
 - L4: B0 first pass. Added InventoryPlanEntry and EquipmentPlan.InventoryEntries; Required now reads that list. Orphan pruning moved to EquipmentInventoryPruner during plan build. Set saves/deletes now increment EquipmentSetStore.Version; Dialog_WorkControlDetails invalidates its sets and pawn-plan caches when the version changes, so closing the set editor refreshes the pawn view immediately. Build 0/0, tests 79/79, localization 0/0. B1.5 order and full B0 cleanup remain.
 - L5: B1.5 closed. Added persisted PawnWorkOrder.inventoryOrder, pure EquipmentInventoryOrder.Merge/OrderEntries, plan-builder ordering (saved first, override-only next, set last), Required card drag, and execution iteration over InventoryEntries. Missing stock remains skip-and-continue. Added an order test; suite 79/79. Build 0/0, localization 0/0.
 - L6: B1.6 closed. Set editor Inventory cards now render in ExecutionOrder; dragging a card or a Local row moves the same execution entry, and a plain card click still opens Local. Quantity/remove controls do not start a card drag. Added an inventory execution-order test; suite 79/79. Build 0/0, localization 0/0.
+- L7: Drag noise fix. Required and set-editor inventory drags now show a ghost, mark the target, and commit only on drop; no reorder occurs during MouseDrag. Set-editor card and Local drags share the same execution-order move. Build 0/0, tests 79/79, localization 0/0.

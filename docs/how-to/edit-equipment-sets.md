@@ -34,7 +34,7 @@ Closing or loading while dirty opens a modal window. The editor stays visible be
 - Use `+` / `-` on a card to change count: normal x1, Shift x10, Ctrl x100, Ctrl+Shift x1000.
 - Reaching zero removes the item.
 - Inventory can hold reserve weapons.
-- Click a card to open its local list; drag a card or a local row to change the shared `ExecutionOrder`. Dragging a card does not require opening Local.
+- Click a card to open its local list; drag a card or a local row to preview the move, then drop to change the shared `ExecutionOrder`. Dragging a card does not require opening Local.
 - Inventory cards render in that same order, so card drag and local drag stay synchronized.
 
 ## Added scopes
