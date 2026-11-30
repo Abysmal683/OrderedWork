@@ -1,7 +1,7 @@
 # Equipment — cleanup and next feature batches
 
 Branch: `feat/equipment-v1`
-Baseline: `87d5879`; build 0/0; tests 77/77; localization 0/0.
+Baseline: `87d5879`; build 0/0; tests 78/78; localization 0/0.
 Runner: `pwsh scripts/verify.ps1`.
 Status: planning only. No code changes in this document.
 
@@ -11,7 +11,7 @@ Status: planning only. No code changes in this document.
   split, document or deduplicate code; they must not add or remove a user
   feature, change a UI state, change a persisted schema or change a localized
   string.
-- S2: B0 and B1 keep the current 77-test behavior. New tests may only pin
+- S2: B0 and B1 keep the current 78-test behavior. New tests may only pin
   existing behavior; no expected value may change to make a test pass.
 - S3: B0 owns inventory composition. One plan model is authoritative for the
   Required view, execution and the future gizmo/autonomous paths.
@@ -64,7 +64,7 @@ model for every consumer.
   `docs/reference/equipment-assignments.md`,
   `docs/how-to/use-pawn-equipment-tab.md` and this file.
 
-**Acceptance:** identical UI and execution behavior; 77 existing tests stay
+**Acceptance:** identical UI and execution behavior; 78 existing tests stay
 green plus new characterization tests; `verify.ps1` 0/0, localization 0/0.
 
 ### B1 — General cleanup and simplification (behavior-preserving)
@@ -87,7 +87,7 @@ green plus new characterization tests; `verify.ps1` 0/0, localization 0/0.
 - B1.6 Do not touch the full snapshot redesign, set-group semantics, gizmo
   behavior or autonomous execution.
 
-**Acceptance:** no user-visible behavior change; tests 77+ characterization;
+**Acceptance:** no user-visible behavior change; tests 78+ characterization;
 localization keys and UI strings unchanged; `verify.ps1` 0/0.
 
 ### B1.5 — Required inventory order
@@ -189,7 +189,8 @@ no duplicated selection or job logic.
 
 - L1: Batch plan created after the signed-inventory fix. B0 and B1 are
   behavior-preserving; B2/B3/B4 are ordered feature batches. Baseline
-  `87d5879`, build 0/0, tests 77/77, localization 0/0.
+  `87d5879`, build 0/0, tests 78/78, localization 0/0.
 - L2: Required inventory order added as B1.5, after cleanup and before set groups. The target behavior is one cell per Def, summed set/override contributions, saved per-pawn order, set additions appended to existing list, drag persisted, and execution/search following that order. The actual session-only Actual inventory drag is explicitly not the model.
-- L3: B1 started and closed for its structural scope. Actual inventory split into data/action partials; Required mutation actions moved to their own partial; orphan pruning moved out of the rendering file; the dead session-only Actual drag path and its fields were removed; shared UiQuantityStep remains the only quantity modifier. Build 0/0, tests 77/77, localization 0/0. B0 (plan read model) and B1.5 (persisted order) remain.
-- L4: B0 first pass. Added InventoryPlanEntry and EquipmentPlan.InventoryEntries; Required now reads that list. Orphan pruning moved to EquipmentInventoryPruner during plan build. Set saves/deletes now increment EquipmentSetStore.Version; Dialog_WorkControlDetails invalidates its sets and pawn-plan caches when the version changes, so closing the set editor refreshes the pawn view immediately. Build 0/0, tests 77/77, localization 0/0. B1.5 order and full B0 cleanup remain.
+- L3: B1 started and closed for its structural scope. Actual inventory split into data/action partials; Required mutation actions moved to their own partial; orphan pruning moved out of the rendering file; the dead session-only Actual drag path and its fields were removed; shared UiQuantityStep remains the only quantity modifier. Build 0/0, tests 78/78, localization 0/0. B0 (plan read model) and B1.5 (persisted order) remain.
+- L4: B0 first pass. Added InventoryPlanEntry and EquipmentPlan.InventoryEntries; Required now reads that list. Orphan pruning moved to EquipmentInventoryPruner during plan build. Set saves/deletes now increment EquipmentSetStore.Version; Dialog_WorkControlDetails invalidates its sets and pawn-plan caches when the version changes, so closing the set editor refreshes the pawn view immediately. Build 0/0, tests 78/78, localization 0/0. B1.5 order and full B0 cleanup remain.
+- L5: B1.5 closed. Added persisted PawnWorkOrder.inventoryOrder, pure EquipmentInventoryOrder.Merge/OrderEntries, plan-builder ordering (saved first, override-only next, set last), Required card drag, and execution iteration over InventoryEntries. Missing stock remains skip-and-continue. Added an order test; suite 78/78. Build 0/0, localization 0/0.

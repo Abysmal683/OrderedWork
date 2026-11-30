@@ -72,6 +72,7 @@ namespace OrderedWork.Tests
             Run("Equipment resolver claims multi-cell footprints", TestEquipmentResolverMultiCell);
             Run("Equipment resolver unions inventory and overflows primary", TestEquipmentResolverInventory);
             Run("Equipment resolver applies pawn inventory adjustments", TestEquipmentResolverInventoryOverride);
+            Run("Equipment inventory order preserves saved positions", TestEquipmentInventoryOrder);
             Run("Equipment resolver keeps ordered primary alternatives", TestEquipmentResolverPrimaryAlternatives);
             Run("Equipment resolver preserves forced cells", TestEquipmentResolverForced);
             Run("Equipment resolver reports mandatory coverage", TestEquipmentResolverMandatoryCoverage);
@@ -1211,6 +1212,39 @@ namespace OrderedWork.Tests
             plan = EquipmentResolver.Resolve(context);
             AssertEqual(3, plan.Inventory["Food"]);
             AssertEqual(-2, plan.InventoryFromOverrides["Food"]);
+        }
+
+        private static void TestEquipmentInventoryOrder()
+        {
+            List<string> merged = EquipmentInventoryOrder.Merge(
+                new[] { "Food", "Meds", "Removed" },
+                new[] { "Meds", "Drug" },
+                new[] { "Bandage", "Meds" },
+                new[] { "Food", "Meds", "Drug", "Bandage" });
+            AssertEqual(4, merged.Count);
+            Assert(merged[0] == "Food", "saved first position is preserved");
+            Assert(merged[1] == "Meds", "saved existing position is preserved");
+            Assert(merged[2] == "Drug", "override-only Def is appended before sets");
+            Assert(merged[3] == "Bandage", "new set Def is appended last");
+            Assert(!merged.Contains("Removed"), "inactive Def is pruned");
+
+            List<string> afterRemoval = EquipmentInventoryOrder.Merge(
+                new[] { "Food", "Meds", "Drug", "Bandage" },
+                new[] { "Drug" },
+                new[] { "Bandage" },
+                new[] { "Food", "Drug", "Bandage" });
+            Assert(!afterRemoval.Contains("Meds"), "removed Def is pruned");
+            Assert(afterRemoval[0] == "Food", "remaining saved positions survive");
+
+            List<InventoryPlanEntry> entries = new List<InventoryPlanEntry>
+            {
+                new InventoryPlanEntry { DefName = "Food", FromSets = 1 },
+                new InventoryPlanEntry { DefName = "Drug", Delta = 1 }
+            };
+            List<InventoryPlanEntry> ordered = EquipmentInventoryOrder.OrderEntries(
+                entries, new[] { "Drug", "Food" });
+            Assert(ordered[0].DefName == "Drug", "plan entries follow saved order");
+            Assert(ordered[1].DefName == "Food", "plan entries preserve the rest");
         }
 
         private static void TestEquipmentResolverForced()

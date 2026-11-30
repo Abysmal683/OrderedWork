@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using OrderedWork.Core;
 using Verse;
 
 namespace OrderedWork.Data
@@ -33,6 +34,8 @@ namespace OrderedWork.Data
         public List<string> emergencyEquipmentSetIds = new List<string>();
         public List<string> principalEquipmentSetIds = new List<string>();
         public List<PawnEquipmentOverride> equipmentOverrides = new List<PawnEquipmentOverride>();
+        // Persisted per-pawn order for the Required inventory view and search.
+        public List<string> inventoryOrder = new List<string>();
 
         /// <summary>
         /// Runtime-only: while the current tick is below this value, vanilla SetPriority
@@ -57,6 +60,7 @@ namespace OrderedWork.Data
             Scribe_Collections.Look(ref emergencyEquipmentSetIds, "emergencyEquipmentSetIds", LookMode.Value);
             Scribe_Collections.Look(ref principalEquipmentSetIds, "principalEquipmentSetIds", LookMode.Value);
             Scribe_Collections.Look(ref equipmentOverrides, "equipmentOverrides", LookMode.Deep);
+            Scribe_Collections.Look(ref inventoryOrder, "inventoryOrder", LookMode.Value);
 
             if (Scribe.mode == LoadSaveMode.LoadingVars)
             {
@@ -69,6 +73,7 @@ namespace OrderedWork.Data
                 if (emergencyEquipmentSetIds == null) emergencyEquipmentSetIds = new List<string>();
                 if (principalEquipmentSetIds == null) principalEquipmentSetIds = new List<string>();
                 if (equipmentOverrides == null) equipmentOverrides = new List<PawnEquipmentOverride>();
+                if (inventoryOrder == null) inventoryOrder = new List<string>();
             }
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
@@ -96,6 +101,7 @@ namespace OrderedWork.Data
             if (emergencyEquipmentSetIds == null) emergencyEquipmentSetIds = new List<string>();
             if (principalEquipmentSetIds == null) principalEquipmentSetIds = new List<string>();
             if (equipmentOverrides == null) equipmentOverrides = new List<PawnEquipmentOverride>();
+            if (inventoryOrder == null) inventoryOrder = new List<string>();
 
             PolicyValidation.Normalize(workOverrides);
             PolicyValidation.NormalizeWorkGivers(workGiverOrders);
@@ -106,6 +112,7 @@ namespace OrderedWork.Data
             PolicyValidation.NormalizeEquipmentSetIds(emergencyEquipmentSetIds);
             PolicyValidation.NormalizeEquipmentSetIds(principalEquipmentSetIds);
             PolicyValidation.NormalizeEquipmentOverrides(equipmentOverrides);
+            inventoryOrder = EquipmentInventoryOrder.Normalize(inventoryOrder);
         }
     }
 }

@@ -482,26 +482,27 @@ namespace OrderedWork.Services
             bool wholeMap,
             List<Job> jobs)
         {
-            if (pawn.Drafted || pawn.inventory?.innerContainer == null || plan.Inventory.Count == 0)
+            if (pawn.Drafted || pawn.inventory?.innerContainer == null
+                || plan.InventoryEntries.Count == 0)
             {
                 return;
             }
 
-            foreach (KeyValuePair<string, int> entry in plan.Inventory.OrderBy(value => value.Key, StringComparer.Ordinal))
+            foreach (InventoryPlanEntry entry in plan.InventoryEntries)
             {
-                if (entry.Value <= 0)
+                if (entry.Target <= 0)
                 {
                     continue;
                 }
 
-                ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail(entry.Key);
+                ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail(entry.DefName);
                 if (def == null)
                 {
                     continue;
                 }
 
                 int current = pawn.inventory.innerContainer.TotalStackCountOfDef(def);
-                int remaining = entry.Value - current;
+                int remaining = entry.Target - current;
                 if (remaining <= 0)
                 {
                     continue;

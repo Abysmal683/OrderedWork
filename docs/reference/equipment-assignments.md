@@ -80,7 +80,7 @@ Related: `../explanation/clothing-equipment-design.md`, `../how-to/edit-equipmen
 - The inventory module gets a green frame while selected.
 - Weapon metadata opens the vanilla InfoCard when no Thing instance exists.
 - Inventory accepts any haulable non-corpse item, including reserve weapons.
-- Inventory entries participate in `ExecutionOrder`; the pawn Required view will use a later per-pawn order (B1.5).
+- Inventory entries participate in `ExecutionOrder`; the pawn Required view has its own persisted `inventoryOrder` and drag reorder.
 - Set saves/deletes increment `EquipmentSetStore.Version`; the pawn tab invalidates its set and plan caches when it changes.
 - Selecting an inventory entry switches `Added` to Local and shows quantity controls there; drag reorders the inventory execution entries.
 

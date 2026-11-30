@@ -27,6 +27,7 @@ namespace OrderedWork.UI
         private bool equipmentInventoryExpectedView;
         private Vector2 equipmentInventoryExpectedScroll;
         private readonly object inventoryExpectedScrollOwner = new object();
+        private string? dragExpectedInventoryDef;
 
         private void DrawExpectedInventory(Rect area, PawnWorkOrder? entry,
             EquipmentEffectivePlan? plan)
@@ -42,6 +43,14 @@ namespace OrderedWork.UI
             }
 
             List<ExpectedInventoryEntry> entries = BuildExpectedInventory(plan);
+            if (entry != null && entry.inventoryOrder.Count == 0)
+            {
+                entry.inventoryOrder = entries.Select(value => value.Def.defName).ToList();
+            }
+            if (Event.current.type == EventType.MouseUp)
+            {
+                dragExpectedInventoryDef = null;
+            }
             Rect header = new Rect(area.x + 72f, area.y,
                 Mathf.Max(0f, area.width - 76f), 22f);
             Widgets.Label(header,
@@ -198,6 +207,27 @@ namespace OrderedWork.UI
 
             Rect minus = new Rect(card.x + 4f, card.yMax - 19f, 19f, 16f);
             Rect plus = new Rect(card.xMax - 23f, card.yMax - 19f, 19f, 16f);
+            Vector2 mouse = Event.current.mousePosition;
+            bool overControls = modeRect.Contains(mouse) || minus.Contains(mouse)
+                || plus.Contains(mouse);
+            if (Event.current.type == EventType.MouseDown && Event.current.button == 0
+                && card.Contains(mouse) && !overControls && entry != null)
+            {
+                dragExpectedInventoryDef = item.Def.defName;
+                Event.current.Use();
+            }
+            else if (dragExpectedInventoryDef != null
+                && Event.current.type == EventType.MouseDrag
+                && card.Contains(mouse)
+                && !string.Equals(dragExpectedInventoryDef, item.Def.defName,
+                    StringComparison.Ordinal))
+            {
+                MoveExpectedInventoryOrder(entry, dragExpectedInventoryDef,
+                    item.Def.defName);
+                dragExpectedInventoryDef = item.Def.defName;
+                Event.current.Use();
+            }
+
             int step = UiQuantityStep.Current();
             if (UiButtonBar.Button(minus, "−", entry != null,
                 T("OrderedWork.Equipment.InventoryDecrease",
@@ -232,6 +262,33 @@ namespace OrderedWork.UI
                 }));
                 Event.current.Use();
             }
+        }
+
+        private void MoveExpectedInventoryOrder(PawnWorkOrder? entry, string from, string to)
+        {
+            if (entry == null || string.Equals(from, to, StringComparison.Ordinal))
+            {
+                return;
+            }
+            List<string> order = entry.inventoryOrder;
+            if (!order.Contains(from))
+            {
+                order.Add(from);
+            }
+            if (!order.Contains(to))
+            {
+                order.Add(to);
+            }
+            int fromIndex = order.IndexOf(from);
+            int toIndex = order.IndexOf(to);
+            if (fromIndex < 0 || toIndex < 0 || fromIndex == toIndex)
+            {
+                return;
+            }
+            string value = order[fromIndex];
+            order.RemoveAt(fromIndex);
+            order.Insert(toIndex, value);
+            TouchEquipmentOverrides(entry);
         }
 
         private static string CompactCount(int value)

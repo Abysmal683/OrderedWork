@@ -70,6 +70,7 @@ namespace OrderedWork.Services
                 (left, right) => CanWearTogether(left, right, catalog.Body));
             EquipmentPlan plan = EquipmentResolver.Resolve(context);
             EquipmentInventoryPruner.Normalize(entry, plan);
+            ApplyInventoryOrder(entry, plan, active);
             HashSet<string> orderKeys = new HashSet<string>(StringComparer.Ordinal);
             foreach (EquipmentSet activeSet in active)
             {
@@ -89,6 +90,53 @@ namespace OrderedWork.Services
             };
             result.ActiveSets.AddRange(active);
             return result;
+        }
+
+        private static void ApplyInventoryOrder(PawnWorkOrder entry, EquipmentPlan plan,
+            List<EquipmentSet> activeSets)
+        {
+            List<string> overrideDefs = new List<string>();
+            foreach (PawnEquipmentOverride? value in entry.equipmentOverrides
+                ?? new List<PawnEquipmentOverride>())
+            {
+                if (value != null && value.kind == "inventory" && !value.forbidden
+                    && !overrideDefs.Contains(value.defName))
+                {
+                    overrideDefs.Add(value.defName);
+                }
+            }
+
+            List<string> setDefs = new List<string>();
+            foreach (EquipmentSet set in activeSets)
+            {
+                foreach (InventoryTarget target in set.Inventory ?? new List<InventoryTarget>())
+                {
+                    if (target != null && target.Expected > 0 && !setDefs.Contains(target.DefName))
+                    {
+                        setDefs.Add(target.DefName);
+                    }
+                }
+                foreach (string defName in set.PrimaryEquipmentAlternatives
+                    ?? new List<string>())
+                {
+                    if (!string.IsNullOrWhiteSpace(defName) && !setDefs.Contains(defName))
+                    {
+                        setDefs.Add(defName);
+                    }
+                }
+            }
+
+            List<string> activeDefs = plan.InventoryEntries
+                .Where(value => value.FromSets > 0 || value.Delta > 0 || value.Target > 0)
+                .Select(value => value.DefName)
+                .ToList();
+            List<string> order = EquipmentInventoryOrder.Merge(
+                entry.inventoryOrder, overrideDefs, setDefs, activeDefs);
+            entry.inventoryOrder = order;
+            List<InventoryPlanEntry> entries = new List<InventoryPlanEntry>(plan.InventoryEntries);
+            plan.InventoryEntries.Clear();
+            plan.InventoryEntries.AddRange(
+                EquipmentInventoryOrder.OrderEntries(entries, order));
         }
 
         private static bool CanWearTogether(string left, string right, BodyDef body)

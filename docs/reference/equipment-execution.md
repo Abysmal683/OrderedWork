@@ -73,10 +73,11 @@ One compact Equipment gizmo is added to the first selected colonist. Left-click 
 
 ## Inventory execution
 
-Each inventory entry runs when its position in `EquipmentSet.ExecutionOrder` is reached.
-The resolver publishes one `InventoryPlanEntry` per Def (`FromSets`, `Delta`,
-`Target`, `Mode`, `Forbidden`). UI and execution read that list; they do not
-recompute set-plus-override arithmetic. B1.5 will persist the player order.
+Inventory execution walks `PawnWorkOrder.inventoryOrder`, exposed as the
+ordered `EquipmentPlan.InventoryEntries`. The resolver publishes one
+`InventoryPlanEntry` per Def (`FromSets`, `Delta`, `Target`, `Mode`,
+`Forbidden`), so UI and execution share the same target and priority. Missing
+stock for one Def is skipped and does not block the next Def.
 
 - Existing carried count is subtracted from the expected count.
 - Only the remaining amount is taken.
