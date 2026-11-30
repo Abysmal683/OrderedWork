@@ -165,6 +165,37 @@ rows share one order.
 **Acceptance:** cards and local rows always agree; click opens local; drag in
 either surface updates both; no drag begins from a quantity/remove control.
 
+### B1.7 — Drag state unification and hit-testing
+
+**Goal:** remove the remaining drag conflicts between the pawn Required view,
+the set-editor Inventory cards, Added rows and Local rows.
+
+**Rules:**
+
+- One dialog owns one active drag session at a time.
+- Hit tests inside scroll views use `Mouse.IsOver(rect)`, not raw
+  `Event.current.mousePosition` against local rects.
+- The source surface owns the session: another panel may not start, move or
+  clear it.
+- The drag is reset on `MouseUp` even when the owning panel/list is not drawn.
+- Only the owning surface commits on drop.
+- No shared `dragEntryKey` across Added-global, Added-local and Inventory.
+
+**Tasks:**
+
+- B1.7.1 Introduce one explicit drag-session object/state per surface.
+- B1.7.2 Route Required card drag, set-editor card drag, Added/Local row drag
+  through their own session.
+- B1.7.3 Replace raw pointer-vs-local-rect checks inside scroll views with
+  `Mouse.IsOver`.
+- B1.7.4 Clear all drag sessions on context/tab/view change and on close.
+- B1.7.5 Add a manual test matrix: card→card, row→row, card→row, no-target drop,
+  view switch mid-drag, scroll offset, modal close.
+- B1.7.6 Update set-editor and pawn-tab how-to docs.
+
+**Acceptance:** exactly one ghost; no stale tooltip; no drag starts from a
+quantity/remove control; drop is the only point that commits order.
+
 ### B2 — Set groups
 
 **Goal:** add explicit group composition without changing existing flat role
@@ -219,3 +250,4 @@ no duplicated selection or job logic.
 - L5: B1.5 closed. Added persisted PawnWorkOrder.inventoryOrder, pure EquipmentInventoryOrder.Merge/OrderEntries, plan-builder ordering (saved first, override-only next, set last), Required card drag, and execution iteration over InventoryEntries. Missing stock remains skip-and-continue. Added an order test; suite 79/79. Build 0/0, localization 0/0.
 - L6: B1.6 closed. Set editor Inventory cards now render in ExecutionOrder; dragging a card or a Local row moves the same execution entry, and a plain card click still opens Local. Quantity/remove controls do not start a card drag. Added an inventory execution-order test; suite 79/79. Build 0/0, localization 0/0.
 - L7: Drag noise fix. Required and set-editor inventory drags now show a ghost, mark the target, and commit only on drop; no reorder occurs during MouseDrag. Set-editor card and Local drags share the same execution-order move. Build 0/0, tests 79/79, localization 0/0.
+- L8: B1.7 drag unification. Added one EditorDragSurface owner for Added-global, Added-cell, Added-alternative, Inventory-card and Inventory-local drags; hit tests inside scroll views now use Mouse.IsOver, and all editor drag state clears on context/tab change and at MouseUp. Required drag keeps its own state. Build 0/0, tests 79/79, localization 0/0; installed 7C056230.

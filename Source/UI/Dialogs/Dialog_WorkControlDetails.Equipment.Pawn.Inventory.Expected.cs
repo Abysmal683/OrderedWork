@@ -145,7 +145,7 @@ namespace OrderedWork.UI
         {
             Widgets.DrawBoxSolid(card, UiColors.Card);
             Color previous = GUI.color;
-            bool hovered = Mouse.IsOver(card) || card.Contains(Event.current.mousePosition);
+            bool hovered = Mouse.IsOver(card);
             GUI.color = hovered ? UiColors.AvailableHighlight : Color.white;
             Widgets.DrawBox(card, hovered ? 2 : 1);
             GUI.color = previous;
@@ -172,7 +172,7 @@ namespace OrderedWork.UI
         {
             Widgets.DrawBoxSolid(card, UiColors.Card);
             Widgets.DrawBox(card, 1);
-            bool hovered = Mouse.IsOver(card) || card.Contains(Event.current.mousePosition);
+            bool hovered = Mouse.IsOver(card);
             bool dragTarget = string.Equals(dragExpectedInventoryTarget,
                 item.Def.defName, StringComparison.Ordinal);
             if (hovered || dragTarget)
@@ -246,16 +246,15 @@ namespace OrderedWork.UI
 
             Rect minus = new Rect(card.x + 4f, card.yMax - 19f, 19f, 16f);
             Rect plus = new Rect(card.xMax - 23f, card.yMax - 19f, 19f, 16f);
-            Vector2 mouse = Event.current.mousePosition;
-            bool overControls = modeRect.Contains(mouse) || minus.Contains(mouse)
-                || plus.Contains(mouse);
+            bool overControls = Mouse.IsOver(modeRect) || Mouse.IsOver(minus)
+                || Mouse.IsOver(plus);
             if (Event.current.type == EventType.MouseDown && Event.current.button == 0
-                && card.Contains(mouse) && !overControls && entry != null)
+                && Mouse.IsOver(card) && !overControls && entry != null)
             {
                 dragExpectedInventoryDef = item.Def.defName;
                 dragExpectedInventoryTarget = null;
             }
-            else if (dragExpectedInventoryDef != null && card.Contains(mouse)
+            else if (dragExpectedInventoryDef != null && Mouse.IsOver(card)
                 && !string.Equals(dragExpectedInventoryDef, item.Def.defName,
                     StringComparison.Ordinal))
             {
@@ -283,7 +282,7 @@ namespace OrderedWork.UI
             }
 
             if (Event.current.type == EventType.MouseDown && Event.current.button == 1
-                && (Mouse.IsOver(card) || card.Contains(Event.current.mousePosition))
+                && (Mouse.IsOver(card))
                 && entry != null)
             {
                 Find.WindowStack.Add(new FloatMenu(new List<FloatMenuOption>

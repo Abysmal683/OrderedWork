@@ -20,6 +20,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The pawn Equipment tab portrait is compact and sits beside the current-gear header, and the carried item moved into that header instead of the list.
 
 ### Changed
+- Drag handling now has one owner per editor surface: Added global/local, Inventory card/local and Required no longer share or steal another panel's drag state. Scroll-view hit tests use `Mouse.IsOver`; drag state clears on tab/context change and on MouseUp.
 - Set-editor Inventory cards and `Added → Local` rows share `ExecutionOrder`; dragging either surface shows a ghost, commits the move on drop, and a click still opens Local.
 - Required inventory drag also uses a ghost/target preview and commits only on drop, avoiding reorder noise while the pointer moves.
 - Required inventory now has a persisted per-pawn order: saved positions are preserved, override-only Defs are appended before set Defs, duplicate Defs merge into one cell, and drag reordering determines execution/search priority. Set saves/deletes refresh the pawn plan immediately.

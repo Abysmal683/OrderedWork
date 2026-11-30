@@ -152,7 +152,10 @@ namespace OrderedWork.UI
                 bodyScroll = Vector2.zero;
                 drawBody(new Rect(0f, bodyTop, inRect.width, bodyHeight));
             }
-
+            if (Event.current.type == EventType.MouseUp)
+            {
+                ClearInventoryDragState();
+            }
         }
 
         private void BuildEffectivePlanIfNeeded()
