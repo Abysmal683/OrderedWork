@@ -55,6 +55,8 @@ namespace OrderedWork.Core
             new Dictionary<string, int>(StringComparer.Ordinal);
         public Dictionary<string, InventoryRetentionMode> InventoryModes { get; } =
             new Dictionary<string, InventoryRetentionMode>(StringComparer.Ordinal);
+        public List<InventoryPlanEntry> InventoryEntries { get; } =
+            new List<InventoryPlanEntry>();
         public string? PrimaryEquipmentDefName { get; set; }
         public List<string> PrimaryEquipmentAlternatives { get; set; } = new List<string>();
         public List<EquipmentEntry> ExecutionOrder { get; set; } = new List<EquipmentEntry>();
@@ -133,6 +135,7 @@ namespace OrderedWork.Core
             AddInventory(context, plan);
             ResolvePrimaryEquipment(context, plan);
             ApplyInventoryOverrides(context, plan);
+            BuildInventoryEntries(context, plan);
             return plan;
         }
 
@@ -634,6 +637,30 @@ namespace OrderedWork.Core
                 plan.Inventory.TryGetValue(defName, out int setTotal);
                 plan.Inventory[defName] = 0;
                 plan.InventoryFromOverrides[defName] = -setTotal;
+            }
+        }
+
+        private static void BuildInventoryEntries(EquipmentResolutionContext context,
+            EquipmentPlan plan)
+        {
+            foreach (string defName in plan.Inventory.Keys.OrderBy(value => value,
+                StringComparer.Ordinal))
+            {
+                plan.Inventory.TryGetValue(defName, out int target);
+                plan.InventoryFromSets.TryGetValue(defName, out int fromSets);
+                plan.InventoryFromOverrides.TryGetValue(defName, out int delta);
+                plan.InventoryEntries.Add(new InventoryPlanEntry
+                {
+                    DefName = defName,
+                    FromSets = fromSets,
+                    Delta = delta,
+                    Target = target,
+                    Mode = plan.InventoryModes.TryGetValue(defName,
+                        out InventoryRetentionMode mode)
+                        ? mode
+                        : InventoryRetentionMode.Dynamic,
+                    Forbidden = context.Overrides.ForbiddenInventory.Contains(defName)
+                });
             }
         }
     }

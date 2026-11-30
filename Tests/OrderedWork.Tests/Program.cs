@@ -1195,6 +1195,12 @@ namespace OrderedWork.Tests
             AssertEqual(2, plan.InventoryFromOverrides["Food"]);
             Assert(plan.InventoryModes["Food"] == InventoryRetentionMode.Fixed,
                 "inventory retention mode is preserved");
+            AssertEqual(1, plan.InventoryEntries.Count);
+            AssertEqual(5, plan.InventoryEntries[0].FromSets);
+            AssertEqual(2, plan.InventoryEntries[0].Delta);
+            AssertEqual(7, plan.InventoryEntries[0].Target);
+            Assert(plan.InventoryEntries[0].Mode == InventoryRetentionMode.Fixed,
+                "inventory plan entry keeps the mode");
 
             overrides.Inventory["Food"] = -2;
             context = Context(

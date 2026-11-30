@@ -59,6 +59,8 @@ namespace OrderedWork.UI
             new Dictionary<string, int>(StringComparer.Ordinal);
         public Dictionary<string, InventoryRetentionMode> InventoryModes { get; } =
             new Dictionary<string, InventoryRetentionMode>(StringComparer.Ordinal);
+        public List<InventoryPlanEntry> InventoryEntries { get; } =
+            new List<InventoryPlanEntry>();
 
         private EquipmentSet? previewSet;
         private EquipmentPlan? resolvedPlan;
@@ -317,6 +319,19 @@ namespace OrderedWork.UI
             foreach (KeyValuePair<string, InventoryRetentionMode> pair in resolved.InventoryModes)
             {
                 InventoryModes[pair.Key] = pair.Value;
+            }
+            InventoryEntries.Clear();
+            foreach (InventoryPlanEntry entry in resolved.InventoryEntries)
+            {
+                InventoryEntries.Add(new InventoryPlanEntry
+                {
+                    DefName = entry.DefName,
+                    FromSets = entry.FromSets,
+                    Delta = entry.Delta,
+                    Target = entry.Target,
+                    Mode = entry.Mode,
+                    Forbidden = entry.Forbidden
+                });
             }
         }
 

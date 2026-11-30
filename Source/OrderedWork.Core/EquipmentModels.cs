@@ -103,6 +103,20 @@ namespace OrderedWork.Core
     }
 
     /// <summary>
+    /// One resolved required-inventory row. UI and execution consume this shape
+    /// instead of recomputing set/override arithmetic independently.
+    /// </summary>
+    public sealed class InventoryPlanEntry
+    {
+        public string DefName { get; set; } = "";
+        public int FromSets { get; set; }
+        public int Delta { get; set; }
+        public int Target { get; set; }
+        public InventoryRetentionMode Mode { get; set; }
+        public bool Forbidden { get; set; }
+    }
+
+    /// <summary>
     /// One saved set. Mandatory/Emergency/Principal may be combined;
     /// WorkType sets are keyed by WorkTypeDefName.
     /// </summary>

@@ -41,7 +41,7 @@ namespace OrderedWork.UI
                 equipmentInventoryScroll = Vector2.zero;
             }
 
-            List<ExpectedInventoryEntry> entries = BuildExpectedInventory(plan, entry);
+            List<ExpectedInventoryEntry> entries = BuildExpectedInventory(plan);
             Rect header = new Rect(area.x + 72f, area.y,
                 Mathf.Max(0f, area.width - 76f), 22f);
             Widgets.Label(header,
@@ -70,8 +70,7 @@ namespace OrderedWork.UI
                 });
         }
 
-        private List<ExpectedInventoryEntry> BuildExpectedInventory(EquipmentEffectivePlan? plan,
-            PawnWorkOrder? entry)
+        private List<ExpectedInventoryEntry> BuildExpectedInventory(EquipmentEffectivePlan? plan)
         {
             List<ExpectedInventoryEntry> result = new List<ExpectedInventoryEntry>();
             if (plan == null)
@@ -79,35 +78,21 @@ namespace OrderedWork.UI
                 return result;
             }
 
-            PruneOrphanInventoryOverrides(entry, plan);
-            foreach (string defName in plan.Inventory.Keys.OrderBy(value => value,
-                StringComparer.Ordinal))
+            foreach (InventoryPlanEntry item in plan.InventoryEntries)
             {
-                ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail(defName);
-                if (def == null)
-                {
-                    continue;
-                }
-                int sets = plan.InventoryFromSets.TryGetValue(defName, out int setCount)
-                    ? setCount
-                    : 0;
-                int value = plan.InventoryFromOverrides.TryGetValue(defName, out int delta)
-                    ? delta
-                    : 0;
-                if (sets <= 0 && value <= 0)
+                ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail(item.DefName);
+                if (def == null || (item.FromSets <= 0 && item.Delta <= 0 && !item.Forbidden))
                 {
                     continue;
                 }
                 result.Add(new ExpectedInventoryEntry
                 {
                     Def = def,
-                    Sets = sets,
-                    Override = value,
-                    Target = Math.Max(0, sets + value),
+                    Sets = item.FromSets,
+                    Override = item.Delta,
+                    Target = item.Target,
                     Actual = pawn.inventory?.innerContainer?.TotalStackCountOfDef(def) ?? 0,
-                    Mode = plan.InventoryModes.TryGetValue(defName, out InventoryRetentionMode mode)
-                        ? mode
-                        : InventoryRetentionMode.Dynamic
+                    Mode = item.Mode
                 });
             }
             return result;

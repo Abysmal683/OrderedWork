@@ -75,6 +75,8 @@ carried and capacity.
 - Pawn adjustment: `PawnEquipmentOverride(kind="inventory")`, stored as a signed
   delta and a `mode` (`Dynamic` or `Fixed`).
 - Effective target: `max(0, set sum + pawn delta)`.
+- `EquipmentPlan.InventoryEntries` is the single `FromSets`/`Delta`/`Target`
+  read model for the Required view and execution.
 - A negative delta reduces set demand; a zero target still keeps a set-driven
   card visible.
 - An override with no remaining set demand and a delta `<= 0` is pruned; a

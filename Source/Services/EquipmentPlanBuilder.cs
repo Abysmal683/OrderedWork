@@ -69,6 +69,7 @@ namespace OrderedWork.Services
                 isApparelAvailable,
                 (left, right) => CanWearTogether(left, right, catalog.Body));
             EquipmentPlan plan = EquipmentResolver.Resolve(context);
+            EquipmentInventoryPruner.Normalize(entry, plan);
             HashSet<string> orderKeys = new HashSet<string>(StringComparer.Ordinal);
             foreach (EquipmentSet activeSet in active)
             {

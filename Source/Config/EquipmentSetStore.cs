@@ -18,6 +18,12 @@ namespace OrderedWork.Config
         private static List<EquipmentSet>? cached;
         private static int cachedTick = -1;
 
+        /// <summary>
+        /// Increments whenever a set is saved or deleted. UI owners compare this
+        /// instead of waiting for their own time-based cache to expire.
+        /// </summary>
+        public static int Version { get; private set; }
+
         public static string DirectoryPath
         {
             get { return Store.DirectoryPath; }
@@ -68,6 +74,7 @@ namespace OrderedWork.Config
             if (saved)
             {
                 InvalidateCache();
+                Version++;
             }
             return saved;
         }
@@ -78,6 +85,7 @@ namespace OrderedWork.Config
             if (deleted)
             {
                 InvalidateCache();
+                Version++;
             }
             return deleted;
         }

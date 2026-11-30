@@ -74,6 +74,9 @@ One compact Equipment gizmo is added to the first selected colonist. Left-click 
 ## Inventory execution
 
 Each inventory entry runs when its position in `EquipmentSet.ExecutionOrder` is reached.
+The resolver publishes one `InventoryPlanEntry` per Def (`FromSets`, `Delta`,
+`Target`, `Mode`, `Forbidden`). UI and execution read that list; they do not
+recompute set-plus-override arithmetic. B1.5 will persist the player order.
 
 - Existing carried count is subtracted from the expected count.
 - Only the remaining amount is taken.
@@ -121,7 +124,7 @@ The first dress job starts through the normal queue path. The original work is n
 ## Performance boundaries
 
 - The apparel catalog is cached by body def, apparel policy id, allowed def names and the currently worn/vanilla-forced defs. The cache is cleared on game load/start and capped at 32 catalog snapshots with FIFO eviction.
-- Equipment sets use `LoadCached()` with a 250-tick TTL; the gizmo path uses the cached list. Saves and deletes invalidate it.
+- Equipment sets use `LoadCached()` with a 250-tick TTL; the gizmo path uses the cached list. Saves and deletes invalidate it and increment `EquipmentSetStore.Version`; the pawn tab compares that version so editor saves refresh the plan immediately.
 - Worn-item removal and primary drop queue vanilla `RemoveApparel`/`DropEquipment` jobs; `EquipmentTransferTracker` finishes an inventory destination after the job ends.
 - Execution uses `ListerThings.ThingsOfDef` and vanilla reservations; it never scans all pawns.
 - The resolver stays one bounded pass per invocation.

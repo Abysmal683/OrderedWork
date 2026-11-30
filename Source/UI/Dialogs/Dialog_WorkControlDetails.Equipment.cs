@@ -27,6 +27,7 @@ namespace OrderedWork.UI
         private int equipmentCatalogTick = -1;
         private List<EquipmentSet>? equipmentSetsCache;
         private int equipmentSetsLoadedTick = -1;
+        private int equipmentSetsVersion = -1;
         private bool equipmentOverridesView;
         private EquipmentEffectivePlan? equipmentPawnPlanCache;
         private int equipmentPawnPlanTick = -1;
@@ -44,6 +45,7 @@ namespace OrderedWork.UI
             equipmentCatalogCache = null; equipmentCatalogTick = -1;
             equipmentSetsCache = null;
             equipmentSetsLoadedTick = -1;
+            equipmentSetsVersion = -1;
             equipmentOverridesView = false;
             equipmentPawnPlanCache = null;
             equipmentPawnPlanTick = -1;
@@ -108,10 +110,16 @@ namespace OrderedWork.UI
         private List<EquipmentSet> GetEquipmentSets()
         {
             int tick = Find.TickManager != null ? Find.TickManager.TicksGame : 0;
-            if (equipmentSetsCache == null || tick - equipmentSetsLoadedTick > 250)
+            int version = EquipmentSetStore.Version;
+            if (equipmentSetsCache == null || equipmentSetsVersion != version
+                || tick - equipmentSetsLoadedTick > 250)
             {
                 equipmentSetsCache = EquipmentSetStore.LoadCached();
                 equipmentSetsLoadedTick = tick;
+                equipmentSetsVersion = version;
+                equipmentPawnPlanCache = null;
+                equipmentPawnPlanTick = -1;
+                equipmentPawnPlanOrderVersion = -1;
             }
             return equipmentSetsCache;
         }

@@ -83,23 +83,6 @@ namespace OrderedWork.UI
             TouchEquipmentOverrides(entry);
         }
 
-        private void PruneOrphanInventoryOverrides(PawnWorkOrder? entry,
-            EquipmentEffectivePlan plan)
-        {
-            if (entry?.equipmentOverrides == null)
-            {
-                return;
-            }
-            int removed = entry.equipmentOverrides.RemoveAll(value => value != null
-                && value.kind == "inventory"
-                && value.count <= 0
-                && !plan.InventoryFromSets.ContainsKey(value.defName));
-            if (removed > 0)
-            {
-                TouchEquipmentOverrides(entry);
-            }
-        }
-
         private void TouchEquipmentOverrides(PawnWorkOrder entry)
         {
             entry.NormalizePolicy();
