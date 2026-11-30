@@ -196,7 +196,7 @@ namespace OrderedWork.UI
                             GUI.color = old;
                         }
                     }
-                }, true, Mathf.Max(list.width, 240f));
+                }, true, Mathf.Max(list.width, 240f), false, dragSurface != EditorDragSurface.None);
         }
 
         private bool IsVisibleGlobalEntry(EquipmentEntry entry, string term)
@@ -489,7 +489,7 @@ namespace OrderedWork.UI
                             metadataState.SelectedDefName = defName;
                         }
                     }
-                }, true, Mathf.Max(list.width, 240f));
+                }, true, Mathf.Max(list.width, 240f), false, dragSurface != EditorDragSurface.None);
         }
 
         private void DrawAddedLocal(Rect list)
@@ -617,7 +617,7 @@ namespace OrderedWork.UI
                         metadataState.SelectedDefName = alternative.DefName;
                     }
                 }
-            }, true, Mathf.Max(list.width, 240f));
+            }, true, Mathf.Max(list.width, 240f), false, dragSurface != EditorDragSurface.None);
         }
 
         private void MoveAlternativeInSelection(string defName, int targetIndex)
@@ -782,7 +782,7 @@ namespace OrderedWork.UI
                         y += 32f;
                     }
                 }
-            }, true, Mathf.Max(list.width, 260f));
+            }, true, Mathf.Max(list.width, 260f), false, dragSurface != EditorDragSurface.None);
         }
     }
 }

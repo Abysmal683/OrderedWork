@@ -94,7 +94,7 @@ namespace OrderedWork.UI
                         DrawInventoryCard(view, i, columns, size, targets[i]);
                     }
                     DrawAddInventoryCard(view, targets.Count, columns, size);
-                }, true, 0f);
+                }, true, 0f, false, dragSurface != EditorDragSurface.None);
             if (Event.current.type == EventType.MouseUp)
             {
                 if (dragSurface == EditorDragSurface.InventoryCard
@@ -452,7 +452,8 @@ namespace OrderedWork.UI
                             metadataState.SelectedDefName = entry.DefName;
                         }
                     }
-                }, true, Mathf.Max(list.width, 220f));
+                }, true, Mathf.Max(list.width, 220f), false,
+                    dragSurface == EditorDragSurface.InventoryLocal);
             if (Event.current.type == EventType.MouseUp)
             {
                 if (dragSurface == EditorDragSurface.InventoryLocal

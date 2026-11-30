@@ -11,8 +11,15 @@ namespace OrderedWork.UI.Layout
     internal static class UiScrollPane
     {
         internal static void Draw(Rect outer, ref Vector2 scroll, float contentHeight,
-            object owner, Action<Rect> draw, bool handleWheel = true, float contentWidth = 0f, bool ctrlWheel = false)
+            object owner, Action<Rect> draw, bool handleWheel = true,
+            float contentWidth = 0f, bool ctrlWheel = false, bool blockDrag = false)
         {
+            // A module drag owns the pointer. Consume MouseDrag before the scroll
+            // view can turn it into a panel scroll; child hit-tests still run.
+            if (blockDrag && Event.current.type == EventType.MouseDrag)
+            {
+                Event.current.Use();
+            }
             float track = WorkGridScrollView.Thickness;
             const float gap = 4f;
             float width = outer.width;

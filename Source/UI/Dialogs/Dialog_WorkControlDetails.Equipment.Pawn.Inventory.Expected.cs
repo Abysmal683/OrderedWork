@@ -97,7 +97,7 @@ namespace OrderedWork.UI
                         DrawExpectedInventoryCard(
                             UiFlowGrid.Cell(view, 1 + i, columns, size), entries[i], entry);
                     }
-                });
+                }, true, 0f, false, dragExpectedInventoryDef != null);
             if (Event.current.type == EventType.MouseUp)
             {
                 if (dragExpectedMoved && dragExpectedInventoryDef != null && dragExpectedInventoryTarget != null
