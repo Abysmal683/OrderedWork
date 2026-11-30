@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using Verse;
 
 namespace OrderedWork.UI.Layout
 {
@@ -61,6 +62,8 @@ namespace OrderedWork.UI.Layout
             startMouse = mouse;
             Armed = true;
             Active = false;
+            Log.Message("[OrderedWork][Drag] begin " + next.Surface + ":" + next.Key
+                + " idx=" + next.Index);
             return true;
         }
 
@@ -70,6 +73,11 @@ namespace OrderedWork.UI.Layout
                 || string.IsNullOrEmpty(next.Key))
             {
                 return;
+            }
+            if (target == null || target.Key != next.Key || target.Index != next.Index)
+            {
+                Log.Message("[OrderedWork][Drag] hover " + next.Surface + ":" + next.Key
+                    + " idx=" + next.Index);
             }
             target = next;
         }
@@ -106,8 +114,14 @@ namespace OrderedWork.UI.Layout
                     && string.Equals(source.Key, target.Key, StringComparison.Ordinal)
                     && source.Index == target.Index))
             {
+                Log.Message("[OrderedWork][Drag] drop " + source.Surface + ":" + source.Key
+                    + " -> " + target.Surface + ":" + target.Key + " idx=" + target.Index);
                 OnDrop?.Invoke(source, target);
                 committed = true;
+            }
+            if (!committed)
+            {
+                Log.Message("[OrderedWork][Drag] cancel armed=" + Armed + " active=" + Active);
             }
             Clear();
             return committed;
