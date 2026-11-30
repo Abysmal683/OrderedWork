@@ -107,11 +107,6 @@ namespace OrderedWork.UI
                 equipmentDrag.Cancel();
                 ClearInventoryDragState();
             }
-            else if (Event.current.type != EventType.MouseUp && !Input.GetMouseButton(0))
-            {
-                equipmentDrag.Cancel();
-                ClearInventoryDragState();
-            }
             // Parent dragging is enabled only when the pointer is over empty
             // background; module rectangles temporarily suppress it.
             draggable = false;

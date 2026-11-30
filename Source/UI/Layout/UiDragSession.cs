@@ -80,6 +80,12 @@ namespace OrderedWork.UI.Layout
                     + " idx=" + next.Index);
             }
             target = next;
+            if (source != null && !(string.Equals(source.Surface, next.Surface, StringComparison.Ordinal)
+                && string.Equals(source.Key, next.Key, StringComparison.Ordinal)
+                && source.Index == next.Index))
+            {
+                Active = true;
+            }
         }
 
         public void Update(Vector2 mouse)
