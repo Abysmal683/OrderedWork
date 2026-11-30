@@ -72,4 +72,5 @@ Working files, not Diátaxis docs:
 - [STATUS.md](../STATUS.md)
 - [CHECKLIST.md](../CHECKLIST.md)
 - [CHANGELOG.md](../CHANGELOG.md)
-- [Equipment next batches](../odd/tasks/equipment-next-batches.md) — cleanup, set groups, gizmo, autonomous order.
+- [Equipment next batches](../odd/tasks/equipment-next-batches.md) — cleanup, drag system, set groups, gizmo, autonomous order.
+- [Unified drag system](../odd/tasks/equipment-drag-system.md) — single session, ghost primitives, adapters, auto-scroll.

@@ -104,9 +104,9 @@ namespace OrderedWork.UI
                                 previewCells = new HashSet<ApparelSlotKey>(hoverFootprint.AllCells);
                             }
                         }
-                        bool target = dragSurface == EditorDragSurface.AddedGlobal
-                            && dragEntryKey == entry.Key;
-                        Color? outline = selected || target ? UiColors.SelectionGreen
+                        bool source = equipmentDrag.IsSource("added-global", entry.Key);
+                        bool target = equipmentDrag.IsTarget("added-global", entry.Key);
+                        Color? outline = source || selected || target ? UiColors.SelectionGreen
                             : (hovered ? UiColors.AvailableHighlight : null);
                         Color? fill = selected ? UiColors.PinnedGreen : (hovered ? UiColors.CellHover : null);
 
@@ -134,26 +134,35 @@ namespace OrderedWork.UI
                         }
 
                         if (Event.current.type == EventType.MouseDown && Event.current.button == 0
-                            && Mouse.IsOver(row))
+                            && Mouse.IsOver(row) && !equipmentDrag.IsAny)
                         {
-                            dragEntryKey = entry.Key;
-                            dragEntryTargetIndex = set.ExecutionOrder.IndexOf(entry);
+                            equipmentDrag.Begin(new UiDragSource
+                            {
+                                Surface = "added-global",
+                                Key = entry.Key,
+                                Index = set.ExecutionOrder.IndexOf(entry),
+                                Rect = row,
+                                Icon = EntryIcon(entry),
+                                Label = EntryLabel(entry)
+                            }, Event.current.mousePosition);
                         }
-                        else if (dragEntryKey != null && Event.current.type == EventType.MouseDrag
-                            && Mouse.IsOver(row)
-                            && !string.Equals(dragEntryKey, entry.Key, StringComparison.Ordinal))
+                        else if (equipmentDrag.Armed && Mouse.IsOver(row)
+                            && !equipmentDrag.IsSource("added-global", entry.Key))
                         {
-                            EquipmentSetEditing.MoveExecutionGroup(set, dragEntryKey, set.ExecutionOrder.IndexOf(entry));
-                            dragEntryTargetIndex = set.ExecutionOrder.IndexOf(entry);
-                            dirty = true;
-                            Event.current.Use();
+                            equipmentDrag.Hover(new UiDragTarget
+                            {
+                                Surface = "added-global",
+                                Key = entry.Key,
+                                Index = set.ExecutionOrder.IndexOf(entry),
+                                Rect = row
+                            });
                         }
 
                         string label = EntryLabel(entry);
                         string sub = EntrySubLabel(entry, order);
                         if (UiCard.Draw(row, label, sub, selected,
                             EntryIcon(entry),
-                            hovered && (dragSurface == EditorDragSurface.None || !editorDragMoved) ? EntryTooltip(entry) : null,
+                            hovered && !equipmentDrag.Active ? EntryTooltip(entry) : null,
                             outline, fill))
                         {
                             SelectGlobalEntry(entry);

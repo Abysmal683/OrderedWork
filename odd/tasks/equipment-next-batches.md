@@ -196,6 +196,27 @@ the set-editor Inventory cards, Added rows and Local rows.
 **Acceptance:** exactly one ghost; no stale tooltip; no drag starts from a
 quantity/remove control; drop is the only point that commits order.
 
+### D1-D5 — Unified drag system
+
+The detailed contract and task list live in
+[`equipment-drag-system.md`](equipment-drag-system.md). It must run before more
+drag patches: one session per dialog, shared floating/slot ghost, surface
+adapters, temporary parent-window lock and edge auto-scroll. Work Control is the
+reference; migrate Added Global first (D2), then editor surfaces (D3), Required
+(D4), and finally Work Control/other lists (D5).
+
+### B1.8 — UI density and `if` cleanup
+
+Deferred quality batch; behavior-preserving.
+
+- Split `DrawCells` (currently >200 lines) by grid, cell and tooltip.
+- Split `Dialog_EquipmentEditor.Added.cs` by scope/row/commit.
+- Replace repeated `kind == "..."` branches with enums/switch where safe.
+- Replace repeated `List.Contains` dedupe with `HashSet`.
+- Resolve `ThingDef` once per plan/view model instead of per-frame.
+- Keep the current test suite and UI behavior unchanged.
+- Update file ownership notes and the drag/UI docs.
+
 ### B2 — Set groups
 
 **Goal:** add explicit group composition without changing existing flat role
@@ -257,3 +278,4 @@ no duplicated selection or job logic.
 - L12: Parent drag restored. Window dragging is enabled again for Equipment and the set editor. Custom Required cards now register a Widgets.ButtonInvisible hitbox so GUI controls win precedence over GUI.DragWindow; editor cards/local rows already use UiCard controls. Threshold raised to 8 px and drag state clears on every new MouseDown. Installed D7B8E8D4.
 - L13: Parent drag made temporary. Both dialogs start with draggable=false and restore it only when the pointer is over empty background and no module drag is active; module hover zones cover cells, Added rows, Inventory cards/local and Required cards. Added drag control path is restored, and ghosts now require a real target. Installed  046275C; build 0/0, tests 79/79, localization 0/0.
 - L14: Added drag restored to its pre-surface immediate path while keeping module hover suppression; Inventory card/local keep preview+drop. Ghost now requires a target and stale state clears when the mouse button is not held. Installed D7130A25; build 0/0, tests 79/79.
+- L15: D1/D2 dragged the first surface onto the new session. UiDragSession/UiDragGhost added; Added Global uses preview/drop through the session. Tests 79/79, build 0/0, localization 0/0.

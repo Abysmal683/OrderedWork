@@ -39,7 +39,7 @@ namespace OrderedWork.UI
         private string addedSearch = "";
         private string weaponSearch = "";
         private string? dragEntryKey;
-        private int dragEntryTargetIndex = -1;
+
         private string? dragAddedDefName;
         private int dragAddedTargetIndex = -1;
         private ApparelSlotKey? dragGroupedCell;
@@ -47,6 +47,7 @@ namespace OrderedWork.UI
         private readonly object gridScrollOwner = new object();
         private readonly object addedScrollOwner = new object();
         private readonly object availableScrollOwner = new object();
+        private readonly UiDragSession equipmentDrag = new UiDragSession();
         private string search = "";
         private Vector2 bodyScroll;
         private Vector2 gridScroll;
@@ -80,6 +81,7 @@ namespace OrderedWork.UI
             draggable = true;
             absorbInputAroundWindow = false;
             closeOnClickedOutside = false;
+            equipmentDrag.OnDrop = HandleEquipmentDrop;
             LoadCatalog();
             LoadSet(initialSetId);
         }
@@ -109,6 +111,7 @@ namespace OrderedWork.UI
             // background; module rectangles temporarily suppress it.
             draggable = false;
             windowDragBlocked = false;
+            equipmentDrag.Update(Event.current.mousePosition);
             Text.Font = GameFont.Medium;
             Widgets.Label(new Rect(0f, 0f, inRect.width, 28f), T("OrderedWork.Equipment.Editor.Title", "Equipment editor"));
             Text.Font = GameFont.Small;
@@ -163,9 +166,27 @@ namespace OrderedWork.UI
             }
             if (Event.current.type == EventType.MouseUp)
             {
+                equipmentDrag.Complete();
                 ClearInventoryDragState();
             }
-            draggable = !windowDragBlocked && dragSurface == EditorDragSurface.None;
+            equipmentDrag.DrawFloatingGhost(Event.current.mousePosition);
+            draggable = !windowDragBlocked && dragSurface == EditorDragSurface.None
+                && !equipmentDrag.IsAny;
+        }
+
+        private void HandleEquipmentDrop(UiDragSource source, UiDragTarget target)
+        {
+            if (set == null)
+            {
+                return;
+            }
+            if (source.Surface == "added-global" && target.Surface == "added-global")
+            {
+                if (EquipmentSetEditing.MoveExecutionGroup(set, source.Key, target.Index))
+                {
+                    dirty = true;
+                }
+            }
         }
 
         private void BuildEffectivePlanIfNeeded()
