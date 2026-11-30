@@ -23,6 +23,7 @@ namespace OrderedWork.UI
                     ? T("OrderedWork.Equipment.Editor.Global", "Global")
                     : T("OrderedWork.Equipment.Editor.Local", "Local")))
             {
+                equipmentDrag.Cancel();
                 context.SetAddedGlobal(!context.AddedGlobal);
             }
             if (addedGlobal && set != null)
@@ -166,6 +167,10 @@ namespace OrderedWork.UI
                             outline, fill))
                         {
                             SelectGlobalEntry(entry);
+                        }
+                        if (target)
+                        {
+                            UiDragGhost.DrawSlot(row, true);
                         }
                         if (entry.Kind == EquipmentEntryKind.ApparelCell)
                         {

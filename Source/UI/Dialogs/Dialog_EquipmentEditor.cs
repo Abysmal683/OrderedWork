@@ -102,9 +102,14 @@ namespace OrderedWork.UI
 
         public override void DoWindowContents(Rect inRect)
         {
-            if (Event.current.type == EventType.MouseDown
-                || (Event.current.type != EventType.MouseUp && !Input.GetMouseButton(0)))
+            if (Event.current.type == EventType.MouseDown)
             {
+                equipmentDrag.Cancel();
+                ClearInventoryDragState();
+            }
+            else if (Event.current.type != EventType.MouseUp && !Input.GetMouseButton(0))
+            {
+                equipmentDrag.Cancel();
                 ClearInventoryDragState();
             }
             // Parent dragging is enabled only when the pointer is over empty

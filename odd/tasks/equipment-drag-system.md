@@ -92,3 +92,4 @@ Status: design agreed; implementation starts with D1.
   primitives, surface adapters; parent drag temporary and scroll autonomous.
   No code changed yet.
 - L2: D1 core and D2 pilot implemented. Added UiDragSession, UiDragSource/Target, UiDragGhost (floating/slot primitives) and migrated Added → Global to the session (preview + drop, no immediate shuffle). Build 0/0, tests 79/79, localization 0/0. Other surfaces remain on old state until D3/D4.
+- L3: D2 pilot tightened. UiDragSession now cancels on every new MouseDown and when the mouse is no longer held; Added Global draws a target slot via UiDragGhost.DrawSlot; scope changes cancel the session. Installed 8A453D9B; build 0/0, tests 79/79.
