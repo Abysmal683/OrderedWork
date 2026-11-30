@@ -47,6 +47,7 @@ namespace OrderedWork.Tests
             Run("Equipment set normalizes cells and inventory", TestEquipmentSetNormalize);
             Run("Equipment set builds one execution order", TestEquipmentSetExecutionOrder);
             Run("Equipment set moves execution entries", TestEquipmentSetMovesExecutionEntry);
+            Run("Equipment set moves inventory execution entries", TestEquipmentSetMovesInventoryEntry);
             Run("Equipment set editing adds every footprint cell", TestEquipmentSetEditingAddsFootprint);
             Run("Equipment set editing removes every footprint cell", TestEquipmentSetEditingRemovesFootprint);
             Run("Equipment set editing moves local priority", TestEquipmentSetEditingMovesAlternative);
@@ -1537,6 +1538,29 @@ namespace OrderedWork.Tests
             Assert(EquipmentSetEditing.MoveExecutionEntry(set, weaponKey, 0), "move execution entry");
             Assert(set.ExecutionOrder[0].Kind == EquipmentEntryKind.Weapon, "weapon moved first");
             Assert(!EquipmentSetEditing.MoveExecutionEntry(set, weaponKey, 0), "same entry position is no-op");
+        }
+
+        private static void TestEquipmentSetMovesInventoryEntry()
+        {
+            EquipmentSet set = new EquipmentSet
+            {
+                Inventory = new List<InventoryTarget>
+                {
+                    new InventoryTarget { DefName = "Food", Expected = 1 },
+                    new InventoryTarget { DefName = "Drug", Expected = 1 }
+                },
+                ExecutionOrder = new List<EquipmentEntry>
+                {
+                    new EquipmentEntry { Kind = EquipmentEntryKind.InventoryItem, DefName = "Food" },
+                    new EquipmentEntry { Kind = EquipmentEntryKind.InventoryItem, DefName = "Drug" }
+                }
+            };
+            string foodKey = set.ExecutionOrder[0].Key;
+
+            Assert(EquipmentSetEditing.MoveExecutionEntry(set, foodKey, 1),
+                "move inventory execution entry");
+            Assert(set.ExecutionOrder[0].DefName == "Drug", "target card/list order follows execution");
+            Assert(set.ExecutionOrder[1].DefName == "Food", "dragged inventory entry keeps its identity");
         }
 
         private static void TestEquipmentSetEditingAddsFootprint()

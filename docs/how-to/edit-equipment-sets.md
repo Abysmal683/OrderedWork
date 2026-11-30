@@ -31,10 +31,11 @@ Closing or loading while dirty opens a modal window. The editor stays visible be
 
 - Click the `+` card to open inventory candidates in `Available`.
 - Search, then left-click to select metadata; right-click or double-click adds.
-- Use `+` / `-` on a card to change count: normal 1, Ctrl 10, Shift 100.
+- Use `+` / `-` on a card to change count: normal x1, Shift x10, Ctrl x100, Ctrl+Shift x1000.
 - Reaching zero removes the item.
 - Inventory can hold reserve weapons.
-- Select an inventory entry to see the local list with quantity controls.
+- Click a card to open its local list; drag a card or a local row to change the shared `ExecutionOrder`. Dragging a card does not require opening Local.
+- Inventory cards render in that same order, so card drag and local drag stay synchronized.
 
 ## Added scopes
 

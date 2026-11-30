@@ -2,14 +2,14 @@
 
 Last updated: **2026-11-28**
 Version: `0.3.0-alpha.338`
-Automated state: build **0/0**, tests **78/78**, localization **0/0**.
+Automated state: build **0/0**, tests **79/79**, localization **0/0**.
 
 This checklist is current scope only. Historical alpha-by-alpha checklists are archived at [archive/checklist-through-alpha338.md](docs/explanation/archive/checklist-through-alpha338.md).
 
 ## Automated verification
 
 - [x] Core/profile build clean.
-- [x] 78 tests pass.
+- [x] 79 tests pass.
 - [x] EN/ES/ES-LatAm key parity.
 - [x] No live clothing code, fields or tests.
 - [x] Equipment plan, coverage repair and pre-work rules covered by Core tests.

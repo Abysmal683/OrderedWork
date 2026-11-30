@@ -18,6 +18,8 @@ namespace OrderedWork.UI
         private Vector2 inventoryLocalScroll;
         private readonly object inventoryScrollOwner = new object();
         private readonly object inventoryLocalScrollOwner = new object();
+        private string? dragInventoryCardDef;
+        private bool inventoryCardDragged;
 
         private void DrawInventory(Rect area)
         {
@@ -36,7 +38,8 @@ namespace OrderedWork.UI
                 GUI.color = old;
             }
             Rect list = new Rect(area.x, area.y + 22f, area.width, Mathf.Max(0f, area.height - 22f));
-            int count = set.Inventory.Count + 1;
+            List<InventoryTarget> targets = InventoryTargetsInExecutionOrder();
+            int count = targets.Count + 1;
             // Reserve the vertical gutter while laying out cards so they never sit under the bar.
             float gridWidth = Mathf.Max(0f, list.width - 16f);
             Rect gridArea = new Rect(0f, 0f, gridWidth, list.height);
@@ -46,12 +49,81 @@ namespace OrderedWork.UI
             UiScrollPane.Draw(list, ref inventoryScroll, contentHeight, inventoryScrollOwner,
                 delegate(Rect view)
                 {
-                    for (int i = 0; i < set.Inventory.Count; i++)
+                    for (int i = 0; i < targets.Count; i++)
                     {
-                        DrawInventoryCard(view, i, columns, size, set.Inventory[i]);
+                        DrawInventoryCard(view, i, columns, size, targets[i]);
                     }
-                    DrawAddInventoryCard(view, set.Inventory.Count, columns, size);
+                    DrawAddInventoryCard(view, targets.Count, columns, size);
                 }, true, 0f);
+            if (Event.current.type == EventType.MouseUp)
+            {
+                dragInventoryCardDef = null;
+                inventoryCardDragged = false;
+            }
+        }
+
+        private List<InventoryTarget> InventoryTargetsInExecutionOrder()
+        {
+            List<InventoryTarget> result = new List<InventoryTarget>();
+            HashSet<string> seen = new HashSet<string>(StringComparer.Ordinal);
+            if (set?.ExecutionOrder != null)
+            {
+                foreach (EquipmentEntry entry in set.ExecutionOrder)
+                {
+                    if (entry == null || entry.Kind != EquipmentEntryKind.InventoryItem
+                        || !seen.Add(entry.DefName))
+                    {
+                        continue;
+                    }
+                    InventoryTarget? target = set.Inventory.FirstOrDefault(value =>
+                        string.Equals(value.DefName, entry.DefName, StringComparison.Ordinal));
+                    if (target != null)
+                    {
+                        result.Add(target);
+                    }
+                }
+            }
+            if (set?.Inventory != null)
+            {
+                foreach (InventoryTarget target in set.Inventory)
+                {
+                    if (target != null && seen.Add(target.DefName))
+                    {
+                        result.Add(target);
+                    }
+                }
+            }
+            return result;
+        }
+
+        private string? InventoryExecutionKey(string defName)
+        {
+            return set?.ExecutionOrder?.FirstOrDefault(value => value != null
+                && value.Kind == EquipmentEntryKind.InventoryItem
+                && string.Equals(value.DefName, defName, StringComparison.Ordinal))?.Key;
+        }
+
+        private void MoveInventoryCardTo(string fromDefName, string toDefName)
+        {
+            if (set?.ExecutionOrder == null
+                || string.Equals(fromDefName, toDefName, StringComparison.Ordinal))
+            {
+                return;
+            }
+            string? fromKey = InventoryExecutionKey(fromDefName);
+            EquipmentEntry? target = set.ExecutionOrder.FirstOrDefault(value => value != null
+                && value.Kind == EquipmentEntryKind.InventoryItem
+                && string.Equals(value.DefName, toDefName, StringComparison.Ordinal));
+            if (fromKey == null || target == null)
+            {
+                return;
+            }
+            if (EquipmentSetEditing.MoveExecutionEntry(set, fromKey,
+                    set.ExecutionOrder.IndexOf(target)))
+            {
+                inventoryCardDragged = true;
+                dirty = true;
+            }
         }
 
         private void DrawInventoryCard(Rect view, int index, int columns, float size, InventoryTarget target)
@@ -84,6 +156,23 @@ namespace OrderedWork.UI
 
             Rect minus = new Rect(card.x + 3f, card.yMax - 20f, 20f, 17f);
             Rect plus = new Rect(card.xMax - 23f, card.yMax - 20f, 20f, 17f);
+            Vector2 mouse = Event.current.mousePosition;
+            bool overControls = minus.Contains(mouse) || plus.Contains(mouse);
+            if (Event.current.type == EventType.MouseDown && Event.current.button == 0
+                && card.Contains(mouse) && !overControls)
+            {
+                dragInventoryCardDef = target.DefName;
+            }
+            else if (dragInventoryCardDef != null
+                && Event.current.type == EventType.MouseDrag
+                && card.Contains(mouse)
+                && !string.Equals(dragInventoryCardDef, target.DefName,
+                    StringComparison.Ordinal))
+            {
+                MoveInventoryCardTo(dragInventoryCardDef, target.DefName);
+                Event.current.Use();
+            }
+
             int step = UiQuantityStep.Current();
             TooltipHandler.TipRegion(minus, T("OrderedWork.Equipment.QuantityStepTip",
                 "Shift x10 · Ctrl x100 · Ctrl+Shift x1000."));
@@ -99,20 +188,26 @@ namespace OrderedWork.UI
                 ChangeInventory(target.DefName, step);
                 return;
             }
-            if (Widgets.ButtonInvisible(card))
+            if (Event.current.type == EventType.MouseUp && !inventoryCardDragged
+                && card.Contains(mouse))
             {
-                metadataState.SelectedDefName = target.DefName;
-                if (context.IsInventory)
-                {
-                    context.ClearSelection(true);
-                }
-                else
-                {
-                    EquipmentEntry? entry = set?.ExecutionOrder?.FirstOrDefault(value =>
-                        value.Kind == EquipmentEntryKind.InventoryItem && value.DefName == target.DefName);
-                    EnterInventoryContext(entry, target.DefName);
-                }
+                OpenInventoryCardContext(target);
+                Event.current.Use();
             }
+        }
+
+        private void OpenInventoryCardContext(InventoryTarget target)
+        {
+            metadataState.SelectedDefName = target.DefName;
+            if (context.IsInventory)
+            {
+                context.ClearSelection(true);
+                return;
+            }
+            EquipmentEntry? entry = set?.ExecutionOrder?.FirstOrDefault(value =>
+                value != null && value.Kind == EquipmentEntryKind.InventoryItem
+                && value.DefName == target.DefName);
+            EnterInventoryContext(entry, target.DefName);
         }
 
         private void DrawAddInventoryCard(Rect view, int index, int columns, float size)
