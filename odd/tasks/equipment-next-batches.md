@@ -280,3 +280,4 @@ no duplicated selection or job logic.
 - L14: Added drag restored to its pre-surface immediate path while keeping module hover suppression; Inventory card/local keep preview+drop. Ghost now requires a target and stale state clears when the mouse button is not held. Installed D7130A25; build 0/0, tests 79/79.
 - L15: D1/D2 dragged the first surface onto the new session. UiDragSession/UiDragGhost added; Added Global uses preview/drop through the session. Tests 79/79, build 0/0, localization 0/0.
 - L16: D2 pilot polished: target slot drawn in Added Global, session cancels on new MouseDown/unheld mouse and on Global/Local toggle. Installed 8A453D9B; build 0/0, tests 79/79.
+- L17: D2 target index robustness: dropped Added Global rows now resolve target by key and fall back to entry move. Installed 8351B5A3; build 0/0, tests 79/79.

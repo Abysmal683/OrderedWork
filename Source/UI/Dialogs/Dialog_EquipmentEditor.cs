@@ -187,7 +187,19 @@ namespace OrderedWork.UI
             }
             if (source.Surface == "added-global" && target.Surface == "added-global")
             {
-                if (EquipmentSetEditing.MoveExecutionGroup(set, source.Key, target.Index))
+                int index = target.Index;
+                if (index < 0)
+                {
+                    index = set.ExecutionOrder.FindIndex(value => value != null
+                        && string.Equals(value.Key, target.Key, StringComparison.Ordinal));
+                }
+                bool moved = index >= 0
+                    && EquipmentSetEditing.MoveExecutionGroup(set, source.Key, index);
+                if (!moved && index >= 0)
+                {
+                    moved = EquipmentSetEditing.MoveExecutionEntry(set, source.Key, index);
+                }
+                if (moved)
                 {
                     dirty = true;
                 }
