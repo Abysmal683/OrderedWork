@@ -27,26 +27,11 @@ namespace OrderedWork.UI
         private bool equipmentInventoryExpectedView;
         private Vector2 equipmentInventoryExpectedScroll;
         private readonly object inventoryExpectedScrollOwner = new object();
-        private string? dragExpectedInventoryDef;
-        private string? dragExpectedInventoryTarget;
-        private Vector2 dragExpectedStart;
-        private bool dragExpectedMoved;
+        private readonly UiDragState requiredCardDrag = new UiDragState("required-card");
 
         private void ClearExpectedDragState()
         {
-            dragExpectedInventoryDef = null;
-            dragExpectedInventoryTarget = null;
-            dragExpectedMoved = false;
-        }
-
-        private bool ExpectedDragMoved(Vector2 mouse)
-        {
-            if (!dragExpectedMoved
-                && (mouse - dragExpectedStart).sqrMagnitude > 64f)
-            {
-                dragExpectedMoved = true;
-            }
-            return dragExpectedMoved;
+            requiredCardDrag.Cancel();
         }
 
         private void DrawExpectedInventory(Rect area, PawnWorkOrder? entry,
@@ -67,10 +52,6 @@ namespace OrderedWork.UI
             if (entry != null && entry.inventoryOrder.Count == 0)
             {
                 entry.inventoryOrder = entries.Select(value => value.Def.defName).ToList();
-            }
-            if (Event.current.type == EventType.MouseUp)
-            {
-                dragExpectedInventoryTarget = null;
             }
             Rect header = new Rect(area.x + 72f, area.y,
                 Mathf.Max(0f, area.width - 76f), 22f);
@@ -95,26 +76,25 @@ namespace OrderedWork.UI
                     for (int i = 0; i < entries.Count; i++)
                     {
                         DrawExpectedInventoryCard(
-                            UiFlowGrid.Cell(view, 1 + i, columns, size), entries[i], entry);
+                            UiFlowGrid.Cell(view, 1 + i, columns, size), 1 + i,
+                            entries[i], entry);
                     }
-                }, true, 0f, false, dragExpectedInventoryDef != null);
-            if (Event.current.type == EventType.MouseUp)
+                }, true, 0f, false, requiredCardDrag.IsAny);
+
+            if (Event.current.type == EventType.MouseUp
+                && requiredCardDrag.Complete(out int sourceCard, out int targetCard,
+                    out string? sourceKey, out string? targetKey, out bool before))
             {
-                if (dragExpectedMoved && dragExpectedInventoryDef != null && dragExpectedInventoryTarget != null
-                    && !string.Equals(dragExpectedInventoryDef, dragExpectedInventoryTarget,
-                        StringComparison.Ordinal))
+                if (entry != null)
                 {
-                    MoveExpectedInventoryOrder(entry, dragExpectedInventoryDef,
-                        dragExpectedInventoryTarget);
+                    MoveExpectedInventoryOrder(entry, sourceCard, targetCard,
+                        sourceKey, targetKey, before);
                 }
-                dragExpectedInventoryDef = null;
-                dragExpectedInventoryTarget = null;
-                dragExpectedMoved = false;
             }
-            else if (dragExpectedMoved && dragExpectedInventoryDef != null && dragExpectedInventoryTarget != null)
+            else if (requiredCardDrag.Active && requiredCardDrag.SourceKey != null)
             {
                 ThingDef? dragDef = DefDatabase<ThingDef>.GetNamedSilentFail(
-                    dragExpectedInventoryDef);
+                    requiredCardDrag.SourceKey);
                 if (dragDef != null)
                 {
                     UiInventoryDragGhost.Draw(dragDef.uiIcon, dragDef.LabelCap.ToString(),
@@ -181,8 +161,8 @@ namespace OrderedWork.UI
             }
         }
 
-        private void DrawExpectedInventoryCard(Rect card, ExpectedInventoryEntry item,
-            PawnWorkOrder? entry)
+        private void DrawExpectedInventoryCard(Rect card, int index,
+            ExpectedInventoryEntry item, PawnWorkOrder? entry)
         {
             if (Mouse.IsOver(card))
             {
@@ -191,8 +171,7 @@ namespace OrderedWork.UI
             Widgets.DrawBoxSolid(card, UiColors.Card);
             Widgets.DrawBox(card, 1);
             bool hovered = Mouse.IsOver(card);
-            bool dragTarget = string.Equals(dragExpectedInventoryTarget,
-                item.Def.defName, StringComparison.Ordinal);
+            bool dragTarget = requiredCardDrag.IsTarget(index);
             if (hovered || dragTarget)
             {
                 Color hoverColor = GUI.color;
@@ -211,7 +190,7 @@ namespace OrderedWork.UI
             string modeLabel = item.Mode == InventoryRetentionMode.Fixed
                 ? T("OrderedWork.Equipment.InventoryMode.Fixed", "Fixed")
                 : T("OrderedWork.Equipment.InventoryMode.Dynamic", "Dynamic");
-            if (dragExpectedInventoryDef == null || !dragExpectedMoved)
+            if (!requiredCardDrag.Active)
             {
                 TooltipHandler.TipRegion(card, name
                 + "\n" + T("OrderedWork.Equipment.InventorySets", "Sets") + ": " + item.Sets
@@ -270,23 +249,26 @@ namespace OrderedWork.UI
             bool overControls = Mouse.IsOver(modeRect) || Mouse.IsOver(minus)
                 || Mouse.IsOver(plus);
             if (Event.current.type == EventType.MouseDown && Event.current.button == 0
-                && Mouse.IsOver(card) && !overControls && entry != null)
+                && Mouse.IsOver(card) && !overControls && entry != null
+                && !requiredCardDrag.IsAny)
             {
-                dragExpectedInventoryDef = item.Def.defName;
-                dragExpectedInventoryTarget = null;
-                dragExpectedStart = Event.current.mousePosition;
-                dragExpectedMoved = false;
+                requiredCardDrag.Begin(index, item.Def.defName,
+                    Event.current.mousePosition);
             }
-            else if (dragExpectedInventoryDef != null && Mouse.IsOver(card)
-                && ExpectedDragMoved(Event.current.mousePosition)
-                && !string.Equals(dragExpectedInventoryDef, item.Def.defName,
-                    StringComparison.Ordinal))
+            else if (requiredCardDrag.IsAny && Mouse.IsOver(card)
+                && index != requiredCardDrag.SourceIndex)
             {
-                dragExpectedInventoryTarget = item.Def.defName;
+                requiredCardDrag.Hover(index, item.Def.defName,
+                    Event.current.mousePosition.x < card.center.x,
+                    Event.current.mousePosition);
                 if (Event.current.type == EventType.MouseDrag)
                 {
                     Event.current.Use();
                 }
+            }
+            if (dragTarget)
+            {
+                UiDragGhost.DrawVerticalInsertion(card, requiredCardDrag.TargetBefore);
             }
 
             int step = UiQuantityStep.Current();
@@ -328,31 +310,40 @@ namespace OrderedWork.UI
             Widgets.ButtonInvisible(card);
         }
 
-        private void MoveExpectedInventoryOrder(PawnWorkOrder? entry, string from, string to)
+        private void MoveExpectedInventoryOrder(PawnWorkOrder? entry,
+            int sourceIndex, int targetIndex, string? sourceKey, string? targetKey,
+            bool before)
         {
-            if (entry == null || string.Equals(from, to, StringComparison.Ordinal))
+            if (entry == null || sourceIndex < 0 || targetIndex < 0
+                || string.Equals(sourceKey, targetKey, StringComparison.Ordinal))
+            {
+                return;
+            }
+            string from = sourceKey ?? "";
+            string to = targetKey ?? "";
+            if (from.Length == 0 || to.Length == 0)
             {
                 return;
             }
             List<string> order = entry.inventoryOrder;
-            if (!order.Contains(from))
-            {
-                order.Add(from);
-            }
-            if (!order.Contains(to))
-            {
-                order.Add(to);
-            }
+            if (!order.Contains(from)) order.Add(from);
+            if (!order.Contains(to)) order.Add(to);
             int fromIndex = order.IndexOf(from);
             int toIndex = order.IndexOf(to);
             if (fromIndex < 0 || toIndex < 0 || fromIndex == toIndex)
             {
                 return;
             }
+            int insert = before ? toIndex : toIndex + 1;
+            if (fromIndex < insert) insert--;
             string value = order[fromIndex];
             order.RemoveAt(fromIndex);
-            order.Insert(toIndex, value);
+            order.Insert(insert, value);
             TouchEquipmentOverrides(entry);
+            Log.Message("[OrderedWork][RowDrag:required-card] apply moved=True"
+                + " source=" + from + ":" + sourceIndex
+                + " target=" + to + ":" + targetIndex
+                + " before=" + before);
         }
 
         private static string CompactCount(int value)
