@@ -32,7 +32,7 @@ namespace OrderedWork.UI.Layout
     /// </summary>
     public sealed class UiDragSession
     {
-        public const float MovementThreshold = 8f;
+        public const float MovementThreshold = 12f;
         private const float AutoScrollEdge = 28f;
         private const float AutoScrollSpeed = 260f;
 
@@ -69,19 +69,12 @@ namespace OrderedWork.UI.Layout
 
         public void Hover(UiDragTarget next)
         {
-            if (!Armed || next == null || string.IsNullOrEmpty(next.Surface)
+            if (!Armed || !Active || next == null || string.IsNullOrEmpty(next.Surface)
                 || string.IsNullOrEmpty(next.Key))
             {
                 return;
             }
             target = next;
-            if (Event.current.type == EventType.MouseDrag && source != null
-                && !(string.Equals(source.Surface, next.Surface, StringComparison.Ordinal)
-                    && string.Equals(source.Key, next.Key, StringComparison.Ordinal)
-                    && source.Index == next.Index))
-            {
-                Active = true;
-            }
         }
 
         public void Update(Vector2 mouse)

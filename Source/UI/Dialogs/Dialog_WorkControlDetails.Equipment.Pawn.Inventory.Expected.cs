@@ -80,19 +80,7 @@ namespace OrderedWork.UI
                             UiFlowGrid.Cell(view, 1 + i, columns, size), entries[i], entry);
                     }
                 }, true, 0f, false, requiredInventoryDrag.IsAny);
-            if (Event.current.type == EventType.MouseUp)
-            {
-                if (requiredInventoryDrag.Active
-                    && requiredInventoryDrag.Source != null
-                    && requiredInventoryDrag.Target != null)
-                {
-                    MoveExpectedInventoryOrder(entry,
-                        requiredInventoryDrag.Source.Key,
-                        requiredInventoryDrag.Target.Key);
-                }
-                requiredInventoryDrag.Cancel();
-            }
-            else
+            if (Event.current.type != EventType.MouseUp)
             {
                 requiredInventoryDrag.DrawFloatingGhost(Event.current.mousePosition);
             }
@@ -316,7 +304,22 @@ namespace OrderedWork.UI
             Widgets.ButtonInvisible(card);
         }
 
-        private void MoveExpectedInventoryOrder(PawnWorkOrder? entry, string from, string to)
+        private void CompleteExpectedDrag(PawnWorkOrder? entry)
+        {
+            if (entry != null && requiredInventoryDrag.Active
+                && requiredInventoryDrag.Source != null
+                && requiredInventoryDrag.Target != null)
+            {
+                MoveExpectedInventoryOrder(entry,
+                    requiredInventoryDrag.Source.Key,
+                    requiredInventoryDrag.Target.Key,
+                    requiredInventoryDrag.Target.Before);
+            }
+            requiredInventoryDrag.Cancel();
+        }
+
+        private void MoveExpectedInventoryOrder(PawnWorkOrder? entry, string from,
+            string to, bool before)
         {
             if (entry == null || string.Equals(from, to, StringComparison.Ordinal))
             {
@@ -333,7 +336,19 @@ namespace OrderedWork.UI
             }
             int fromIndex = order.IndexOf(from);
             int toIndex = order.IndexOf(to);
-            if (fromIndex < 0 || toIndex < 0 || fromIndex == toIndex)
+            if (fromIndex < 0 || toIndex < 0)
+            {
+                return;
+            }
+            if (!before)
+            {
+                toIndex++;
+            }
+            if (fromIndex < toIndex)
+            {
+                toIndex--;
+            }
+            if (toIndex < 0 || toIndex > order.Count)
             {
                 return;
             }
