@@ -381,3 +381,40 @@ After the current row and card surfaces validate:
 - One system only: no index-only and key-only paths.
 - Add tests for click, target, cancel, stable keys, filtered lists and
   insertion at first/middle/last.
+## B2 confirmed model — functions and tags
+
+Confirmed with the user; planning notes only.
+
+- A **tag** is the set/capa: it declares apparel cells and alternatives.
+- A **function** is the fixed priority layer: Mandatory, Emergency, Work and
+  Default (renamed from Principal). Forced remains the player lock above all.
+- WorkType owns exactly one tag. Mandatory, Emergency and Default may own
+  multiple tags. Tags are reusable across functions and are not exclusive.
+- Fixed priority: Forced > Mandatory > Emergency > Work > Default > Vanilla.
+- Resolution order: function, then tag order, then the tag's global execution
+  order, then the local alternative order.
+- A higher layer claims cells first; lower layers only fill free cells. Tags
+  can displace vanilla/non-tag worn apparel. Displaced apparel drops on the
+  ground; vanilla re-evaluates free cells later. Never replace a better
+  quality/durability piece with a worse one.
+- Vanilla `ApparelPolicy` is read-only permission. Ordered Work must not
+  overwrite it. With no tags vanilla owns everything; with tags it owns only
+  free cells.
+- Cell states: green filled, yellow reserved by another footprint, gray free.
+  Blue is editor-only alternative information; it is not an equip state.
+- Tag status: Complete = every desired direct cell has a piece from that tag
+  (primary, secondary or alternative); Contributing = some pieces; Inactive =
+  no pieces. Blocked/yellow cells can make a tag incomplete when no
+  alternative avoids the block. Higher layers covering a cell do not make a
+  lower tag complete.
+- Emergency v1: active while the target pawn is drafted or a per-selected-pawn
+  gizmo enables it. Idle auto-dress, search range and no-autonomous-combat are
+  B4 behavior, not B2.
+- Candidate pipeline: ApparelPolicy → search area prefilter → valid footprint
+  → durability threshold → quality → distance tie-break. Distance must not
+  let a worse nearby piece beat a better distant one.
+- Naming: UI/docs first: Set → Tag/Capa, Role → Función, Principal → Default.
+  Keep save/JSON compatibility; rename code later with aliases if needed.
+- Implementation gaps: completion measurement including yellow/blocked cells;
+  worn baseline/displacement; quality/durability ordering in stock search;
+  vanilla displacement/drop; emergency gizmo; naming migration.
