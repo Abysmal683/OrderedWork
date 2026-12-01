@@ -267,3 +267,5 @@ Candidate cleanup:
 - L47: Equip now now uses active-set priority before the worn-stat guard: reordered Mandatory tags can displace an older worn tag, while lower-priority candidates still cannot displace higher-priority worn gear. Assignment add/remove/reorder bumps orderVersion so the pawn plan cache refreshes. Languages copied to the installed mod. Build 0/0, tests 85/85, localization 0/0, installed 0BBAF1EE.
 
 - L48: Fixed false Pending from foreign plan selections; added Paused for Emergency tags outside draft. Equip-now priority guard and orderVersion refresh included. Build 0/0, tests 87/87, localization 0/0, installed 8F1B5B7B.
+
+- L49: Inactive WorkType rows now show Paused instead of a false blue Pending; Emergency already pauses outside draft. Foreign plan selections no longer create Pending. Build 0/0, tests 87/87, localization 0/0; install blocked while RimWorld was running.

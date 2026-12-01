@@ -243,10 +243,16 @@ namespace OrderedWork.UI
                                 + (binding.Active
                                     ? " · " + OrderedWorkText.T("OrderedWork.Equipment.Active", "Active")
                                     : "");
+                            EquipmentTagState? workState = tagStates.TryGetValue(
+                                binding.Set.Id, out EquipmentTagState? foundWorkState)
+                                ? foundWorkState : null;
+                            if (workState == null && !binding.Active)
+                            {
+                                workState = PausedTagState(binding.Set);
+                            }
                             DrawAssignedSetRow(rows, entry, EquipmentSetRole.WorkType, binding.Set, i,
                                 suffix, binding.Active ? UiColors.SelectionGreen : null,
-                                tagStates.TryGetValue(binding.Set.Id, out EquipmentTagState? workState)
-                                    ? workState : null);
+                                workState);
                         }
                     }
                 }, blockDrag: assignedSetDrag.IsAny);
@@ -613,6 +619,17 @@ namespace OrderedWork.UI
                 _ => null
             };
             return list != null && list.Contains(setId);
+        }
+
+        private static EquipmentTagState PausedTagState(EquipmentSet set)
+        {
+            return new EquipmentTagState
+            {
+                SetId = set.Id,
+                Name = set.Name,
+                Role = EquipmentSetRole.WorkType,
+                Status = EquipmentTagStatus.Paused
+            };
         }
 
         private static string TagStatusLabel(EquipmentTagState? state)
