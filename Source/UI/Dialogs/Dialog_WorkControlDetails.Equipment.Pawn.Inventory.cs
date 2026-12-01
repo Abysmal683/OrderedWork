@@ -18,6 +18,10 @@ namespace OrderedWork.UI
             {
                 ClearExpectedDragState();
             }
+            else if (Event.current.type == EventType.MouseUp)
+            {
+                CompleteExpectedDrag(order);
+            }
             if (equipmentInventoryExpectedView)
             {
                 DrawExpectedInventory(area, order, plan);
