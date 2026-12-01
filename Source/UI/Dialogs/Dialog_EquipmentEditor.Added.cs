@@ -717,11 +717,12 @@ namespace OrderedWork.UI
                 return;
             }
             int index = targetIndex + (before ? 0 : 1);
-            if (EquipmentSetEditing.MoveAlternative(rule,
-                items[groupIndex][sourceIndex].DefName, index))
-            {
-                dirty = true;
-            }
+            if (sourceIndex < index) index--;
+            bool moved = EquipmentSetEditing.MoveAlternative(rule,
+                items[groupIndex][sourceIndex].DefName, index);
+            if (moved) dirty = true;
+            Log.Message("[OrderedWork][RowDrag:group] apply moved=" + moved
+                + " index=" + index);
         }
 
         private void ApplyAddedLocalWeaponDrop(List<string> alternatives,
@@ -733,11 +734,11 @@ namespace OrderedWork.UI
                 return;
             }
             int index = targetIndex + (before ? 0 : 1);
-            if (EquipmentSetEditing.MovePrimaryAlternative(set,
-                alternatives[sourceIndex], index))
-            {
-                dirty = true;
-            }
+            if (sourceIndex < index) index--;
+            bool moved = EquipmentSetEditing.MovePrimaryAlternative(set,
+                alternatives[sourceIndex], index);
+            if (moved) dirty = true;
+            Log.Message("[OrderedWork][RowDrag:weapon] apply moved=" + moved);
         }
 
         private void ApplyAddedGlobalDrop(List<EquipmentEntry> entries,
@@ -786,6 +787,7 @@ namespace OrderedWork.UI
                 return;
             }
             int index = targetIndex + (before ? 0 : 1);
+            if (sourceIndex < index) index--;
             MoveAlternativeInSelection(alternatives[sourceIndex].DefName, index);
         }
 
