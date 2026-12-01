@@ -86,11 +86,6 @@ namespace OrderedWork.UI.Layout
             {
                 return;
             }
-            if ((Event.current.mousePosition - startMouse).sqrMagnitude
-                < MovementThreshold * MovementThreshold)
-            {
-                return;
-            }
             if (string.Equals(origin.Key, next.Key, StringComparison.Ordinal)
                 && origin.Index == next.Index)
             {
