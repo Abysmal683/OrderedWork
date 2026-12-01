@@ -393,6 +393,7 @@ namespace OrderedWork.UI
                                 Surface = "inventory-local",
                                 Key = entry.Key,
                                 Index = set.ExecutionOrder.IndexOf(entry),
+                                VisualIndex = i,
                                 Rect = row,
                                 Before = Mouse.IsOver(new Rect(row.x, row.y,
                                     row.width, row.height / 2f))
@@ -402,8 +403,8 @@ namespace OrderedWork.UI
                         DrawLocalRow(row, entry.DefName, DefLabel(entry.DefName),
                             hovered && !equipmentDrag.Active
                             ? BuildInventoryTooltip(entry.DefName) : null,
-                            hovered || isTarget, false, false, false);
-                        if (isTarget)
+                            hovered || (isTarget && !useGap), false, false, false);
+                        if (isTarget && !useGap)
                         {
                             UiDragGhost.DrawInsertion(row,
                                 equipmentDrag.Target?.Before ?? true);

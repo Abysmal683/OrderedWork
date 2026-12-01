@@ -125,7 +125,7 @@ namespace OrderedWork.UI
                         }
                         bool source = equipmentDrag.IsSource("added-global", entry.Key);
                         bool target = equipmentDrag.IsTarget("added-global", entry.Key);
-                        Color? outline = source || selected || target ? UiColors.SelectionGreen
+                        Color? outline = source || selected || (target && !useGap) ? UiColors.SelectionGreen
                             : (hovered ? UiColors.AvailableHighlight : null);
                         Color? fill = selected ? UiColors.PinnedGreen : (hovered ? UiColors.CellHover : null);
 
@@ -189,7 +189,7 @@ namespace OrderedWork.UI
                         {
                             SelectGlobalEntry(entry);
                         }
-                        if (target)
+                        if (target && !useGap)
                         {
                             UiDragGhost.DrawInsertion(row,
                                 equipmentDrag.Target?.Before ?? true);
@@ -533,6 +533,7 @@ namespace OrderedWork.UI
                                 Surface = "added-local-weapon",
                                 Key = defName,
                                 Index = i,
+                                VisualIndex = i,
                                 Rect = row,
                                 Before = Mouse.IsOver(new Rect(row.x, row.y,
                                     row.width, row.height / 2f))
@@ -542,11 +543,11 @@ namespace OrderedWork.UI
                         bool dragging = target;
                         if (DrawLocalRow(row, defName, DefLabel(defName),
                             hovered && !equipmentDrag.Active ? BuildWeaponTooltip(defName) : null,
-                            hovered || target, dragging, true) && !equipmentDrag.Active)
+                            hovered || (target && !useGap), dragging, true) && !equipmentDrag.Active)
                         {
                             metadataState.SelectedDefName = defName;
                         }
-                        if (target)
+                        if (target && !useGap)
                         {
                             UiDragGhost.DrawInsertion(row,
                                 equipmentDrag.Target?.Before ?? true);
@@ -685,6 +686,7 @@ namespace OrderedWork.UI
                             Surface = "added-local-cell",
                             Key = alternative.DefName,
                             Index = i,
+                            VisualIndex = i,
                             Rect = row,
                             Before = Mouse.IsOver(new Rect(row.x, row.y,
                                 row.width, row.height / 2f))
@@ -695,13 +697,13 @@ namespace OrderedWork.UI
                     if (DrawLocalRow(row, alternative.DefName, sub,
                         Mouse.IsOver(row) && !equipmentDrag.Active
                         ? BuildApparelTooltip(alternative.DefName, null, alternatives.Count, 0, true) : null,
-                        Mouse.IsOver(row) || target, target, true, true,
+                        Mouse.IsOver(row) || (target && !useGap), target, true, true,
                         LocalAlternativeColor(rules[0], alternative.DefName),
                         LocalPrimaryDef(rules[0], alternative.DefName)) && !equipmentDrag.Active)
                     {
                         metadataState.SelectedDefName = alternative.DefName;
                     }
-                    if (target)
+                    if (target && !useGap)
                     {
                         UiDragGhost.DrawInsertion(row,
                             equipmentDrag.Target?.Before ?? true);
