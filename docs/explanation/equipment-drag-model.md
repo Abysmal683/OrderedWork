@@ -35,7 +35,7 @@ Drop or Cancel
 - `MouseUp` always clears, including after drop.
 - Right-click never enters this machine.
 
-## Stable keys\n\n`UiDragState` now exposes both visual indices and opaque `SourceKey`/\n`TargetKey`. Indices drive the line/target visual; keys drive the apply step so\nfiltering, grouping or insertion cannot silently retarget the drop. Group header\nkeys use the execution entry key; group row keys use `cell::def`.\n\n## Target
+## Stable keys\n\n`UiDragState` now exposes both visual indices and opaque `SourceKey`/\n`TargetKey`. Indices drive the line/target visual; keys drive the apply step so\nfiltering, grouping or insertion cannot silently retarget the drop. Group header\nkeys use the execution entry key; group row keys use `cell::def`.\n\n## API consolidation (DR1)\n\nDo not add more overloads. Once the current row surfaces are stable:\n\n```text\nUiDragSource\n  VisualIndex\n  Key\n\nUiDragTarget\n  VisualIndex\n  Key\n  Before\n\nUiDragResult\n  Source VisualIndex/Key\n  Target VisualIndex/Key\n  Before\n  Moved\n```\n\nThe target API becomes:\n\n```text\nBegin(UiDragSource source, Vector2 mouse)\nHover(UiDragTarget target, Vector2 mouse)\nTryComplete(out UiDragResult result)\nApply(UiDragResult result)\n```\n\nRules:\n\n- One result object replaces four/five `out` parameters.\n- Source/target keys are opaque strings; never domain objects.\n- Index is for rendering; key is for commit.\n- Keep the old overloads only during the migration; remove them after all\n  surfaces move.\n- Do not introduce interfaces or inheritance per surface.\n\n## Target
 
 A target belongs to the same surface as its source. A Global source cannot target
 Local; a Local source cannot target Global.

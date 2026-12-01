@@ -370,3 +370,14 @@ the truth/visuals contract in docs/explanation/equipment-drag-model.md.
 - DR0.5 Migrate Local/cards; then Required.
 - DR0.6 Delete obsolete state and re-run the manual matrix.
 - DR0.7 Record evidence and remove temporary logs after confirmation.
+### DR1 — Drag API consolidation
+
+After the current row and card surfaces validate:
+
+- Introduce UiDragSource, UiDragTarget, UiDragResult records.
+- Replace multi-out Complete with TryComplete(out UiDragResult).
+- Move every Apply...Drop to accept the result object.
+- Remove old overloads and UiDragSession.
+- One system only: no index-only and key-only paths.
+- Add tests for click, target, cancel, stable keys, filtered lists and
+  insertion at first/middle/last.
