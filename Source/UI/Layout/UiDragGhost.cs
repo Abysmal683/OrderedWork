@@ -36,6 +36,18 @@ namespace OrderedWork.UI.Layout
             GUI.color = previous;
         }
 
+        public static void DrawVerticalInsertion(Rect anchor, bool before)
+        {
+            float x = before ? anchor.x : anchor.xMax;
+            Rect slot = new Rect(x - 3f, anchor.y + 4f, 6f,
+                Mathf.Max(0f, anchor.height - 8f));
+            Color previous = GUI.color;
+            GUI.color = new Color(0.35f, 0.85f, 0.45f, 0.95f);
+            Widgets.DrawBoxSolid(slot, GUI.color);
+            Widgets.DrawBox(slot, 1);
+            GUI.color = previous;
+        }
+
         public static void DrawSlot(Rect rect, bool valid)
         {
             Color previous = GUI.color;

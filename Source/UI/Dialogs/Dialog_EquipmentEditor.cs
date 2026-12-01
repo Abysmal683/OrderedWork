@@ -166,6 +166,7 @@ namespace OrderedWork.UI
             }
             equipmentDrag.DrawFloatingGhost(Event.current.mousePosition);
             draggable = !windowDragBlocked && !equipmentDrag.IsAny && !inventoryLocalDrag.IsAny
+                && !inventoryCardDrag.IsAny
                 && !addedGlobalDrag.IsAny
                 && !addedLocalCellDrag.IsAny
                 && !addedLocalWeaponDrag.IsAny && !addedLocalGroupDrag.IsAny
