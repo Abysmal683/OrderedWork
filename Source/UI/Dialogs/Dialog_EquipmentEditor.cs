@@ -44,6 +44,7 @@ namespace OrderedWork.UI
         private readonly object availableScrollOwner = new object();
         private readonly UiDragSession equipmentDrag = new UiDragSession();
         private bool suppressGlobalClick;
+        private Vector2 dragMouse;
         private string search = "";
         private Vector2 bodyScroll;
         private Vector2 gridScroll;
@@ -100,6 +101,7 @@ namespace OrderedWork.UI
 
         public override void DoWindowContents(Rect inRect)
         {
+            dragMouse = Event.current.mousePosition;
             if (Event.current.type == EventType.MouseDown)
             {
                 suppressGlobalClick = false;
@@ -168,7 +170,7 @@ namespace OrderedWork.UI
                 bodyScroll = Vector2.zero;
                 drawBody(new Rect(0f, bodyTop, inRect.width, bodyHeight));
             }
-            equipmentDrag.DrawFloatingGhost(Event.current.mousePosition);
+            equipmentDrag.DrawFloatingGhost(dragMouse);
             draggable = !windowDragBlocked && !equipmentDrag.IsAny;
         }
 
@@ -202,7 +204,8 @@ namespace OrderedWork.UI
                 }
                 Log.Message("[OrderedWork][Drag] added-global move=" + moved
                     + " index=" + index + " before=" + target.Before
-                    + " source=" + source.Key + " target=" + target.Key);
+                    + " source=" + source.Key + " srcIdx=" + source.Index
+                    + " target=" + target.Key + " tgtIdx=" + target.Index);
                 if (moved)
                 {
                     dirty = true;

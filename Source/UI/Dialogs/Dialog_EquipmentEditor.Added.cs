@@ -182,13 +182,11 @@ namespace OrderedWork.UI
 
                         string label = EntryLabel(entry);
                         string sub = EntrySubLabel(entry, order);
-                        UiCard.Draw(row, label, sub, selected,
+                        bool cardClicked = UiCard.Draw(row, label, sub, selected,
                             EntryIcon(entry),
                             hovered && !equipmentDrag.Active ? EntryTooltip(entry) : null,
                             outline, fill);
-                        if (Event.current.type == EventType.MouseUp
-                            && Mouse.IsOver(row) && !equipmentDrag.IsAny
-                            && !suppressGlobalClick)
+                        if (cardClicked && !equipmentDrag.IsAny && !suppressGlobalClick)
                         {
                             HandleGlobalClick(entry);
                         }
