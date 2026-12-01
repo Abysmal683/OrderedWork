@@ -58,9 +58,12 @@ The pawn set list shows a read-only status next to each assigned tag:
   plan selection from another tag does not create Pending.
 - **Inactive** — no desired cell is worn and no matching piece is pending.
 
-A cell covered by a different higher-priority tag does not by itself make the
-lower tag complete. Blocked/yellow cells can leave a tag incomplete when no
-alternative avoids the block. The floor/view status is now read from actual worn
+A tag is measured per desired direct apparel cell. A cell is satisfied only
+when the pawn is actually wearing an item whose DefName is one of that cell's
+alternatives (primary, secondary or alternative). An occupied cell with a
+different Def does not satisfy it. No quality, durability or plan-selection
+match is required. Blocked/yellow cells can leave a tag incomplete when no
+alternative avoids the block. The floor/view status is read from actual worn
 apparel; the editor preview may still use the resolved plan because it has no
 pawn. Blue remains editor-only for alternatives and is not an equip state; the
 pending row uses blue as a status color.
