@@ -357,3 +357,4 @@ no duplicated selection or job logic.
 - L30: D3 grouped gap closed; all list surfaces now gap/line configurable. Installed 5608E5A7; build 0/0, tests 79/79.
 - L31: D4 Required drag migrated to the shared session; install copy pending because RimWorld is running. Build 0/0, tests 79/79.
 - L32: Cross-set substitute badge detection fixed; badge no longer limited to EquipmentCellStateKind.Alternative. Build 0/0, tests 79/79.
+- L33: D4 cards now use horizontal insertion markers and clear stale drags after release. Installed 887E35FA; build 0/0, tests 79/79.

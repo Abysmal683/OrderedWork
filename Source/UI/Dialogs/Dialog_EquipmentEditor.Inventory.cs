@@ -195,7 +195,9 @@ namespace OrderedWork.UI
                         && value.Kind == EquipmentEntryKind.InventoryItem
                         && string.Equals(value.DefName, target.DefName,
                             StringComparison.Ordinal)) ?? -1,
-                    Rect = card
+                    Rect = card,
+                    Before = Mouse.IsOver(new Rect(card.x, card.y,
+                        card.width / 2f, card.height))
                 });
             }
 

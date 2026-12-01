@@ -175,6 +175,11 @@ namespace OrderedWork.UI
                 Widgets.DrawBox(card, 2);
                 GUI.color = hoverColor;
             }
+            if (dragTarget)
+            {
+                UiDragGhost.DrawVerticalInsertion(card,
+                    requiredInventoryDrag.Target?.Before ?? true);
+            }
 
             Rect icon = new Rect(card.x + 4f, card.y + 16f,
                 Mathf.Max(0f, card.width - 8f), Mathf.Max(0f, card.height - 34f));
@@ -266,7 +271,9 @@ namespace OrderedWork.UI
                     Surface = "required-inventory",
                     Key = item.Def.defName,
                     Index = 0,
-                    Rect = card
+                    Rect = card,
+                    Before = Mouse.IsOver(new Rect(card.x, card.y,
+                        card.width / 2f, card.height))
                 });
             }
 
