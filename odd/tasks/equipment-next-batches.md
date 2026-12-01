@@ -420,3 +420,4 @@ Confirmed with the user; planning notes only.
   vanilla displacement/drop; emergency gizmo; naming migration.
 - L31: B2.1 first slice: added EquipmentTagAnalysis/tag status (Complete/Contributing/Inactive), surfaced status on assigned set rows, renamed Principal UI label to Default, and ordered stock candidates by quality/durability before distance. Build 0/0, tests 81/81, localization 0/0, installed A2E4E9FD.
 - L32: B2 stock/replacement pass: ApparelPolicy filters candidates; protection stats (sharp/blunt/heat) sort before quality; durability alone no longer causes replacement; forced apparel cells are excluded from Equip now. Build 0/0, tests 81/81, installed D7A95A6E.
+- L33: Fixed assigned role binding: Mandatory/Emergency/Default sets are cloned with the assignment role instead of the saved set role; WorkType already did this. Build 0/0, tests 81/81, installed 1DDD04B8.

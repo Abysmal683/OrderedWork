@@ -155,17 +155,23 @@ namespace OrderedWork.Services
 
         private static EquipmentSet AsWorkTypeSet(EquipmentSet set, string workTypeDefName)
         {
-            // The palette may point at any saved set. The assignment context, not the
-            // set file role, decides that it is applied as the WorkType set.
+            return AsRoleSet(set, EquipmentSetRole.WorkType, workTypeDefName);
+        }
+
+        private static EquipmentSet AsRoleSet(EquipmentSet set, EquipmentSetRole role,
+            string? workTypeDefName = null)
+        {
+            // The assignment context, not the saved set file role, decides how a
+            // set participates in resolution.
             return new EquipmentSet
             {
                 Id = set.Id,
                 Name = set.Name,
                 ModifiedUtc = set.ModifiedUtc,
                 SchemaVersion = set.SchemaVersion,
-                Role = EquipmentSetRole.WorkType,
+                Role = role,
                 Order = set.Order,
-                WorkTypeDefName = workTypeDefName,
+                WorkTypeDefName = role == EquipmentSetRole.WorkType ? workTypeDefName : null,
                 PrimaryEquipmentAlternatives = new List<string>(set.PrimaryEquipmentAlternatives ?? new List<string>()),
                 Cells = set.Cells,
                 ExecutionOrder = new List<EquipmentEntry>(set.ExecutionOrder ?? new List<EquipmentEntry>()),
@@ -194,7 +200,7 @@ namespace OrderedWork.Services
             {
                 if (byId.TryGetValue(id, out EquipmentSet? set) && set != null)
                 {
-                    active.Add(set);
+                    active.Add(AsRoleSet(set, role));
                 }
             }
         }
