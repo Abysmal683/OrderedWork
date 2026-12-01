@@ -105,7 +105,7 @@ namespace OrderedWork.UI
             else if (Event.current.type == EventType.MouseUp)
             {
                 equipmentDrag.Complete();
-                ClearInventoryDragState();
+                // Row drags complete from their own list so they can apply indices.
             }
             // Parent dragging is enabled only when the pointer is over empty
             // background; module rectangles temporarily suppress it.
