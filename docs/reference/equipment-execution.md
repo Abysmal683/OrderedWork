@@ -59,17 +59,44 @@ into inventory, not items already inside the pawn.
 ## Weapon candidates
 
 Weapons also have material/quality stats, but unlike apparel a single average is
-wrong. Compare weapons by type:
+wrong. The tag/alternative priority chooses the **weapon Def**. Stats only
+compare copies of that same Def, never different Defs.
+
+For the selected Def, gather:
 
 ```text
-ranged: damage/cooldown, accuracy, armor penetration, range
-melee:  damage/cooldown, armor penetration, hit chance
+1. primary in hand
+2. pawn inventory
+3. ground via ListerThings.ThingsOfDef
 ```
 
-Quality and stuff already feed `GetStatValue`; do not double-weight them. Stats
-choose between copies of the desired weapon type; the tag/alternative priority
-chooses the desired type. Quality and durability break remaining ties, then
-source and distance.
+Forbidden is checked before scoring. A forbidden worn/hand item is player-owned;
+automatic equipping must not remove it.
+
+The winner is a copy of the same Def. The comparison is:
+
+```text
+ranged:
+  burstShotCount × damageMultiplier
+  ÷ (warmup × warmupMultiplier + cooldown + burst duration)
+  × average accuracy
+  × armor penetration factor
+  × range factor
+
+melee:
+  MeleeWeapon_AverageDPS
+```
+
+`burstShotCount` comes from `VerbProperties`; quality and stuff already feed
+`GetStatValue`, so do not double-weight them. Quality, durability, source
+(worn/hand > inventory > ground) and distance only break ties.
+
+This is a relative score for the chosen Def, not a universal cross-weapon
+ranking. A rifle does not replace a melee weapon because its score is higher;
+the tag/alternative list decides which Def is sought.
+
+Open weighting choices are recorded in the B2 notes; the current recommendation
+is DPS + accuracy with AP/range as secondary factors.
 
 ## Current limits
 

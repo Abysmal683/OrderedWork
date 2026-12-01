@@ -423,3 +423,23 @@ Confirmed with the user; planning notes only.
 - L33: Fixed assigned role binding: Mandatory/Emergency/Default sets are cloned with the assignment role instead of the saved set role; WorkType already did this. Build 0/0, tests 81/81, installed 1DDD04B8.
 - L34: Documentation synced with B2 implementation: execution flow (policy/protection/forced/forced jobs), assignment role binding, tag status, Default naming and vanilla API boundaries.
 - L35: Worn overlap guard: Equip now compares a selected candidate against every worn apparel piece sharing its cells; a better/equal worn piece blocks the Wear job. Build 0/0, tests 81/81, installed BA0BC7BB.
+
+## Weapon candidate scoring — decisions and open choices
+
+Decided:
+
+- The tag/alternative list chooses the weapon Def; stats never promote a different Def.
+- Only copies of the selected Def are compared.
+- Sources: primary in hand, pawn inventory, then ground. Read worn/hand and inventory first; ground is last.
+- Forbidden is a hard gate for automatic equipping, including worn/hand and inventory.
+- Material/quality feed the real stats; do not double-weight them in the score.
+- Winner tie-break: quality, durability, source (hand/worn > inventory > ground), distance.
+- Ranged score uses burst count, damage, warmup/cooldown, accuracy, AP and range.
+- Melee score uses `MeleeWeapon_AverageDPS`.
+
+Open weighting choices:
+
+1. Ranged: DPS only, DPS + accuracy, or DPS + accuracy + AP/range. Recommended: DPS + accuracy, AP/range as secondary.
+2. Whether a weapon already in hand wins ties regardless of an equal-stat inventory copy. Recommended: yes, to avoid unnecessary jobs.
+3. Whether AP should outweigh raw DPS against armored targets. Deferred until an armor-aware target model exists.
+4. Whether range should be a gate for ranged tags (e.g. minimum range) or only a score factor. Recommended: score factor for now.
