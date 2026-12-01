@@ -1,0 +1,195 @@
+# Equipment next batches
+
+Last updated: **2026-12-01**
+Branch: `feat/equipment-drag-reset`
+Status: **B2 active**; B3/B4 paused.
+
+This is the current plan. Earlier batch details and task logs are preserved in
+`archive/equipment-next-batches-pre-b2.md`. The drag design that used
+`UiDragSession` is preserved in
+`archive/equipment-drag-system-legacy.md` and is not current.
+
+## Current model
+
+```text
+Function = Mandatory / Emergency / Work / Default
+Tag      = apparel layer (the old "set")
+Forced   = player lock above every function
+Vanilla  = free-cell fallback, never a function
+```
+
+Fixed priority:
+
+```text
+Forced > Mandatory > Emergency > Work > Default > Vanilla
+```
+
+Resolution order:
+
+```text
+function
+→ tag order
+→ tag execution order
+→ local alternative priority
+```
+
+A higher layer claims cells first; lower layers fill remaining cells. Forced
+cells are blocked. Blocked cells reserve their yellow cells. Blue is editor-only
+and is not an equip state.
+
+## Completed
+
+- **B0** inventory read model and signed inventory composition.
+- **B1.1-B1.3** behavior-preserving file split, shared inventory action helper and
+  dead-code pass, as reflected in the code. Verify rather than repeat.
+- **B1.5** Required inventory order.
+- **B1.6** set editor inventory order and drag parity.
+- **B1.7** drag unification: completed, then superseded by the `UiDragState`
+  contract. Do not restart D1-D5.
+- **DR0/DR1** current drag consolidation: `UiDragState`, `UiDragTarget`,
+  `UiDragResult`/`TryComplete`, `UiDragAxis`, floating ghost and insertion
+  visual. Legacy `UiDragSession` is deleted.
+
+## Paused
+
+- **B1.8** UI density and `if` cleanup.
+- **B1.9** Detail tab parent-drag parity.
+- **B1.10** naming normalization. UI `Principal` is labeled Default; code and
+  save keys remain compatible until a dedicated rename.
+
+These are separate from B2. Do not mix them into the E/C or reserve slices.
+
+## Active B2 slices
+
+### B2.1 Inventory read model
+
+Add to `InventoryPlanEntry`:
+
+```text
+Tags
+Override
+Target
+Carried
+Equipped
+HasDemand
+```
+
+Central math:
+
+```text
+demand    = tag contributions + override
+available = carried inventory + matching equipped
+missing   = max(0, demand - available)
+```
+
+Required, inventory and execution must read the same result.
+
+### B2.2 Stock query
+
+One source/filter pipeline:
+
+```text
+def index
+→ spawned / wearer / forbidden
+→ search area
+→ ApparelPolicy
+→ CanReserve
+→ cheap score / protection cache
+→ CanReach last
+```
+
+Inventory and worn/hand lists are small direct sources; read them before the
+ground search. Rename the misleading `FindAvailableInventoryThings` to a
+map-items-to-haul helper.
+
+### B2.3 Split `BuildDressJobs`
+
+Behavior-preserving split:
+
+```text
+BuildPlan
+BuildApparelJobs
+BuildPrimaryJobs
+BuildInventoryJobs
+```
+
+Do not change action order in the split commit.
+
+### B2.4 E/C, reserve switch and force
+
+- `E` is an equipped-primary projection. It uses the primary menu, never the
+  inventory menu.
+- `E` has no Dynamic/Fixed button when it is only a ghost. When a tag/override
+  demands that Def, show the normal inventory row and count E as available.
+- The first increment from a ghost establishes override 1, not 2.
+- `C` is a carried item in the carry tracker, not an inventory reserve. Living
+  carry exposes only Drop and Info; non-living carry may expose Drop, Store,
+  Use and Info.
+- Per-tag switch: `Reserve primary when a higher primary exists`. When on and a
+  higher primary wins, the tag contributes one target for its primary/first
+  entry only. Secondary alternatives never become reserves.
+- Force primary is stored on the pawn by DefName. It protects the matching
+  current weapon. If no copy exists, the tag may fill the hand temporarily
+  (force fallback B); the force remains pending.
+
+### B2.5 Weapon scoring
+
+The tag/alternative list chooses the weapon Def. Stats compare only copies of
+that same Def.
+
+```text
+ranged: burst count × damage / cycle × accuracy × AP × range
+melee:  MeleeWeapon_AverageDPS
+```
+
+Quality/material feed `GetStatValue`; do not double-weight them. Tie-break by
+quality, durability, source (hand/worn > inventory > ground), then distance.
+
+### B2.6 Forbidden
+
+Forbidden is a hard gate for automatic equipping, including inventory and worn
+items. A forbidden worn/hand item is player-owned; automatic equipping must not
+remove it. Only an explicit player action may move it.
+
+## Open decisions
+
+| Decision | Options | Recommendation |
+|---|---|---|
+| Reserve switch default | off / on | Player-visible; default off to avoid unexpected hauling. |
+| E + reserve count | E is one available copy / E adds a target | `target = tags + overrides`; E satisfies one. Three tag reserves with E requires two carried. |
+| E placement in actual inventory | pinned top / normal card | Pinned read-only row. |
+| Force without copy | warn only / tag fills temporarily | B: tag fills; force remains pending. |
+| Carry interruption | queue / interrupt / refresh | Use vanilla carry/job API; explicit action may interrupt safely. |
+| Weapon weights | DPS / DPS+accuracy / +AP+range | Start DPS+accuracy; AP/range as secondary. |
+| Hand secondary alternative | allow / never | Keep as an explicit decision; reserves never use secondaries. |
+| E actual-view menu | primary / inventory | Primary only. |
+
+## Roadmap after B2
+
+- **B3** gizmo: existing Equip now/radius actions; emergency gizmo and thin action
+  facade remain.
+- **B4** autonomy: idle auto-dress, cooldown/hysteresis, range, draft/mental/forced
+  job gates, no per-frame map scan.
+
+## Superseded with context
+
+- **D1-D5 / `UiDragSession`**: old shared-session drag design. Superseded by
+  named `UiDragState` instances and `UiDragResult`; archived, do not implement.
+- **DR0/DR1**: drag reset and API consolidation; completed as the current drag
+  foundation.
+- **Old B2 “Set groups”**: superseded by the confirmed functions/tags model.
+  There is no new custom group entity; the fixed functions are the groups.
+- **B1.7**: completed drag unification. Its old test matrix is historical; use
+  `docs/explanation/equipment-drag-model.md`.
+
+## Log
+
+- L31: B2.1 first slice: tag status Complete/Contributing/Inactive; Default UI
+  label; quality/durability stock ordering.
+- L32: B2 stock/replacement pass: ApparelPolicy filters; protection before
+  quality; durability-only replacement suppressed; forced apparel excluded.
+- L33: assigned role binding fixed: Mandatory/Emergency/Default sets use the
+  assignment role, not the saved set role.
+- L34: documentation synchronized with B2 implementation.
+- L35: worn overlap guard: better/equal worn apparel blocks a Wear job.
+- L36: batch audit and current B2 simplification order recorded.

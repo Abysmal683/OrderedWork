@@ -74,7 +74,7 @@ Working files, not Diátaxis docs:
 - [STATUS.md](../STATUS.md)
 - [CHECKLIST.md](../CHECKLIST.md)
 - [CHANGELOG.md](../CHANGELOG.md)
-- [Equipment next batches](../odd/tasks/equipment-next-batches.md) — cleanup, drag system, set groups, gizmo, autonomous order.
-- [Unified drag system](../odd/tasks/equipment-drag-system.md) — single session, ghost primitives, adapters, auto-scroll.
+- [Equipment next batches](../odd/tasks/equipment-next-batches.md) — current functions/tags, B2 integration order, E/C, reserves and roadmap.
+- [Archived equipment batches](../odd/tasks/archive/README.md) — historical B0/B1 plan and the superseded UiDragSession drag design.
 - [Equipment drag model](../explanation/equipment-drag-model.md) — truth vs visual projections, ownership, API and debugging law.
 - [Equipment naming](../reference/equipment-naming.md) — canonical domain/surface/view vocabulary and rename workflow.
