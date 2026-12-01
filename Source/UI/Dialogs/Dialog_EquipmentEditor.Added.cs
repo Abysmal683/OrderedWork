@@ -160,6 +160,7 @@ namespace OrderedWork.UI
                                 Surface = "added-global",
                                 Key = entry.Key,
                                 Index = set.ExecutionOrder.IndexOf(entry),
+                                VisualIndex = i,
                                 Rect = row,
                                 Icon = EntryIcon(entry),
                                 Label = EntryLabel(entry)

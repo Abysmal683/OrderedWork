@@ -9,6 +9,7 @@ namespace OrderedWork.UI.Layout
         public string Surface = "";
         public string Key = "";
         public int Index = -1;
+        public int VisualIndex = -1;
         public Rect Rect;
         public Texture2D? Icon;
         public string Label = "";
@@ -62,7 +63,8 @@ namespace OrderedWork.UI.Layout
                 return false;
             }
             pendingSource = next;
-            Log.Message("[OrderedWork][Drag] pending " + next.Surface + ":" + next.Key);
+            Log.Message("[OrderedWork][Drag] pending " + next.Surface + ":" + next.Key
+                + " visual=" + next.VisualIndex + " exec=" + next.Index);
             source = null;
             target = null;
             startMouse = mouse;
@@ -95,8 +97,11 @@ namespace OrderedWork.UI.Layout
                 Active = false;
                 return;
             }
-            Log.Message("[OrderedWork][Drag] activate " + pendingSource.Surface + ":" + pendingSource.Key
-                + " -> " + next.Key);
+            Log.Message("[OrderedWork][Drag] activate "
+                + pendingSource.Surface + ":" + pendingSource.Key
+                + " visual=" + pendingSource.VisualIndex + " exec=" + pendingSource.Index
+                + " -> " + next.Key + " visual=" + next.VisualIndex
+                + " exec=" + next.Index + " before=" + next.Before);
             source = pendingSource;
             pendingSource = null;
             target = next;

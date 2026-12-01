@@ -198,7 +198,9 @@ namespace OrderedWork.UI
                 }
                 Log.Message("[OrderedWork][Drag] added-global move=" + moved
                     + " index=" + index + " before=" + target.Before
-                    + " source=" + source.Key + " target=" + target.Key);
+                    + " source=" + source.Key + " srcVisual=" + source.VisualIndex
+                    + " srcExec=" + source.Index + " target=" + target.Key
+                    + " tgtVisual=" + target.VisualIndex + " tgtExec=" + target.Index);
                 if (moved)
                 {
                     dirty = true;
