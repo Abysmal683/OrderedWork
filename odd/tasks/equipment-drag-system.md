@@ -131,3 +131,4 @@ Status: design agreed; implementation starts with D1.
 - Remove those logs only after the path is confirmed.
 - L33: Added Global insertion side now defaults by drag direction: dragging down places after the target, dragging up before it. This avoids the adjacent-row no-op from the log (srcIdx=0,tgtIdx=1,before=true). Installed  CFA6A46; build 0/0, tests 79/79.
 - L34: Ghost body now draws even when the source icon is null; direction-based insertion remains. The next run should show whether the floating ghost follows dragMouse and whether move becomes true. Installed BF351842; build 0/0, tests 79/79.
+- L35: Ghost coordinate fixed with Verse.UI.MousePositionOnUI; Added Global direction insertion remains. Runtime still needs confirmation. Installed B0C4F815; build 0/0, tests 79/79.

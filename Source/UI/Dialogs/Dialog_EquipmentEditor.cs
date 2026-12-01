@@ -101,7 +101,7 @@ namespace OrderedWork.UI
 
         public override void DoWindowContents(Rect inRect)
         {
-            dragMouse = Event.current.mousePosition;
+            dragMouse = Verse.UI.MousePositionOnUI;
             if (Event.current.type == EventType.MouseDown)
             {
                 suppressGlobalClick = false;
