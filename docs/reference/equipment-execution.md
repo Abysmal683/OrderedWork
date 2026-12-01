@@ -1,30 +1,41 @@
 # Equipment execution — reference
 
-Last reviewed: **2026-11-24**.
+Last reviewed: **2026-12-01**.
 
 
-`Equip now` builds the same resolver plan used by badges and queues vanilla jobs.
+`Equip now` and the gizmo build the same resolver plan used by badges and
+start vanilla jobs. The first job interrupts the current job; the automatic
+pre-work path still queues and waits for the current job to finish.
 
 ## Flow
 
-1. Resolve active sets from the pawn assignment.
-2. Add active WorkType set, emergency state and overrides.
+1. Resolve active sets from the pawn assignment. The assignment role, not the
+   saved set role, decides Mandatory/Emergency/Default/WorkType.
+2. Add the active WorkType set, emergency state and overrides.
 3. Resolve the plan.
-4. Skip apparel already worn.
+4. Skip a selection whose cells conflict with a vanilla-forced apparel item.
 5. Find an available apparel by def on the map:
    - spawned;
    - not forbidden;
    - reservable by the pawn;
-   - reachable.
-6. Queue `JobDefOf.Wear`.
-7. If the plan has a different primary, find an available equipment item and queue `JobDefOf.Equip`.
+   - reachable;
+   - permitted by `ApparelPolicy` including its quality/hit-point filter.
+6. Choose the best candidate by protection (sharp/blunt/heat), then quality,
+   then distance. Do not replace a policy-compliant worn piece for durability
+   alone.
+7. Start the first `JobDefOf.Wear` with `InterruptForced`; queue the remaining
+   jobs. If the plan has a different primary, find an available equipment item
+   and queue `JobDefOf.Equip`.
 8. Log a summary under `OrderedWorkLogCategory.Equipment`.
 
 ## Current limits
 
 - Reservations are owned by the vanilla job/driver, not preclaimed.
 - No coverage repair after removal yet.
-- No vanilla apparel-optimizer fallback when there is no set yet.
+- Worn apparel is not yet a complete resolver baseline: only vanilla-forced
+  cells block selection before execution.
+- Vanilla apparel-policy filtering is implemented, but the full
+  "vanilla owns free cells after displacement" flow is still B2.
 - Missing items are skipped; no craft/request loop.
 ## Approved execution decisions
 

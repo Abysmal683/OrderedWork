@@ -22,6 +22,29 @@ WorkTypeConfig
 - Duplicate and empty ids are removed during normalization.
 - WorkType owns one `EquipmentSetId` globally.
 - Pawn assignment does not edit the saved set.
+- The **assignment role is authoritative** when the plan is built. A set saved
+  as Default but assigned to Mandatory resolves as Mandatory; a set assigned to
+  Emergency resolves as Emergency while the pawn is drafted. WorkType already
+  used this rule.
+- The UI label for the stored `Principal` role is **Default**. The persisted
+  role value and save schema are unchanged.
+
+## Tag status
+
+The pawn set list shows a read-only status next to each assigned tag:
+
+- **Complete** — every desired direct cell of the tag has a selected piece from
+  that tag, including primary, secondary or alternative choices.
+- **Contributing** — at least one desired cell has a piece from the tag, but
+  not all of them.
+- **Inactive** — the tag contributes no pieces to the current plan, even if it
+  is assigned.
+
+A cell covered by a higher-priority tag does not make the lower tag complete.
+Blocked/yellow cells can leave a tag incomplete when no alternative avoids the
+block. The status is currently calculated from the resolved plan; reading the
+actual worn pieces is a pending B2 step. Blue remains editor-only and is never
+an equip state.
 
 ## Overrides
 

@@ -96,6 +96,25 @@ Tried to add ... to ThingOwner but this thing is already in another container.
 Use `ThingOwner.TryAddOrTransfer(thing)`. Attempt once; if it fails, leave the
 item on the ground and stop retrying rather than logging every tick.
 
+## Apparel policy filtering
+
+`ApparelPolicy.filter` is a `ThingFilter`. `filter.Allows(thing)` is authoritative
+for allowed defs, quality and hit-points; do not build a parallel policy filter.
+Stock search applies it before considering candidates. Never overwrite
+`pawn.outfits.CurrentApparelPolicy`.
+
+When comparing a worn and a candidate apparel item:
+
+- higher protection (sharp/blunt/heat average) wins;
+- equal protection falls back to quality;
+- a candidate that merely has more durability does not replace a
+  policy-compliant worn item;
+- a worn item that fails the policy may be replaced by one that passes.
+
+Vanilla-forced apparel is never replaced by `Equip now` or the gizmo; selection
+cells are checked against both `ForcedApparel` and worn items for which
+`IsForced` is true.
+
 ## Planned versus worn
 
 The UI must keep these states separate:

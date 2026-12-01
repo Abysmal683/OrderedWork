@@ -11,6 +11,9 @@ and must not be renamed without a migration.
 | Clothing cell | `ApparelCell` / `ApparelCells` | `EquipmentSet.Cells`, `CellRule`, `ApparelSlotKey` |
 | Primary weapon/tool | `Primary` | `PrimaryEquipmentAlternatives`, `EquipmentEntryKind.Weapon`, UI `Weapon` |
 | Inventory | `Inventory` | `InventoryTarget`, `EquipmentEntryKind.InventoryItem` |
+| Tag / layer | `Tag` (UI), `EquipmentSet` (code) | saved `EquipmentSet`, schema key unchanged |
+| Function | `Function` (UI), `EquipmentSetRole` (code) | persisted role enum; UI Default = code Principal |
+| Forced | `Forced` | vanilla forced apparel + pawn overrides |
 | Execution order | `ExecutionOrder` | unchanged |
 
 ## Surfaces
@@ -21,6 +24,18 @@ and must not be renamed without a migration.
 | Set editor | `SetEditor` | `Dialog_EquipmentEditor.*` |
 
 Do not use `Personal`; both actual and required pawn inventory are personal.
+
+UI vocabulary:
+
+```text
+Function = Mandatory / Emergency / Work / Default
+Tag      = the set/capa that declares apparel cells
+Forced   = player lock, above every function
+Vanilla  = free-cell fallback, never a function
+```
+
+`Default` is the UI label for the existing `EquipmentSetRole.Principal` value.
+Do not rename the persisted enum or save keys until a dedicated migration exists.
 
 ## Views
 
