@@ -81,9 +81,10 @@ namespace OrderedWork.UI.Layout
                     + " idx=" + next.Index);
             }
             target = next;
-            if (source != null && !(string.Equals(source.Surface, next.Surface, StringComparison.Ordinal)
-                && string.Equals(source.Key, next.Key, StringComparison.Ordinal)
-                && source.Index == next.Index))
+            if (Event.current.type == EventType.MouseDrag && source != null
+                && !(string.Equals(source.Surface, next.Surface, StringComparison.Ordinal)
+                    && string.Equals(source.Key, next.Key, StringComparison.Ordinal)
+                    && source.Index == next.Index))
             {
                 Active = true;
             }
@@ -95,7 +96,7 @@ namespace OrderedWork.UI.Layout
             {
                 return;
             }
-            if (!Active
+            if (!Active && Event.current.type == EventType.MouseDrag
                 && (mouse - startMouse).sqrMagnitude >= MovementThreshold * MovementThreshold)
             {
                 Active = true;

@@ -213,9 +213,24 @@ Deferred quality batch; behavior-preserving.
 - Split `Dialog_EquipmentEditor.Added.cs` by scope/row/commit.
 - Replace repeated `kind == "..."` branches with enums/switch where safe.
 - Replace repeated `List.Contains` dedupe with `HashSet`.
-- Resolve `ThingDef` once per plan/view model instead of per-frame.
+- Resolve `ThingDef` once per plan/view model instead of per-frame; carry it in
+  `InventoryPlanEntry`.
+- Cache the pawn header weight by inventory/equipment version or a bounded tick.
+- Cache tooltips and formatted strings by plan/inventory version.
 - Keep the current test suite and UI behavior unchanged.
 - Update file ownership notes and the drag/UI docs.
+
+### B1.9 — Detail tab parent-drag parity
+
+Apply the temporary module-hover drag suppression to the two Detail tabs that
+still disable the whole parent window (`Work` and `Schedule`) instead of leaving
+the window non-draggable. The parent remains draggable from empty background;
+rows/cards suppress it only while the pointer is over an interactive region.
+
+- B1.9.1 Identify the interactive rectangles in Work and Schedule.
+- B1.9.2 Replace permanent `draggable=false` with hover/module suppression.
+- B1.9.3 Verify tab clicks, row drags, scrolling and empty-background window drag.
+- B1.9.4 Document the pattern in the UI/drag guide.
 
 ### B2 — Set groups
 
@@ -276,11 +291,11 @@ no duplicated selection or job logic.
 - L10: Scroll-drag lock. UiScrollPane now accepts lockDrag and consumes MouseDrag before the scroll view while an editor or Required drag is active. Editor card/local boards and Added lists pass that flag. Installed A6A635E8; build 0/0, tests 79/79, localization 0/0.
 - L11: Parent-window drag fixed. Window.draggable makes the whole window background a Unity drag area; because custom cards are not GUI controls, the parent won. Equipment now sets draggable=false for the Equipment tab, and Dialog_EquipmentEditor is non-draggable while it owns internal drags. Scroll-page drag remains available through the scrollbar.
 - L12: Parent drag restored. Window dragging is enabled again for Equipment and the set editor. Custom Required cards now register a Widgets.ButtonInvisible hitbox so GUI controls win precedence over GUI.DragWindow; editor cards/local rows already use UiCard controls. Threshold raised to 8 px and drag state clears on every new MouseDown. Installed D7B8E8D4.
-- L13: Parent drag made temporary. Both dialogs start with draggable=false and restore it only when the pointer is over empty background and no module drag is active; module hover zones cover cells, Added rows, Inventory cards/local and Required cards. Added drag control path is restored, and ghosts now require a real target. Installed  046275C; build 0/0, tests 79/79, localization 0/0.
+- L13: Parent drag made temporary. Both dialogs start with draggable=false and restore it only when the pointer is over empty background and no module drag is active; module hover zones cover cells, Added rows, Inventory cards/local and Required cards. Added drag control path is restored, and ghosts now require a real target. Installed 046275C; build 0/0, tests 79/79, localization 0/0.
 - L14: Added drag restored to its pre-surface immediate path while keeping module hover suppression; Inventory card/local keep preview+drop. Ghost now requires a target and stale state clears when the mouse button is not held. Installed D7130A25; build 0/0, tests 79/79.
 - L15: D1/D2 dragged the first surface onto the new session. UiDragSession/UiDragGhost added; Added Global uses preview/drop through the session. Tests 79/79, build 0/0, localization 0/0.
 - L16: D2 pilot polished: target slot drawn in Added Global, session cancels on new MouseDown/unheld mouse and on Global/Local toggle. Installed 8A453D9B; build 0/0, tests 79/79.
 - L17: D2 target index robustness: dropped Added Global rows now resolve target by key and fall back to entry move. Installed 8351B5A3; build 0/0, tests 79/79.
-- L18: D2 diagnostics enabled by user preference: session begin/hover/drop/cancel and Added Global move result are logged. Installed  DED5BA2; build 0/0, tests 79/79.
+- L18: D2 diagnostics enabled by user preference: session begin/hover/drop/cancel and Added Global move result are logged. Installed DED5BA2; build 0/0, tests 79/79.
 - L19: D2 log diagnosis: begin/hover occurred, drop did not; !Input.GetMouseButton was clearing the session. Removed that cancel path and made a distinct Hover activate the session. Installed 69AB7463; build 0/0, tests 79/79.
 - L20: D2 insertion-side polish: Added Global now distinguishes before/after by row midpoint, draws an insertion marker and adjusts the drop index. Installed 6CCB0E51; build 0/0, tests 79/79.
