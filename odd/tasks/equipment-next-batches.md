@@ -283,3 +283,4 @@ no duplicated selection or job logic.
 - L17: D2 target index robustness: dropped Added Global rows now resolve target by key and fall back to entry move. Installed 8351B5A3; build 0/0, tests 79/79.
 - L18: D2 diagnostics enabled by user preference: session begin/hover/drop/cancel and Added Global move result are logged. Installed  DED5BA2; build 0/0, tests 79/79.
 - L19: D2 log diagnosis: begin/hover occurred, drop did not; !Input.GetMouseButton was clearing the session. Removed that cancel path and made a distinct Hover activate the session. Installed 69AB7463; build 0/0, tests 79/79.
+- L20: D2 insertion-side polish: Added Global now distinguishes before/after by row midpoint, draws an insertion marker and adjusts the drop index. Installed 6CCB0E51; build 0/0, tests 79/79.

@@ -21,6 +21,7 @@ namespace OrderedWork.UI.Layout
         public int Index = -1;
         public Rect Rect;
         public bool Valid = true;
+        public bool Before;
     }
 
     /// <summary>
