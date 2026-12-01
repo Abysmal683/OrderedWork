@@ -360,3 +360,4 @@ no duplicated selection or job logic.
 - L33: D4 cards now use horizontal insertion markers and clear stale drags after release. Installed 887E35FA; build 0/0, tests 79/79.
 - L34: Drag cleanup is event-only; close/MouseDown are the safety nets, no Repaint polling. Installed 32447502; build 0/0, tests 79/79.
 - L35: Required card insertion now uses Before/After and the shared session; event-only cleanup remains. Installed DB77C73B; build 0/0, tests 79/79.
+- L36: Drag threshold derived from item size instead of a hardcoded pixel value. Installed 1B82BA1A; build 0/0, tests 79/79.

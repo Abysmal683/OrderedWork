@@ -10,6 +10,7 @@ namespace OrderedWork.UI.Layout
         public string Key = "";
         public int Index = -1;
         public Rect Rect;
+        public float Threshold;
         public Texture2D? Icon;
         public string Label = "";
     }
@@ -32,13 +33,13 @@ namespace OrderedWork.UI.Layout
     /// </summary>
     public sealed class UiDragSession
     {
-        public const float MovementThreshold = 12f;
         private const float AutoScrollEdge = 28f;
         private const float AutoScrollSpeed = 260f;
 
         private UiDragSource? source;
         private UiDragTarget? target;
         private Vector2 startMouse;
+        private float movementThreshold;
         private Action<float>? scrollBy;
         private Rect scrollViewport;
         private bool hasScrollViewport;
@@ -62,6 +63,9 @@ namespace OrderedWork.UI.Layout
             source = next;
             target = null;
             startMouse = mouse;
+            movementThreshold = next.Threshold > 0f
+                ? next.Threshold
+                : UiDragMetrics.ThresholdFor(next.Rect);
             Armed = true;
             Active = false;
             return true;
@@ -84,7 +88,7 @@ namespace OrderedWork.UI.Layout
                 return;
             }
             if (!Active && Event.current.type == EventType.MouseDrag
-                && (mouse - startMouse).sqrMagnitude >= MovementThreshold * MovementThreshold)
+                && (mouse - startMouse).sqrMagnitude >= movementThreshold * movementThreshold)
             {
                 Active = true;
             }
