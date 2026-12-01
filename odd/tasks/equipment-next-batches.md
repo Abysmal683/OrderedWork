@@ -355,3 +355,4 @@ no duplicated selection or job logic.
 - L28: Gap/line preference applied to Inventory Local and Added Local Weapon/Cell; grouped remains line-based. Installed A51070BC; build 0/0, tests 79/79.
 - L29: Gap/line corrected across Inventory Local and Added Local Weapon/Cell: VisualIndex set, line suppressed in gap mode, target highlight disabled in gap mode. Installed 43FAED6C; build 0/0, tests 79/79.
 - L30: D3 grouped gap closed; all list surfaces now gap/line configurable. Installed 5608E5A7; build 0/0, tests 79/79.
+- L31: D4 Required drag migrated to the shared session; install copy pending because RimWorld is running. Build 0/0, tests 79/79.
