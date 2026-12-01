@@ -239,7 +239,7 @@ namespace OrderedWork.UI
                     {
                         UiDragGhost.DrawSlot(rows.Next(), true);
                     }
-                }, true, Mathf.Max(list.width, 240f), false, equipmentDrag.IsAny);
+                }, true, Mathf.Max(list.width, 240f), false, addedLocalCellDrag.IsAny);
         }
 
         private bool IsVisibleGlobalEntry(EquipmentEntry entry, string term)
@@ -380,6 +380,7 @@ namespace OrderedWork.UI
             return BuildApparelTooltip(entry.DefName, null, 0, 0, true);
         }
 
+        private readonly UiDragState addedLocalCellDrag = new UiDragState();
         private string? selectedGlobalRowKey;
         private float lastGlobalClickAt;
         private string? lastGlobalClickKey;
@@ -588,7 +589,7 @@ namespace OrderedWork.UI
                                 equipmentDrag.Target?.Before ?? true);
                         }
                     }
-                }, true, Mathf.Max(list.width, 240f), false, equipmentDrag.IsAny);
+                }, true, Mathf.Max(list.width, 240f), false, addedLocalCellDrag.IsAny);
         }
 
         private void DrawAddedLocal(Rect list)
@@ -632,27 +633,17 @@ namespace OrderedWork.UI
                 return;
             }
 
-            bool useGap = OrderedWorkMod.Settings?.equipmentApparelDragGap ?? true;
-            float contentHeight = alternatives.Count * (UiCard.RowHeight(false) + 4f) + 4f;
-            if (useGap && equipmentDrag.Active && equipmentDrag.Target != null
-                && equipmentDrag.Target.Surface == "added-local-cell")
+            if (Event.current.type == EventType.MouseUp
+                && addedLocalCellDrag.Complete(out int sourceCell, out int targetCell,
+                    out bool beforeCell))
             {
-                contentHeight += UiCard.RowHeight(false) + 4f;
+                ApplyAddedLocalCellDrop(alternatives, sourceCell, targetCell, beforeCell);
             }
-            UiScrollPane.Draw(list, ref addedScroll, Mathf.Max(list.height, contentHeight), addedScrollOwner, delegate(Rect view)
+            UiScrollPane.Draw(list, ref addedScroll, Mathf.Max(list.height, alternatives.Count * (UiCard.RowHeight(false) + 4f) + 4f), addedScrollOwner, delegate(Rect view)
             {
                 UiRows rows = new UiRows(view, UiCard.RowHeight(false), 4f);
-                int gapAt = useGap && equipmentDrag.Active && equipmentDrag.Target != null
-                    && equipmentDrag.Target.Surface == "added-local-cell"
-                    ? equipmentDrag.Target.VisualIndex
-                        + (equipmentDrag.Target.Before ? 0 : 1)
-                    : -1;
                 for (int i = 0; i < alternatives.Count; i++)
                 {
-                    if (gapAt == i)
-                    {
-                        UiDragGhost.DrawSlot(rows.Next(), true);
-                    }
                     CellAlternative alternative = alternatives[i];
                     Rect row = rows.Next();
                         BlockWindowDragOver(row);
@@ -700,51 +691,47 @@ namespace OrderedWork.UI
                     }
 
                     if (Event.current.type == EventType.MouseDown && Event.current.button == 0
-                        && Mouse.IsOver(row) && !equipmentDrag.IsAny)
+                        && Mouse.IsOver(row) && !addedLocalCellDrag.IsAny)
                     {
-                        equipmentDrag.Begin(new UiDragSource
-                        {
-                            Surface = "added-local-cell",
-                            Key = alternative.DefName,
-                            Index = i,
-                            Rect = row,
-                            Icon = ApparelIconResolver.IconOf(alternative.DefName),
-                            Label = DefLabel(alternative.DefName)
-                        }, Event.current.mousePosition);
+                        addedLocalCellDrag.Begin(i, Event.current.mousePosition);
                         metadataState.SelectedDefName = alternative.DefName;
                     }
-                    else if (equipmentDrag.Armed && Mouse.IsOver(row)
-                        && !equipmentDrag.IsSource("added-local-cell", alternative.DefName))
+                    else if (addedLocalCellDrag.IsAny && Mouse.IsOver(row))
                     {
-                        equipmentDrag.Hover(new UiDragTarget
-                        {
-                            Surface = "added-local-cell",
-                            Key = alternative.DefName,
-                            Index = i,
-                            VisualIndex = i,
-                            Rect = row,
-                            Before = Mouse.IsOver(new Rect(row.x, row.y,
-                                row.width, row.height / 2f))
-                        });
+                        addedLocalCellDrag.Hover(i,
+                            Mouse.IsOver(new Rect(row.x, row.y, row.width, row.height / 2f)),
+                            Event.current.mousePosition);
                     }
 
-                    bool target = equipmentDrag.IsTarget("added-local-cell", alternative.DefName);
+                    bool target = addedLocalCellDrag.IsTarget(i);
                     if (DrawLocalRow(row, alternative.DefName, sub,
-                        Mouse.IsOver(row) && !equipmentDrag.Active
+                        Mouse.IsOver(row) && !addedLocalCellDrag.Active
                         ? BuildApparelTooltip(alternative.DefName, null, alternatives.Count, 0, true) : null,
-                        Mouse.IsOver(row) || (target && !useGap), target, true, true,
+                        Mouse.IsOver(row) || target, target, true, true,
                         LocalAlternativeColor(rules[0], alternative.DefName),
-                        LocalPrimaryDef(rules[0], alternative.DefName)) && !equipmentDrag.Active)
+                        LocalPrimaryDef(rules[0], alternative.DefName)) && !addedLocalCellDrag.Active)
                     {
                         metadataState.SelectedDefName = alternative.DefName;
                     }
-                    if (target && !useGap)
+                    if (target)
                     {
                         UiDragGhost.DrawInsertion(row,
-                            equipmentDrag.Target?.Before ?? true);
+                            addedLocalCellDrag.TargetBefore);
                     }
                 }
-            }, true, Mathf.Max(list.width, 240f), false, equipmentDrag.IsAny);
+            }, true, Mathf.Max(list.width, 240f), false, addedLocalCellDrag.IsAny);
+        }
+
+        private void ApplyAddedLocalCellDrop(List<CellAlternative> alternatives,
+            int sourceIndex, int targetIndex, bool before)
+        {
+            if (sourceIndex < 0 || targetIndex < 0
+                || sourceIndex >= alternatives.Count || targetIndex >= alternatives.Count)
+            {
+                return;
+            }
+            int index = targetIndex + (before ? 0 : 1);
+            MoveAlternativeInSelection(alternatives[sourceIndex].DefName, index);
         }
 
         private static string GroupedDragKey(ApparelSlotKey cell, string defName)

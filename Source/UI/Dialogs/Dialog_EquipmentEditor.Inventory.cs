@@ -25,6 +25,7 @@ namespace OrderedWork.UI
         {
             equipmentDrag.Cancel();
             inventoryLocalDrag.Cancel();
+            addedLocalCellDrag.Cancel();
         }
 
         private void BlockWindowDragOver(Rect rect)
