@@ -334,12 +334,28 @@ namespace OrderedWork.UI
                 return;
             }
 
-            UiScrollPane.Draw(list, ref inventoryLocalScroll, Mathf.Max(list.height, entries.Count * 34f + 4f), inventoryLocalScrollOwner,
+            bool useGap = OrderedWorkMod.Settings?.equipmentApparelDragGap ?? true;
+            float contentHeight = entries.Count * 34f + 4f;
+            if (useGap && equipmentDrag.Active && equipmentDrag.Target != null
+                && equipmentDrag.Target.Surface == "inventory-local")
+            {
+                contentHeight += 34f;
+            }
+            UiScrollPane.Draw(list, ref inventoryLocalScroll, Mathf.Max(list.height, contentHeight), inventoryLocalScrollOwner,
                 delegate(Rect view)
                 {
                     UiRows rows = new UiRows(view, 30f, 4f);
+                    int gapAt = useGap && equipmentDrag.Active && equipmentDrag.Target != null
+                        && equipmentDrag.Target.Surface == "inventory-local"
+                        ? equipmentDrag.Target.VisualIndex
+                            + (equipmentDrag.Target.Before ? 0 : 1)
+                        : -1;
                     for (int i = 0; i < entries.Count; i++)
                     {
+                        if (gapAt == i)
+                        {
+                            UiDragGhost.DrawSlot(rows.Next(), true);
+                        }
                         EquipmentEntry entry = entries[i];
                         InventoryTarget? target = set.Inventory.FirstOrDefault(value => value.DefName == entry.DefName);
                         if (target == null)
@@ -426,6 +442,10 @@ namespace OrderedWork.UI
                         {
                             metadataState.SelectedDefName = entry.DefName;
                         }
+                    }
+                    if (gapAt == entries.Count)
+                    {
+                        UiDragGhost.DrawSlot(rows.Next(), true);
                     }
                 }, true, Mathf.Max(list.width, 220f), false, equipmentDrag.IsAny);
         }

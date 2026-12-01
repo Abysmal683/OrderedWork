@@ -352,3 +352,4 @@ no duplicated selection or job logic.
 - L25: D3 grouped alternatives migrated; physical gap and legacy cleanup remain. Installed FDC619B6; build 0/0, tests 79/79.
 - L26: D3 surfaces/legacy cleanup complete; Added Global has a real gap slot, other lists still use lines. Installed 5C9B5E19; build 0/0, tests 79/79.
 - L27: Apparel drag indicator config: gap vs line, corrected VisualIndex and neutral slot color. Installed 61931350; build 0/0, tests 79/79.
+- L28: Gap/line preference applied to Inventory Local and Added Local Weapon/Cell; grouped remains line-based. Installed A51070BC; build 0/0, tests 79/79.

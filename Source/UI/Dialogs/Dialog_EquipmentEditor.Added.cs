@@ -469,12 +469,28 @@ namespace OrderedWork.UI
                 return;
             }
 
-            UiScrollPane.Draw(list, ref addedScroll, Mathf.Max(list.height, alternatives.Count * (UiCard.RowHeight(false) + 4f) + 4f), addedScrollOwner,
+            bool useGap = OrderedWorkMod.Settings?.equipmentApparelDragGap ?? true;
+            float contentHeight = alternatives.Count * (UiCard.RowHeight(false) + 4f) + 4f;
+            if (useGap && equipmentDrag.Active && equipmentDrag.Target != null
+                && equipmentDrag.Target.Surface == "added-local-weapon")
+            {
+                contentHeight += UiCard.RowHeight(false) + 4f;
+            }
+            UiScrollPane.Draw(list, ref addedScroll, Mathf.Max(list.height, contentHeight), addedScrollOwner,
                 delegate(Rect view)
                 {
                     UiRows rows = new UiRows(view, UiCard.RowHeight(false), 4f);
+                    int gapAt = useGap && equipmentDrag.Active && equipmentDrag.Target != null
+                        && equipmentDrag.Target.Surface == "added-local-weapon"
+                        ? equipmentDrag.Target.VisualIndex
+                            + (equipmentDrag.Target.Before ? 0 : 1)
+                        : -1;
                     for (int i = 0; i < alternatives.Count; i++)
                     {
+                        if (gapAt == i)
+                        {
+                            UiDragGhost.DrawSlot(rows.Next(), true);
+                        }
                         string defName = alternatives[i];
                         Rect row = rows.Next();
                         BlockWindowDragOver(row);
@@ -580,11 +596,27 @@ namespace OrderedWork.UI
                 return;
             }
 
-            UiScrollPane.Draw(list, ref addedScroll, Mathf.Max(list.height, alternatives.Count * (UiCard.RowHeight(false) + 4f) + 4f), addedScrollOwner, delegate(Rect view)
+            bool useGap = OrderedWorkMod.Settings?.equipmentApparelDragGap ?? true;
+            float contentHeight = alternatives.Count * (UiCard.RowHeight(false) + 4f) + 4f;
+            if (useGap && equipmentDrag.Active && equipmentDrag.Target != null
+                && equipmentDrag.Target.Surface == "added-local-cell")
+            {
+                contentHeight += UiCard.RowHeight(false) + 4f;
+            }
+            UiScrollPane.Draw(list, ref addedScroll, Mathf.Max(list.height, contentHeight), addedScrollOwner, delegate(Rect view)
             {
                 UiRows rows = new UiRows(view, UiCard.RowHeight(false), 4f);
+                int gapAt = useGap && equipmentDrag.Active && equipmentDrag.Target != null
+                    && equipmentDrag.Target.Surface == "added-local-cell"
+                    ? equipmentDrag.Target.VisualIndex
+                        + (equipmentDrag.Target.Before ? 0 : 1)
+                    : -1;
                 for (int i = 0; i < alternatives.Count; i++)
                 {
+                    if (gapAt == i)
+                    {
+                        UiDragGhost.DrawSlot(rows.Next(), true);
+                    }
                     CellAlternative alternative = alternatives[i];
                     Rect row = rows.Next();
                         BlockWindowDragOver(row);
