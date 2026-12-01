@@ -75,13 +75,14 @@ namespace OrderedWork.UI.Layout
 
         public void Hover(UiDragTarget next)
         {
-            if (!Armed || pendingSource == null || next == null
+            if (!Armed || (pendingSource == null && source == null) || next == null
                 || string.IsNullOrEmpty(next.Surface)
                 || string.IsNullOrEmpty(next.Key))
             {
                 return;
             }
-            if (!string.Equals(pendingSource.Surface, next.Surface, StringComparison.Ordinal))
+            UiDragSource origin = source ?? pendingSource!;
+            if (!string.Equals(origin.Surface, next.Surface, StringComparison.Ordinal))
             {
                 return;
             }
@@ -90,20 +91,31 @@ namespace OrderedWork.UI.Layout
             {
                 return;
             }
-            if (string.Equals(pendingSource.Key, next.Key, StringComparison.Ordinal)
-                && pendingSource.Index == next.Index)
+            if (string.Equals(origin.Key, next.Key, StringComparison.Ordinal)
+                && origin.Index == next.Index)
             {
                 target = null;
                 Active = false;
+                source = null;
+                pendingSource = null;
                 return;
             }
-            Log.Message("[OrderedWork][Drag] activate "
-                + pendingSource.Surface + ":" + pendingSource.Key
-                + " visual=" + pendingSource.VisualIndex + " exec=" + pendingSource.Index
-                + " -> " + next.Key + " visual=" + next.VisualIndex
-                + " exec=" + next.Index + " before=" + next.Before);
-            source = pendingSource;
-            pendingSource = null;
+            if (source == null)
+            {
+                Log.Message("[OrderedWork][Drag] activate " + origin.Surface + ":" + origin.Key
+                    + " visual=" + origin.VisualIndex + " exec=" + origin.Index
+                    + " -> " + next.Key + " visual=" + next.VisualIndex
+                    + " exec=" + next.Index + " before=" + next.Before);
+                source = pendingSource;
+                pendingSource = null;
+            }
+            if (target == null || !string.Equals(target.Key, next.Key, StringComparison.Ordinal)
+                || target.Index != next.Index || target.Before != next.Before)
+            {
+                Log.Message("[OrderedWork][Drag] target " + next.Surface + ":" + next.Key
+                    + " visual=" + next.VisualIndex + " exec=" + next.Index
+                    + " before=" + next.Before);
+            }
             target = next;
             Active = true;
         }
