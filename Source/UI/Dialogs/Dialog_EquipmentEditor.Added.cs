@@ -153,7 +153,8 @@ namespace OrderedWork.UI
                         }
 
                         if (Event.current.type == EventType.MouseDown && Event.current.button == 0
-                            && Mouse.IsOver(row) && !equipmentDrag.IsAny)
+                            && (Mouse.IsOver(row) || row.Contains(Event.current.mousePosition))
+                            && !equipmentDrag.IsAny)
                         {
                             equipmentDrag.Begin(new UiDragSource
                             {
@@ -166,7 +167,8 @@ namespace OrderedWork.UI
                                 Label = EntryLabel(entry)
                             }, Event.current.mousePosition);
                         }
-                        else if (equipmentDrag.Armed && Mouse.IsOver(row)
+                        else if (equipmentDrag.Armed
+                            && (Mouse.IsOver(row) || row.Contains(Event.current.mousePosition))
                             && !equipmentDrag.IsSource("added-global", entry.Key))
                         {
                             equipmentDrag.Hover(new UiDragTarget
@@ -542,7 +544,8 @@ namespace OrderedWork.UI
                         }
 
                         if (Event.current.type == EventType.MouseDown && Event.current.button == 0
-                            && Mouse.IsOver(row) && !equipmentDrag.IsAny)
+                            && (Mouse.IsOver(row) || row.Contains(Event.current.mousePosition))
+                            && !equipmentDrag.IsAny)
                         {
                             equipmentDrag.Begin(new UiDragSource
                             {
@@ -918,7 +921,8 @@ namespace OrderedWork.UI
 
                         string groupKey = GroupedDragKey(rule.Cell, alternative.DefName);
                         if (Event.current.type == EventType.MouseDown && Event.current.button == 0
-                            && Mouse.IsOver(row) && !equipmentDrag.IsAny)
+                            && (Mouse.IsOver(row) || row.Contains(Event.current.mousePosition))
+                            && !equipmentDrag.IsAny)
                         {
                             equipmentDrag.Begin(new UiDragSource
                             {

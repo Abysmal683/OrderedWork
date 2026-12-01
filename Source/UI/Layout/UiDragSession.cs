@@ -82,6 +82,12 @@ namespace OrderedWork.UI.Layout
                 return;
             }
             UiDragSource origin = source ?? pendingSource!;
+            if (Event.current.type == EventType.MouseDrag)
+            {
+                Log.Message("[OrderedWork][Drag] hover probe armed=" + Armed
+                    + " origin=" + origin.Surface + ":" + origin.Key
+                    + " next=" + next.Surface + ":" + next.Key);
+            }
             if (!string.Equals(origin.Surface, next.Surface, StringComparison.Ordinal))
             {
                 return;
