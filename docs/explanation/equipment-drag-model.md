@@ -115,6 +115,10 @@ One named state per surface:
 - `Window.draggable` is false while any surface state is pending or dragging.
 - `UiScrollPane` yields `MouseDrag` while the owner is active.
 - Cross-surface targets are rejected.
+- Grouped header and row drags use the same `UiDragState`; the source row is
+  never passed to `Hover`, and a center dead zone prevents before/after
+  flicker. The solid body slot is still pending; line + floating ghost are
+  active.
 
 ## Where to look
 
