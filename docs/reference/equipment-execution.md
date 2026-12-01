@@ -110,12 +110,11 @@ winning tag primary       → hand (E)
 lower tag selected primary → inventory reserve (C)
 ```
 
-The reserve is the lower tag's **effective selected primary** (the first
-available alternative in that tag), not every alternative. This preserves the
-tag fallback without turning all alternatives into inventory. If the effective
-primary is unavailable, the tag has no reserve contribution. Each lower tag
-contributes one reserve; if three tags select the same Def, the target count is
-three, not one.
+The reserve is only the lower tag's **primary / first entry**.
+Secondary alternatives never become inventory reserves, even when the primary
+is unavailable; that tag then contributes no reserve. Each lower tag contributes
+one reserve; if three tags select the same Def, the target count is three, not
+one.
 
 The inventory card should distinguish:
 
@@ -137,6 +136,30 @@ The `E` row belongs to the primary weapon menu, not the inventory menu. It may
 be shown in the actual inventory and Required views as a read-only projection;
 it is never a carried item. Forced primary wins over every tag; lower tags may
 still provide reserve copies, but never replace the forced primary.
+
+## E and C row menus
+
+`E` is the equipped primary projected into the inventory/Required views. It
+uses the existing primary weapon menu, never the inventory menu. `C` is a
+carried (carry-tracker) or carried-reserve item and uses the inventory/carry
+menu.
+
+The `C` menu should expose only actions that are valid for a carried item:
+
+```text
+Drop
+Store in inventory
+Use (when the item supports it)
+Info card
+```
+
+If the pawn is carrying the thing for another job, an explicit menu action must
+interrupt or refresh that job rather than corrupting it. Use the vanilla
+carry/inventory/job APIs; do not mutate the container while the job still owns
+the carried thing.
+
+The `E` menu keeps the primary actions (move to inventory, drop, info), plus
+force/unforce and, while forced, find a better copy.
 
 ## Forced primary weapon and inventory ghost (design notes)
 
