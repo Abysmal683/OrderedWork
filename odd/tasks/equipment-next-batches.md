@@ -197,3 +197,27 @@ remove it. Only an explicit player action may move it.
 - L37: B2.1/B2.2: InventoryPlanEntry now exposes Tags/Override/Carried/Equipped/HasDemand/Missing; plan builder fills carried and equipped counts; stock search filters area/policy/reserve before ranking and defers CanReach until candidate walk. Build 0/0, tests 83/83, localization 0/0, installed 967AA1B3.
 
 - L38: B2.3 behavior-preserving split: BuildDressJobs now delegates to BuildApparelJobs, BuildPrimaryJobs and AddInventoryJobs, then OrderJobs. Build 0/0, tests 83/83, localization 0/0, installed F6116EA1.
+
+## Drag validation debt
+
+The editor **Grouped** view is already part of the current drag implementation, not a future batch:
+
+- `addedLocalGroupHeaderDrag` reorders group headers.
+- `addedLocalGroupDrag` reorders alternatives inside one cell.
+- Keys are `cell::def`; logs are `[RowDrag:group]` and `[RowDrag:group-header]`.
+- Header/row insertion uses the shared line and floating ghost.
+
+This is not the old B2 "set groups" feature and not a new function/tag feature. If it still has a visual or commit mismatch, treat it as a regression in the current drag adapter, not as a skipped batch.
+
+Validation matrix:
+
+```text
+header above/below another header
+row above/below inside the same cell
+row at first/last position
+drag a row over another cell's group
+click a header without moving
+click a row without moving
+```
+
+Do this before B2.4 UI work, because E/C will add more Special rows to the same inventory views.
