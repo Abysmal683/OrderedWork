@@ -113,7 +113,9 @@ lower tag selected primary → inventory reserve (C)
 The reserve is the lower tag's **effective selected primary** (the first
 available alternative in that tag), not every alternative. This preserves the
 tag fallback without turning all alternatives into inventory. If the effective
-primary is unavailable, the tag has no reserve contribution.
+primary is unavailable, the tag has no reserve contribution. Each lower tag
+contributes one reserve; if three tags select the same Def, the target count is
+three, not one.
 
 The inventory card should distinguish:
 
@@ -125,11 +127,16 @@ C = carried reserve
 `E` counts toward the required target for that Def under option A. A matching
 hand weapon satisfies Target 1; Target 2 means one hand and one carried spare.
 Execution subtracts matching equipped + carried from Target and never moves the
-equipped weapon into inventory.
+equipped weapon into inventory. The equipped row has a minimum target of 1 and
+does not disappear while the matching weapon remains in hand; a manual
+increase to 2 turns it into a normal override reserve, and reducing it returns
+it to the ghost at 1. A negative override cannot reduce the equipped row below
+1.
 
-If several tags select the same Def, count the primary once and avoid duplicate
-reserve rows. Forced primary wins over every tag; lower tags may still provide
-reserve copies, but never replace the forced primary.
+The `E` row belongs to the primary weapon menu, not the inventory menu. It may
+be shown in the actual inventory and Required views as a read-only projection;
+it is never a carried item. Forced primary wins over every tag; lower tags may
+still provide reserve copies, but never replace the forced primary.
 
 ## Forced primary weapon and inventory ghost (design notes)
 
@@ -151,7 +158,12 @@ The float menu should expose:
 ```text
 Force this primary weapon
 Unforce primary weapon
+Find a better copy (only while forced)
 ```
+
+While the matching forced weapon remains in hand it is never moved or
+automatically upgraded. Missing or explicitly requested upgrade searches only
+copies of the same Def.
 
 `Equip now` only needs to check the forced primary first: if the pawn already
 holds it, do nothing; otherwise equip it and do not let a tag drop it.

@@ -458,6 +458,6 @@ Open weighting choices:
 - One hand primary: highest-priority function/tag wins, Forced first.
 - Lower-priority tags keep their effective selected primary as an inventory reserve (C), not every alternative.
 - If the lower tag primary is unavailable, its first available alternative is the reserve; if none, no reserve.
-- Deduplicate identical reserve Defs; primary counts once.
+- Each lower tag contributes one reserve; the same Def across three tags means target count 3, not one.
 - E = equipped primary ghost row; C = carried reserve. Target 1 is satisfied by E; Target 2 requires a carried spare.
 - Open: whether E/C appears in actual inventory as well as Required; whether reserve applies automatically to all lower tag primaries or only tags with an inventory requirement; whether a matching forced weapon may upgrade to a better copy of the same Def.
