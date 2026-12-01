@@ -35,7 +35,7 @@ namespace OrderedWork.UI.Layout
 
         public void Hover(int index, bool before, Vector2 mouse)
         {
-            if (sourceIndex < 0 || Event.current.type != EventType.MouseDrag)
+            if (sourceIndex < 0)
             {
                 return;
             }
@@ -45,11 +45,14 @@ namespace OrderedWork.UI.Layout
                 active = false;
                 return;
             }
+            if (!active || targetIndex != index || targetBefore != before)
+            {
+                Log.Message("[OrderedWork][RowDrag] target index=" + index
+                    + " before=" + before);
+            }
             targetIndex = index;
             targetBefore = before;
             active = true;
-            Log.Message("[OrderedWork][RowDrag] target index=" + index
-                + " before=" + before);
         }
 
         public bool Complete(out int source, out int target, out bool before)
