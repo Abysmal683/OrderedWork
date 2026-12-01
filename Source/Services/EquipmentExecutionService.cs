@@ -353,7 +353,7 @@ namespace OrderedWork.Services
                 {
                     continue;
                 }
-                if (worn != null && EquipmentStockService.IsAtLeastAsGood(worn, apparel))
+                if (worn != null && !EquipmentStockService.ShouldReplaceApparel(pawn, worn, apparel))
                 {
                     continue;
                 }

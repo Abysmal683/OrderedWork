@@ -29,6 +29,7 @@ namespace OrderedWork.Services
             return pawn.Map.listerThings.ThingsOfDef(def)
                 .OfType<Apparel>()
                 .Where(value => value.Spawned && value.Wearer == null && !value.IsForbidden(pawn))
+                .Where(value => PolicyAllows(pawn, value))
                 .Where(value => pawn.CanReserve(value))
                 .Where(value => pawn.CanReach(value, PathEndMode.ClosestTouch, Danger.Deadly))
                 .Where(value => InSearchArea(pawn, value, searchRadiusOverride, wholeMap))
@@ -99,10 +100,25 @@ namespace OrderedWork.Services
                 : 0f;
         }
 
-        internal static bool IsAtLeastAsGood(Thing candidate, Thing current)
+        internal static bool ShouldReplaceApparel(Pawn pawn, Apparel current, Apparel candidate)
         {
-            return ThingQuality(candidate) >= ThingQuality(current)
-                && ThingDurability(candidate) >= ThingDurability(current);
+            if (current == null || candidate == null)
+            {
+                return candidate != null;
+            }
+            if (ThingQuality(candidate) > ThingQuality(current))
+            {
+                return true;
+            }
+            bool currentAllowed = PolicyAllows(pawn, current);
+            bool candidateAllowed = PolicyAllows(pawn, candidate);
+            return !currentAllowed && candidateAllowed;
+        }
+
+        private static bool PolicyAllows(Pawn pawn, Thing thing)
+        {
+            ApparelPolicy? policy = pawn?.outfits?.CurrentApparelPolicy;
+            return policy?.filter == null || policy.filter.Allows(thing);
         }
 
         private static bool InSearchArea(Pawn pawn, Thing thing, int? searchRadiusOverride, bool wholeMap)
