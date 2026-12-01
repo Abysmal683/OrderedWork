@@ -34,6 +34,30 @@ The current-gear badge map is cached by pawn, `orderVersion` and 60 ticks. Equip
 
 Execution uses `ListerThings.ThingsOfDef`, vanilla reservations, one bounded resolver pass and no per-tick re-equip loop. Pre-work only runs from `StartJob`; cancellation only from `EndCurrentJob`.
 
+### Equipment stock search order
+
+`ListerThings.ThingsOfDef(def)` is the cheapest entry point: it is a def-indexed
+lookup, not a map scan. The recommended filter order is:
+
+```text
+def index
+→ Spawned / Wearer / forbidden
+→ search area distance
+→ apparel policy Allows
+→ CanReserve
+→ quality/durability/protection ranking
+→ CanReach only for the first ranked usable candidate
+```
+
+`CanReach` is pathfinding and must stay last; `GetStatValue` for protection is a
+computed stat and should run after cheap filters, ideally cached by
+def+stuff+quality within one search. Inventory and worn lists are small
+in-memory sources and should be read before the ground search.
+
+Current `FindAvailableApparel`/`FindAvailableEquipment` still run `CanReach`
+before `InSearchArea`, so the next stock-search optimization is to move the
+area filter ahead of pathfinding and avoid sorting unreachable candidates.
+
 ### Existing tick budgets
 
 `HourFocusService` runs once per 2500 ticks. VSE discovery retries every 300 ticks. Stat/skill tooltips cache for 60 ticks.
