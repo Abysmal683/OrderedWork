@@ -375,6 +375,7 @@ namespace OrderedWork.UI
 
         private void SelectGlobalEntry(EquipmentEntry entry)
         {
+            equipmentDrag.Cancel();
             EnterGlobalEntryContext(entry);
         }
         private void ConfirmRemoveWeapon()

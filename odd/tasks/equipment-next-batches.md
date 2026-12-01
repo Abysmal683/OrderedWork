@@ -364,3 +364,4 @@ no duplicated selection or job logic.
 - L37: Target-gated drag activation; small/same-target drags no longer create ghosts. Build 0/0, tests 79/79; install pending (PID 15096).
 - L38: Root cause found: Required never completed its session on MouseUp. Added CompleteExpectedDrag at the dispatcher and completion before editor draw. Installed 4B58AE1A; build 0/0, tests 79/79.
 - L39: Required rollback + PendingCandidate; D4 remains open for a later clean migration. Installed 1E4D2110; build 0/0, tests 79/79.
+- L40: Editor context transitions cancel drags; cross-surface hover rejected; Required pending candidate. Installed 409173F3; build 0/0, tests 79/79.

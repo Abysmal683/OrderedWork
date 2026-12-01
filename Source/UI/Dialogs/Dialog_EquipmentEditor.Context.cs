@@ -62,6 +62,7 @@ namespace OrderedWork.UI
 
         private void EnterGlobalEntryContext(EquipmentEntry entry)
         {
+            equipmentDrag.Cancel();
             if (entry.Kind == EquipmentEntryKind.ApparelCell)
             {
                 selectedCells.Clear();

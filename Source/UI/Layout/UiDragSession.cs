@@ -78,6 +78,10 @@ namespace OrderedWork.UI.Layout
             {
                 return;
             }
+            if (!string.Equals(source?.Surface, next.Surface, StringComparison.Ordinal))
+            {
+                return;
+            }
             if (string.Equals(source?.Surface, next.Surface, StringComparison.Ordinal)
                 && string.Equals(source?.Key, next.Key, StringComparison.Ordinal)
                 && source?.Index == next.Index)
