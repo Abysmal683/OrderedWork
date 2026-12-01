@@ -304,3 +304,31 @@ aggregate; the tooltip names both lamps, their states, and why. This is a visual
 slice and must not invent a second resolver.
 
 Editor switch belongs to B2.4: `Reserve primary when a higher primary exists`.
+
+## Pending preview complement (visual, after B2.4)
+
+Add a compact preview to each assigned tag row:
+
+```text
+[first pending apparel icon]  +N
+```
+
+`N` is the number of pending apparel pieces, not cells or body parts. Use the
+tag hierarchy to choose the first pending piece. Tooltip lists up to five
+pending apparel pieces; if more, append `N more`.
+
+This belongs to the visual slice after E/C, inventory source and primary
+available. It must consume the same tag read model as the status lamps; do not
+recompute pending pieces in the UI.
+
+### Status truth notes
+
+- `Pending` requires an active function (Emergency drafted, WorkType active)
+  and a tag with pieces. If hierarchy blocks the cells, it still needs an
+  explicit resolution rule; do not silently call it `Inactive`.
+- `Paused` requires an inactive function (Emergency undrafted, WorkType not
+  current) and a tag with pieces.
+- `Inactive` remains for an empty tag, or a function with no plan and no worn
+  piece where the function is not a paused special case.
+- A foreign plan selection never creates Pending; only matching tag
+  alternatives do.
