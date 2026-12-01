@@ -365,3 +365,4 @@ no duplicated selection or job logic.
 - L38: Root cause found: Required never completed its session on MouseUp. Added CompleteExpectedDrag at the dispatcher and completion before editor draw. Installed 4B58AE1A; build 0/0, tests 79/79.
 - L39: Required rollback + PendingCandidate; D4 remains open for a later clean migration. Installed 1E4D2110; build 0/0, tests 79/79.
 - L40: Editor context transitions cancel drags; cross-surface hover rejected; Required pending candidate. Installed 409173F3; build 0/0, tests 79/79.
+- L41: Pending source is now the session default: click cannot create a real drag source; only a different target does. Installed 21BA7FC8; build 0/0, tests 79/79.

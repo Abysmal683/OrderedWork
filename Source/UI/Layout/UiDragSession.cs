@@ -36,6 +36,7 @@ namespace OrderedWork.UI.Layout
         private const float AutoScrollEdge = 28f;
         private const float AutoScrollSpeed = 260f;
 
+        private UiDragSource? pendingSource;
         private UiDragSource? source;
         private UiDragTarget? target;
         private Vector2 startMouse;
@@ -60,7 +61,8 @@ namespace OrderedWork.UI.Layout
             {
                 return false;
             }
-            source = next;
+            pendingSource = next;
+            source = null;
             target = null;
             startMouse = mouse;
             movementThreshold = next.Threshold > 0f
@@ -78,13 +80,14 @@ namespace OrderedWork.UI.Layout
             {
                 return;
             }
-            if (!string.Equals(source?.Surface, next.Surface, StringComparison.Ordinal))
+            if (pendingSource == null
+                || !string.Equals(pendingSource.Surface, next.Surface, StringComparison.Ordinal))
             {
                 return;
             }
-            if (string.Equals(source?.Surface, next.Surface, StringComparison.Ordinal)
-                && string.Equals(source?.Key, next.Key, StringComparison.Ordinal)
-                && source?.Index == next.Index)
+            if (string.Equals(pendingSource.Surface, next.Surface, StringComparison.Ordinal)
+                && string.Equals(pendingSource.Key, next.Key, StringComparison.Ordinal)
+                && pendingSource.Index == next.Index)
             {
                 target = null;
                 Active = false;
@@ -95,6 +98,8 @@ namespace OrderedWork.UI.Layout
             {
                 return;
             }
+            source = pendingSource;
+            pendingSource = null;
             target = next;
             Active = true;
         }
@@ -186,6 +191,7 @@ namespace OrderedWork.UI.Layout
 
         private void Clear()
         {
+            pendingSource = null;
             source = null;
             target = null;
             Armed = false;
