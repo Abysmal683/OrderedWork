@@ -21,6 +21,8 @@ namespace OrderedWork.UI
             public int Override;
             public int Target;
             public int Actual;
+            public int Equipped;
+            public bool HasDemand;
             public InventoryRetentionMode Mode;
         }
 
@@ -116,17 +118,19 @@ namespace OrderedWork.UI
                     continue;
                 }
                 ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail(item.DefName);
-                if (def == null || (item.FromSets <= 0 && item.Delta <= 0 && !item.Forbidden))
+                if (def == null || !item.HasDemand)
                 {
                     continue;
                 }
                 result.Add(new ExpectedInventoryEntry
                 {
                     Def = def,
-                    Sets = item.FromSets,
-                    Override = item.Delta,
+                    Sets = item.Tags,
+                    Override = item.Override,
                     Target = item.Target,
-                    Actual = pawn.inventory?.innerContainer?.TotalStackCountOfDef(def) ?? 0,
+                    Actual = item.Carried,
+                    Equipped = item.Equipped,
+                    HasDemand = item.HasDemand,
                     Mode = item.Mode
                 });
             }

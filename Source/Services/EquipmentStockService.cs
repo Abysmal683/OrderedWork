@@ -26,17 +26,23 @@ namespace OrderedWork.Services
                 return null;
             }
 
-            return pawn.Map.listerThings.ThingsOfDef(def)
+            IEnumerable<Apparel> candidates = pawn.Map.listerThings.ThingsOfDef(def)
                 .OfType<Apparel>()
                 .Where(value => value.Spawned && value.Wearer == null && !value.IsForbidden(pawn))
+                .Where(value => InSearchArea(pawn, value, searchRadiusOverride, wholeMap))
                 .Where(value => PolicyAllows(pawn, value))
                 .Where(value => pawn.CanReserve(value))
-                .Where(value => pawn.CanReach(value, PathEndMode.ClosestTouch, Danger.Deadly))
-                .Where(value => InSearchArea(pawn, value, searchRadiusOverride, wholeMap))
                 .OrderByDescending(ApparelProtection)
                 .ThenByDescending(ThingQuality)
-                .ThenBy(value => value.Position.DistanceToSquared(pawn.Position))
-                .FirstOrDefault();
+                .ThenBy(value => value.Position.DistanceToSquared(pawn.Position));
+            foreach (Apparel candidate in candidates)
+            {
+                if (pawn.CanReach(candidate, PathEndMode.ClosestTouch, Danger.Deadly))
+                {
+                    return candidate;
+                }
+            }
+            return null;
         }
 
         public static ThingWithComps? FindAvailableEquipment(
@@ -51,16 +57,22 @@ namespace OrderedWork.Services
                 return null;
             }
 
-            return pawn.Map.listerThings.ThingsOfDef(def)
+            IEnumerable<ThingWithComps> candidates = pawn.Map.listerThings.ThingsOfDef(def)
                 .OfType<ThingWithComps>()
                 .Where(value => value.Spawned && !value.IsForbidden(pawn))
-                .Where(value => pawn.CanReserve(value))
-                .Where(value => pawn.CanReach(value, PathEndMode.ClosestTouch, Danger.Deadly))
                 .Where(value => InSearchArea(pawn, value, searchRadiusOverride, wholeMap))
+                .Where(value => pawn.CanReserve(value))
                 .OrderByDescending(ThingQuality)
                 .ThenByDescending(ThingDurability)
-                .ThenBy(value => value.Position.DistanceToSquared(pawn.Position))
-                .FirstOrDefault();
+                .ThenBy(value => value.Position.DistanceToSquared(pawn.Position));
+            foreach (ThingWithComps candidate in candidates)
+            {
+                if (pawn.CanReach(candidate, PathEndMode.ClosestTouch, Danger.Deadly))
+                {
+                    return candidate;
+                }
+            }
+            return null;
         }
 
         public static List<Thing> FindAvailableInventoryThings(
@@ -77,10 +89,10 @@ namespace OrderedWork.Services
             return pawn.Map.listerThings.ThingsOfDef(def)
                 .Where(value => value.Spawned && !value.IsForbidden(pawn))
                 .Where(value => value.stackCount > 0)
-                .Where(value => pawn.CanReserve(value))
-                .Where(value => pawn.CanReach(value, PathEndMode.ClosestTouch, Danger.Deadly))
                 .Where(value => InSearchArea(pawn, value, searchRadiusOverride, wholeMap))
+                .Where(value => pawn.CanReserve(value))
                 .Where(value => pawn.inventory.innerContainer.CanAcceptAnyOf(value, true))
+                .Where(value => pawn.CanReach(value, PathEndMode.ClosestTouch, Danger.Deadly))
                 .OrderByDescending(ThingQuality)
                 .ThenByDescending(ThingDurability)
                 .ThenByDescending(value => value.MarketValue)

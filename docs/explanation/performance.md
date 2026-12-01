@@ -54,9 +54,10 @@ computed stat and should run after cheap filters, ideally cached by
 def+stuff+quality within one search. Inventory and worn lists are small
 in-memory sources and should be read before the ground search.
 
-Current `FindAvailableApparel`/`FindAvailableEquipment` still run `CanReach`
-before `InSearchArea`, so the next stock-search optimization is to move the
-area filter ahead of pathfinding and avoid sorting unreachable candidates.
+`FindAvailableApparel` and `FindAvailableEquipment` now run the area/policy/
+reserve filters before sorting and call `CanReach` only while walking the
+ranked candidates. The remaining inventory-haul helper still filters the full
+list before sorting; keep it separate from candidate selection.
 
 ### Existing tick budgets
 

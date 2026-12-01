@@ -69,6 +69,8 @@ namespace OrderedWork.Tests
             Run("Equipment plan analysis unions active sets", TestEquipmentPlanAnalysisMultipleSets);
             Run("Equipment tag status reports complete, contributing and inactive", TestEquipmentTagStatus);
             Run("Equipment tag status does not inherit coverage from a higher tag", TestEquipmentTagStatusHigherLayer);
+            Run("Equipment inventory plan reports demand and missing stock", TestEquipmentInventoryPlanMath);
+            Run("Equipment inventory plan treats an equipped copy as available", TestEquipmentInventoryPlanEquipped);
             Run("Equipment candidate evaluation previews available pieces", TestEquipmentCandidateEvaluation);
             Run("Equipment resolver allows the same apparel in different sets", TestEquipmentResolverDuplicateAcrossSets);
             Run("Equipment resolver lets WorkType replace Principal", TestEquipmentResolverWorkTypeWins);
@@ -1927,6 +1929,47 @@ namespace OrderedWork.Tests
                 null, null, null, _ => 1f)) < 0.001f, "null gear is zero");
         }
 
+        private static void TestEquipmentInventoryPlanMath()
+        {
+            InventoryPlanEntry entry = new InventoryPlanEntry
+            {
+                DefName = "Meal",
+                FromSets = 2,
+                Delta = 1,
+                Target = 3,
+                Carried = 1,
+                Equipped = 1
+            };
+            Assert(entry.HasDemand, "sets and override create demand");
+            AssertEqual(2, entry.Available);
+            AssertEqual(1, entry.Missing);
+
+            InventoryPlanEntry forbidden = new InventoryPlanEntry
+            {
+                DefName = "Meal",
+                Forbidden = true,
+                Target = 0
+            };
+            Assert(forbidden.HasDemand, "forbidden row remains visible");
+            AssertEqual(0, forbidden.Missing);
+        }
+
+        private static void TestEquipmentInventoryPlanEquipped()
+        {
+            InventoryPlanEntry entry = new InventoryPlanEntry
+            {
+                DefName = "Rifle",
+                Target = 1,
+                Equipped = 1
+            };
+            Assert(!entry.HasDemand, "equipped alone is a ghost, not demand");
+            AssertEqual(1, entry.Available);
+            AssertEqual(0, entry.Missing);
+
+            entry.FromSets = 3;
+            entry.Target = 3;
+            AssertEqual(2, entry.Missing);
+        }
         private static void TestEquipmentTagStatus()
         {
             ApparelSlotKey torso = new ApparelSlotKey("Human", "Torso", "Shell");

@@ -112,8 +112,16 @@ namespace OrderedWork.Core
         public int FromSets { get; set; }
         public int Delta { get; set; }
         public int Target { get; set; }
+        public int Carried { get; set; }
+        public int Equipped { get; set; }
         public InventoryRetentionMode Mode { get; set; }
         public bool Forbidden { get; set; }
+
+        public int Tags => FromSets;
+        public int Override => Delta;
+        public bool HasDemand => FromSets > 0 || Delta > 0 || Forbidden;
+        public int Available => Carried + Equipped;
+        public int Missing => Math.Max(0, Target - Available);
     }
 
     /// <summary>

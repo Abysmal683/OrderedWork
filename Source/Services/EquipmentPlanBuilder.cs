@@ -94,6 +94,21 @@ namespace OrderedWork.Services
             return result;
         }
 
+        private static void PopulateInventoryAvailability(Pawn pawn, EquipmentPlan plan)
+        {
+            string? primary = pawn?.equipment?.Primary?.def?.defName;
+            foreach (InventoryPlanEntry entry in plan.InventoryEntries)
+            {
+                if (entry == null || string.IsNullOrEmpty(entry.DefName))
+                {
+                    continue;
+                }
+                ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail(entry.DefName);
+                entry.Carried = pawn?.inventory?.innerContainer?.TotalStackCountOfDef(def) ?? 0;
+                entry.Equipped = string.Equals(primary, entry.DefName, StringComparison.Ordinal) ? 1 : 0;
+            }
+        }
+
         private static void ApplyInventoryOrder(PawnWorkOrder entry, EquipmentPlan plan,
             List<EquipmentSet> activeSets)
         {
