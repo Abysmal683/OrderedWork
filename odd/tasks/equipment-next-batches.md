@@ -462,3 +462,19 @@ Open weighting choices:
 - Each lower tag contributes one reserve; the same Def across three tags means target count 3, not one.
 - E = equipped primary ghost row; C = carried reserve. Target 1 is satisfied by E; Target 2 requires a carried spare.
 - Open: whether E/C appears in actual inventory as well as Required; whether reserve applies automatically to all lower tag primaries or only tags with an inventory requirement; whether a matching forced weapon may upgrade to a better copy of the same Def.
+
+## B2 integration order and simplification review
+
+Order before new feature work:
+
+1. Reconcile stale batch docs: DR0/DR1 and D1-D5 describe the old drag state; mark superseded by the current UiDragState/UiDragResult contract. B1.8/B1.9/B1.10 remain separate, paused work.
+2. Add the inventory read model fields needed by both UI and execution: `Tags`, `Override`, `Target`, `Carried`, `Equipped`, `HasDemand`. Keep target math in one place.
+3. Unify stock source/filter order: def index, cheap properties, area, policy, reserve, score, reach. Rename the misleading `FindAvailableInventoryThings` to a map-items-to-haul helper.
+4. Split `BuildDressJobs` into plan, apparel source selection, primary source selection and inventory jobs. No behavior change in the split commit.
+5. Implement E/C projections and the per-tag primary reserve switch against the read model.
+6. Implement forced primary fallback B: if no forced copy exists, let the tag plan fill the hand temporarily; keep the force pending.
+7. Add tests and docs for each slice.
+
+E mode slot: when an equipped primary has no tag/override demand, Required shows E only (primary menu), never Dynamic/Fixed. When demand exists, show the normal Dynamic/Fixed row and count E as available.
+
+Open: reserve switch default; E + reserve count interpretation; carry API for interrupting a job; whether E appears as a pinned actual-inventory row; exact weapon stat weights.

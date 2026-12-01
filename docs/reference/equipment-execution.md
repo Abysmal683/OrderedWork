@@ -139,6 +139,37 @@ be shown in the actual inventory and Required views as a read-only projection;
 it is never a carried item. Forced primary wins over every tag; lower tags may
 still provide reserve copies, but never replace the forced primary.
 
+## E mode slot and required math
+
+The inventory retention button (Dynamic/Fixed) describes a real inventory
+target. It must not be overloaded with primary/equipped state.
+
+When the equipped primary has no tag or override demand, the Required row is a
+read-only ghost:
+
+```text
+mode slot = E
+click      = primary menu
+no Dynamic/Fixed button
+```
+
+The E slot blocks Dynamic/Fixed because neither retention mode applies to a
+non-carried projection. When a tag or override does demand that Def, the row is
+a normal inventory row with Dynamic/Fixed; E may still count as one available
+copy.
+
+Required math:
+
+```text
+demand    = tag contributions + explicit override
+available = carried inventory + matching equipped primary
+missing   = max(0, demand - available)
+```
+
+The first explicit increment from a ghost sets override to 1, not 2. The
+ghost disappears after unequip only when no tag or override still demands that
+Def.
+
 ## E and C row menus
 
 `E` is the equipped primary projected into the inventory/Required views. It
@@ -176,8 +207,9 @@ forced_primary (pawn override, by DefName)
 
 A Thing-level lock would disappear when the weapon is dropped, traded or
 swapped by another mod. The Def-level force survives and `Equip now` can look
-for another copy. If no copy exists, report it; do not silently fall back to a
-tag.
+for another copy. If no copy exists, the normal tag plan may fill the hand
+temporarily; the force remains pending and takes over when a copy appears. This
+makes Force the manual layer above Mandatory, without creating a new tag.
 
 The float menu should expose:
 
