@@ -342,6 +342,10 @@ namespace OrderedWork.Services
 
             foreach (EquipmentSelection selection in plan.Selections)
             {
+                if (ConflictsWithForced(pawn, selection, catalog))
+                {
+                    continue;
+                }
                 Apparel? worn = pawn.apparel.WornApparel.FirstOrDefault(value =>
                     string.Equals(value.def.defName, selection.DefName, StringComparison.Ordinal));
                 Apparel? apparel = EquipmentStockService.FindAvailableApparel(
@@ -387,6 +391,41 @@ namespace OrderedWork.Services
 
             AddInventoryJobs(pawn, plan, searchRadiusOverride, wholeMap, jobs);
             return OrderJobs(plan, jobs);
+        }
+
+        private static bool ConflictsWithForced(Pawn pawn, EquipmentSelection selection,
+            EquipmentCatalogSnapshot catalog)
+        {
+            if (pawn == null)
+            {
+                return false;
+            }
+            IEnumerable<Apparel> forced = pawn.outfits?.forcedHandler?.ForcedApparel
+                ?? Enumerable.Empty<Apparel>();
+            foreach (Apparel item in forced.Concat(pawn.apparel?.WornApparel ?? new List<Apparel>()))
+            {
+                if (item?.def == null || !IsForced(pawn, item))
+                {
+                    continue;
+                }
+                if (string.Equals(item.def.defName, selection.DefName, StringComparison.Ordinal))
+                {
+                    return true;
+                }
+                if (catalog.Footprints.TryGetValue(item.def.defName, out ApparelFootprint? footprint)
+                    && footprint != null
+                    && footprint.AllCells.Any(cell => selection.Cells.Contains(cell)))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static bool IsForced(Pawn pawn, Apparel apparel)
+        {
+            return pawn.outfits?.forcedHandler?.ForcedApparel?.Contains(apparel) == true
+                || pawn.outfits?.forcedHandler?.IsForced(apparel) == true;
         }
 
         private static List<Job> OrderJobs(EquipmentPlan plan, List<Job> jobs)

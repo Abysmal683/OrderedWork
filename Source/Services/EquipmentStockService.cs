@@ -33,8 +33,8 @@ namespace OrderedWork.Services
                 .Where(value => pawn.CanReserve(value))
                 .Where(value => pawn.CanReach(value, PathEndMode.ClosestTouch, Danger.Deadly))
                 .Where(value => InSearchArea(pawn, value, searchRadiusOverride, wholeMap))
-                .OrderByDescending(ThingQuality)
-                .ThenByDescending(ThingDurability)
+                .OrderByDescending(ApparelProtection)
+                .ThenByDescending(ThingQuality)
                 .ThenBy(value => value.Position.DistanceToSquared(pawn.Position))
                 .FirstOrDefault();
         }
@@ -102,17 +102,38 @@ namespace OrderedWork.Services
 
         internal static bool ShouldReplaceApparel(Pawn pawn, Apparel current, Apparel candidate)
         {
-            if (current == null || candidate == null)
+            if (candidate == null)
             {
-                return candidate != null;
+                return false;
             }
-            if (ThingQuality(candidate) > ThingQuality(current))
+            if (current == null)
             {
                 return true;
             }
             bool currentAllowed = PolicyAllows(pawn, current);
             bool candidateAllowed = PolicyAllows(pawn, candidate);
-            return !currentAllowed && candidateAllowed;
+            if (currentAllowed != candidateAllowed)
+            {
+                return !currentAllowed;
+            }
+            if (!candidateAllowed)
+            {
+                return false;
+            }
+            return CompareApparel(candidate, current) > 0;
+        }
+
+        private static int CompareApparel(Apparel left, Apparel right)
+        {
+            int protection = ApparelProtection(left).CompareTo(ApparelProtection(right));
+            return protection != 0 ? protection : ThingQuality(left).CompareTo(ThingQuality(right));
+        }
+
+        private static float ApparelProtection(Apparel apparel)
+        {
+            return (apparel.GetStatValue(StatDefOf.ArmorRating_Sharp)
+                + apparel.GetStatValue(StatDefOf.ArmorRating_Blunt)
+                + apparel.GetStatValue(StatDefOf.ArmorRating_Heat)) / 3f;
         }
 
         private static bool PolicyAllows(Pawn pawn, Thing thing)
