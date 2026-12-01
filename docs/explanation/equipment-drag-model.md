@@ -3,7 +3,18 @@
 This is the contract for the equipment UI drag. The goal is a small pointer
 state machine; visuals never decide state.
 
-## Validated pilot\n\nThe minimal row drag is validated on `Inventory Local` and\n`Added Local → Apparel Cell` as of `62ea536`:\n\n- click does not start a drag;\n- a different row becomes the target;\n- the line indicates the insertion side;\n- drop moves the row;\n- cancel/close clears state;\n- row drags complete before the dialog clears state.\n\n## Truth
+## Validated state
+
+The row and card drags are validated on `62ea536` and later card fixes:
+
+- click does not start a visual drag;
+- a different row/card becomes the target;
+- the insertion line uses the destination axis;
+- drop moves the entry;
+- cancel/close clears state;
+- drag completion runs before child controls consume `MouseUp`.
+
+## Truth
 
 The core owns one intent:
 
@@ -35,7 +46,41 @@ Drop or Cancel
 - `MouseUp` always clears, including after drop.
 - Right-click never enters this machine.
 
-## Stable keys\n\n`UiDragState` now exposes both visual indices and opaque `SourceKey`/\n`TargetKey`. Indices drive the line/target visual; keys drive the apply step so\nfiltering, grouping or insertion cannot silently retarget the drop. Group header\nkeys use the execution entry key; group row keys use `cell::def`.\n\n## API consolidation (DR1)\n\nDo not add more overloads. Once the current row surfaces are stable:\n\n```text\nUiDragSource\n  VisualIndex\n  Key\n\nUiDragTarget\n  VisualIndex\n  Key\n  Before\n\nUiDragResult\n  Source VisualIndex/Key\n  Target VisualIndex/Key\n  Before\n  Moved\n```\n\nThe target API becomes:\n\n```text\nBegin(UiDragSource source, Vector2 mouse)\nHover(UiDragTarget target, Vector2 mouse)\nTryComplete(out UiDragResult result)\nApply(UiDragResult result)\n```\n\nRules:\n\n- One result object replaces four/five `out` parameters.\n- Source/target keys are opaque strings; never domain objects.\n- Index is for rendering; key is for commit.\n- Keep the old overloads only during the migration; remove them after all\n  surfaces move.\n- Do not introduce interfaces or inheritance per surface.\n\n## Target
+## Stable keys
+
+`UiDragState` now exposes both visual indices and opaque `SourceKey`/
+`TargetKey`. Indices drive the line/target visual; keys drive the apply step so
+filtering, grouping or insertion cannot silently retarget the drop. Group header
+keys use the execution entry key; group row keys use `cell::def`.
+
+## API (DR1 completed)
+
+The final API is:
+
+```text
+Begin(int index, string key, Vector2 mouse)
+Hover(int index, string key, bool before, Vector2 mouse)
+TryComplete(out UiDragResult result)
+```
+
+`UiDragResult` carries:
+
+```text
+SourceIndex / SourceKey
+TargetIndex / TargetKey
+Before
+Moved
+```
+
+Rules:
+
+- One result object replaces four/five `out` parameters.
+- Source/target keys are opaque strings; never domain objects.
+- Index is for rendering; key is for commit.
+- Every surface uses keys; there is no index-only path.
+- Do not introduce interfaces or inheritance per surface.
+
+## Target
 
 A target belongs to the same surface as its source. A Global source cannot target
 Local; a Local source cannot target Global.
@@ -61,11 +106,13 @@ No duplicated index calculations in UI.
 
 ## Ownership
 
-One drag owner per dialog:
+One named state per surface:
 
-- `Dialog_EquipmentEditor` owns editor drags.
-- Pawn Required owns its drag or delegates to the same public contract.
-- `Window.draggable` is false only while `Pending`/`Dragging`.
+- `Dialog_EquipmentEditor` owns `addedGlobalDrag`, `addedLocalCellDrag`,
+  `addedLocalWeaponDrag`, `addedLocalGroupDrag`,
+  `addedLocalGroupHeaderDrag`, `inventoryLocalDrag` and `inventoryCardDrag`.
+- Pawn Required owns `requiredCardDrag`.
+- `Window.draggable` is false while any surface state is pending or dragging.
 - `UiScrollPane` yields `MouseDrag` while the owner is active.
 - Cross-surface targets are rejected.
 
@@ -73,9 +120,8 @@ One drag owner per dialog:
 
 | Concern | Files |
 |---|---|
-| Session state | `Source/UI/Layout/UiDragSession.cs` |
-| Visual primitives | `Source/UI/Layout/UiDragGhost.cs` |
-| Threshold | `Source/UI/Layout/UiDragMetrics.cs` |
+| Drag state | `Source/UI/Layout/UiDragState.cs` |
+| Visual primitives | `Source/UI/Layout/UiDragGhost.cs` (`UiDragAxis`) |
 | Editor dispatch | `Source/UI/Dialogs/Dialog_EquipmentEditor.cs` |
 | Added/list drag | `Source/UI/Dialogs/Dialog_EquipmentEditor.Added.cs` |
 | Inventory drag | `Source/UI/Dialogs/Dialog_EquipmentEditor.Inventory.cs` |
