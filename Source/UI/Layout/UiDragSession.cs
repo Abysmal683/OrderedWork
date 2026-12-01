@@ -36,6 +36,7 @@ namespace OrderedWork.UI.Layout
         private const float AutoScrollEdge = 28f;
         private const float AutoScrollSpeed = 260f;
 
+        private UiDragSource? pendingSource;
         private UiDragSource? source;
         private UiDragTarget? target;
         private Vector2 startMouse;
@@ -59,7 +60,9 @@ namespace OrderedWork.UI.Layout
             {
                 return false;
             }
-            source = next;
+            pendingSource = next;
+            Log.Message("[OrderedWork][Drag] pending " + next.Surface + ":" + next.Key);
+            source = null;
             target = null;
             startMouse = mouse;
             Armed = true;
@@ -69,19 +72,34 @@ namespace OrderedWork.UI.Layout
 
         public void Hover(UiDragTarget next)
         {
-            if (!Armed || next == null || string.IsNullOrEmpty(next.Surface)
+            if (!Armed || pendingSource == null || next == null
+                || string.IsNullOrEmpty(next.Surface)
                 || string.IsNullOrEmpty(next.Key))
             {
                 return;
             }
-            target = next;
-            if (Event.current.type == EventType.MouseDrag && source != null
-                && !(string.Equals(source.Surface, next.Surface, StringComparison.Ordinal)
-                    && string.Equals(source.Key, next.Key, StringComparison.Ordinal)
-                    && source.Index == next.Index))
+            if (!string.Equals(pendingSource.Surface, next.Surface, StringComparison.Ordinal))
             {
-                Active = true;
+                return;
             }
+            if ((Event.current.mousePosition - startMouse).sqrMagnitude
+                < MovementThreshold * MovementThreshold)
+            {
+                return;
+            }
+            if (string.Equals(pendingSource.Key, next.Key, StringComparison.Ordinal)
+                && pendingSource.Index == next.Index)
+            {
+                target = null;
+                Active = false;
+                return;
+            }
+            Log.Message("[OrderedWork][Drag] activate " + pendingSource.Surface + ":" + pendingSource.Key
+                + " -> " + next.Key);
+            source = pendingSource;
+            pendingSource = null;
+            target = next;
+            Active = true;
         }
 
         public void Update(Vector2 mouse)
@@ -119,12 +137,15 @@ namespace OrderedWork.UI.Layout
                 OnDrop?.Invoke(source, target);
                 committed = true;
             }
+            Log.Message("[OrderedWork][Drag] complete committed=" + committed
+                + " armed=" + Armed + " active=" + Active);
             Clear();
             return committed;
         }
 
         public void Cancel()
         {
+            if (IsAny) Log.Message("[OrderedWork][Drag] cancel");
             Clear();
         }
 
@@ -146,7 +167,7 @@ namespace OrderedWork.UI.Layout
 
         public void DrawFloatingGhost(Vector2 mouse)
         {
-            if (!Active || source == null || source.Icon == null)
+            if (!Active || source == null)
             {
                 return;
             }
@@ -176,6 +197,7 @@ namespace OrderedWork.UI.Layout
 
         private void Clear()
         {
+            pendingSource = null;
             source = null;
             target = null;
             Armed = false;

@@ -102,6 +102,11 @@ namespace OrderedWork.UI
                 equipmentDrag.Cancel();
                 ClearInventoryDragState();
             }
+            else if (Event.current.type == EventType.MouseUp)
+            {
+                equipmentDrag.Complete();
+                ClearInventoryDragState();
+            }
             // Parent dragging is enabled only when the pointer is over empty
             // background; module rectangles temporarily suppress it.
             draggable = false;
@@ -158,11 +163,6 @@ namespace OrderedWork.UI
             {
                 bodyScroll = Vector2.zero;
                 drawBody(new Rect(0f, bodyTop, inRect.width, bodyHeight));
-            }
-            if (Event.current.type == EventType.MouseUp)
-            {
-                equipmentDrag.Complete();
-                ClearInventoryDragState();
             }
             equipmentDrag.DrawFloatingGhost(Event.current.mousePosition);
             draggable = !windowDragBlocked && !equipmentDrag.IsAny;
