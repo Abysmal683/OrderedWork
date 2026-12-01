@@ -54,11 +54,31 @@ The pawn set list shows a read-only status next to each assigned tag:
 - **Inactive** — the tag contributes no pieces to the current plan, even if it
   is assigned.
 
-A cell covered by a higher-priority tag does not make the lower tag complete.
-Blocked/yellow cells can leave a tag incomplete when no alternative avoids the
-block. The status is currently calculated from the resolved plan; reading the
-actual worn pieces is a pending B2 step. Blue remains editor-only and is never
-an equip state.
+A cell covered by a different higher-priority tag does not by itself make the
+lower tag complete. Blocked/yellow cells can leave a tag incomplete when no
+alternative avoids the block. The status is currently calculated from the
+resolved plan; reading the actual worn pieces is a pending B2 step. Blue remains
+editor-only and is never an equip state.
+
+### Shared tags
+
+Two active tags may request the same Def for the same cell. The resolver keeps
+one owner (EquipmentSelection.SetId). The other tag must not be marked
+Inactive merely because it did not own the selection.
+
+Proposed shared status:
+
+`	ext
+Owner complete   = selected item belongs to this tag
+Shared complete  = selected item matches this tag's alternative for that cell
+                 and all other desired cells are covered
+Shared contrib.  = some desired cells match, but not all
+Inactive         = no desired cell matches a selected Def
+`
+
+The higher-priority tag owns the item; lower tags may show Shared. This is a
+status/attribution change, not a resolver-priority change. Removing a shared
+tag must not remove an item owned by another tag.
 
 ## Overrides
 
