@@ -241,3 +241,5 @@ Recommended default: border only, because it preserves the green/yellow/gray cel
 - L40: Shared tag attribution implemented: a selected piece matching a tag's own cell alternative counts as shared coverage; OwnerCells/SharedCells expose the split. Latest DLL CA891ABF.
 
 - L41: Grouped drag stabilization: header/row Hover skips the source row and uses a center dead zone for before/after, preventing target/line flicker while the pointer stays in the middle. Build 0/0, tests 84/84, localization 0/0, installed 6457AB3A.
+
+- L42: Grouped drag coordinate fix: hit tests and before/after now use GUI.matrix-inverse local mouse coordinates instead of raw Event mouse position, addressing nested-scroll tremble. Build 0/0, tests 84/84, localization 0/0, installed BCFF2A21.
