@@ -332,3 +332,36 @@ recompute pending pieces in the UI.
   piece where the function is not a paused special case.
 - A foreign plan selection never creates Pending; only matching tag
   alternatives do.
+
+## Status lamps and action buttons — confirmed decisions
+
+Aggregate lamp rules:
+
+```text
+Complete + Inactive        → Contributing / yellow
+Paused + Pending           → Paused / blue (Paused wins)
+any Paused                 → Paused / blue
+any Pending (no Paused)    → Pending / blue
+both Complete              → Complete / green
+else contributing state    → Contributing / yellow
+```
+
+Lamp presentation:
+
+```text
+same status colors as the main tag
+white/contrast border so they read against the background
+two small squares: apparel, primary+inventory
+```
+
+The reserve switch is stored on the tag, not on the pawn. Primary and inventory
+share the hand+inventory read logic.
+
+Additional action surface (after B2.4):
+
+- Inventory panel: a button to fill only its required inventory target.
+- Weapons/primary panel: a button to fetch only the primary weapon.
+- Drop-all control becomes a small combobox/menu with at least:
+  `Drop all` and `Collect required`.
+- These actions reuse the same candidate/search model; they do not create a
+  second resolver.
