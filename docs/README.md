@@ -26,7 +26,9 @@ Last reviewed: **2026-11-27**.
 | Architecture and dependency rules | [architecture.md](reference/architecture.md) |
 | Work Control behavior | [work-control.md](reference/work-control.md) |
 | Equipment assignments and overrides | [equipment-assignments.md](reference/equipment-assignments.md) |
-| Equipment execution | [equipment-execution.md](reference/equipment-execution.md) |\n| Addable module | [addable.md](reference/addable.md) |\n| Equipment and vanilla API boundaries | [equipment-vanilla-api.md](reference/equipment-vanilla-api.md) |
+| Equipment execution | [equipment-execution.md](reference/equipment-execution.md) |
+| Addable module | [addable.md](reference/addable.md) |
+| Equipment and vanilla API boundaries | [equipment-vanilla-api.md](reference/equipment-vanilla-api.md) |
 | Equipment metadata panel (editor) | [equipment-metadata-panel.md](reference/equipment-metadata-panel.md) |
 | Equipment technical debt and simplification | [equipment-technical-debt.md](explanation/equipment-technical-debt.md) |
 | Equipment settings | [equipment-settings.md](reference/equipment-settings.md) |
@@ -74,4 +76,5 @@ Working files, not Diátaxis docs:
 - [CHANGELOG.md](../CHANGELOG.md)
 - [Equipment next batches](../odd/tasks/equipment-next-batches.md) — cleanup, drag system, set groups, gizmo, autonomous order.
 - [Unified drag system](../odd/tasks/equipment-drag-system.md) — single session, ghost primitives, adapters, auto-scroll.
+- [Equipment drag model](../explanation/equipment-drag-model.md) — truth vs visual projections, ownership, API and debugging law.
 - [Equipment naming](../reference/equipment-naming.md) — canonical domain/surface/view vocabulary and rename workflow.

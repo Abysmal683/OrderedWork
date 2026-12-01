@@ -355,3 +355,18 @@ no duplicated selection or job logic.
 - L28: Gap/line preference applied to Inventory Local and Added Local Weapon/Cell; grouped remains line-based. Installed A51070BC; build 0/0, tests 79/79.
 - L29: Gap/line corrected across Inventory Local and Added Local Weapon/Cell: VisualIndex set, line suppressed in gap mode, target highlight disabled in gap mode. Installed 43FAED6C; build 0/0, tests 79/79.
 - L30: D3 grouped gap closed; all list surfaces now gap/line configurable. Installed 5608E5A7; build 0/0, tests 79/79.
+### DR0 — Drag reset (active)
+
+Branch: eat/equipment-drag-reset from  7b5fd0.
+
+The drag UI was overgrown: pending source, source, target, Armed, Active,
+per-surface fields, click controls and two visual models. DR0 replaces it with
+the truth/visuals contract in docs/explanation/equipment-drag-model.md.
+
+- DR0.1 Keep one DragIntent owner per dialog: Idle / Pending / Dragging.
+- DR0.2 Target selection is one computation shared by the visual and commit.
+- DR0.3 Floating icon follows the pointer; destination line/gap is a projection.
+- DR0.4 Pilot Added Global; click, double click, drag, cancel, drop.
+- DR0.5 Migrate Local/cards; then Required.
+- DR0.6 Delete obsolete state and re-run the manual matrix.
+- DR0.7 Record evidence and remove temporary logs after confirmation.

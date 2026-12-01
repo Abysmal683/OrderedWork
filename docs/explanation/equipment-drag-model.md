@@ -1,0 +1,127 @@
+# Equipment drag model
+
+This is the contract for the equipment UI drag. The goal is a small pointer
+state machine; visuals never decide state.
+
+## Truth
+
+The core owns one intent:
+
+```text
+DragIntent
+  source: (surface, key, index)
+  target: (surface, key, index)
+  before: bool
+  valid: bool
+```
+
+`MouseUp` commits or cancels exactly that intent. Visuals are projections of it.
+
+## States
+
+```text
+Idle
+  ↓ MouseDown over an item
+Pending
+  ↓ pointer reaches a different valid target and threshold
+Dragging
+  ↓ MouseUp
+Drop or Cancel
+```
+
+- `Pending` creates no source, no ghost and no target.
+- `Dragging` exists only after a valid different target.
+- Returning to the source clears target and drag.
+- `MouseUp` always clears, including after drop.
+- Right-click never enters this machine.
+
+## Target
+
+A target belongs to the same surface as its source. A Global source cannot target
+Local; a Local source cannot target Global.
+
+Target selection is one computation:
+
+```text
+Pointer -> surface row/card
+-> index
+-> before/after
+-> same value used by ghost and commit
+```
+
+No duplicated index calculations in UI.
+
+## Visual projections
+
+- Floating icon: follows `Event.current.mousePosition`; represents the source.
+- Insertion line/gap/target card: represents `(target, before)`; lives at the
+  destination and never follows the pointer.
+- Only one destination visual is active at a time.
+- No visual is drawn in `Idle` or `Pending`.
+
+## Ownership
+
+One drag owner per dialog:
+
+- `Dialog_EquipmentEditor` owns editor drags.
+- Pawn Required owns its drag or delegates to the same public contract.
+- `Window.draggable` is false only while `Pending`/`Dragging`.
+- `UiScrollPane` yields `MouseDrag` while the owner is active.
+- Cross-surface targets are rejected.
+
+## Where to look
+
+| Concern | Files |
+|---|---|
+| Session state | `Source/UI/Layout/UiDragSession.cs` |
+| Visual primitives | `Source/UI/Layout/UiDragGhost.cs` |
+| Threshold | `Source/UI/Layout/UiDragMetrics.cs` |
+| Editor dispatch | `Source/UI/Dialogs/Dialog_EquipmentEditor.cs` |
+| Added/list drag | `Source/UI/Dialogs/Dialog_EquipmentEditor.Added.cs` |
+| Inventory drag | `Source/UI/Dialogs/Dialog_EquipmentEditor.Inventory.cs` |
+| Required drag | `Source/UI/Dialogs/Dialog_WorkControlDetails.Equipment.Pawn.Inventory.Expected.cs` |
+| Scroll | `Source/UI/Layout/UiScrollPane.cs` |
+| Work Control reference | `Source/UI/MainTab/WorkControlInteraction.cs`, `Source/UI/Palette/WorkTypePaletteView.cs` |
+| Tests | `Tests/OrderedWork.Tests/Program.cs` |
+
+## API evidence
+
+- `Event.current.mousePosition` is the UI pointer coordinate on mouse events.
+- `Mouse.IsOver(rect)` is the row/card hit test inside the current GUI context.
+- `Widgets.ButtonInvisible` is a control/click primitive; it is not the drag
+  state machine.
+- `Window.draggable` / `GUI.DragWindow` makes window background draggable; module
+  hover must temporarily suppress it.
+- `Event.current.Use()` stops the panel/scroll from consuming the same event.
+
+## Debugging law
+
+If the same drag issue fails twice:
+
+1. Stop patching.
+2. Inspect the API, web/known behavior and code from the entry point.
+3. Add temporary logs for pending/activate/drop/cancel, source/target rect and
+   before/after.
+4. Remove logs only after the flow is confirmed.
+
+## Acceptance
+
+```text
+click             -> no move, no ghost
+click right       -> FloatMenu only
+move in source    -> no activation
+different target  -> drag + one destination visual
+return to source  -> cancel
+release no target -> cancel
+release on target -> move exactly where the visual says
+change surface    -> cancel
+close             -> clear
+```
+
+## History
+
+- `d199ab7`: D3 validated by the user.
+- `07b5fd0`: D3 grouped gap; branch point for the clean drag reset.
+- `9e2029d`: D4 Required migration; start of the complex regressions.
+- `feat/equipment-v1`: historical branch with all attempts.
+- `feat/equipment-drag-reset`: clean branch from `07b5fd0` for the rewrite.
