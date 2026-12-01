@@ -215,6 +215,23 @@ namespace OrderedWork.UI
             {
                 MoveInventoryCardTo(source.Key, target.Key);
             }
+            else if (source.Surface == "added-local-cell"
+                && target.Surface == "added-local-cell")
+            {
+                int index = target.Index;
+                if (index >= 0 && !target.Before)
+                {
+                    index++;
+                }
+                if (index >= 0 && source.Index >= 0 && source.Index < index)
+                {
+                    index--;
+                }
+                if (index >= 0)
+                {
+                    MoveAlternativeInSelection(source.Key, index);
+                }
+            }
             else if (source.Surface == "added-local-weapon"
                 && target.Surface == "added-local-weapon")
             {

@@ -614,34 +614,50 @@ namespace OrderedWork.UI
                     }
 
                     if (Event.current.type == EventType.MouseDown && Event.current.button == 0
-                        && Mouse.IsOver(row))
+                        && Mouse.IsOver(row) && !equipmentDrag.IsAny)
                     {
-                        dragAddedDefName = alternative.DefName;
-                        dragAddedTargetIndex = i;
-                        dragGroupedCell = null;
+                        equipmentDrag.Begin(new UiDragSource
+                        {
+                            Surface = "added-local-cell",
+                            Key = alternative.DefName,
+                            Index = i,
+                            Rect = row,
+                            Icon = ApparelIconResolver.IconOf(alternative.DefName),
+                            Label = DefLabel(alternative.DefName)
+                        }, Event.current.mousePosition);
                         metadataState.SelectedDefName = alternative.DefName;
                     }
-                    else if (dragAddedDefName != null && Event.current.type == EventType.MouseDrag
-                        && Mouse.IsOver(row)
-                        && !string.Equals(dragAddedDefName, alternative.DefName, StringComparison.Ordinal))
+                    else if (equipmentDrag.Armed && Mouse.IsOver(row)
+                        && !equipmentDrag.IsSource("added-local-cell", alternative.DefName))
                     {
-                        MoveAlternativeInSelection(dragAddedDefName, i);
-                        dragAddedTargetIndex = i;
-                        Event.current.Use();
+                        equipmentDrag.Hover(new UiDragTarget
+                        {
+                            Surface = "added-local-cell",
+                            Key = alternative.DefName,
+                            Index = i,
+                            Rect = row,
+                            Before = Mouse.IsOver(new Rect(row.x, row.y,
+                                row.width, row.height / 2f))
+                        });
                     }
 
-                    bool dragging = dragSurface == EditorDragSurface.AddedAlternative
-                        && dragAddedTargetIndex == i && dragAddedDefName != null;
+                    bool target = equipmentDrag.IsTarget("added-local-cell", alternative.DefName);
                     if (DrawLocalRow(row, alternative.DefName, sub,
-                        Mouse.IsOver(row) && (dragSurface == EditorDragSurface.None || !editorDragMoved)
+                        Mouse.IsOver(row) && !equipmentDrag.Active
                         ? BuildApparelTooltip(alternative.DefName, null, alternatives.Count, 0, true) : null,
-                        Mouse.IsOver(row), dragging, true, true, LocalAlternativeColor(rules[0], alternative.DefName),
-                        LocalPrimaryDef(rules[0], alternative.DefName)))
+                        Mouse.IsOver(row) || target, target, true, true,
+                        LocalAlternativeColor(rules[0], alternative.DefName),
+                        LocalPrimaryDef(rules[0], alternative.DefName)) && !equipmentDrag.Active)
                     {
                         metadataState.SelectedDefName = alternative.DefName;
                     }
+                    if (target)
+                    {
+                        UiDragGhost.DrawInsertion(row,
+                            equipmentDrag.Target?.Before ?? true);
+                    }
                 }
-            }, true, Mathf.Max(list.width, 240f), false, dragSurface != EditorDragSurface.None);
+            }, true, Mathf.Max(list.width, 240f), false, equipmentDrag.IsAny);
         }
 
         private void MoveAlternativeInSelection(string defName, int targetIndex)

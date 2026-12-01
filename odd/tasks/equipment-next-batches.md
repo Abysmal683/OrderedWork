@@ -302,3 +302,4 @@ no duplicated selection or job logic.
 - L21: D3 first slice: Inventory cards and Inventory Local migrated to UiDragSession; target/ghost/drop shared, old card fields removed. Added Local and alternatives remain. Installed 65ED7AA3; build 0/0, tests 79/79.
 - L22: D3 insertion polish: Inventory Local uses above/below insertion and index adjustment; inventory cards use target-card highlighting. Added Local and alternatives remain. Installed F8933B2A; build 0/0, tests 79/79.
 - L23: D3 weapon alternatives migrated to the shared session with insertion side; cell/grouped alternatives remain. Installed 3598D262; build 0/0, tests 79/79.
+- L24: D3 cell alternatives migrated to the shared session; grouped alternatives remain. Installed E51B883E; build 0/0, tests 79/79.
