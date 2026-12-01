@@ -251,3 +251,15 @@ Recommended default: border only, because it preserves the green/yellow/gray cel
 - L45: Tag status now compares actual worn apparel: Complete/Contributing/Pending/Inactive, with Pending (blue) when a planned matching piece is not yet worn. Assigned-set drag also shows the first set apparel icon + name. Build 0/0, tests 85/85, localization 0/0, installed F87BA3CA.
 
 - L46: Fixed pawn tag status to consume build.TagStates (the actual worn-aware states) instead of recomputing a plan-only view in EquipmentEffectivePlan; assigned-set drag now suppresses tooltips while Active, matching editor surfaces. Build 0/0, tests 85/85, localization 0/0, installed EFBF27D5.
+
+## Post-B2.4 quality gate
+
+Do not start a broad refactor before E/C, reserve and force are stable. Re-inspect after those slices and split only if the surface has stopped moving.
+
+Candidate cleanup:
+
+- Make `EquipmentTagAnalysis` distinguish planned-only from actual-worn input explicitly instead of using `worn == null` as a mode switch.
+- Extract `BuildWornMap`, inventory availability and tag-state assembly from `EquipmentPlanBuilder`.
+- Unify and rename the stock-query helpers; `FindAvailableInventoryThings` is a map-to-inventory helper, not pawn inventory.
+- Remove the unused mouse parameters from `UiDragState.Begin/Hover` when all callers are touched.
+- Keep `assignedSetDrag`, Grouped header/row and Required drag as separate named states; do not introduce another manager.
