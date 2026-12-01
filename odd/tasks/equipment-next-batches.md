@@ -373,3 +373,4 @@ no duplicated selection or job logic.
 - L46: Global insertion side defaults by direction; adjacent no-op fixed. Installed  CFA6A46; build 0/0, tests 79/79.
 - L47: Ghost body draws without icon; direction insertion retained. Installed BF351842; build 0/0, tests 79/79.
 - L48: Ghost uses Verse.UI.MousePositionOnUI; direction insertion retained. Installed B0C4F815; build 0/0, tests 79/79.
+- L49: Ghost coordinate corrected; list visuals simplified to line-only. Installed F62A7BEF; build 0/0, tests 79/79.

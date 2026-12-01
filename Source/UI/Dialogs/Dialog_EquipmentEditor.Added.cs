@@ -75,7 +75,7 @@ namespace OrderedWork.UI
             }
 
             float rowHeight = UiCard.RowHeight(true);
-            bool useGap = OrderedWorkMod.Settings?.equipmentApparelDragGap ?? true;
+            bool useGap = false; // Line-only while the global drag visual stabilizes.
             float contentHeight = entries.Count * (rowHeight + 4f) + 4f;
             if (useGap && equipmentDrag.Active && equipmentDrag.Target != null
                 && equipmentDrag.Target.Surface == "added-global")
@@ -500,7 +500,7 @@ namespace OrderedWork.UI
                 return;
             }
 
-            bool useGap = OrderedWorkMod.Settings?.equipmentApparelDragGap ?? true;
+            bool useGap = false; // Line-only while the global drag visual stabilizes.
             float contentHeight = alternatives.Count * (UiCard.RowHeight(false) + 4f) + 4f;
             if (useGap && equipmentDrag.Active && equipmentDrag.Target != null
                 && equipmentDrag.Target.Surface == "added-local-weapon")
@@ -630,7 +630,7 @@ namespace OrderedWork.UI
                 return;
             }
 
-            bool useGap = OrderedWorkMod.Settings?.equipmentApparelDragGap ?? true;
+            bool useGap = false; // Line-only while the global drag visual stabilizes.
             float contentHeight = alternatives.Count * (UiCard.RowHeight(false) + 4f) + 4f;
             if (useGap && equipmentDrag.Active && equipmentDrag.Target != null
                 && equipmentDrag.Target.Surface == "added-local-cell")
@@ -796,7 +796,7 @@ namespace OrderedWork.UI
             {
                 return;
             }
-            bool useGap = OrderedWorkMod.Settings?.equipmentApparelDragGap ?? true;
+            bool useGap = false; // Line-only while the global drag visual stabilizes.
             string term = (addedSearch ?? "").Trim();
             List<CellRule> visible = new List<CellRule>();
             List<List<CellAlternative>> items = new List<List<CellAlternative>>();

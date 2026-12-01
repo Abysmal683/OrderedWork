@@ -116,7 +116,7 @@ namespace OrderedWork.UI
                 if (dragDef != null)
                 {
                     UiInventoryDragGhost.Draw(dragDef.uiIcon, dragDef.LabelCap.ToString(),
-                        Verse.UI.MousePositionOnUI);
+                        Event.current.mousePosition);
                 }
             }
         }
