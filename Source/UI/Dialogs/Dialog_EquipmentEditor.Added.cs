@@ -24,6 +24,7 @@ namespace OrderedWork.UI
                     : T("OrderedWork.Equipment.Editor.Local", "Local")))
             {
                 equipmentDrag.Cancel();
+                ClearInventoryDragState();
                 context.SetAddedGlobal(!context.AddedGlobal);
             }
             if (addedGlobal && set != null)
@@ -155,7 +156,9 @@ namespace OrderedWork.UI
                                 Surface = "added-global",
                                 Key = entry.Key,
                                 Index = set.ExecutionOrder.IndexOf(entry),
-                                Rect = row
+                                Rect = row,
+                                Before = Mouse.IsOver(new Rect(row.x, row.y,
+                                    row.width, row.height / 2f))
                             });
                         }
 
@@ -170,7 +173,8 @@ namespace OrderedWork.UI
                         }
                         if (target)
                         {
-                            UiDragGhost.DrawSlot(row, true);
+                            UiDragGhost.DrawInsertion(row,
+                                equipmentDrag.Target?.Before ?? true);
                         }
                         if (entry.Kind == EquipmentEntryKind.ApparelCell)
                         {

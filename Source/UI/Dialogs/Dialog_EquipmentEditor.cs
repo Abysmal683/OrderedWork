@@ -188,12 +188,23 @@ namespace OrderedWork.UI
                     index = set.ExecutionOrder.FindIndex(value => value != null
                         && string.Equals(value.Key, target.Key, StringComparison.Ordinal));
                 }
+                if (index >= 0 && !target.Before)
+                {
+                    index++;
+                }
+                if (index >= 0 && source.Index >= 0 && source.Index < index)
+                {
+                    index--;
+                }
                 bool moved = index >= 0
                     && EquipmentSetEditing.MoveExecutionGroup(set, source.Key, index);
                 if (!moved && index >= 0)
                 {
                     moved = EquipmentSetEditing.MoveExecutionEntry(set, source.Key, index);
                 }
+                Log.Message("[OrderedWork][Drag] added-global move=" + moved
+                    + " index=" + index + " before=" + target.Before
+                    + " source=" + source.Key + " target=" + target.Key);
                 if (moved)
                 {
                     dirty = true;
