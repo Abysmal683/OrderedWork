@@ -30,21 +30,12 @@ namespace OrderedWork.UI
 
         private EditorDragSurface dragSurface;
         private bool windowDragBlocked;
-        private string? dragInventoryCardDef;
-        private string? dragInventoryCardTarget;
-        private string? dragEntryTargetKey;
-        private bool inventoryCardDragged;
-        private Vector2 editorDragStart;
         private bool editorDragMoved;
 
         private void ClearInventoryDragState()
         {
             dragSurface = EditorDragSurface.None;
-            dragInventoryCardDef = null;
-            dragInventoryCardTarget = null;
             dragEntryKey = null;
-            dragEntryTargetKey = null;
-            inventoryCardDragged = false;
             editorDragMoved = false;
         }
 
@@ -56,15 +47,6 @@ namespace OrderedWork.UI
             }
         }
 
-        private bool EditorDragMoved(Vector2 mouse)
-        {
-            if (!editorDragMoved
-                && (mouse - editorDragStart).sqrMagnitude > 64f)
-            {
-                editorDragMoved = true;
-            }
-            return editorDragMoved;
-        }
 
         private void DrawInventory(Rect area)
         {
@@ -81,10 +63,6 @@ namespace OrderedWork.UI
                 GUI.color = UiColors.SelectionGreen;
                 Widgets.DrawBox(new Rect(area.x - 2f, area.y - 2f, area.width + 4f, area.height + 4f), 2);
                 GUI.color = old;
-            }
-            if (Event.current.type == EventType.MouseUp)
-            {
-                dragInventoryCardTarget = null;
             }
             Rect list = new Rect(area.x, area.y + 22f, area.width, Mathf.Max(0f, area.height - 22f));
             List<InventoryTarget> targets = InventoryTargetsInExecutionOrder();
@@ -103,25 +81,7 @@ namespace OrderedWork.UI
                         DrawInventoryCard(view, i, columns, size, targets[i]);
                     }
                     DrawAddInventoryCard(view, targets.Count, columns, size);
-                }, true, 0f, false, dragSurface != EditorDragSurface.None);
-            if (Event.current.type == EventType.MouseUp)
-            {
-                if (dragSurface == EditorDragSurface.InventoryCard
-                    && editorDragMoved
-                    && dragInventoryCardDef != null && dragInventoryCardTarget != null
-                    && !string.Equals(dragInventoryCardDef, dragInventoryCardTarget,
-                        StringComparison.Ordinal))
-                {
-                    MoveInventoryCardTo(dragInventoryCardDef, dragInventoryCardTarget);
-                }
-            }
-            else if (dragSurface == EditorDragSurface.InventoryCard
-                && editorDragMoved && dragInventoryCardDef != null)
-            {
-                Texture2D? icon = ApparelIconResolver.IconOf(dragInventoryCardDef);
-                UiInventoryDragGhost.Draw(icon, dragInventoryCardDef,
-                    Event.current.mousePosition);
-            }
+                }, true, 0f, false, equipmentDrag.IsAny || dragSurface != EditorDragSurface.None);
         }
 
         private List<InventoryTarget> InventoryTargetsInExecutionOrder()
@@ -183,7 +143,6 @@ namespace OrderedWork.UI
             if (EquipmentSetEditing.MoveExecutionEntry(set, fromKey,
                     set.ExecutionOrder.IndexOf(target)))
             {
-                inventoryCardDragged = true;
                 dirty = true;
             }
         }
@@ -193,6 +152,7 @@ namespace OrderedWork.UI
             Rect card = UiFlowGrid.Cell(view, index, columns, size);
             BlockWindowDragOver(card);
             bool hovered = Mouse.IsOver(card);
+            bool isTarget = equipmentDrag.IsTarget("inventory-card", target.DefName);
             if (Event.current.type == EventType.MouseDown && Event.current.button == 1
                 && Mouse.IsOver(card))
             {
@@ -203,9 +163,10 @@ namespace OrderedWork.UI
 
             UiCard.Draw(card, "", null, false,
                 ApparelIconResolver.IconOf(target.DefName),
-                hovered && (dragSurface == EditorDragSurface.None || !editorDragMoved)
+                hovered && !equipmentDrag.Active
                     ? BuildInventoryTooltip(target.DefName) : null,
-                hovered ? UiColors.AvailableHighlight : null,
+                isTarget ? UiColors.SelectionGreen
+                    : (hovered ? UiColors.AvailableHighlight : null),
                 null, false);
 
             Text.Font = GameFont.Tiny;
@@ -222,26 +183,34 @@ namespace OrderedWork.UI
             Rect plus = new Rect(card.xMax - 23f, card.yMax - 20f, 20f, 17f);
             bool overControls = Mouse.IsOver(minus) || Mouse.IsOver(plus);
             if (Event.current.type == EventType.MouseDown && Event.current.button == 0
-                && Mouse.IsOver(card) && !overControls
-                && dragSurface == EditorDragSurface.None)
+                && Mouse.IsOver(card) && !overControls && !equipmentDrag.IsAny)
             {
-                dragSurface = EditorDragSurface.InventoryCard;
-                dragInventoryCardDef = target.DefName;
-                dragInventoryCardTarget = null;
-                editorDragStart = Event.current.mousePosition;
-                editorDragMoved = false;
-            }
-            else if (dragSurface == EditorDragSurface.InventoryCard
-                && dragInventoryCardDef != null && Mouse.IsOver(card)
-                && EditorDragMoved(Event.current.mousePosition)
-                && !string.Equals(dragInventoryCardDef, target.DefName,
-                    StringComparison.Ordinal))
-            {
-                dragInventoryCardTarget = target.DefName;
-                if (Event.current.type == EventType.MouseDrag)
+                equipmentDrag.Begin(new UiDragSource
                 {
-                    Event.current.Use();
-                }
+                    Surface = "inventory-card",
+                    Key = target.DefName,
+                    Index = set?.ExecutionOrder.FindIndex(value => value != null
+                        && value.Kind == EquipmentEntryKind.InventoryItem
+                        && string.Equals(value.DefName, target.DefName,
+                            StringComparison.Ordinal)) ?? -1,
+                    Rect = card,
+                    Icon = ApparelIconResolver.IconOf(target.DefName),
+                    Label = DefLabel(target.DefName)
+                }, Event.current.mousePosition);
+            }
+            else if (equipmentDrag.Armed && Mouse.IsOver(card)
+                && !equipmentDrag.IsSource("inventory-card", target.DefName))
+            {
+                equipmentDrag.Hover(new UiDragTarget
+                {
+                    Surface = "inventory-card",
+                    Key = target.DefName,
+                    Index = set?.ExecutionOrder.FindIndex(value => value != null
+                        && value.Kind == EquipmentEntryKind.InventoryItem
+                        && string.Equals(value.DefName, target.DefName,
+                            StringComparison.Ordinal)) ?? -1,
+                    Rect = card
+                });
             }
 
             int step = UiQuantityStep.Current();
@@ -259,12 +228,12 @@ namespace OrderedWork.UI
                 ChangeInventory(target.DefName, step);
                 return;
             }
-            bool dragPending = editorDragMoved && dragInventoryCardDef != null
-                && dragInventoryCardTarget != null
-                && !string.Equals(dragInventoryCardDef, dragInventoryCardTarget,
+            bool dragPending = equipmentDrag.Active
+                && equipmentDrag.Source != null && equipmentDrag.Target != null
+                && !string.Equals(equipmentDrag.Source.Key, equipmentDrag.Target.Key,
                     StringComparison.Ordinal);
-            if (Event.current.type == EventType.MouseUp && !inventoryCardDragged
-                && !dragPending && Mouse.IsOver(card))
+            if (Event.current.type == EventType.MouseUp && !dragPending
+                && Mouse.IsOver(card))
             {
                 OpenInventoryCardContext(target);
                 Event.current.Use();
@@ -379,10 +348,6 @@ namespace OrderedWork.UI
                 return;
             }
 
-            if (Event.current.type == EventType.MouseUp)
-            {
-                dragEntryTargetKey = null;
-            }
             UiScrollPane.Draw(list, ref inventoryLocalScroll, Mathf.Max(list.height, entries.Count * 34f + 4f), inventoryLocalScrollOwner,
                 delegate(Rect view)
                 {
@@ -405,28 +370,32 @@ namespace OrderedWork.UI
                             break;
                         }
                         if (Event.current.type == EventType.MouseDown && Event.current.button == 0
-                            && Mouse.IsOver(row) && dragSurface == EditorDragSurface.None)
+                            && Mouse.IsOver(row) && !equipmentDrag.IsAny)
                         {
-                            dragSurface = EditorDragSurface.InventoryLocal;
-                            dragEntryKey = entry.Key;
-                            dragEntryTargetKey = null;
-                            editorDragStart = Event.current.mousePosition;
-                            editorDragMoved = false;
-                        }
-                        else if (dragSurface == EditorDragSurface.InventoryLocal
-                            && dragEntryKey != null && Mouse.IsOver(row)
-                            && dragEntryKey != entry.Key
-                            && EditorDragMoved(Event.current.mousePosition))
-                        {
-                            dragEntryTargetKey = entry.Key;
-                            if (Event.current.type == EventType.MouseDrag)
+                            equipmentDrag.Begin(new UiDragSource
                             {
-                                Event.current.Use();
-                            }
+                                Surface = "inventory-local",
+                                Key = entry.Key,
+                                Index = set.ExecutionOrder.IndexOf(entry),
+                                Rect = row,
+                                Icon = ApparelIconResolver.IconOf(entry.DefName),
+                                Label = DefLabel(entry.DefName)
+                            }, Event.current.mousePosition);
+                        }
+                        else if (equipmentDrag.Armed && Mouse.IsOver(row)
+                            && !equipmentDrag.IsSource("inventory-local", entry.Key))
+                        {
+                            equipmentDrag.Hover(new UiDragTarget
+                            {
+                                Surface = "inventory-local",
+                                Key = entry.Key,
+                                Index = set.ExecutionOrder.IndexOf(entry),
+                                Rect = row
+                            });
                         }
 
                         DrawLocalRow(row, entry.DefName, DefLabel(entry.DefName),
-                            hovered && (dragSurface == EditorDragSurface.None || !editorDragMoved)
+                            hovered && !equipmentDrag.Active
                             ? BuildInventoryTooltip(entry.DefName) : null, hovered, false, false, false);
                         Text.Font = GameFont.Tiny;
                         Text.Anchor = TextAnchor.UpperRight;
@@ -454,44 +423,16 @@ namespace OrderedWork.UI
                             ChangeInventory(entry.DefName, step);
                             break;
                         }
-                        bool dragPending = editorDragMoved && dragEntryKey != null
-                            && dragEntryTargetKey != null
-                            && dragEntryKey != dragEntryTargetKey;
+                        bool dragPending = equipmentDrag.Active
+                            && equipmentDrag.Source != null && equipmentDrag.Target != null
+                            && !string.Equals(equipmentDrag.Source.Key, equipmentDrag.Target.Key,
+                                StringComparison.Ordinal);
                         if (!dragPending && Widgets.ButtonInvisible(row))
                         {
                             metadataState.SelectedDefName = entry.DefName;
                         }
                     }
-                }, true, Mathf.Max(list.width, 220f), false,
-                    dragSurface == EditorDragSurface.InventoryLocal);
-            if (Event.current.type == EventType.MouseUp)
-            {
-                if (dragSurface == EditorDragSurface.InventoryLocal
-                    && editorDragMoved
-                    && dragEntryKey != null && dragEntryTargetKey != null
-                    && dragEntryKey != dragEntryTargetKey)
-                {
-                    EquipmentEntry? targetEntry = set?.ExecutionOrder?.FirstOrDefault(
-                        value => value != null && value.Key == dragEntryTargetKey);
-                    if (targetEntry != null)
-                    {
-                        EquipmentSetEditing.MoveExecutionEntry(set, dragEntryKey,
-                            set!.ExecutionOrder!.IndexOf(targetEntry));
-                        dirty = true;
-                    }
-                }
-            }
-            else if (dragSurface == EditorDragSurface.InventoryLocal
-                && editorDragMoved && dragEntryKey != null)
-            {
-                EquipmentEntry? dragged = set?.ExecutionOrder?.FirstOrDefault(
-                    value => value != null && value.Key == dragEntryKey);
-                if (dragged != null)
-                {
-                    UiInventoryDragGhost.Draw(ApparelIconResolver.IconOf(dragged.DefName),
-                        DefLabel(dragged.DefName), Event.current.mousePosition);
-                }
-            }
+                }, true, Mathf.Max(list.width, 220f), false, equipmentDrag.IsAny);
         }
 
         private void DrawInventoryCandidates(Rect area)

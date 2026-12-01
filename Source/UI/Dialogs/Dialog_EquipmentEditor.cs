@@ -210,6 +210,25 @@ namespace OrderedWork.UI
                     dirty = true;
                 }
             }
+            else if (source.Surface == "inventory-card"
+                && target.Surface == "inventory-card")
+            {
+                MoveInventoryCardTo(source.Key, target.Key);
+            }
+            else if (source.Surface == "inventory-local"
+                && target.Surface == "inventory-local")
+            {
+                int index = target.Index;
+                if (index >= 0 && source.Index >= 0 && source.Index < index)
+                {
+                    index--;
+                }
+                if (index >= 0 && EquipmentSetEditing.MoveExecutionEntry(
+                    set, source.Key, index))
+                {
+                    dirty = true;
+                }
+            }
         }
 
         private void BuildEffectivePlanIfNeeded()

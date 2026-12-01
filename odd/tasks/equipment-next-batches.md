@@ -299,3 +299,4 @@ no duplicated selection or job logic.
 - L18: D2 diagnostics enabled by user preference: session begin/hover/drop/cancel and Added Global move result are logged. Installed DED5BA2; build 0/0, tests 79/79.
 - L19: D2 log diagnosis: begin/hover occurred, drop did not; !Input.GetMouseButton was clearing the session. Removed that cancel path and made a distinct Hover activate the session. Installed 69AB7463; build 0/0, tests 79/79.
 - L20: D2 insertion-side polish: Added Global now distinguishes before/after by row midpoint, draws an insertion marker and adjusts the drop index. Installed 6CCB0E51; build 0/0, tests 79/79.
+- L21: D3 first slice: Inventory cards and Inventory Local migrated to UiDragSession; target/ghost/drop shared, old card fields removed. Added Local and alternatives remain. Installed 65ED7AA3; build 0/0, tests 79/79.
