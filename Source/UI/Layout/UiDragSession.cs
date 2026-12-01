@@ -172,7 +172,7 @@ namespace OrderedWork.UI.Layout
 
         public void DrawFloatingGhost(Vector2 mouse)
         {
-            if (!Active || source == null || source.Icon == null)
+            if (!Active || source == null)
             {
                 return;
             }
