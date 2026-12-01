@@ -138,8 +138,9 @@ namespace OrderedWork.Core
                     SharedCells = sharedCells,
                     WornCells = wornCells,
                     PendingCells = pendingCells,
-                    Status = status == EquipmentTagStatus.Pending
-                        && set.Role == EquipmentSetRole.Emergency && !emergencyActive
+                    Status = set.Role == EquipmentSetRole.Emergency && !emergencyActive
+                        && (status == EquipmentTagStatus.Pending
+                            || status == EquipmentTagStatus.Inactive)
                             ? EquipmentTagStatus.Paused
                             : status
                 });

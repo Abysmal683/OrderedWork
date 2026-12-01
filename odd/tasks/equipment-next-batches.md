@@ -269,3 +269,5 @@ Candidate cleanup:
 - L48: Fixed false Pending from foreign plan selections; added Paused for Emergency tags outside draft. Equip-now priority guard and orderVersion refresh included. Build 0/0, tests 87/87, localization 0/0, installed 8F1B5B7B.
 
 - L49: Inactive WorkType rows now show Paused instead of a false blue Pending; Emergency already pauses outside draft. Foreign plan selections no longer create Pending. Build 0/0, tests 87/87, localization 0/0; install blocked while RimWorld was running.
+
+- L50: Paused is now the fallback for an inactive Emergency tag even when no plan selection exists, so blue means Pending only while drafted and Paused while not drafted. Work inactive already uses the same Paused state. Build 0/0, tests 87/87, localization 0/0; install blocked while RimWorld was running.
