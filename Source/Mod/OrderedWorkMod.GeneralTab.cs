@@ -76,6 +76,12 @@ namespace OrderedWork
                         80f,
                         true,
                         string.Format(ConfigText("OrderedWork.Config.General.EquipmentRadius", "Search radius: {0}"), Settings.equipmentSearchRadius)));
+                    list.CheckboxLabeled(
+                        ConfigText("OrderedWork.Config.General.EquipmentDragGap",
+                            "Show apparel drag gap"),
+                        ref Settings.equipmentApparelDragGap,
+                        ConfigText("OrderedWork.Config.General.EquipmentDragGapTip",
+                            "On: reserve an empty slot while dragging. Off: show an insertion line only."));
                 }
                 else
                 {

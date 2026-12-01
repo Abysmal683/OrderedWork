@@ -75,8 +75,9 @@ namespace OrderedWork.UI
             }
 
             float rowHeight = UiCard.RowHeight(true);
+            bool useGap = OrderedWorkMod.Settings?.equipmentApparelDragGap ?? true;
             float contentHeight = entries.Count * (rowHeight + 4f) + 4f;
-            if (equipmentDrag.Active && equipmentDrag.Target != null
+            if (useGap && equipmentDrag.Active && equipmentDrag.Target != null
                 && equipmentDrag.Target.Surface == "added-global")
             {
                 contentHeight += rowHeight + 4f;
@@ -85,7 +86,8 @@ namespace OrderedWork.UI
                 delegate(Rect view)
                 {
                     UiRows rows = new UiRows(view, rowHeight, 4f);
-                    int gapAt = equipmentDrag.Active && equipmentDrag.Target != null
+                    int gapAt = useGap && equipmentDrag.Active
+                        && equipmentDrag.Target != null
                         && equipmentDrag.Target.Surface == "added-global"
                         ? equipmentDrag.Target.VisualIndex
                             + (equipmentDrag.Target.Before ? 0 : 1)
@@ -171,6 +173,7 @@ namespace OrderedWork.UI
                                 Surface = "added-global",
                                 Key = entry.Key,
                                 Index = set.ExecutionOrder.IndexOf(entry),
+                                VisualIndex = i,
                                 Rect = row,
                                 Before = Mouse.IsOver(new Rect(row.x, row.y,
                                     row.width, row.height / 2f))

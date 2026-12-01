@@ -40,12 +40,12 @@ namespace OrderedWork.UI.Layout
         {
             Color previous = GUI.color;
             GUI.color = valid
-                ? new Color(0.35f, 0.85f, 0.45f, 0.5f)
-                : new Color(0.5f, 0.5f, 0.5f, 0.35f);
+                ? new Color(0.22f, 0.25f, 0.22f, 0.55f)
+                : new Color(0.25f, 0.25f, 0.25f, 0.45f);
             Widgets.DrawBoxSolid(rect, GUI.color);
             GUI.color = valid
-                ? new Color(0.35f, 0.85f, 0.45f, 0.95f)
-                : new Color(0.65f, 0.65f, 0.65f, 0.95f);
+                ? new Color(0.92f, 0.92f, 0.92f, 0.95f)
+                : new Color(0.55f, 0.55f, 0.55f, 0.9f);
             Widgets.DrawBox(rect, 2);
             GUI.color = previous;
         }
