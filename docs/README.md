@@ -74,3 +74,4 @@ Working files, not Diátaxis docs:
 - [CHANGELOG.md](../CHANGELOG.md)
 - [Equipment next batches](../odd/tasks/equipment-next-batches.md) — cleanup, drag system, set groups, gizmo, autonomous order.
 - [Unified drag system](../odd/tasks/equipment-drag-system.md) — single session, ghost primitives, adapters, auto-scroll.
+- [Equipment naming](../reference/equipment-naming.md) — canonical domain/surface/view vocabulary and rename workflow.

@@ -81,7 +81,7 @@ namespace OrderedWork.UI
                         DrawInventoryCard(view, i, columns, size, targets[i]);
                     }
                     DrawAddInventoryCard(view, targets.Count, columns, size);
-                }, true, 0f, false, equipmentDrag.IsAny || dragSurface != EditorDragSurface.None);
+                }, true, 0f, false, equipmentDrag.IsAny);
         }
 
         private List<InventoryTarget> InventoryTargetsInExecutionOrder()

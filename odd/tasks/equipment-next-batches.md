@@ -232,6 +232,52 @@ rows/cards suppress it only while the pointer is over an interactive region.
 - B1.9.3 Verify tab clicks, row drags, scrolling and empty-background window drag.
 - B1.9.4 Document the pattern in the UI/drag guide.
 
+### B1.10 — Equipment naming normalization
+
+**Timing:** after D5 and before B2. Do not rename during D3/D4 while drag
+surfaces are still moving; wait for the drag contract to settle so the rename
+does not create merge churn.
+
+**Goal:** make names searchable and domain-consistent without changing saves,
+serialized keys, UI labels or behavior.
+
+**Canonical vocabulary:**
+
+```text
+ApparelCell / ApparelCells   clothing body/layer cells
+Primary                      weapon/tool/primary-equipment context
+Inventory                    inventory cards/local/required
+Pawn                         per-pawn surface
+SetEditor                    set editor surface
+AddedGlobal / AddedLocal     editor-visible scopes
+Available                    candidate pool
+```
+
+**Mapping rules:**
+
+- Internal/UI names may become `ApparelCells`, `Primary`, `InventoryCards`,
+  `InventoryLocal`, `PrimaryContext`.
+- Keep persisted identifiers unchanged: `EquipmentSet.Cells`,
+  `PrimaryEquipmentAlternatives`, `Inventory`, Scribe keys, JSON schema and
+  localization keys.
+- Do not rename serialized `EquipmentEntryKind` values without a separate
+  migration; prefer internal aliases/comments.
+- `Added` and `Available` remain views, never category names.
+- Use `Pawn`/`SetEditor`; do not introduce `Personal`.
+
+**Tooling:**
+
+1. Run `codegraph sync -q <repo>` before and after edits.
+2. Use `codegraph query`/`codegraph explore` for symbols, `codegraph callers`
+   for references, and `codegraph impact`/`affected` for rename blast radius.
+3. Use `rg` only for strings, serialized keys, localization and docs that
+   CodeGraph does not index.
+4. Run `pwsh scripts/verify.ps1` after each coherent rename group.
+5. Update `docs/reference/equipment-naming.md` and the file ownership notes.
+
+**Acceptance:** no serialized data/UI text change; build 0/0; tests 79/79;
+localization 0/0; old names remain only as documented compatibility aliases.
+
 ### B2 — Set groups
 
 **Goal:** add explicit group composition without changing existing flat role
