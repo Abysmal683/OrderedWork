@@ -174,10 +174,11 @@ namespace OrderedWork.Services
         }
 
         private static EquipmentSet AsRoleSet(EquipmentSet set, EquipmentSetRole role,
-            string? workTypeDefName = null)
+            string? workTypeDefName = null, int? assignmentOrder = null)
         {
             // The assignment context, not the saved set file role, decides how a
-            // set participates in resolution.
+            // set participates in resolution. Assignment list order wins over the
+            // set editor order.
             return new EquipmentSet
             {
                 Id = set.Id,
@@ -185,7 +186,7 @@ namespace OrderedWork.Services
                 ModifiedUtc = set.ModifiedUtc,
                 SchemaVersion = set.SchemaVersion,
                 Role = role,
-                Order = set.Order,
+                Order = assignmentOrder ?? set.Order,
                 WorkTypeDefName = role == EquipmentSetRole.WorkType ? workTypeDefName : null,
                 PrimaryEquipmentAlternatives = new List<string>(set.PrimaryEquipmentAlternatives ?? new List<string>()),
                 Cells = set.Cells,
@@ -211,11 +212,12 @@ namespace OrderedWork.Services
                 return;
             }
 
-            foreach (string id in ids)
+            for (int index = 0; index < ids.Count; index++)
             {
+                string id = ids[index];
                 if (byId.TryGetValue(id, out EquipmentSet? set) && set != null)
                 {
-                    active.Add(AsRoleSet(set, role));
+                    active.Add(AsRoleSet(set, role, null, index));
                 }
             }
         }

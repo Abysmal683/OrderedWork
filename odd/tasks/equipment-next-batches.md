@@ -221,3 +221,5 @@ click a row without moving
 ```
 
 Do this before B2.4 UI work, because E/C will add more Special rows to the same inventory views.
+
+- L39: Assignment order bug: cloned sets now use their position in the pawn role list as resolver Order instead of the saved set editor order. Reordering assigned tags now changes function/tag priority as shown in the UI. Build 0/0, tests 83/83, localization 0/0, installed 63EFD3B7.
