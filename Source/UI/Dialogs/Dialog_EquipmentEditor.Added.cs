@@ -666,7 +666,8 @@ namespace OrderedWork.UI
         }
 
         private void ApplyAddedLocalGroupHeaderDrop(List<CellRule> visible,
-            int sourceIndex, int targetIndex, bool before)
+            int sourceIndex, int targetIndex, string? sourceKey,
+            string? targetKey, bool before)
         {
             if (set == null || sourceIndex < 0 || targetIndex < 0
                 || sourceIndex >= visible.Count || targetIndex >= visible.Count)
@@ -674,11 +675,9 @@ namespace OrderedWork.UI
                 return;
             }
             EquipmentEntry? sourceEntry = set.ExecutionOrder.FirstOrDefault(value =>
-                value != null && value.Kind == EquipmentEntryKind.ApparelCell
-                && value.Cell == visible[sourceIndex].Cell);
+                value != null && value.Key == sourceKey);
             EquipmentEntry? targetEntry = set.ExecutionOrder.FirstOrDefault(value =>
-                value != null && value.Kind == EquipmentEntryKind.ApparelCell
-                && value.Cell == visible[targetIndex].Cell);
+                value != null && value.Key == targetKey);
             if (sourceEntry == null || targetEntry == null)
             {
                 return;
@@ -699,30 +698,37 @@ namespace OrderedWork.UI
 
         private void ApplyAddedLocalGroupDrop(List<CellRule> visible,
             List<List<CellAlternative>> items, ApparelSlotKey cell,
-            int sourceIndex, int targetIndex, bool before)
+            int sourceIndex, int targetIndex, string? sourceKey,
+            string? targetKey, bool before)
         {
-            if (sourceIndex < 0 || targetIndex < 0 || sourceIndex >= items.Count
-                || targetIndex >= items.Count)
+            if (sourceIndex < 0 || targetIndex < 0)
             {
                 return;
             }
             CellRule? rule = visible.FirstOrDefault(value => value.Cell == cell);
-            if (rule == null)
+            if (rule == null || string.IsNullOrEmpty(sourceKey)
+                || string.IsNullOrEmpty(targetKey))
             {
                 return;
             }
-            int groupIndex = visible.FindIndex(value => value.Cell == cell);
-            if (groupIndex < 0)
+            int separator = sourceKey.IndexOf("::", StringComparison.Ordinal);
+            string sourceDef = separator >= 0 ? sourceKey.Substring(separator + 2) : sourceKey;
+            int targetSeparator = targetKey.IndexOf("::", StringComparison.Ordinal);
+            string targetDef = targetSeparator >= 0 ? targetKey.Substring(targetSeparator + 2) : targetKey;
+            int targetAlt = rule.Alternatives
+                .OrderBy(value => value.Priority)
+                .ToList()
+                .FindIndex(value => string.Equals(value.DefName, targetDef,
+                    StringComparison.Ordinal));
+            if (targetAlt < 0)
             {
                 return;
             }
-            int index = targetIndex + (before ? 0 : 1);
-            if (sourceIndex < index) index--;
-            bool moved = EquipmentSetEditing.MoveAlternative(rule,
-                items[groupIndex][sourceIndex].DefName, index);
+            int index = targetAlt + (before ? 0 : 1);
+            bool moved = EquipmentSetEditing.MoveAlternative(rule, sourceDef, index);
             if (moved) dirty = true;
             Log.Message("[OrderedWork][RowDrag:group] apply moved=" + moved
-                + " index=" + index);
+                + " index=" + index + " source=" + sourceDef + " target=" + targetDef);
         }
 
         private void ApplyAddedLocalWeaponDrop(List<string> alternatives,
@@ -878,17 +884,20 @@ namespace OrderedWork.UI
             }
             if (Event.current.type == EventType.MouseUp
                 && addedLocalGroupHeaderDrag.Complete(out int sourceHeader,
-                    out int targetHeader, out bool beforeHeader))
+                    out int targetHeader, out string? sourceHeaderKey,
+                    out string? targetHeaderKey, out bool beforeHeader))
             {
-                ApplyAddedLocalGroupHeaderDrop(visible, sourceHeader, targetHeader, beforeHeader);
+                ApplyAddedLocalGroupHeaderDrop(visible, sourceHeader,
+                    targetHeader, sourceHeaderKey, targetHeaderKey, beforeHeader);
             }
             if (Event.current.type == EventType.MouseUp
                 && addedLocalGroupCell != null
                 && addedLocalGroupDrag.Complete(out int sourceGroup,
-                    out int targetGroup, out bool beforeGroup))
+                    out int targetGroup, out string? sourceGroupKey,
+                    out string? targetGroupKey, out bool beforeGroup))
             {
                 ApplyAddedLocalGroupDrop(visible, items, addedLocalGroupCell.Value,
-                    sourceGroup, targetGroup, beforeGroup);
+                    sourceGroup, targetGroup, sourceGroupKey, targetGroupKey, beforeGroup);
                 addedLocalGroupCell = null;
             }
 
@@ -911,11 +920,11 @@ namespace OrderedWork.UI
                         if (Event.current.type == EventType.MouseDown && Event.current.button == 0
                             && Mouse.IsOver(header) && !addedLocalGroupHeaderDrag.IsAny)
                         {
-                            addedLocalGroupHeaderDrag.Begin(r, Event.current.mousePosition);
+                            addedLocalGroupHeaderDrag.Begin(r, entry.Key, Event.current.mousePosition);
                         }
                         else if (addedLocalGroupHeaderDrag.IsAny && Mouse.IsOver(header))
                         {
-                            addedLocalGroupHeaderDrag.Hover(r,
+                            addedLocalGroupHeaderDrag.Hover(r, entry.Key,
                                 Mouse.IsOver(new Rect(header.x, header.y,
                                     header.width, header.height / 2f)),
                                 Event.current.mousePosition);
@@ -951,7 +960,9 @@ namespace OrderedWork.UI
                             && Mouse.IsOver(row) && !addedLocalGroupDrag.IsAny)
                         {
                             addedLocalGroupCell = rule.Cell;
-                            addedLocalGroupDrag.Begin(itemIndex, Event.current.mousePosition);
+                            addedLocalGroupDrag.Begin(itemIndex,
+                                GroupedDragKey(rule.Cell, alternative.DefName),
+                                Event.current.mousePosition);
                             metadataState.SelectedDefName = alternative.DefName;
                             SelectTabForCell(rule.Cell);
                         }
@@ -959,6 +970,7 @@ namespace OrderedWork.UI
                             && addedLocalGroupCell == rule.Cell && Mouse.IsOver(row))
                         {
                             addedLocalGroupDrag.Hover(itemIndex,
+                                GroupedDragKey(rule.Cell, alternative.DefName),
                                 Mouse.IsOver(new Rect(row.x, row.y,
                                     row.width, row.height / 2f)),
                                 Event.current.mousePosition);
