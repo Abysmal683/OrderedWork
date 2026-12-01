@@ -377,7 +377,8 @@ namespace OrderedWork.UI
                             ? UiColors.CompareBlue
                             : (Color?)null;
             }
-            if (UiCard.Draw(row, label, null, selected || dragTarget, null, tooltip, null, zebra, true, rowColor))
+            string? drawTooltip = hovered && !assignedSetDrag.Active ? tooltip : null;
+            if (UiCard.Draw(row, label, null, selected || dragTarget, null, drawTooltip, null, zebra, true, rowColor))
             {
                 selectedEquipmentSetId = item.Id;
             }
@@ -454,7 +455,7 @@ namespace OrderedWork.UI
                 EquipmentPlanBuild build = EquipmentPlanBuilder.Build(
                     pawn, entry, catalog, sets, available);
                 equipmentPawnPlanCache = EquipmentEffectivePlan.FromResolvedPlan(
-                    build.Plan, build.ActiveSets, catalog);
+                    build.Plan, build.ActiveSets, catalog, build.TagStates);
                 equipmentPawnPlanPawn = pawn;
                 equipmentPawnPlanOrderVersion = entry.orderVersion;
                 equipmentPawnPlanTick = tick;

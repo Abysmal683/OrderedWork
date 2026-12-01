@@ -255,7 +255,8 @@ namespace OrderedWork.UI
         public static EquipmentEffectivePlan FromResolvedPlan(
             EquipmentPlan resolved,
             IEnumerable<EquipmentSet>? activeSets,
-            EquipmentCatalogSnapshot catalog)
+            EquipmentCatalogSnapshot catalog,
+            IEnumerable<EquipmentTagState>? tagStates = null)
         {
             EquipmentEffectivePlan plan = new EquipmentEffectivePlan();
             if (resolved == null || catalog == null)
@@ -265,7 +266,7 @@ namespace OrderedWork.UI
 
             plan.PopulateFromPlan(resolved, catalog);
             plan.Analysis = EquipmentPlanAnalysis.Analyze(activeSets, resolved, catalog.Footprints);
-            plan.TagStates.AddRange(EquipmentTagAnalysis.Analyze(activeSets, resolved));
+            plan.TagStates.AddRange(tagStates ?? EquipmentTagAnalysis.Analyze(activeSets, resolved));
             plan.previewSet = null;
             plan.resolvedPlan = resolved;
             plan.sourceCatalog = catalog;
