@@ -3,7 +3,7 @@
 This is the contract for the equipment UI drag. The goal is a small pointer
 state machine; visuals never decide state.
 
-## Truth
+## Validated pilot\n\nThe minimal row drag is validated on `Inventory Local` and\n`Added Local → Apparel Cell` as of `62ea536`:\n\n- click does not start a drag;\n- a different row becomes the target;\n- the line indicates the insertion side;\n- drop moves the row;\n- cancel/close clears state;\n- row drags complete before the dialog clears state.\n\n## Truth
 
 The core owns one intent:
 
