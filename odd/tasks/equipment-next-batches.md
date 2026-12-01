@@ -370,3 +370,4 @@ no duplicated selection or job logic.
 - L43: Diagnostic logs for click/drag state. Installed ACCE6C89; build 0/0, tests 79/79.
 - L44: MouseUp click handling + completion ordering fixed; move=False remains under investigation. Installed 4AA49480; build 0/0, tests 79/79.
 - L45: Double-click and ghost coordinates fixed; move=False diagnostic includes indices. Installed 137F0D01; build 0/0, tests 79/79.
+- L46: Global insertion side defaults by direction; adjacent no-op fixed. Installed  CFA6A46; build 0/0, tests 79/79.

@@ -129,3 +129,4 @@ Status: design agreed; implementation starts with D1.
 - On the second failure of the same issue, stop patching: inspect the API, the web/known behavior and the code from the relevant entry point.
 - Add temporary structured logs for the failing path before changing behavior again.
 - Remove those logs only after the path is confirmed.
+- L33: Added Global insertion side now defaults by drag direction: dragging down places after the target, dragging up before it. This avoids the adjacent-row no-op from the log (srcIdx=0,tgtIdx=1,before=true). Installed  CFA6A46; build 0/0, tests 79/79.

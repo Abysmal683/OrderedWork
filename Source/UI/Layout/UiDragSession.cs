@@ -49,6 +49,7 @@ namespace OrderedWork.UI.Layout
         public bool Active { get; private set; }
         public bool IsAny => Armed || Active;
         public UiDragSource? Source => source;
+        public int SourceIndex => source?.Index ?? pendingSource?.Index ?? -1;
         public UiDragTarget? Target => target;
         public bool HasTarget => target != null && target.Valid;
         public Action<UiDragSource, UiDragTarget>? OnDrop { get; set; }

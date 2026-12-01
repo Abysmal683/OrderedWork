@@ -175,8 +175,10 @@ namespace OrderedWork.UI
                                 Index = set.ExecutionOrder.IndexOf(entry),
                                 VisualIndex = i,
                                 Rect = row,
-                                Before = Mouse.IsOver(new Rect(row.x, row.y,
-                                    row.width, row.height / 2f))
+                                Before = equipmentDrag.SourceIndex >= 0
+                                    && i > equipmentDrag.SourceIndex
+                                    ? false
+                                    : true
                             });
                         }
 
@@ -564,8 +566,10 @@ namespace OrderedWork.UI
                                 Index = i,
                                 VisualIndex = i,
                                 Rect = row,
-                                Before = Mouse.IsOver(new Rect(row.x, row.y,
-                                    row.width, row.height / 2f))
+                                Before = equipmentDrag.SourceIndex >= 0
+                                    && i > equipmentDrag.SourceIndex
+                                    ? false
+                                    : true
                             });
                         }
                         bool target = equipmentDrag.IsTarget("added-local-weapon", defName);
