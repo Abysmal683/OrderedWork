@@ -97,7 +97,7 @@ namespace OrderedWork.UI
                     requiredCardDrag.SourceKey);
                 if (dragDef != null)
                 {
-                    UiInventoryDragGhost.Draw(dragDef.uiIcon, dragDef.LabelCap.ToString(),
+                    UiDragGhost.DrawFloating(dragDef.uiIcon, dragDef.LabelCap.ToString(),
                         Event.current.mousePosition);
                 }
             }

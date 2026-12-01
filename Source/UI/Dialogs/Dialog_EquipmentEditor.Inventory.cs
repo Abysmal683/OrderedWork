@@ -89,6 +89,18 @@ namespace OrderedWork.UI
                     }
                     DrawAddInventoryCard(view, targets.Count, columns, size);
                 }, true, 0f, false, inventoryCardDrag.IsAny);
+            DrawInventoryCardGhost();
+        }
+
+        private void DrawInventoryCardGhost()
+        {
+            if (!inventoryCardDrag.IsAny || string.IsNullOrEmpty(inventoryCardDrag.SourceKey))
+            {
+                return;
+            }
+            string defName = inventoryCardDrag.SourceKey!;
+            UiDragGhost.DrawFloating(ApparelIconResolver.IconOf(defName),
+                DefLabel(defName), Event.current.mousePosition);
         }
 
         private void ApplyInventoryCardDrop(List<InventoryTarget> targets,
