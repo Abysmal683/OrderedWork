@@ -452,3 +452,12 @@ Open weighting choices:
 - Inventory required should expose Target, Carried and matching Equipped counts. Recommended: a matching hand weapon counts as a ghost available copy, so Target 1 does not require a second item; set Target 2 to keep a spare in inventory.
 - Execution subtracts carried + matching equipped from Target and never moves the equipped weapon into inventory.
 - Open: Def-level force vs exact-Thing force; hand ghost counts toward required target vs separate display only; whether unforced weapons can be auto-dropped by tag changes.
+
+## Primary across tags and E/C badges — proposed
+
+- One hand primary: highest-priority function/tag wins, Forced first.
+- Lower-priority tags keep their effective selected primary as an inventory reserve (C), not every alternative.
+- If the lower tag primary is unavailable, its first available alternative is the reserve; if none, no reserve.
+- Deduplicate identical reserve Defs; primary counts once.
+- E = equipped primary ghost row; C = carried reserve. Target 1 is satisfied by E; Target 2 requires a carried spare.
+- Open: whether E/C appears in actual inventory as well as Required; whether reserve applies automatically to all lower tag primaries or only tags with an inventory requirement; whether a matching forced weapon may upgrade to a better copy of the same Def.

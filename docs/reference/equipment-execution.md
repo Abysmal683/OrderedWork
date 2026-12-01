@@ -98,6 +98,39 @@ the tag/alternative list decides which Def is sought.
 Open weighting choices are recorded in the B2 notes; the current recommendation
 is DPS + accuracy with AP/range as secondary factors.
 
+## Primary across tags, reserve and E/C
+
+Only one primary can be in hand. The primary winner is the highest-priority
+function/tag that provides a primary weapon, respecting Forced first.
+
+A lower-priority tag still keeps its own primary relevance:
+
+```text
+winning tag primary       → hand (E)
+lower tag selected primary → inventory reserve (C)
+```
+
+The reserve is the lower tag's **effective selected primary** (the first
+available alternative in that tag), not every alternative. This preserves the
+tag fallback without turning all alternatives into inventory. If the effective
+primary is unavailable, the tag has no reserve contribution.
+
+The inventory card should distinguish:
+
+```text
+E = equipped primary (ghost row, not a carried item)
+C = carried reserve
+```
+
+`E` counts toward the required target for that Def under option A. A matching
+hand weapon satisfies Target 1; Target 2 means one hand and one carried spare.
+Execution subtracts matching equipped + carried from Target and never moves the
+equipped weapon into inventory.
+
+If several tags select the same Def, count the primary once and avoid duplicate
+reserve rows. Forced primary wins over every tag; lower tags may still provide
+reserve copies, but never replace the forced primary.
+
 ## Forced primary weapon and inventory ghost (design notes)
 
 These are B2/B3 decisions, not implemented yet.
