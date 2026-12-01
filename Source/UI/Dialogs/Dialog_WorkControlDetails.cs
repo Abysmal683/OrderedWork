@@ -186,7 +186,7 @@ namespace OrderedWork.UI
                     break;
             }
             draggable = detailTab != DetailTab.Schedule && detailTab != DetailTab.Work
-                && !windowDragBlocked;
+                && !windowDragBlocked && !assignedSetDrag.IsAny;
         }
 
         private static List<Pawn> BuildDetailPawnList(Pawn? current)

@@ -111,7 +111,7 @@ One named state per surface:
 - `Dialog_EquipmentEditor` owns `addedGlobalDrag`, `addedLocalCellDrag`,
   `addedLocalWeaponDrag`, `addedLocalGroupDrag`,
   `addedLocalGroupHeaderDrag`, `inventoryLocalDrag` and `inventoryCardDrag`.
-- Pawn Required owns `requiredCardDrag`.
+- Pawn Required owns `requiredCardDrag`.\n- Pawn sets/roles own `assignedSetDrag` for reordering assigned tags across a role list.
 - `Window.draggable` is false while any surface state is pending or dragging.
 - `UiScrollPane` yields `MouseDrag` while the owner is active.
 - Cross-surface targets are rejected.

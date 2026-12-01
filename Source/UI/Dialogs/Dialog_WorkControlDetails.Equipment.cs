@@ -21,8 +21,8 @@ namespace OrderedWork.UI
         private Vector2 equipmentOverrideScroll;
         private readonly object setsScrollOwner = new object();
         private readonly object overridesScrollOwner = new object();
-        private string? dragEquipmentSetId;
-        private EquipmentSetRole? dragEquipmentRole;
+        private readonly UiDragState assignedSetDrag = new UiDragState("assigned-set");
+        private EquipmentSetRole? assignedSetDragRole;
         private EquipmentCatalogSnapshot? equipmentCatalogCache;
         private int equipmentCatalogTick = -1;
         private List<EquipmentSet>? equipmentSetsCache;
@@ -40,8 +40,8 @@ namespace OrderedWork.UI
             equipmentLeftScroll = Vector2.zero;
             equipmentRightScroll = Vector2.zero;
             equipmentOverrideScroll = Vector2.zero;
-            dragEquipmentSetId = null;
-            dragEquipmentRole = null;
+            assignedSetDrag.Cancel();
+            assignedSetDragRole = null;
             equipmentCatalogCache = null; equipmentCatalogTick = -1;
             equipmentSetsCache = null;
             equipmentSetsLoadedTick = -1;
@@ -175,6 +175,17 @@ namespace OrderedWork.UI
                 return;
             }
 
+            if (Event.current.type == EventType.MouseUp)
+            {
+                EquipmentSetRole? completedRole = assignedSetDragRole;
+                bool completed = assignedSetDrag.TryComplete(out UiDragResult assignedDrop);
+                if (completed && completedRole != null)
+                {
+                    MoveAssignedSet(entry, completedRole.Value,
+                        assignedDrop.SourceKey, assignedDrop.TargetKey, assignedDrop.Before);
+                }
+                assignedSetDragRole = null;
+            }
             EquipmentEffectivePlan? pawnPlan = GetPawnPlan(entry, catalog, sets);
             Dictionary<string, EquipmentTagState> tagStates = pawnPlan == null
                 ? new Dictionary<string, EquipmentTagState>(StringComparer.Ordinal)
@@ -238,7 +249,15 @@ namespace OrderedWork.UI
                                     ? workState : null);
                         }
                     }
-                });
+                }, blockDrag: assignedSetDrag.IsAny);
+            if (assignedSetDrag.Active && assignedSetDrag.SourceKey != null)
+            {
+                EquipmentSet? source = sets.FirstOrDefault(value => value.Id == assignedSetDrag.SourceKey);
+                if (source != null)
+                {
+                    UiDragGhost.DrawFloating(null, source.Name, Event.current.mousePosition);
+                }
+            }
         }
 
         private void DrawRoleHeader(UiRows rows, PawnWorkOrder? entry, EquipmentSetRole role,
@@ -305,32 +324,33 @@ namespace OrderedWork.UI
             bool hovered = Mouse.IsOver(row);
             bool selected = string.Equals(selectedEquipmentSetId, item.Id, StringComparison.Ordinal);
 
-            if (role != EquipmentSetRole.WorkType && hovered)
+            bool dragTarget = role != EquipmentSetRole.WorkType
+                && assignedSetDragRole == role
+                && assignedSetDrag.IsTarget(rowIndex);
+            if (role != EquipmentSetRole.WorkType)
             {
-                if (Event.current.type == EventType.MouseDown && Event.current.button == 1)
+                if (Event.current.type == EventType.MouseDown && Event.current.button == 1
+                    && hovered)
                 {
                     ToggleAssignment(entry, role, item.Id);
                     Event.current.Use();
                     return;
                 }
-                if (Event.current.type == EventType.MouseDown && Event.current.button == 0)
+                if (hovered && !assignedSetDrag.IsAny
+                    && Event.current.type == EventType.MouseDown
+                    && Event.current.button == 0)
                 {
-                    dragEquipmentSetId = item.Id;
-                    dragEquipmentRole = role;
+                    assignedSetDragRole = role;
+                    assignedSetDrag.Begin(rowIndex, item.Id, Event.current.mousePosition);
                 }
-                if (dragEquipmentSetId != null && dragEquipmentRole == role
-                    && Event.current.type == EventType.MouseDrag
-                    && !string.Equals(dragEquipmentSetId, item.Id, StringComparison.Ordinal))
+                else if (hovered && assignedSetDrag.IsAny
+                    && assignedSetDragRole == role
+                    && rowIndex != assignedSetDrag.SourceIndex)
                 {
-                    MoveAssignedSet(entry, role, dragEquipmentSetId, item.Id);
-                    dragEquipmentSetId = item.Id;
-                    Event.current.Use();
+                    assignedSetDrag.Hover(new UiDragTarget(rowIndex, item.Id,
+                        Mouse.IsOver(new Rect(row.x, row.y, row.width, row.height / 2f))),
+                        Event.current.mousePosition);
                 }
-            }
-            if (Event.current.type == EventType.MouseUp)
-            {
-                dragEquipmentSetId = null;
-                dragEquipmentRole = null;
             }
 
             string tooltip = role == EquipmentSetRole.WorkType
@@ -354,9 +374,14 @@ namespace OrderedWork.UI
                         ? UiColors.WarningText
                         : (Color?)null;
             }
-            if (UiCard.Draw(row, label, null, selected, null, tooltip, null, zebra, true, rowColor))
+            if (UiCard.Draw(row, label, null, selected || dragTarget, null, tooltip, null, zebra, true, rowColor))
             {
                 selectedEquipmentSetId = item.Id;
+            }
+            if (dragTarget)
+            {
+                UiDragGhost.DrawInsertion(row, UiDragAxis.Horizontal,
+                    assignedSetDrag.TargetBefore);
             }
         }
 
@@ -502,14 +527,16 @@ namespace OrderedWork.UI
             };
         }
 
-        private static void MoveAssignedSet(PawnWorkOrder? entry, EquipmentSetRole role, string? fromId, string toId)
+        private static void MoveAssignedSet(PawnWorkOrder? entry, EquipmentSetRole role,
+            string? fromId, string? toId, bool before)
         {
-            if (entry == null)
+            if (entry == null || string.IsNullOrWhiteSpace(fromId)
+                || string.IsNullOrWhiteSpace(toId))
             {
                 return;
             }
             List<string>? list = GetAssignedIds(entry, role);
-            if (list == null || string.IsNullOrWhiteSpace(fromId))
+            if (list == null)
             {
                 return;
             }
@@ -521,7 +548,9 @@ namespace OrderedWork.UI
             }
             string moved = list[from];
             list.RemoveAt(from);
-            list.Insert(to, moved);
+            int insert = to + (before ? 0 : 1);
+            if (from < insert) insert--;
+            list.Insert(insert, moved);
             entry.NormalizePolicy();
         }
         private static void ToggleAssignment(PawnWorkOrder? entry, EquipmentSetRole role, string setId)

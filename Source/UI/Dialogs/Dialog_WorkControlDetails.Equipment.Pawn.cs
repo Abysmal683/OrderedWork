@@ -80,6 +80,8 @@ namespace OrderedWork.UI
             equipmentInventoryExpectedView = false;
             equipmentInventoryExpectedScroll = Vector2.zero;
             ClearExpectedDragState();
+            assignedSetDrag.Cancel();
+            assignedSetDragRole = null;
         }
 
         private void DrawPawnHeader(Rect area, PawnWorkOrder? entry, EquipmentEffectivePlan? plan,
