@@ -623,12 +623,16 @@ namespace OrderedWork.UI
 
         private static EquipmentTagState PausedTagState(EquipmentSet set)
         {
+            bool hasPieces = set.Cells != null && set.Cells.Any(rule => rule != null
+                && rule.Alternatives != null
+                && rule.Alternatives.Any(value => value != null
+                    && !string.IsNullOrWhiteSpace(value.DefName)));
             return new EquipmentTagState
             {
                 SetId = set.Id,
                 Name = set.Name,
                 Role = EquipmentSetRole.WorkType,
-                Status = EquipmentTagStatus.Paused
+                Status = hasPieces ? EquipmentTagStatus.Paused : EquipmentTagStatus.Inactive
             };
         }
 

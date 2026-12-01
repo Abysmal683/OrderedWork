@@ -139,6 +139,7 @@ namespace OrderedWork.Core
                     WornCells = wornCells,
                     PendingCells = pendingCells,
                     Status = set.Role == EquipmentSetRole.Emergency && !emergencyActive
+                        && desired.Count > 0
                         && (status == EquipmentTagStatus.Pending
                             || status == EquipmentTagStatus.Inactive)
                             ? EquipmentTagStatus.Paused

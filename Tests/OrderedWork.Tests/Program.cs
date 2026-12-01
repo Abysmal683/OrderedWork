@@ -2037,6 +2037,17 @@ namespace OrderedWork.Tests
             states = EquipmentTagAnalysis.Analyze(
                 new[] { tag }, empty, new Dictionary<ApparelSlotKey, string>(), true);
             Assert(states[0].Status == EquipmentTagStatus.Inactive, "active emergency without a plan is inactive");
+
+            EquipmentSet emptyTag = new EquipmentSet
+            {
+                Id = "empty",
+                Name = "Empty",
+                Role = EquipmentSetRole.Emergency,
+                Cells = new List<CellRule>()
+            };
+            states = EquipmentTagAnalysis.Analyze(
+                new[] { emptyTag }, empty, new Dictionary<ApparelSlotKey, string>(), false);
+            Assert(states[0].Status == EquipmentTagStatus.Inactive, "emergency without pieces stays inactive");
         }
         private static void TestEquipmentTagPending()
         {
