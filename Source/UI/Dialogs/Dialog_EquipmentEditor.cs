@@ -165,8 +165,7 @@ namespace OrderedWork.UI
                 ClearInventoryDragState();
             }
             equipmentDrag.DrawFloatingGhost(Event.current.mousePosition);
-            draggable = !windowDragBlocked && dragSurface == EditorDragSurface.None
-                && !equipmentDrag.IsAny;
+            draggable = !windowDragBlocked && !equipmentDrag.IsAny;
         }
 
         private void HandleEquipmentDrop(UiDragSource source, UiDragTarget target)

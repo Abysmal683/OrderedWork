@@ -19,6 +19,7 @@ namespace OrderedWork.UI.Layout
         public string Surface = "";
         public string Key = "";
         public int Index = -1;
+        public int VisualIndex = -1;
         public Rect Rect;
         public bool Valid = true;
         public bool Before;

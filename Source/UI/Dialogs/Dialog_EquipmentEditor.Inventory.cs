@@ -18,25 +18,11 @@ namespace OrderedWork.UI
         private Vector2 inventoryLocalScroll;
         private readonly object inventoryScrollOwner = new object();
         private readonly object inventoryLocalScrollOwner = new object();
-        private enum EditorDragSurface
-        {
-            None,
-            AddedGlobal,
-            AddedCell,
-            AddedAlternative,
-            InventoryCard,
-            InventoryLocal
-        }
-
-        private EditorDragSurface dragSurface;
         private bool windowDragBlocked;
-        private bool editorDragMoved;
 
         private void ClearInventoryDragState()
         {
-            dragSurface = EditorDragSurface.None;
-            dragEntryKey = null;
-            editorDragMoved = false;
+            equipmentDrag.Cancel();
         }
 
         private void BlockWindowDragOver(Rect rect)

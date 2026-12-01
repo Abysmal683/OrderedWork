@@ -75,12 +75,27 @@ namespace OrderedWork.UI
             }
 
             float rowHeight = UiCard.RowHeight(true);
-            UiScrollPane.Draw(list, ref addedScroll, Mathf.Max(list.height, entries.Count * (rowHeight + 4f) + 4f), addedScrollOwner,
+            float contentHeight = entries.Count * (rowHeight + 4f) + 4f;
+            if (equipmentDrag.Active && equipmentDrag.Target != null
+                && equipmentDrag.Target.Surface == "added-global")
+            {
+                contentHeight += rowHeight + 4f;
+            }
+            UiScrollPane.Draw(list, ref addedScroll, Mathf.Max(list.height, contentHeight), addedScrollOwner,
                 delegate(Rect view)
                 {
                     UiRows rows = new UiRows(view, rowHeight, 4f);
+                    int gapAt = equipmentDrag.Active && equipmentDrag.Target != null
+                        && equipmentDrag.Target.Surface == "added-global"
+                        ? equipmentDrag.Target.VisualIndex
+                            + (equipmentDrag.Target.Before ? 0 : 1)
+                        : -1;
                     for (int i = 0; i < entries.Count; i++)
                     {
+                        if (gapAt == i)
+                        {
+                            UiDragGhost.DrawSlot(rows.Next(), true);
+                        }
                         EquipmentEntry entry = entries[i];
                         int order = set.ExecutionOrder.IndexOf(entry) + 1;
                         bool selected = entry.Kind == EquipmentEntryKind.ApparelCell
@@ -210,6 +225,10 @@ namespace OrderedWork.UI
                             Widgets.Label(new Rect(row.xMax - 18f, row.y + 4f, 14f, 20f), "≡");
                             GUI.color = old;
                         }
+                    }
+                    if (gapAt == entries.Count)
+                    {
+                        UiDragGhost.DrawSlot(rows.Next(), true);
                     }
                 }, true, Mathf.Max(list.width, 240f), false, equipmentDrag.IsAny);
         }
@@ -468,8 +487,6 @@ namespace OrderedWork.UI
                                     string.Equals(value, defName, StringComparison.Ordinal));
                             }
                             dirty = true;
-                            dragAddedDefName = null;
-                            dragAddedTargetIndex = -1;
                             metadataState.SelectedDefName = null;
                             Event.current.Use();
                             break;
@@ -595,8 +612,6 @@ namespace OrderedWork.UI
                             }
                         }
                         dirty = true;
-                        dragAddedDefName = null;
-                        dragAddedTargetIndex = -1;
                         Event.current.Use();
                         break;
                     }
