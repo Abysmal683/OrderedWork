@@ -379,6 +379,8 @@ namespace OrderedWork.UI
 
         private void HandleGlobalClick(EquipmentEntry entry)
         {
+            Log.Message("[OrderedWork][Drag] global click " + entry.Key);
+
             float now = Time.realtimeSinceStartup;
             bool doubleClick = string.Equals(lastGlobalClickKey, entry.Key,
                     StringComparison.Ordinal)

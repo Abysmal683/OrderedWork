@@ -62,6 +62,7 @@ namespace OrderedWork.UI.Layout
                 return false;
             }
             pendingSource = next;
+            Log.Message("[OrderedWork][Drag] pending " + next.Surface + ":" + next.Key);
             source = null;
             target = null;
             startMouse = mouse;
@@ -98,6 +99,8 @@ namespace OrderedWork.UI.Layout
             {
                 return;
             }
+            Log.Message("[OrderedWork][Drag] activate " + pendingSource.Surface + ":" + pendingSource.Key
+                + " -> " + next.Key);
             source = pendingSource;
             pendingSource = null;
             target = next;
@@ -134,12 +137,19 @@ namespace OrderedWork.UI.Layout
                 OnDrop?.Invoke(source, target);
                 committed = true;
             }
+            Log.Message("[OrderedWork][Drag] complete committed=" + committed
+                + " armed=" + Armed + " active=" + Active);
             Clear();
             return committed;
         }
 
         public void Cancel()
         {
+            if (IsAny)
+            {
+                Log.Message("[OrderedWork][Drag] cancel armed=" + Armed
+                    + " active=" + Active);
+            }
             Clear();
         }
 

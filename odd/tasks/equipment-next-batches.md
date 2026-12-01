@@ -367,3 +367,4 @@ no duplicated selection or job logic.
 - L40: Editor context transitions cancel drags; cross-surface hover rejected; Required pending candidate. Installed 409173F3; build 0/0, tests 79/79.
 - L41: Pending source is now the session default: click cannot create a real drag source; only a different target does. Installed 21BA7FC8; build 0/0, tests 79/79.
 - L42: Global uses click=metadata, double-click=Local, right-click=menu; drag pending-source. Installed 855A269B; build 0/0, tests 79/79.
+- L43: Diagnostic logs for click/drag state. Installed ACCE6C89; build 0/0, tests 79/79.
