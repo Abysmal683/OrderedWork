@@ -90,7 +90,33 @@ namespace OrderedWork.Services
                 WorkTypeDefName = workTypeDefName
             };
             result.ActiveSets.AddRange(active);
-            result.TagStates.AddRange(EquipmentTagAnalysis.Analyze(active, plan));
+            result.TagStates.AddRange(EquipmentTagAnalysis.Analyze(active, plan,
+                BuildWornMap(pawn, catalog)));
+            return result;
+        }
+
+        private static Dictionary<ApparelSlotKey, string> BuildWornMap(Pawn pawn,
+            EquipmentCatalogSnapshot catalog)
+        {
+            Dictionary<ApparelSlotKey, string> result =
+                new Dictionary<ApparelSlotKey, string>();
+            if (pawn?.apparel?.WornApparel == null)
+            {
+                return result;
+            }
+            foreach (Apparel item in pawn.apparel.WornApparel)
+            {
+                if (item?.def == null
+                    || !catalog.Footprints.TryGetValue(item.def.defName, out ApparelFootprint? footprint)
+                    || footprint == null)
+                {
+                    continue;
+                }
+                foreach (ApparelSlotKey cell in footprint.AllCells)
+                {
+                    result[cell] = item.def.defName;
+                }
+            }
             return result;
         }
 

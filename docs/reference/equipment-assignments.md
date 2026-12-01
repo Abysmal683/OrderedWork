@@ -47,18 +47,20 @@ reserving an item.
 
 The pawn set list shows a read-only status next to each assigned tag:
 
-- **Complete** — every desired direct cell of the tag has a selected piece from
-  that tag, including primary, secondary or alternative choices.
-- **Contributing** — at least one desired cell has a piece from the tag, but
-  not all of them.
-- **Inactive** — the tag contributes no pieces to the current plan, even if it
-  is assigned.
+- **Complete** — every desired direct cell of the tag is worn with a matching
+  piece, including primary, secondary or alternative choices.
+- **Contributing** — at least one desired cell is worn with a matching piece,
+  but not all of them.
+- **Pending** — the piece is planned/expected, but the pawn has not put it on
+  yet. The row is blue while pending.
+- **Inactive** — no desired cell is worn and no matching piece is pending.
 
 A cell covered by a different higher-priority tag does not by itself make the
 lower tag complete. Blocked/yellow cells can leave a tag incomplete when no
-alternative avoids the block. The status is currently calculated from the
-resolved plan; reading the actual worn pieces is a pending B2 step. Blue remains
-editor-only and is never an equip state.
+alternative avoids the block. The floor/view status is now read from actual worn
+apparel; the editor preview may still use the resolved plan because it has no
+pawn. Blue remains editor-only for alternatives and is not an equip state; the
+pending row uses blue as a status color.
 
 ### Shared tags
 

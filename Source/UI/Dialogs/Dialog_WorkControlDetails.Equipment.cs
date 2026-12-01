@@ -373,7 +373,9 @@ namespace OrderedWork.UI
                     ? UiColors.SelectionGreen
                     : tagState.Status == EquipmentTagStatus.Contributing
                         ? UiColors.WarningText
-                        : (Color?)null;
+                        : tagState.Status == EquipmentTagStatus.Pending
+                            ? UiColors.CompareBlue
+                            : (Color?)null;
             }
             if (UiCard.Draw(row, label, null, selected || dragTarget, null, tooltip, null, zebra, true, rowColor))
             {
@@ -622,6 +624,8 @@ namespace OrderedWork.UI
                     return " · " + OrderedWorkText.T("OrderedWork.Equipment.TagStatus.Complete", "Complete");
                 case EquipmentTagStatus.Contributing:
                     return " · " + OrderedWorkText.T("OrderedWork.Equipment.TagStatus.Contributing", "Contributing");
+                case EquipmentTagStatus.Pending:
+                    return " · " + OrderedWorkText.T("OrderedWork.Equipment.TagStatus.Pending", "Pending");
                 default:
                     return " · " + OrderedWorkText.T("OrderedWork.Equipment.TagStatus.Inactive", "Inactive");
             }

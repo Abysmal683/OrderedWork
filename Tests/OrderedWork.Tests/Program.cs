@@ -70,6 +70,7 @@ namespace OrderedWork.Tests
             Run("Equipment tag status reports complete, contributing and inactive", TestEquipmentTagStatus);
             Run("Equipment tag status does not inherit coverage from a higher tag", TestEquipmentTagStatusHigherLayer);
             Run("Equipment tag status shares an identical selected piece", TestEquipmentTagSharedCoverage);
+            Run("Equipment tag status reports pending until the piece is worn", TestEquipmentTagPending);
             Run("Equipment inventory plan reports demand and missing stock", TestEquipmentInventoryPlanMath);
             Run("Equipment inventory plan treats an equipped copy as available", TestEquipmentInventoryPlanEquipped);
             Run("Equipment candidate evaluation previews available pieces", TestEquipmentCandidateEvaluation);
@@ -1971,6 +1972,55 @@ namespace OrderedWork.Tests
             Assert(states[1].Status == EquipmentTagStatus.Complete, "shared tag is complete");
             AssertEqual(0, states[1].OwnerCells);
             AssertEqual(1, states[1].SharedCells);
+        }
+        private static void TestEquipmentTagPending()
+        {
+            ApparelSlotKey torso = new ApparelSlotKey("Human", "Torso", "Shell");
+            ApparelSlotKey head = new ApparelSlotKey("Human", "Head", "Shell");
+            EquipmentSet tag = new EquipmentSet
+            {
+                Id = "tag",
+                Name = "Tag",
+                Role = EquipmentSetRole.Mandatory,
+                Cells = new List<CellRule>
+                {
+                    new CellRule { Cell = torso, Alternatives = new List<CellAlternative>
+                        { new CellAlternative { DefName = "Coat" } } },
+                    new CellRule { Cell = head, Alternatives = new List<CellAlternative>
+                        { new CellAlternative { DefName = "Helmet" } } }
+                }
+            };
+            EquipmentPlan plan = new EquipmentPlan();
+            EquipmentSelection coat = new EquipmentSelection
+            {
+                DefName = "Coat", SetId = "tag", Cells = new List<ApparelSlotKey> { torso }
+            };
+            EquipmentSelection helmet = new EquipmentSelection
+            {
+                DefName = "Helmet", SetId = "tag", Cells = new List<ApparelSlotKey> { head }
+            };
+            plan.Selections.Add(coat);
+            plan.Selections.Add(helmet);
+            plan.ByCell[torso] = coat;
+            plan.ByCell[head] = helmet;
+
+            Dictionary<ApparelSlotKey, string> worn =
+                new Dictionary<ApparelSlotKey, string>();
+            List<EquipmentTagState> states = EquipmentTagAnalysis.Analyze(
+                new[] { tag }, plan, worn);
+            Assert(states[0].Status == EquipmentTagStatus.Pending, "planned but unworn is pending");
+            AssertEqual(0, states[0].WornCells);
+            AssertEqual(2, states[0].PendingCells);
+
+            worn[torso] = "Coat";
+            states = EquipmentTagAnalysis.Analyze(new[] { tag }, plan, worn);
+            Assert(states[0].Status == EquipmentTagStatus.Contributing, "one worn is contributing");
+            AssertEqual(1, states[0].WornCells);
+            AssertEqual(1, states[0].PendingCells);
+
+            worn[head] = "Helmet";
+            states = EquipmentTagAnalysis.Analyze(new[] { tag }, plan, worn);
+            Assert(states[0].Status == EquipmentTagStatus.Complete, "both worn is complete");
         }
         private static void TestEquipmentInventoryPlanMath()
         {

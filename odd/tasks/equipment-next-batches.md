@@ -247,3 +247,5 @@ Recommended default: border only, because it preserves the green/yellow/gray cel
 - L43: Assigned tag rows migrated from immediate dragEquipmentSetId reorder to UiDragState assigned-set: idle/pending/dragging, line, floating ghost, blockDrag and MouseUp commit with before/after. Build 0/0, tests 84/84, localization 0/0, installed DC3B7312.
 
 - L44: Assigned-set floating ghost now uses the first available set apparel icon plus the set name; full held-card mirror remains a future visual slice. Build 0/0, tests 84/84, localization 0/0; install blocked while RimWorld was running.
+
+- L45: Tag status now compares actual worn apparel: Complete/Contributing/Pending/Inactive, with Pending (blue) when a planned matching piece is not yet worn. Assigned-set drag also shows the first set apparel icon + name. Build 0/0, tests 85/85, localization 0/0, installed F87BA3CA.

@@ -8,7 +8,8 @@ namespace OrderedWork.Core
     {
         Inactive = 0,
         Contributing = 1,
-        Complete = 2
+        Pending = 2,
+        Complete = 3
     }
 
     /// <summary>Read-only status of one active set/tag in a resolved plan.</summary>
@@ -22,6 +23,8 @@ namespace OrderedWork.Core
         public int FilledCells { get; set; }
         public int OwnerCells { get; set; }
         public int SharedCells { get; set; }
+        public int WornCells { get; set; }
+        public int PendingCells { get; set; }
         public EquipmentTagStatus Status { get; set; }
     }
 
@@ -35,7 +38,8 @@ namespace OrderedWork.Core
     {
         public static List<EquipmentTagState> Analyze(
             IEnumerable<EquipmentSet>? activeSets,
-            EquipmentPlan? plan)
+            EquipmentPlan? plan,
+            IReadOnlyDictionary<ApparelSlotKey, string>? worn = null)
         {
             List<EquipmentTagState> result = new List<EquipmentTagState>();
             if (activeSets == null)
@@ -60,39 +64,62 @@ namespace OrderedWork.Core
                     .ToList();
                 int ownerCells = 0;
                 int sharedCells = 0;
-                if (plan != null)
+                int wornCells = 0;
+                int pendingCells = 0;
+                foreach (ApparelSlotKey cell in desired)
                 {
-                    foreach (ApparelSlotKey cell in desired)
+                    bool hasWorn = worn != null && worn.TryGetValue(cell, out string? wornDef)
+                        && !string.IsNullOrEmpty(wornDef)
+                        && MatchesCellAlternative(set, cell, wornDef);
+                    if (hasWorn)
                     {
-                        if (!plan.ByCell.TryGetValue(cell, out EquipmentSelection? selection)
-                            || selection == null)
+                        wornCells++;
+                    }
+
+                    if (plan == null || !plan.ByCell.TryGetValue(cell,
+                            out EquipmentSelection? selection) || selection == null)
+                    {
+                        continue;
+                    }
+                    if (string.Equals(selection.SetId, set.Id, StringComparison.Ordinal))
+                    {
+                        ownerCells++;
+                    }
+                    else if (MatchesCellAlternative(set, cell, selection.DefName))
+                    {
+                        sharedCells++;
+                    }
+                    if (worn == null)
+                    {
+                        if (string.Equals(selection.SetId, set.Id, StringComparison.Ordinal)
+                            || MatchesCellAlternative(set, cell, selection.DefName))
                         {
-                            continue;
+                            wornCells++;
                         }
-                        if (string.Equals(selection.SetId, set.Id, StringComparison.Ordinal))
-                        {
-                            ownerCells++;
-                        }
-                        else if (MatchesCellAlternative(set, cell, selection.DefName))
-                        {
-                            sharedCells++;
-                        }
+                    }
+                    else if (!hasWorn)
+                    {
+                        pendingCells++;
                     }
                 }
 
                 int filled = ownerCells + sharedCells;
                 EquipmentTagStatus status;
-                if (desired.Count == 0 || filled == 0)
+                if (desired.Count == 0 || (wornCells == 0 && pendingCells == 0))
                 {
                     status = EquipmentTagStatus.Inactive;
                 }
-                else if (filled >= desired.Count)
+                else if (wornCells >= desired.Count)
                 {
                     status = EquipmentTagStatus.Complete;
                 }
-                else
+                else if (wornCells > 0)
                 {
                     status = EquipmentTagStatus.Contributing;
+                }
+                else
+                {
+                    status = EquipmentTagStatus.Pending;
                 }
 
                 result.Add(new EquipmentTagState
@@ -105,6 +132,8 @@ namespace OrderedWork.Core
                     FilledCells = filled,
                     OwnerCells = ownerCells,
                     SharedCells = sharedCells,
+                    WornCells = wornCells,
+                    PendingCells = pendingCells,
                     Status = status
                 });
             }

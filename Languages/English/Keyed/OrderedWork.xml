@@ -367,6 +367,7 @@
   <OrderedWork.Equipment.Available>available</OrderedWork.Equipment.Available>
   <OrderedWork.Equipment.Role.Mandatory>Mandatory</OrderedWork.Equipment.Role.Mandatory>
   <OrderedWork.Equipment.Role.Emergency>Emergency</OrderedWork.Equipment.Role.Emergency>
+  <OrderedWork.Equipment.TagStatus.Pending>Pending</OrderedWork.Equipment.TagStatus.Pending>
   <OrderedWork.Equipment.TagStatus.Complete>Complete</OrderedWork.Equipment.TagStatus.Complete>
   <OrderedWork.Equipment.TagStatus.Contributing>Contributing</OrderedWork.Equipment.TagStatus.Contributing>
   <OrderedWork.Equipment.TagStatus.Inactive>Inactive</OrderedWork.Equipment.TagStatus.Inactive>

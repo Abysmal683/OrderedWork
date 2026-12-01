@@ -367,6 +367,7 @@
   <OrderedWork.Equipment.Available>disponible</OrderedWork.Equipment.Available>
   <OrderedWork.Equipment.Role.Mandatory>Obligatorio</OrderedWork.Equipment.Role.Mandatory>
   <OrderedWork.Equipment.Role.Emergency>Emergencia</OrderedWork.Equipment.Role.Emergency>
+  <OrderedWork.Equipment.TagStatus.Pending>Pendiente</OrderedWork.Equipment.TagStatus.Pending>
   <OrderedWork.Equipment.TagStatus.Complete>Completo</OrderedWork.Equipment.TagStatus.Complete>
   <OrderedWork.Equipment.TagStatus.Contributing>Contribuyendo</OrderedWork.Equipment.TagStatus.Contributing>
   <OrderedWork.Equipment.TagStatus.Inactive>Inactivo</OrderedWork.Equipment.TagStatus.Inactive>
