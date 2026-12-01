@@ -96,6 +96,12 @@ namespace OrderedWork.UI
             }
         }
 
+        public override bool OnCloseRequest()
+        {
+            ClearExpectedDragState();
+            return true;
+        }
+
         public override void PreOpen()
         {
             base.PreOpen();

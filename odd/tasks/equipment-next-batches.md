@@ -358,3 +358,4 @@ no duplicated selection or job logic.
 - L31: D4 Required drag migrated to the shared session; install copy pending because RimWorld is running. Build 0/0, tests 79/79.
 - L32: Cross-set substitute badge detection fixed; badge no longer limited to EquipmentCellStateKind.Alternative. Build 0/0, tests 79/79.
 - L33: D4 cards now use horizontal insertion markers and clear stale drags after release. Installed 887E35FA; build 0/0, tests 79/79.
+- L34: Drag cleanup is event-only; close/MouseDown are the safety nets, no Repaint polling. Installed 32447502; build 0/0, tests 79/79.

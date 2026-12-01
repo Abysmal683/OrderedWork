@@ -87,6 +87,8 @@ namespace OrderedWork.UI
 
         public override bool OnCloseRequest()
         {
+            equipmentDrag.Cancel();
+            ClearInventoryDragState();
             if (!dirty)
             {
                 return true;
