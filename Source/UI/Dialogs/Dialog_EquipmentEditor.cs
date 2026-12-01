@@ -38,11 +38,6 @@ namespace OrderedWork.UI
         private readonly HashSet<ApparelSlotKey> selectedCells = new HashSet<ApparelSlotKey>();
         private string addedSearch = "";
         private string weaponSearch = "";
-        private string? dragEntryKey;
-
-        private string? dragAddedDefName;
-        private int dragAddedTargetIndex = -1;
-        private ApparelSlotKey? dragGroupedCell;
         private readonly object bodyScrollOwner = new object();
         private readonly object gridScrollOwner = new object();
         private readonly object addedScrollOwner = new object();
@@ -214,6 +209,41 @@ namespace OrderedWork.UI
                 && target.Surface == "inventory-card")
             {
                 MoveInventoryCardTo(source.Key, target.Key);
+            }
+            else if (source.Surface == "added-local-group-header"
+                && target.Surface == "added-local-group-header")
+            {
+                int index = target.Index;
+                if (index >= 0 && !target.Before)
+                {
+                    index++;
+                }
+                if (index >= 0 && source.Index >= 0 && source.Index < index)
+                {
+                    index--;
+                }
+                if (index >= 0 && EquipmentSetEditing.MoveExecutionEntry(
+                    set, source.Key, index))
+                {
+                    dirty = true;
+                }
+            }
+            else if (source.Surface == "added-local-group"
+                && target.Surface == "added-local-group")
+            {
+                int index = target.Index;
+                if (index >= 0 && !target.Before)
+                {
+                    index++;
+                }
+                if (index >= 0 && source.Index >= 0 && source.Index < index)
+                {
+                    index--;
+                }
+                if (index >= 0)
+                {
+                    MoveGroupedAlternative(source.Key, index);
+                }
             }
             else if (source.Surface == "added-local-cell"
                 && target.Surface == "added-local-cell")

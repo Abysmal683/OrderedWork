@@ -102,3 +102,4 @@ Status: design agreed; implementation starts with D1.
 - L9: Inventory Local now carries Before from the row midpoint, draws an insertion line, and adjusts the drop index. Inventory cards keep target-card highlighting (grid has no before/after line). Installed F8933B2A; build 0/0, tests 79/79.
 - L10: D3 weapon alternatives migrated to quipmentDrag (dded-local-weapon), with above/below insertion, target highlight and MovePrimaryAlternative commit. Cell/grouped alternatives remain legacy. Installed 3598D262; build 0/0, tests 79/79.
 - L11: D3 cell alternatives migrated to quipmentDrag (dded-local-cell) with insertion side and MoveAlternativeInSelection; grouped alternatives remain legacy. Installed E51B883E; build 0/0, tests 79/79.
+- L12: D3 grouped alternatives migrated to quipmentDrag (dded-local-group / grouped header). Remaining D3 work is the physical insertion gap and final legacy field cleanup. Installed FDC619B6; build 0/0, tests 79/79.

@@ -660,6 +660,29 @@ namespace OrderedWork.UI
             }, true, Mathf.Max(list.width, 240f), false, equipmentDrag.IsAny);
         }
 
+        private static string GroupedDragKey(ApparelSlotKey cell, string defName)
+        {
+            return cell.BodyDefName + "|" + cell.BodyPartGroupDefName + "|"
+                + cell.ApparelLayerDefName + "::" + defName;
+        }
+
+        private void MoveGroupedAlternative(string key, int targetIndex)
+        {
+            int separator = key.IndexOf("::", StringComparison.Ordinal);
+            if (separator < 0)
+            {
+                return;
+            }
+            string cellKey = key.Substring(0, separator);
+            string defName = key.Substring(separator + 2);
+            CellRule? rule = set?.Cells.FirstOrDefault(value =>
+                GroupedDragKey(value.Cell, "") == cellKey + "::");
+            if (rule != null && EquipmentSetEditing.MoveAlternative(rule, defName, targetIndex))
+            {
+                dirty = true;
+            }
+        }
+
         private void MoveAlternativeInSelection(string defName, int targetIndex)
         {
             bool changed = false;
@@ -739,21 +762,34 @@ namespace OrderedWork.UI
                     if (entry != null)
                     {
                         if (Event.current.type == EventType.MouseDown && Event.current.button == 0
-                            && Mouse.IsOver(header))
+                            && Mouse.IsOver(header) && !equipmentDrag.IsAny)
                         {
-                            dragEntryKey = entry.Key;
-                            dragGroupedCell = null;
-                        }
-                        else if (dragEntryKey != null && Event.current.type == EventType.MouseDrag
-                            && Mouse.IsOver(header)
-                            && !string.Equals(dragEntryKey, entry.Key, StringComparison.Ordinal))
-                        {
-                            if (EquipmentSetEditing.MoveExecutionEntry(set, dragEntryKey,
-                                set.ExecutionOrder.IndexOf(entry)))
+                            equipmentDrag.Begin(new UiDragSource
                             {
-                                dirty = true;
-                            }
-                            Event.current.Use();
+                                Surface = "added-local-group-header",
+                                Key = entry.Key,
+                                Index = set.ExecutionOrder.IndexOf(entry),
+                                Rect = header,
+                                Label = cellName
+                            }, Event.current.mousePosition);
+                        }
+                        else if (equipmentDrag.Armed && Mouse.IsOver(header)
+                            && !equipmentDrag.IsSource("added-local-group-header", entry.Key))
+                        {
+                            equipmentDrag.Hover(new UiDragTarget
+                            {
+                                Surface = "added-local-group-header",
+                                Key = entry.Key,
+                                Index = set.ExecutionOrder.IndexOf(entry),
+                                Rect = header,
+                                Before = Mouse.IsOver(new Rect(header.x, header.y,
+                                    header.width, header.height / 2f))
+                            });
+                        }
+                        if (equipmentDrag.IsTarget("added-local-group-header", entry.Key))
+                        {
+                            UiDragGhost.DrawInsertion(header,
+                                equipmentDrag.Target?.Before ?? true);
                         }
                     }
                     if (Widgets.ButtonInvisible(header))
@@ -778,44 +814,52 @@ namespace OrderedWork.UI
                             }
                         }
 
-                        bool dragging = dragSurface == EditorDragSurface.AddedAlternative
-                            && dragGroupedCell == rule.Cell
-                            && dragAddedTargetIndex == itemIndex
-                            && dragAddedDefName != null;
+                        string groupKey = GroupedDragKey(rule.Cell, alternative.DefName);
                         if (Event.current.type == EventType.MouseDown && Event.current.button == 0
-                            && Mouse.IsOver(row))
+                            && Mouse.IsOver(row) && !equipmentDrag.IsAny)
                         {
-                            dragAddedDefName = alternative.DefName;
-                            dragAddedTargetIndex = itemIndex;
-                            dragGroupedCell = rule.Cell;
+                            equipmentDrag.Begin(new UiDragSource
+                            {
+                                Surface = "added-local-group",
+                                Key = groupKey,
+                                Index = itemIndex,
+                                Rect = row,
+                                Icon = ApparelIconResolver.IconOf(alternative.DefName),
+                                Label = DefLabel(alternative.DefName)
+                            }, Event.current.mousePosition);
                             metadataState.SelectedDefName = alternative.DefName;
                             SelectTabForCell(rule.Cell);
                         }
-                        else if (dragAddedDefName != null
-                            && dragGroupedCell == rule.Cell
-                            && Event.current.type == EventType.MouseDrag
-                            && Mouse.IsOver(row)
-                            && !string.Equals(dragAddedDefName, alternative.DefName, StringComparison.Ordinal))
+                        else if (equipmentDrag.Armed && Mouse.IsOver(row)
+                            && !equipmentDrag.IsSource("added-local-group", groupKey))
                         {
-                            int targetIndex = rule.Alternatives.IndexOf(alternative);
-                            if (targetIndex >= 0 &&
-                                EquipmentSetEditing.MoveAlternative(rule, dragAddedDefName, targetIndex))
+                            equipmentDrag.Hover(new UiDragTarget
                             {
-                                dirty = true;
-                            }
-                            dragAddedTargetIndex = itemIndex;
-                            Event.current.Use();
+                                Surface = "added-local-group",
+                                Key = groupKey,
+                                Index = itemIndex,
+                                Rect = row,
+                                Before = Mouse.IsOver(new Rect(row.x, row.y,
+                                    row.width, row.height / 2f))
+                            });
                         }
 
+                        bool target = equipmentDrag.IsTarget("added-local-group", groupKey);
                         DrawLocalRow(row, alternative.DefName, DefLabel(alternative.DefName),
-                            hovered && (dragSurface == EditorDragSurface.None || !editorDragMoved)
+                            hovered && !equipmentDrag.Active
                             ? BuildApparelTooltip(alternative.DefName, null, 0, 0, true) : null,
-                            hovered, dragging, false, false, LocalAlternativeColor(rule, alternative.DefName),
+                            hovered || target, target, false, false,
+                            LocalAlternativeColor(rule, alternative.DefName),
                             LocalPrimaryDef(rule, alternative.DefName));
+                        if (target)
+                        {
+                            UiDragGhost.DrawInsertion(row,
+                                equipmentDrag.Target?.Before ?? true);
+                        }
                         y += 32f;
                     }
                 }
-            }, true, Mathf.Max(list.width, 260f), false, dragSurface != EditorDragSurface.None);
+            }, true, Mathf.Max(list.width, 260f), false, equipmentDrag.IsAny);
         }
     }
 }
