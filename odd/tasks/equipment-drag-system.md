@@ -1,3 +1,5 @@
+> Historical: this spec describes the deleted UiDragSession. Current contract: docs/explanation/equipment-drag-model.md; do not use UiDragSession or quipmentDrag in new work.
+
 # Ordered Work — unified drag system
 
 Branch: `feat/equipment-v1`

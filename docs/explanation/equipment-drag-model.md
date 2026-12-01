@@ -59,11 +59,11 @@ The final API is:
 
 ```text
 Begin(int index, string key, Vector2 mouse)
-Hover(int index, string key, bool before, Vector2 mouse)
+Hover(UiDragTarget target, Vector2 mouse)
 TryComplete(out UiDragResult result)
 ```
 
-`UiDragResult` carries:
+`UiDragTarget` carries `Index`, `Key`, `Before`; `UiDragResult` carries:
 
 ```text
 SourceIndex / SourceKey

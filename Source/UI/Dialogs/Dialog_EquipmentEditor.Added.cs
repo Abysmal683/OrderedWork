@@ -147,8 +147,8 @@ namespace OrderedWork.UI
                         }
                         else if (addedGlobalDrag.IsAny && Mouse.IsOver(row))
                         {
-                            addedGlobalDrag.Hover(i, entry.Key,
-                                Mouse.IsOver(new Rect(row.x, row.y, row.width, row.height / 2f)),
+                            addedGlobalDrag.Hover(new UiDragTarget(i, entry.Key,
+                                    Mouse.IsOver(new Rect(row.x, row.y, row.width, row.height / 2f))),
                                 Event.current.mousePosition);
                         }
 
@@ -518,8 +518,8 @@ namespace OrderedWork.UI
                         }
                         else if (addedLocalWeaponDrag.IsAny && Mouse.IsOver(row))
                         {
-                            addedLocalWeaponDrag.Hover(i, defName,
-                                Mouse.IsOver(new Rect(row.x, row.y, row.width, row.height / 2f)),
+                            addedLocalWeaponDrag.Hover(new UiDragTarget(i, defName,
+                                    Mouse.IsOver(new Rect(row.x, row.y, row.width, row.height / 2f))),
                                 Event.current.mousePosition);
                         }
                         bool target = addedLocalWeaponDrag.IsTarget(i);
@@ -651,8 +651,8 @@ namespace OrderedWork.UI
                     }
                     else if (addedLocalCellDrag.IsAny && Mouse.IsOver(row))
                     {
-                        addedLocalCellDrag.Hover(i, alternative.DefName,
-                            Mouse.IsOver(new Rect(row.x, row.y, row.width, row.height / 2f)),
+                        addedLocalCellDrag.Hover(new UiDragTarget(i, alternative.DefName,
+                                Mouse.IsOver(new Rect(row.x, row.y, row.width, row.height / 2f))),
                             Event.current.mousePosition);
                     }
 
@@ -953,9 +953,9 @@ namespace OrderedWork.UI
                         }
                         else if (addedLocalGroupHeaderDrag.IsAny && Mouse.IsOver(header))
                         {
-                            addedLocalGroupHeaderDrag.Hover(r, entry.Key,
-                                Mouse.IsOver(new Rect(header.x, header.y,
-                                    header.width, header.height / 2f)),
+                            addedLocalGroupHeaderDrag.Hover(new UiDragTarget(r, entry.Key,
+                                    Mouse.IsOver(new Rect(header.x, header.y,
+                                        header.width, header.height / 2f))),
                                 Event.current.mousePosition);
                         }
                         if (addedLocalGroupHeaderDrag.IsTarget(r))
@@ -998,10 +998,10 @@ namespace OrderedWork.UI
                         else if (addedLocalGroupDrag.IsAny
                             && addedLocalGroupCell == rule.Cell && Mouse.IsOver(row))
                         {
-                            addedLocalGroupDrag.Hover(itemIndex,
-                                GroupedDragKey(rule.Cell, alternative.DefName),
-                                Mouse.IsOver(new Rect(row.x, row.y,
-                                    row.width, row.height / 2f)),
+                            addedLocalGroupDrag.Hover(new UiDragTarget(itemIndex,
+                                    GroupedDragKey(rule.Cell, alternative.DefName),
+                                    Mouse.IsOver(new Rect(row.x, row.y,
+                                        row.width, row.height / 2f))),
                                 Event.current.mousePosition);
                         }
 

@@ -256,8 +256,8 @@ namespace OrderedWork.UI
             else if (requiredCardDrag.IsAny && Mouse.IsOver(card)
                 && index != requiredCardDrag.SourceIndex)
             {
-                requiredCardDrag.Hover(index, item.Def.defName,
-                    Event.current.mousePosition.x < card.center.x,
+                requiredCardDrag.Hover(new UiDragTarget(index, item.Def.defName,
+                        Event.current.mousePosition.x < card.center.x),
                     Event.current.mousePosition);
                 if (Event.current.type == EventType.MouseDrag)
                 {

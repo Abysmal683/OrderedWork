@@ -223,8 +223,8 @@ namespace OrderedWork.UI
             else if (inventoryCardDrag.IsAny && Mouse.IsOver(card)
                 && index != inventoryCardDrag.SourceIndex)
             {
-                inventoryCardDrag.Hover(index, target.DefName,
-                    Event.current.mousePosition.x < card.center.x,
+                inventoryCardDrag.Hover(new UiDragTarget(index, target.DefName,
+                        Event.current.mousePosition.x < card.center.x),
                     Event.current.mousePosition);
             }
             if (isTarget)
@@ -432,8 +432,8 @@ namespace OrderedWork.UI
                         }
                         else if (inventoryLocalDrag.IsAny && Mouse.IsOver(row))
                         {
-                            inventoryLocalDrag.Hover(i, entry.Key,
-                                Mouse.IsOver(new Rect(row.x, row.y, row.width, row.height / 2f)),
+                            inventoryLocalDrag.Hover(new UiDragTarget(i, entry.Key,
+                                    Mouse.IsOver(new Rect(row.x, row.y, row.width, row.height / 2f))),
                                 Event.current.mousePosition);
                         }
 

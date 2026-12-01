@@ -4,6 +4,20 @@ using Verse;
 
 namespace OrderedWork.UI.Layout
 {
+    public readonly struct UiDragTarget
+    {
+        public readonly int Index;
+        public readonly string Key;
+        public readonly bool Before;
+
+        public UiDragTarget(int index, string key, bool before)
+        {
+            Index = index;
+            Key = key;
+            Before = before;
+        }
+    }
+
     /// <summary>Immutable outcome of one completed drag transaction.</summary>
     public readonly struct UiDragResult
     {
@@ -69,28 +83,28 @@ namespace OrderedWork.UI.Layout
             return true;
         }
 
-        public void Hover(int index, string key, bool before, Vector2 mouse)
+        public void Hover(UiDragTarget target, Vector2 mouse)
         {
             if (sourceIndex < 0)
             {
                 return;
             }
-            if (index == sourceIndex || (!string.IsNullOrEmpty(key)
-                && string.Equals(key, sourceKey, StringComparison.Ordinal)))
+            if (target.Index == sourceIndex || (!string.IsNullOrEmpty(target.Key)
+                && string.Equals(target.Key, sourceKey, StringComparison.Ordinal)))
             {
                 targetIndex = -1;
                 targetKey = null;
                 active = false;
                 return;
             }
-            if (!active || targetIndex != index || targetBefore != before)
+            if (!active || targetIndex != target.Index || targetBefore != target.Before)
             {
-                Log.Message("[OrderedWork][RowDrag:" + name + "] target index=" + index
-                    + " key=" + key + " before=" + before);
+                Log.Message("[OrderedWork][RowDrag:" + name + "] target index=" + target.Index
+                    + " key=" + target.Key + " before=" + target.Before);
             }
-            targetIndex = index;
-            targetKey = key;
-            targetBefore = before;
+            targetIndex = target.Index;
+            targetKey = target.Key;
+            targetBefore = target.Before;
             active = true;
         }
 

@@ -357,7 +357,7 @@ no duplicated selection or job logic.
 - L30: D3 grouped gap closed; all list surfaces now gap/line configurable. Installed 5608E5A7; build 0/0, tests 79/79.
 ### DR0 — Drag reset (active)
 
-Branch: eat/equipment-drag-reset from  7b5fd0.
+Branch: eat/equipment-drag-reset from 7b5fd0.
 
 The drag UI was overgrown: pending source, source, target, Armed, Active,
 per-surface fields, click controls and two visual models. DR0 replaces it with

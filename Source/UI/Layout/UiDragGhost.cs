@@ -46,18 +46,6 @@ namespace OrderedWork.UI.Layout
             GUI.color = previous;
         }
 
-        public static void DrawSlot(Rect rect, bool valid)
-        {
-            Color previous = GUI.color;
-            GUI.color = valid
-                ? new Color(0.22f, 0.25f, 0.22f, 0.55f)
-                : new Color(0.25f, 0.25f, 0.25f, 0.45f);
-            Widgets.DrawBoxSolid(rect, GUI.color);
-            GUI.color = valid
-                ? new Color(0.92f, 0.92f, 0.92f, 0.95f)
-                : new Color(0.55f, 0.55f, 0.55f, 0.9f);
-            Widgets.DrawBox(rect, 2);
-            GUI.color = previous;
-        }
+
     }
 }
