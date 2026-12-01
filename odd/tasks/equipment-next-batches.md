@@ -301,3 +301,4 @@ no duplicated selection or job logic.
 - L20: D2 insertion-side polish: Added Global now distinguishes before/after by row midpoint, draws an insertion marker and adjusts the drop index. Installed 6CCB0E51; build 0/0, tests 79/79.
 - L21: D3 first slice: Inventory cards and Inventory Local migrated to UiDragSession; target/ghost/drop shared, old card fields removed. Added Local and alternatives remain. Installed 65ED7AA3; build 0/0, tests 79/79.
 - L22: D3 insertion polish: Inventory Local uses above/below insertion and index adjustment; inventory cards use target-card highlighting. Added Local and alternatives remain. Installed F8933B2A; build 0/0, tests 79/79.
+- L23: D3 weapon alternatives migrated to the shared session with insertion side; cell/grouped alternatives remain. Installed 3598D262; build 0/0, tests 79/79.

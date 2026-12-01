@@ -211,7 +211,7 @@ namespace OrderedWork.UI
                             GUI.color = old;
                         }
                     }
-                }, true, Mathf.Max(list.width, 240f), false, dragSurface != EditorDragSurface.None);
+                }, true, Mathf.Max(list.width, 240f), false, equipmentDrag.IsAny);
         }
 
         private bool IsVisibleGlobalEntry(EquipmentEntry entry, string term)
@@ -476,32 +476,47 @@ namespace OrderedWork.UI
                         }
 
                         if (Event.current.type == EventType.MouseDown && Event.current.button == 0
-                            && Mouse.IsOver(row))
+                            && Mouse.IsOver(row) && !equipmentDrag.IsAny)
                         {
-                            dragAddedDefName = defName;
-                            dragAddedTargetIndex = i;
-                            metadataState.SelectedDefName = defName;
-                        }
-                        else if (dragAddedDefName != null && Event.current.type == EventType.MouseDrag
-                            && Mouse.IsOver(row)
-                            && !string.Equals(dragAddedDefName, defName, StringComparison.Ordinal))
-                        {
-                            if (EquipmentSetEditing.MovePrimaryAlternative(set, dragAddedDefName, i))
+                            equipmentDrag.Begin(new UiDragSource
                             {
-                                dragAddedTargetIndex = i;
-                                dirty = true;
-                            }
-                            Event.current.Use();
+                                Surface = "added-local-weapon",
+                                Key = defName,
+                                Index = i,
+                                Rect = row,
+                                Icon = ApparelIconResolver.IconOf(defName),
+                                Label = DefLabel(defName)
+                            }, Event.current.mousePosition);
+                            metadataState.SelectedDefName = defName;
                         }
-                        bool dragging = dragSurface == EditorDragSurface.AddedAlternative
-                            && dragAddedTargetIndex == i && dragAddedDefName != null;
+                        else if (equipmentDrag.Armed && Mouse.IsOver(row)
+                            && !equipmentDrag.IsSource("added-local-weapon", defName))
+                        {
+                            equipmentDrag.Hover(new UiDragTarget
+                            {
+                                Surface = "added-local-weapon",
+                                Key = defName,
+                                Index = i,
+                                Rect = row,
+                                Before = Mouse.IsOver(new Rect(row.x, row.y,
+                                    row.width, row.height / 2f))
+                            });
+                        }
+                        bool target = equipmentDrag.IsTarget("added-local-weapon", defName);
+                        bool dragging = target;
                         if (DrawLocalRow(row, defName, DefLabel(defName),
-                            hovered && (dragSurface == EditorDragSurface.None || !editorDragMoved) ? BuildWeaponTooltip(defName) : null, hovered, dragging, true))
+                            hovered && !equipmentDrag.Active ? BuildWeaponTooltip(defName) : null,
+                            hovered || target, dragging, true) && !equipmentDrag.Active)
                         {
                             metadataState.SelectedDefName = defName;
+                        }
+                        if (target)
+                        {
+                            UiDragGhost.DrawInsertion(row,
+                                equipmentDrag.Target?.Before ?? true);
                         }
                     }
-                }, true, Mathf.Max(list.width, 240f), false, dragSurface != EditorDragSurface.None);
+                }, true, Mathf.Max(list.width, 240f), false, equipmentDrag.IsAny);
         }
 
         private void DrawAddedLocal(Rect list)
