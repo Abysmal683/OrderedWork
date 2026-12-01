@@ -724,7 +724,16 @@ namespace OrderedWork.UI
             {
                 return;
             }
+            int sourceAlt = rule.Alternatives
+                .OrderBy(value => value.Priority)
+                .ToList()
+                .FindIndex(value => string.Equals(value.DefName, sourceDef,
+                    StringComparison.Ordinal));
             int index = targetAlt + (before ? 0 : 1);
+            if (sourceAlt >= 0 && sourceAlt < index)
+            {
+                index--;
+            }
             bool moved = EquipmentSetEditing.MoveAlternative(rule, sourceDef, index);
             if (moved) dirty = true;
             Log.Message("[OrderedWork][RowDrag:group] apply moved=" + moved

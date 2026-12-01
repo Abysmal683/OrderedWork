@@ -96,9 +96,11 @@ namespace OrderedWork.UI.Layout
             sourceValue = sourceKey;
             targetValue = targetKey;
             before = targetBefore;
+            bool keysDiffer = string.IsNullOrEmpty(sourceKey)
+                || string.IsNullOrEmpty(targetKey)
+                || !string.Equals(sourceKey, targetKey, StringComparison.Ordinal);
             bool moved = active && sourceIndex >= 0 && targetIndex >= 0
-                && sourceIndex != targetIndex
-                && !string.Equals(sourceKey, targetKey, StringComparison.Ordinal);
+                && sourceIndex != targetIndex && keysDiffer;
             if (sourceIndex >= 0)
             {
                 Log.Message("[OrderedWork][RowDrag:" + name + "] complete moved=" + moved
