@@ -25,7 +25,6 @@ namespace OrderedWork.UI
 
         private void ClearInventoryDragState()
         {
-            equipmentDrag.Cancel();
             inventoryLocalDrag.Cancel();
             inventoryCardDrag.Cancel();
             addedGlobalDrag.Cancel();
@@ -65,13 +64,10 @@ namespace OrderedWork.UI
             List<InventoryTarget> targets = InventoryTargetsInExecutionOrder();
             inventoryCardDropHandled = false;
             if (Event.current.type == EventType.MouseUp
-                && inventoryCardDrag.Complete(out int sourceCard, out int targetCard,
-                    out string? sourceCardKey, out string? targetCardKey,
-                    out bool beforeCard))
+                && inventoryCardDrag.TryComplete(out UiDragResult cardDrop))
             {
                 inventoryCardDropHandled = true;
-                ApplyInventoryCardDrop(targets, sourceCard, targetCard,
-                    sourceCardKey, targetCardKey, beforeCard);
+                ApplyInventoryCardDrop(targets, cardDrop);
             }
             int count = targets.Count + 1;
             // Reserve the vertical gutter while laying out cards so they never sit under the bar.
@@ -104,20 +100,21 @@ namespace OrderedWork.UI
         }
 
         private void ApplyInventoryCardDrop(List<InventoryTarget> targets,
-            int sourceIndex, int targetIndex, string? sourceKey, string? targetKey,
-            bool before)
+            UiDragResult result)
         {
+            int sourceIndex = result.SourceIndex;
+            int targetIndex = result.TargetIndex;
             if (set?.ExecutionOrder == null || sourceIndex < 0 || targetIndex < 0
                 || sourceIndex >= targets.Count || targetIndex >= targets.Count)
             {
                 return;
             }
-            string sourceDef = string.IsNullOrEmpty(sourceKey)
+            string sourceDef = string.IsNullOrEmpty(result.SourceKey)
                 ? targets[sourceIndex].DefName
-                : sourceKey;
-            string targetDef = string.IsNullOrEmpty(targetKey)
+                : result.SourceKey;
+            string targetDef = string.IsNullOrEmpty(result.TargetKey)
                 ? targets[targetIndex].DefName
-                : targetKey;
+                : result.TargetKey;
             string? execKey = InventoryExecutionKey(sourceDef);
             EquipmentEntry? targetEntry = set.ExecutionOrder.FirstOrDefault(value =>
                 value != null && value.Kind == EquipmentEntryKind.InventoryItem
@@ -129,7 +126,7 @@ namespace OrderedWork.UI
             int sourceExec = set.ExecutionOrder.FindIndex(value => value != null
                 && value.Key == execKey);
             int targetExec = set.ExecutionOrder.IndexOf(targetEntry);
-            if (!before) targetExec++;
+            if (!result.Before) targetExec++;
             if (sourceExec >= 0 && sourceExec < targetExec) targetExec--;
             bool moved = EquipmentSetEditing.MoveExecutionEntry(set, execKey, targetExec);
             if (moved)
@@ -139,7 +136,7 @@ namespace OrderedWork.UI
             Log.Message("[OrderedWork][RowDrag:inventory-card] apply moved=" + moved
                 + " source=" + sourceDef + ":" + sourceExec
                 + " target=" + targetDef + ":" + targetExec
-                + " before=" + before);
+                + " before=" + result.Before);
         }
 
         private List<InventoryTarget> InventoryTargetsInExecutionOrder()
@@ -181,28 +178,6 @@ namespace OrderedWork.UI
             return set?.ExecutionOrder?.FirstOrDefault(value => value != null
                 && value.Kind == EquipmentEntryKind.InventoryItem
                 && string.Equals(value.DefName, defName, StringComparison.Ordinal))?.Key;
-        }
-
-        private void MoveInventoryCardTo(string fromDefName, string toDefName)
-        {
-            if (set?.ExecutionOrder == null
-                || string.Equals(fromDefName, toDefName, StringComparison.Ordinal))
-            {
-                return;
-            }
-            string? fromKey = InventoryExecutionKey(fromDefName);
-            EquipmentEntry? target = set.ExecutionOrder.FirstOrDefault(value => value != null
-                && value.Kind == EquipmentEntryKind.InventoryItem
-                && string.Equals(value.DefName, toDefName, StringComparison.Ordinal));
-            if (fromKey == null || target == null)
-            {
-                return;
-            }
-            if (EquipmentSetEditing.MoveExecutionEntry(set, fromKey,
-                    set.ExecutionOrder.IndexOf(target)))
-            {
-                dirty = true;
-            }
         }
 
         private void DrawInventoryCard(Rect view, int index, int columns, float size, InventoryTarget target)
@@ -254,7 +229,7 @@ namespace OrderedWork.UI
             }
             if (isTarget)
             {
-                UiDragGhost.DrawVerticalInsertion(card, inventoryCardDrag.TargetBefore);
+                UiDragGhost.DrawInsertion(card, UiDragAxis.Vertical, inventoryCardDrag.TargetBefore);
             }
 
             int step = UiQuantityStep.Current();
@@ -362,22 +337,26 @@ namespace OrderedWork.UI
         }
 
         private void ApplyInventoryLocalDrop(List<EquipmentEntry> entries,
-            int sourceIndex, int targetIndex, bool before)
+            UiDragResult result)
         {
+            int sourceIndex = result.SourceIndex;
+            int targetIndex = result.TargetIndex;
             if (set == null || sourceIndex < 0 || targetIndex < 0
                 || sourceIndex >= entries.Count || targetIndex >= entries.Count)
             {
                 return;
             }
-            EquipmentEntry sourceEntry = entries[sourceIndex];
-            EquipmentEntry targetEntry = entries[targetIndex];
+            EquipmentEntry? sourceEntry = entries.FirstOrDefault(value =>
+                value.Key == result.SourceKey) ?? entries[sourceIndex];
+            EquipmentEntry? targetEntry = entries.FirstOrDefault(value =>
+                value.Key == result.TargetKey) ?? entries[targetIndex];
             int sourceExec = set.ExecutionOrder.IndexOf(sourceEntry);
             int targetExec = set.ExecutionOrder.IndexOf(targetEntry);
             if (sourceExec < 0 || targetExec < 0)
             {
                 return;
             }
-            if (!before)
+            if (!result.Before)
             {
                 targetExec++;
             }
@@ -419,10 +398,9 @@ namespace OrderedWork.UI
             }
 
             if (Event.current.type == EventType.MouseUp
-                && inventoryLocalDrag.Complete(out int sourceIndex, out int targetIndex,
-                    out bool targetBefore))
+                && inventoryLocalDrag.TryComplete(out UiDragResult localDrop))
             {
-                ApplyInventoryLocalDrop(entries, sourceIndex, targetIndex, targetBefore);
+                ApplyInventoryLocalDrop(entries, localDrop);
             }
             UiScrollPane.Draw(list, ref inventoryLocalScroll, Mathf.Max(list.height, entries.Count * 34f + 4f),
                 inventoryLocalScrollOwner,
@@ -450,11 +428,11 @@ namespace OrderedWork.UI
                         if (Event.current.type == EventType.MouseDown && Event.current.button == 0
                             && Mouse.IsOver(row) && !inventoryLocalDrag.IsAny)
                         {
-                            inventoryLocalDrag.Begin(i, Event.current.mousePosition);
+                            inventoryLocalDrag.Begin(i, entry.Key, Event.current.mousePosition);
                         }
                         else if (inventoryLocalDrag.IsAny && Mouse.IsOver(row))
                         {
-                            inventoryLocalDrag.Hover(i,
+                            inventoryLocalDrag.Hover(i, entry.Key,
                                 Mouse.IsOver(new Rect(row.x, row.y, row.width, row.height / 2f)),
                                 Event.current.mousePosition);
                         }
@@ -465,7 +443,7 @@ namespace OrderedWork.UI
                             hovered || isTarget, false, false, false);
                         if (isTarget)
                         {
-                            UiDragGhost.DrawInsertion(row, inventoryLocalDrag.TargetBefore);
+                            UiDragGhost.DrawInsertion(row, UiDragAxis.Horizontal, inventoryLocalDrag.TargetBefore);
                         }
                         Text.Font = GameFont.Tiny;
                         Text.Anchor = TextAnchor.UpperRight;
@@ -500,6 +478,13 @@ namespace OrderedWork.UI
                         }
                     }
                 }, true, Mathf.Max(list.width, 220f), false, inventoryLocalDrag.IsAny);
+            if (inventoryLocalDrag.Active && inventoryLocalDrag.SourceIndex >= 0
+                && inventoryLocalDrag.SourceIndex < entries.Count)
+            {
+                EquipmentEntry sourceEntry = entries[inventoryLocalDrag.SourceIndex];
+                UiDragGhost.DrawFloating(ApparelIconResolver.IconOf(sourceEntry.DefName),
+                    DefLabel(sourceEntry.DefName), Event.current.mousePosition);
+            }
         }
 
         private void DrawInventoryCandidates(Rect area)

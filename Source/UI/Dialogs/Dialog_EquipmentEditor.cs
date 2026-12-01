@@ -42,7 +42,6 @@ namespace OrderedWork.UI
         private readonly object gridScrollOwner = new object();
         private readonly object addedScrollOwner = new object();
         private readonly object availableScrollOwner = new object();
-        private readonly UiDragSession equipmentDrag = new UiDragSession();
         private string search = "";
         private Vector2 bodyScroll;
         private Vector2 gridScroll;
@@ -76,7 +75,6 @@ namespace OrderedWork.UI
             draggable = true;
             absorbInputAroundWindow = false;
             closeOnClickedOutside = false;
-            equipmentDrag.OnDrop = HandleEquipmentDrop;
             LoadCatalog();
             LoadSet(initialSetId);
         }
@@ -99,19 +97,12 @@ namespace OrderedWork.UI
         {
             if (Event.current.type == EventType.MouseDown)
             {
-                equipmentDrag.Cancel();
                 ClearInventoryDragState();
-            }
-            else if (Event.current.type == EventType.MouseUp)
-            {
-                equipmentDrag.Complete();
-                // Row drags complete from their own list so they can apply indices.
             }
             // Parent dragging is enabled only when the pointer is over empty
             // background; module rectangles temporarily suppress it.
             draggable = false;
             windowDragBlocked = false;
-            equipmentDrag.Update(Event.current.mousePosition);
             Text.Font = GameFont.Medium;
             Widgets.Label(new Rect(0f, 0f, inRect.width, 28f), T("OrderedWork.Equipment.Editor.Title", "Equipment editor"));
             Text.Font = GameFont.Small;
@@ -164,146 +155,12 @@ namespace OrderedWork.UI
                 bodyScroll = Vector2.zero;
                 drawBody(new Rect(0f, bodyTop, inRect.width, bodyHeight));
             }
-            equipmentDrag.DrawFloatingGhost(Event.current.mousePosition);
-            draggable = !windowDragBlocked && !equipmentDrag.IsAny && !inventoryLocalDrag.IsAny
+            draggable = !windowDragBlocked && !inventoryLocalDrag.IsAny
                 && !inventoryCardDrag.IsAny
                 && !addedGlobalDrag.IsAny
                 && !addedLocalCellDrag.IsAny
                 && !addedLocalWeaponDrag.IsAny && !addedLocalGroupDrag.IsAny
                 && !addedLocalGroupHeaderDrag.IsAny;
-        }
-
-        private void HandleEquipmentDrop(UiDragSource source, UiDragTarget target)
-        {
-            if (set == null)
-            {
-                return;
-            }
-            if (source.Surface == "added-global" && target.Surface == "added-global")
-            {
-                int index = target.Index;
-                if (index < 0)
-                {
-                    index = set.ExecutionOrder.FindIndex(value => value != null
-                        && string.Equals(value.Key, target.Key, StringComparison.Ordinal));
-                }
-                if (index >= 0 && !target.Before)
-                {
-                    index++;
-                }
-                if (index >= 0 && source.Index >= 0 && source.Index < index)
-                {
-                    index--;
-                }
-                bool moved = index >= 0
-                    && EquipmentSetEditing.MoveExecutionGroup(set, source.Key, index);
-                if (!moved && index >= 0)
-                {
-                    moved = EquipmentSetEditing.MoveExecutionEntry(set, source.Key, index);
-                }
-                Log.Message("[OrderedWork][Drag] added-global move=" + moved
-                    + " index=" + index + " before=" + target.Before
-                    + " source=" + source.Key + " srcVisual=" + source.VisualIndex
-                    + " srcExec=" + source.Index + " target=" + target.Key
-                    + " tgtVisual=" + target.VisualIndex + " tgtExec=" + target.Index);
-                if (moved)
-                {
-                    dirty = true;
-                }
-            }
-            else if (source.Surface == "inventory-card"
-                && target.Surface == "inventory-card")
-            {
-                MoveInventoryCardTo(source.Key, target.Key);
-            }
-            else if (source.Surface == "added-local-group-header"
-                && target.Surface == "added-local-group-header")
-            {
-                int index = target.Index;
-                if (index >= 0 && !target.Before)
-                {
-                    index++;
-                }
-                if (index >= 0 && source.Index >= 0 && source.Index < index)
-                {
-                    index--;
-                }
-                if (index >= 0 && EquipmentSetEditing.MoveExecutionEntry(
-                    set, source.Key, index))
-                {
-                    dirty = true;
-                }
-            }
-            else if (source.Surface == "added-local-group"
-                && target.Surface == "added-local-group")
-            {
-                int index = target.Index;
-                if (index >= 0 && !target.Before)
-                {
-                    index++;
-                }
-                if (index >= 0 && source.Index >= 0 && source.Index < index)
-                {
-                    index--;
-                }
-                if (index >= 0)
-                {
-                    MoveGroupedAlternative(source.Key, index);
-                }
-            }
-            else if (source.Surface == "added-local-cell"
-                && target.Surface == "added-local-cell")
-            {
-                int index = target.Index;
-                if (index >= 0 && !target.Before)
-                {
-                    index++;
-                }
-                if (index >= 0 && source.Index >= 0 && source.Index < index)
-                {
-                    index--;
-                }
-                if (index >= 0)
-                {
-                    MoveAlternativeInSelection(source.Key, index);
-                }
-            }
-            else if (source.Surface == "added-local-weapon"
-                && target.Surface == "added-local-weapon")
-            {
-                int index = target.Index;
-                if (index >= 0 && !target.Before)
-                {
-                    index++;
-                }
-                if (index >= 0 && source.Index >= 0 && source.Index < index)
-                {
-                    index--;
-                }
-                if (index >= 0 && EquipmentSetEditing.MovePrimaryAlternative(
-                    set, source.Key, index))
-                {
-                    dirty = true;
-                }
-            }
-            else if (source.Surface == "inventory-local"
-                && target.Surface == "inventory-local")
-            {
-                int index = target.Index;
-                if (index >= 0 && !target.Before)
-                {
-                    index++;
-                }
-                if (index >= 0 && source.Index >= 0 && source.Index < index)
-                {
-                    index--;
-                }
-                if (index >= 0 && EquipmentSetEditing.MoveExecutionEntry(
-                    set, source.Key, index))
-                {
-                    dirty = true;
-                }
-            }
         }
 
         private void BuildEffectivePlanIfNeeded()

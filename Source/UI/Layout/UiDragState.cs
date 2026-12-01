@@ -4,6 +4,28 @@ using Verse;
 
 namespace OrderedWork.UI.Layout
 {
+    /// <summary>Immutable outcome of one completed drag transaction.</summary>
+    public readonly struct UiDragResult
+    {
+        public readonly int SourceIndex;
+        public readonly string SourceKey;
+        public readonly int TargetIndex;
+        public readonly string TargetKey;
+        public readonly bool Before;
+        public readonly bool Moved;
+
+        public UiDragResult(int sourceIndex, string sourceKey, int targetIndex,
+            string targetKey, bool before, bool moved)
+        {
+            SourceIndex = sourceIndex;
+            SourceKey = sourceKey;
+            TargetIndex = targetIndex;
+            TargetKey = targetKey;
+            Before = before;
+            Moved = moved;
+        }
+    }
+
     /// <summary>
     /// Minimal row drag: only tracks source/target indices and before/after.
     /// Content, visuals and commit live outside this class.
@@ -47,16 +69,6 @@ namespace OrderedWork.UI.Layout
             return true;
         }
 
-        public bool Begin(int index, Vector2 mouse)
-        {
-            return Begin(index, "", mouse);
-        }
-
-        public void Hover(int index, bool before, Vector2 mouse)
-        {
-            Hover(index, "", before, mouse);
-        }
-
         public void Hover(int index, string key, bool before, Vector2 mouse)
         {
             if (sourceIndex < 0)
@@ -82,26 +94,21 @@ namespace OrderedWork.UI.Layout
             active = true;
         }
 
-        public bool Complete(out int source, out int target, out bool before)
+        public bool TryComplete(out UiDragResult result)
         {
-            bool moved = Complete(out source, out target, out _, out _, out before);
-            return moved;
-        }
-
-        public bool Complete(out int source, out int target, out string? sourceValue,
-            out string? targetValue, out bool before)
-        {
-            source = sourceIndex;
-            target = targetIndex;
-            sourceValue = sourceKey;
-            targetValue = targetKey;
-            before = targetBefore;
-            bool keysDiffer = string.IsNullOrEmpty(sourceKey)
-                || string.IsNullOrEmpty(targetKey)
-                || !string.Equals(sourceKey, targetKey, StringComparison.Ordinal);
-            bool moved = active && sourceIndex >= 0 && targetIndex >= 0
-                && sourceIndex != targetIndex && keysDiffer;
-            if (sourceIndex >= 0)
+            int source = sourceIndex;
+            int target = targetIndex;
+            string? sourceValue = sourceKey;
+            string? targetValue = targetKey;
+            bool before = targetBefore;
+            bool keysDiffer = string.IsNullOrEmpty(sourceValue)
+                || string.IsNullOrEmpty(targetValue)
+                || !string.Equals(sourceValue, targetValue, StringComparison.Ordinal);
+            bool moved = active && source >= 0 && target >= 0
+                && source != target && keysDiffer;
+            result = new UiDragResult(source, sourceValue ?? "", target,
+                targetValue ?? "", before, moved);
+            if (source >= 0)
             {
                 Log.Message("[OrderedWork][RowDrag:" + name + "] complete moved=" + moved
                     + " source=" + source + ":" + sourceValue

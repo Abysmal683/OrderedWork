@@ -3,7 +3,13 @@ using Verse;
 
 namespace OrderedWork.UI.Layout
 {
-    /// <summary>Shared drag visuals: one floating card and one destination slot.</summary>
+    public enum UiDragAxis
+    {
+        Horizontal,
+        Vertical
+    }
+
+    /// <summary>Shared drag visuals: floating card and insertion line.</summary>
     public static class UiDragGhost
     {
         public static void DrawFloating(Texture2D? icon, string label, Vector2 mouse)
@@ -25,22 +31,14 @@ namespace OrderedWork.UI.Layout
             Text.Font = GameFont.Small;
         }
 
-        public static void DrawInsertion(Rect anchor, bool before)
+        public static void DrawInsertion(Rect anchor, UiDragAxis axis, bool before)
         {
-            float y = before ? anchor.y : anchor.yMax;
-            Rect slot = new Rect(anchor.x + 4f, y - 3f, Mathf.Max(0f, anchor.width - 8f), 6f);
-            Color previous = GUI.color;
-            GUI.color = new Color(0.35f, 0.85f, 0.45f, 0.95f);
-            Widgets.DrawBoxSolid(slot, GUI.color);
-            Widgets.DrawBox(slot, 1);
-            GUI.color = previous;
-        }
-
-        public static void DrawVerticalInsertion(Rect anchor, bool before)
-        {
-            float x = before ? anchor.x : anchor.xMax;
-            Rect slot = new Rect(x - 3f, anchor.y + 4f, 6f,
-                Mathf.Max(0f, anchor.height - 8f));
+            Rect slot = axis == UiDragAxis.Vertical
+                ? new Rect((before ? anchor.x : anchor.xMax) - 3f,
+                    anchor.y + 4f, 6f, Mathf.Max(0f, anchor.height - 8f))
+                : new Rect(anchor.x + 4f,
+                    (before ? anchor.y : anchor.yMax) - 3f,
+                    Mathf.Max(0f, anchor.width - 8f), 6f);
             Color previous = GUI.color;
             GUI.color = new Color(0.35f, 0.85f, 0.45f, 0.95f);
             Widgets.DrawBoxSolid(slot, GUI.color);

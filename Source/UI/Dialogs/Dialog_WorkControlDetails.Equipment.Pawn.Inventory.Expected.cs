@@ -50,13 +50,11 @@ namespace OrderedWork.UI
 
             List<ExpectedInventoryEntry> entries = BuildExpectedInventory(plan);
             if (Event.current.type == EventType.MouseUp
-                && requiredCardDrag.Complete(out int sourceCard, out int targetCard,
-                    out string? sourceKey, out string? targetKey, out bool before))
+                && requiredCardDrag.TryComplete(out UiDragResult requiredDrop))
             {
                 if (entry != null)
                 {
-                    MoveExpectedInventoryOrder(entry, sourceCard, targetCard,
-                        sourceKey, targetKey, before);
+                    MoveExpectedInventoryOrder(entry, requiredDrop);
                 }
             }
             if (entry != null && entry.inventoryOrder.Count == 0)
@@ -268,7 +266,7 @@ namespace OrderedWork.UI
             }
             if (dragTarget)
             {
-                UiDragGhost.DrawVerticalInsertion(card, requiredCardDrag.TargetBefore);
+                UiDragGhost.DrawInsertion(card, UiDragAxis.Vertical, requiredCardDrag.TargetBefore);
             }
 
             int step = UiQuantityStep.Current();
@@ -311,16 +309,17 @@ namespace OrderedWork.UI
         }
 
         private void MoveExpectedInventoryOrder(PawnWorkOrder? entry,
-            int sourceIndex, int targetIndex, string? sourceKey, string? targetKey,
-            bool before)
+            UiDragResult result)
         {
+            int sourceIndex = result.SourceIndex;
+            int targetIndex = result.TargetIndex;
             if (entry == null || sourceIndex < 0 || targetIndex < 0
-                || string.Equals(sourceKey, targetKey, StringComparison.Ordinal))
+                || string.Equals(result.SourceKey, result.TargetKey, StringComparison.Ordinal))
             {
                 return;
             }
-            string from = sourceKey ?? "";
-            string to = targetKey ?? "";
+            string from = result.SourceKey;
+            string to = result.TargetKey;
             if (from.Length == 0 || to.Length == 0)
             {
                 return;
@@ -334,7 +333,7 @@ namespace OrderedWork.UI
             {
                 return;
             }
-            int insert = before ? toIndex : toIndex + 1;
+            int insert = result.Before ? toIndex : toIndex + 1;
             if (fromIndex < insert) insert--;
             string value = order[fromIndex];
             order.RemoveAt(fromIndex);
@@ -343,7 +342,7 @@ namespace OrderedWork.UI
             Log.Message("[OrderedWork][RowDrag:required-card] apply moved=True"
                 + " source=" + from + ":" + sourceIndex
                 + " target=" + to + ":" + targetIndex
-                + " before=" + before);
+                + " before=" + result.Before);
         }
 
         private static string CompactCount(int value)

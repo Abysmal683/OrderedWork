@@ -23,7 +23,6 @@ namespace OrderedWork.UI
                     ? T("OrderedWork.Equipment.Editor.Global", "Global")
                     : T("OrderedWork.Equipment.Editor.Local", "Local")))
             {
-                equipmentDrag.Cancel();
                 ClearInventoryDragState();
                 context.SetAddedGlobal(!context.AddedGlobal);
             }
@@ -75,10 +74,9 @@ namespace OrderedWork.UI
             }
 
             if (Event.current.type == EventType.MouseUp
-                && addedGlobalDrag.Complete(out int sourceGlobal, out int targetGlobal,
-                    out bool beforeGlobal))
+                && addedGlobalDrag.TryComplete(out UiDragResult globalDrop))
             {
-                ApplyAddedGlobalDrop(entries, sourceGlobal, targetGlobal, beforeGlobal);
+                ApplyAddedGlobalDrop(entries, globalDrop);
             }
             float rowHeight = UiCard.RowHeight(true);
             UiScrollPane.Draw(list, ref addedScroll,
@@ -145,11 +143,11 @@ namespace OrderedWork.UI
                         if (Event.current.type == EventType.MouseDown && Event.current.button == 0
                             && Mouse.IsOver(row) && !addedGlobalDrag.IsAny)
                         {
-                            addedGlobalDrag.Begin(i, Event.current.mousePosition);
+                            addedGlobalDrag.Begin(i, entry.Key, Event.current.mousePosition);
                         }
                         else if (addedGlobalDrag.IsAny && Mouse.IsOver(row))
                         {
-                            addedGlobalDrag.Hover(i,
+                            addedGlobalDrag.Hover(i, entry.Key,
                                 Mouse.IsOver(new Rect(row.x, row.y, row.width, row.height / 2f)),
                                 Event.current.mousePosition);
                         }
@@ -166,7 +164,7 @@ namespace OrderedWork.UI
                         }
                         if (target)
                         {
-                            UiDragGhost.DrawInsertion(row,
+                            UiDragGhost.DrawInsertion(row, UiDragAxis.Horizontal,
                                 addedGlobalDrag.TargetBefore);
                         }
                         if (entry.Kind == EquipmentEntryKind.ApparelCell)
@@ -205,6 +203,13 @@ namespace OrderedWork.UI
                         }
                     }
                 }, true, Mathf.Max(list.width, 240f), false, addedGlobalDrag.IsAny);
+            if (addedGlobalDrag.Active && addedGlobalDrag.SourceIndex >= 0
+                && addedGlobalDrag.SourceIndex < entries.Count)
+            {
+                EquipmentEntry sourceEntry = entries[addedGlobalDrag.SourceIndex];
+                UiDragGhost.DrawFloating(EntryIcon(sourceEntry), EntryLabel(sourceEntry),
+                    Event.current.mousePosition);
+            }
         }
 
         private bool IsVisibleGlobalEntry(EquipmentEntry entry, string term)
@@ -473,10 +478,9 @@ namespace OrderedWork.UI
             }
 
             if (Event.current.type == EventType.MouseUp
-                && addedLocalWeaponDrag.Complete(out int sourceWeapon,
-                    out int targetWeapon, out bool beforeWeapon))
+                && addedLocalWeaponDrag.TryComplete(out UiDragResult weaponDrop))
             {
-                ApplyAddedLocalWeaponDrop(alternatives, sourceWeapon, targetWeapon, beforeWeapon);
+                ApplyAddedLocalWeaponDrop(alternatives, weaponDrop);
             }
             UiScrollPane.Draw(list, ref addedScroll,
                 Mathf.Max(list.height, alternatives.Count * (UiCard.RowHeight(false) + 4f) + 4f),
@@ -509,12 +513,12 @@ namespace OrderedWork.UI
                         if (Event.current.type == EventType.MouseDown && Event.current.button == 0
                             && Mouse.IsOver(row) && !addedLocalWeaponDrag.IsAny)
                         {
-                            addedLocalWeaponDrag.Begin(i, Event.current.mousePosition);
+                            addedLocalWeaponDrag.Begin(i, defName, Event.current.mousePosition);
                             metadataState.SelectedDefName = defName;
                         }
                         else if (addedLocalWeaponDrag.IsAny && Mouse.IsOver(row))
                         {
-                            addedLocalWeaponDrag.Hover(i,
+                            addedLocalWeaponDrag.Hover(i, defName,
                                 Mouse.IsOver(new Rect(row.x, row.y, row.width, row.height / 2f)),
                                 Event.current.mousePosition);
                         }
@@ -528,11 +532,18 @@ namespace OrderedWork.UI
                         }
                         if (target)
                         {
-                            UiDragGhost.DrawInsertion(row,
+                            UiDragGhost.DrawInsertion(row, UiDragAxis.Horizontal,
                                 addedLocalWeaponDrag.TargetBefore);
                         }
                     }
                 }, true, Mathf.Max(list.width, 240f), false, addedLocalWeaponDrag.IsAny);
+            if (addedLocalWeaponDrag.Active && addedLocalWeaponDrag.SourceIndex >= 0
+                && addedLocalWeaponDrag.SourceIndex < alternatives.Count)
+            {
+                string sourceDef = alternatives[addedLocalWeaponDrag.SourceIndex];
+                UiDragGhost.DrawFloating(ApparelIconResolver.IconOf(sourceDef),
+                    DefLabel(sourceDef), Event.current.mousePosition);
+            }
         }
 
         private void DrawAddedLocal(Rect list)
@@ -577,10 +588,9 @@ namespace OrderedWork.UI
             }
 
             if (Event.current.type == EventType.MouseUp
-                && addedLocalCellDrag.Complete(out int sourceCell, out int targetCell,
-                    out bool beforeCell))
+                && addedLocalCellDrag.TryComplete(out UiDragResult cellDrop))
             {
-                ApplyAddedLocalCellDrop(alternatives, sourceCell, targetCell, beforeCell);
+                ApplyAddedLocalCellDrop(alternatives, cellDrop);
             }
             UiScrollPane.Draw(list, ref addedScroll, Mathf.Max(list.height, alternatives.Count * (UiCard.RowHeight(false) + 4f) + 4f), addedScrollOwner, delegate(Rect view)
             {
@@ -636,12 +646,12 @@ namespace OrderedWork.UI
                     if (Event.current.type == EventType.MouseDown && Event.current.button == 0
                         && Mouse.IsOver(row) && !addedLocalCellDrag.IsAny)
                     {
-                        addedLocalCellDrag.Begin(i, Event.current.mousePosition);
+                        addedLocalCellDrag.Begin(i, alternative.DefName, Event.current.mousePosition);
                         metadataState.SelectedDefName = alternative.DefName;
                     }
                     else if (addedLocalCellDrag.IsAny && Mouse.IsOver(row))
                     {
-                        addedLocalCellDrag.Hover(i,
+                        addedLocalCellDrag.Hover(i, alternative.DefName,
                             Mouse.IsOver(new Rect(row.x, row.y, row.width, row.height / 2f)),
                             Event.current.mousePosition);
                     }
@@ -658,26 +668,34 @@ namespace OrderedWork.UI
                     }
                     if (target)
                     {
-                        UiDragGhost.DrawInsertion(row,
+                        UiDragGhost.DrawInsertion(row, UiDragAxis.Horizontal,
                             addedLocalCellDrag.TargetBefore);
                     }
                 }
             }, true, Mathf.Max(list.width, 240f), false, addedLocalCellDrag.IsAny);
+            if (addedLocalCellDrag.Active && addedLocalCellDrag.SourceIndex >= 0
+                && addedLocalCellDrag.SourceIndex < alternatives.Count)
+            {
+                string sourceDef = alternatives[addedLocalCellDrag.SourceIndex].DefName;
+                UiDragGhost.DrawFloating(ApparelIconResolver.IconOf(sourceDef),
+                    DefLabel(sourceDef), Event.current.mousePosition);
+            }
         }
 
         private void ApplyAddedLocalGroupHeaderDrop(List<CellRule> visible,
-            int sourceIndex, int targetIndex, string? sourceKey,
-            string? targetKey, bool before)
+            UiDragResult result)
         {
+            int sourceIndex = result.SourceIndex;
+            int targetIndex = result.TargetIndex;
             if (set == null || sourceIndex < 0 || targetIndex < 0
                 || sourceIndex >= visible.Count || targetIndex >= visible.Count)
             {
                 return;
             }
             EquipmentEntry? sourceEntry = set.ExecutionOrder.FirstOrDefault(value =>
-                value != null && value.Key == sourceKey);
+                value != null && value.Key == result.SourceKey);
             EquipmentEntry? targetEntry = set.ExecutionOrder.FirstOrDefault(value =>
-                value != null && value.Key == targetKey);
+                value != null && value.Key == result.TargetKey);
             if (sourceEntry == null || targetEntry == null)
             {
                 return;
@@ -688,7 +706,7 @@ namespace OrderedWork.UI
             {
                 return;
             }
-            if (!before) targetExec++;
+            if (!result.Before) targetExec++;
             if (sourceExec < targetExec) targetExec--;
             if (EquipmentSetEditing.MoveExecutionEntry(set, sourceEntry.Key, targetExec))
             {
@@ -698,23 +716,24 @@ namespace OrderedWork.UI
 
         private void ApplyAddedLocalGroupDrop(List<CellRule> visible,
             List<List<CellAlternative>> items, ApparelSlotKey cell,
-            int sourceIndex, int targetIndex, string? sourceKey,
-            string? targetKey, bool before)
+            UiDragResult result)
         {
+            int sourceIndex = result.SourceIndex;
+            int targetIndex = result.TargetIndex;
             if (sourceIndex < 0 || targetIndex < 0)
             {
                 return;
             }
             CellRule? rule = visible.FirstOrDefault(value => value.Cell == cell);
-            if (rule == null || string.IsNullOrEmpty(sourceKey)
-                || string.IsNullOrEmpty(targetKey))
+            if (rule == null || string.IsNullOrEmpty(result.SourceKey)
+                || string.IsNullOrEmpty(result.TargetKey))
             {
                 return;
             }
-            int separator = sourceKey.IndexOf("::", StringComparison.Ordinal);
-            string sourceDef = separator >= 0 ? sourceKey.Substring(separator + 2) : sourceKey;
-            int targetSeparator = targetKey.IndexOf("::", StringComparison.Ordinal);
-            string targetDef = targetSeparator >= 0 ? targetKey.Substring(targetSeparator + 2) : targetKey;
+            int separator = result.SourceKey.IndexOf("::", StringComparison.Ordinal);
+            string sourceDef = separator >= 0 ? result.SourceKey.Substring(separator + 2) : result.SourceKey;
+            int targetSeparator = result.TargetKey.IndexOf("::", StringComparison.Ordinal);
+            string targetDef = targetSeparator >= 0 ? result.TargetKey.Substring(targetSeparator + 2) : result.TargetKey;
             int targetAlt = rule.Alternatives
                 .OrderBy(value => value.Priority)
                 .ToList()
@@ -729,7 +748,7 @@ namespace OrderedWork.UI
                 .ToList()
                 .FindIndex(value => string.Equals(value.DefName, sourceDef,
                     StringComparison.Ordinal));
-            int index = targetAlt + (before ? 0 : 1);
+            int index = targetAlt + (result.Before ? 0 : 1);
             if (sourceAlt >= 0 && sourceAlt < index)
             {
                 index--;
@@ -741,14 +760,24 @@ namespace OrderedWork.UI
         }
 
         private void ApplyAddedLocalWeaponDrop(List<string> alternatives,
-            int sourceIndex, int targetIndex, bool before)
+            UiDragResult result)
         {
+            int sourceIndex = result.SourceIndex;
+            int targetIndex = result.TargetIndex;
             if (sourceIndex < 0 || targetIndex < 0
                 || sourceIndex >= alternatives.Count || targetIndex >= alternatives.Count)
             {
                 return;
             }
-            int index = targetIndex + (before ? 0 : 1);
+            sourceIndex = alternatives.FindIndex(value =>
+                string.Equals(value, result.SourceKey, StringComparison.Ordinal));
+            targetIndex = alternatives.FindIndex(value =>
+                string.Equals(value, result.TargetKey, StringComparison.Ordinal));
+            if (sourceIndex < 0 || targetIndex < 0)
+            {
+                return;
+            }
+            int index = targetIndex + (result.Before ? 0 : 1);
             if (sourceIndex < index) index--;
             bool moved = EquipmentSetEditing.MovePrimaryAlternative(set,
                 alternatives[sourceIndex], index);
@@ -757,22 +786,26 @@ namespace OrderedWork.UI
         }
 
         private void ApplyAddedGlobalDrop(List<EquipmentEntry> entries,
-            int sourceIndex, int targetIndex, bool before)
+            UiDragResult result)
         {
+            int sourceIndex = result.SourceIndex;
+            int targetIndex = result.TargetIndex;
             if (set == null || sourceIndex < 0 || targetIndex < 0
                 || sourceIndex >= entries.Count || targetIndex >= entries.Count)
             {
                 return;
             }
-            EquipmentEntry sourceEntry = entries[sourceIndex];
-            EquipmentEntry targetEntry = entries[targetIndex];
+            EquipmentEntry? sourceEntry = entries.FirstOrDefault(value =>
+                value.Key == result.SourceKey) ?? entries[sourceIndex];
+            EquipmentEntry? targetEntry = entries.FirstOrDefault(value =>
+                value.Key == result.TargetKey) ?? entries[targetIndex];
             int sourceExec = set.ExecutionOrder.IndexOf(sourceEntry);
             int targetExec = set.ExecutionOrder.IndexOf(targetEntry);
             if (sourceExec < 0 || targetExec < 0)
             {
                 return;
             }
-            if (!before)
+            if (!result.Before)
             {
                 targetExec++;
             }
@@ -794,14 +827,24 @@ namespace OrderedWork.UI
         }
 
         private void ApplyAddedLocalCellDrop(List<CellAlternative> alternatives,
-            int sourceIndex, int targetIndex, bool before)
+            UiDragResult result)
         {
+            int sourceIndex = result.SourceIndex;
+            int targetIndex = result.TargetIndex;
             if (sourceIndex < 0 || targetIndex < 0
                 || sourceIndex >= alternatives.Count || targetIndex >= alternatives.Count)
             {
                 return;
             }
-            int index = targetIndex + (before ? 0 : 1);
+            sourceIndex = alternatives.FindIndex(value =>
+                string.Equals(value.DefName, result.SourceKey, StringComparison.Ordinal));
+            targetIndex = alternatives.FindIndex(value =>
+                string.Equals(value.DefName, result.TargetKey, StringComparison.Ordinal));
+            if (sourceIndex < 0 || targetIndex < 0)
+            {
+                return;
+            }
+            int index = targetIndex + (result.Before ? 0 : 1);
             if (sourceIndex < index) index--;
             MoveAlternativeInSelection(alternatives[sourceIndex].DefName, index);
         }
@@ -810,23 +853,6 @@ namespace OrderedWork.UI
         {
             return cell.BodyDefName + "|" + cell.BodyPartGroupDefName + "|"
                 + cell.ApparelLayerDefName + "::" + defName;
-        }
-
-        private void MoveGroupedAlternative(string key, int targetIndex)
-        {
-            int separator = key.IndexOf("::", StringComparison.Ordinal);
-            if (separator < 0)
-            {
-                return;
-            }
-            string cellKey = key.Substring(0, separator);
-            string defName = key.Substring(separator + 2);
-            CellRule? rule = set?.Cells.FirstOrDefault(value =>
-                GroupedDragKey(value.Cell, "") == cellKey + "::");
-            if (rule != null && EquipmentSetEditing.MoveAlternative(rule, defName, targetIndex))
-            {
-                dirty = true;
-            }
         }
 
         private void MoveAlternativeInSelection(string defName, int targetIndex)
@@ -892,21 +918,15 @@ namespace OrderedWork.UI
                 return;
             }
             if (Event.current.type == EventType.MouseUp
-                && addedLocalGroupHeaderDrag.Complete(out int sourceHeader,
-                    out int targetHeader, out string? sourceHeaderKey,
-                    out string? targetHeaderKey, out bool beforeHeader))
+                && addedLocalGroupHeaderDrag.TryComplete(out UiDragResult headerDrop))
             {
-                ApplyAddedLocalGroupHeaderDrop(visible, sourceHeader,
-                    targetHeader, sourceHeaderKey, targetHeaderKey, beforeHeader);
+                ApplyAddedLocalGroupHeaderDrop(visible, headerDrop);
             }
             if (Event.current.type == EventType.MouseUp
                 && addedLocalGroupCell != null
-                && addedLocalGroupDrag.Complete(out int sourceGroup,
-                    out int targetGroup, out string? sourceGroupKey,
-                    out string? targetGroupKey, out bool beforeGroup))
+                && addedLocalGroupDrag.TryComplete(out UiDragResult groupDrop))
             {
-                ApplyAddedLocalGroupDrop(visible, items, addedLocalGroupCell.Value,
-                    sourceGroup, targetGroup, sourceGroupKey, targetGroupKey, beforeGroup);
+                ApplyAddedLocalGroupDrop(visible, items, addedLocalGroupCell.Value, groupDrop);
                 addedLocalGroupCell = null;
             }
 
@@ -940,7 +960,7 @@ namespace OrderedWork.UI
                         }
                         if (addedLocalGroupHeaderDrag.IsTarget(r))
                         {
-                            UiDragGhost.DrawInsertion(header,
+                            UiDragGhost.DrawInsertion(header, UiDragAxis.Horizontal,
                                 addedLocalGroupHeaderDrag.TargetBefore);
                         }
                     }
@@ -995,7 +1015,7 @@ namespace OrderedWork.UI
                             LocalPrimaryDef(rule, alternative.DefName));
                         if (target)
                         {
-                            UiDragGhost.DrawInsertion(row,
+                            UiDragGhost.DrawInsertion(row, UiDragAxis.Horizontal,
                                 addedLocalGroupDrag.TargetBefore);
                         }
                         y += 32f;
@@ -1003,6 +1023,29 @@ namespace OrderedWork.UI
                 }
             }, true, Mathf.Max(list.width, 260f), false,
                 addedLocalGroupDrag.IsAny || addedLocalGroupHeaderDrag.IsAny);
+            if (addedLocalGroupHeaderDrag.Active
+                && addedLocalGroupHeaderDrag.SourceIndex >= 0
+                && addedLocalGroupHeaderDrag.SourceIndex < visible.Count)
+            {
+                CellRule headerRule = visible[addedLocalGroupHeaderDrag.SourceIndex];
+                EquipmentEntry? headerEntry = set?.ExecutionOrder.FirstOrDefault(value =>
+                    value != null && value.Kind == EquipmentEntryKind.ApparelCell
+                    && value.Cell == headerRule.Cell);
+                if (headerEntry != null)
+                {
+                    UiDragGhost.DrawFloating(EntryIcon(headerEntry),
+                        EntryLabel(headerEntry), Event.current.mousePosition);
+                }
+            }
+            else if (addedLocalGroupDrag.Active
+                && addedLocalGroupDrag.SourceKey != null)
+            {
+                string sourceKey = addedLocalGroupDrag.SourceKey;
+                int separator = sourceKey.IndexOf("::", StringComparison.Ordinal);
+                string sourceDef = separator >= 0 ? sourceKey.Substring(separator + 2) : sourceKey;
+                UiDragGhost.DrawFloating(ApparelIconResolver.IconOf(sourceDef),
+                    DefLabel(sourceDef), Event.current.mousePosition);
+            }
         }
     }
 }
