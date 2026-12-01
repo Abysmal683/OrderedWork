@@ -340,6 +340,16 @@ namespace OrderedWork.Services
                 return jobs;
             }
 
+            BuildApparelJobs(pawn, plan, catalog, searchRadiusOverride, wholeMap, jobs);
+            BuildPrimaryJobs(pawn, plan, searchRadiusOverride, wholeMap, jobs);
+            AddInventoryJobs(pawn, plan, searchRadiusOverride, wholeMap, jobs);
+            return OrderJobs(plan, jobs);
+        }
+
+        private static void BuildApparelJobs(Pawn pawn, EquipmentPlan plan,
+            EquipmentCatalogSnapshot catalog, int? searchRadiusOverride, bool wholeMap,
+            List<Job> jobs)
+        {
             foreach (EquipmentSelection selection in plan.Selections)
             {
                 if (ConflictsWithForced(pawn, selection, catalog))
@@ -361,7 +371,11 @@ namespace OrderedWork.Services
                 }
                 jobs.Add(JobMaker.MakeJob(JobDefOf.Wear, apparel));
             }
+        }
 
+        private static void BuildPrimaryJobs(Pawn pawn, EquipmentPlan plan,
+            int? searchRadiusOverride, bool wholeMap, List<Job> jobs)
+        {
             List<string> primaryAlternatives = plan.PrimaryEquipmentAlternatives.Count > 0
                 ? plan.PrimaryEquipmentAlternatives
                 : (string.IsNullOrWhiteSpace(plan.PrimaryEquipmentDefName)
@@ -386,9 +400,6 @@ namespace OrderedWork.Services
                     break;
                 }
             }
-
-            AddInventoryJobs(pawn, plan, searchRadiusOverride, wholeMap, jobs);
-            return OrderJobs(plan, jobs);
         }
 
         private static bool WornBlocksSelection(Pawn pawn, EquipmentSelection selection,

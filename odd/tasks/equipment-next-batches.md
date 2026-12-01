@@ -195,3 +195,5 @@ remove it. Only an explicit player action may move it.
 - L36: batch audit and current B2 simplification order recorded.
 
 - L37: B2.1/B2.2: InventoryPlanEntry now exposes Tags/Override/Carried/Equipped/HasDemand/Missing; plan builder fills carried and equipped counts; stock search filters area/policy/reserve before ranking and defers CanReach until candidate walk. Build 0/0, tests 83/83, localization 0/0, installed 967AA1B3.
+
+- L38: B2.3 behavior-preserving split: BuildDressJobs now delegates to BuildApparelJobs, BuildPrimaryJobs and AddInventoryJobs, then OrderJobs. Build 0/0, tests 83/83, localization 0/0, installed F6116EA1.
