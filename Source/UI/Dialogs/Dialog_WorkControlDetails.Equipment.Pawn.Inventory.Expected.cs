@@ -49,6 +49,16 @@ namespace OrderedWork.UI
             }
 
             List<ExpectedInventoryEntry> entries = BuildExpectedInventory(plan);
+            if (Event.current.type == EventType.MouseUp
+                && requiredCardDrag.Complete(out int sourceCard, out int targetCard,
+                    out string? sourceKey, out string? targetKey, out bool before))
+            {
+                if (entry != null)
+                {
+                    MoveExpectedInventoryOrder(entry, sourceCard, targetCard,
+                        sourceKey, targetKey, before);
+                }
+            }
             if (entry != null && entry.inventoryOrder.Count == 0)
             {
                 entry.inventoryOrder = entries.Select(value => value.Def.defName).ToList();
@@ -81,17 +91,7 @@ namespace OrderedWork.UI
                     }
                 }, true, 0f, false, requiredCardDrag.IsAny);
 
-            if (Event.current.type == EventType.MouseUp
-                && requiredCardDrag.Complete(out int sourceCard, out int targetCard,
-                    out string? sourceKey, out string? targetKey, out bool before))
-            {
-                if (entry != null)
-                {
-                    MoveExpectedInventoryOrder(entry, sourceCard, targetCard,
-                        sourceKey, targetKey, before);
-                }
-            }
-            else if (requiredCardDrag.Active && requiredCardDrag.SourceKey != null)
+            if (requiredCardDrag.Active && requiredCardDrag.SourceKey != null)
             {
                 ThingDef? dragDef = DefDatabase<ThingDef>.GetNamedSilentFail(
                     requiredCardDrag.SourceKey);

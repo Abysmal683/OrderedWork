@@ -21,6 +21,7 @@ namespace OrderedWork.UI
         private bool windowDragBlocked;
         private readonly UiDragState inventoryLocalDrag = new UiDragState("inventory-local");
         private readonly UiDragState inventoryCardDrag = new UiDragState("inventory-card");
+        private bool inventoryCardDropHandled;
 
         private void ClearInventoryDragState()
         {
@@ -62,6 +63,16 @@ namespace OrderedWork.UI
             }
             Rect list = new Rect(area.x, area.y + 22f, area.width, Mathf.Max(0f, area.height - 22f));
             List<InventoryTarget> targets = InventoryTargetsInExecutionOrder();
+            inventoryCardDropHandled = false;
+            if (Event.current.type == EventType.MouseUp
+                && inventoryCardDrag.Complete(out int sourceCard, out int targetCard,
+                    out string? sourceCardKey, out string? targetCardKey,
+                    out bool beforeCard))
+            {
+                inventoryCardDropHandled = true;
+                ApplyInventoryCardDrop(targets, sourceCard, targetCard,
+                    sourceCardKey, targetCardKey, beforeCard);
+            }
             int count = targets.Count + 1;
             // Reserve the vertical gutter while laying out cards so they never sit under the bar.
             float gridWidth = Mathf.Max(0f, list.width - 16f);
@@ -78,14 +89,6 @@ namespace OrderedWork.UI
                     }
                     DrawAddInventoryCard(view, targets.Count, columns, size);
                 }, true, 0f, false, inventoryCardDrag.IsAny);
-            if (Event.current.type == EventType.MouseUp
-                && inventoryCardDrag.Complete(out int sourceCard, out int targetCard,
-                    out string? sourceCardKey, out string? targetCardKey,
-                    out bool beforeCard))
-            {
-                ApplyInventoryCardDrop(targets, sourceCard, targetCard,
-                    sourceCardKey, targetCardKey, beforeCard);
-            }
         }
 
         private void ApplyInventoryCardDrop(List<InventoryTarget> targets,
@@ -258,7 +261,7 @@ namespace OrderedWork.UI
                 return;
             }
             if (Event.current.type == EventType.MouseUp && !inventoryCardDrag.Active
-                && Mouse.IsOver(card))
+                && !inventoryCardDropHandled && Mouse.IsOver(card))
             {
                 OpenInventoryCardContext(target);
                 Event.current.Use();
