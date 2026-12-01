@@ -763,6 +763,7 @@ namespace OrderedWork.UI
             {
                 return;
             }
+            bool useGap = OrderedWorkMod.Settings?.equipmentApparelDragGap ?? true;
             string term = (addedSearch ?? "").Trim();
             List<CellRule> visible = new List<CellRule>();
             List<List<CellAlternative>> items = new List<List<CellAlternative>>();
@@ -795,6 +796,11 @@ namespace OrderedWork.UI
             {
                 Widgets.Label(list, T("OrderedWork.Equipment.Editor.NoAdded", "No alternatives added."));
                 return;
+            }
+            if (useGap && equipmentDrag.Active && equipmentDrag.Target != null
+                && equipmentDrag.Target.Surface == "added-local-group")
+            {
+                contentHeight += UiCard.RowHeight(false) + 4f;
             }
 
             UiScrollPane.Draw(list, ref addedScroll, contentHeight, addedScrollOwner, delegate(Rect view)
@@ -850,11 +856,23 @@ namespace OrderedWork.UI
                         metadataState.SelectedDefName = rule.Alternatives.FirstOrDefault()?.DefName;
                     }
                     y += 22f;
+                    int gapAt = useGap && equipmentDrag.Active && equipmentDrag.Target != null
+                        && equipmentDrag.Target.Surface == "added-local-group"
+                        && equipmentDrag.Target.Key.StartsWith(
+                            GroupedDragKey(rule.Cell, ""), StringComparison.Ordinal)
+                        ? equipmentDrag.Target.VisualIndex
+                            + (equipmentDrag.Target.Before ? 0 : 1)
+                        : -1;
 
                     foreach (CellAlternative alternative in items[r])
                     {
-                        Rect row = new Rect(0f, y, view.width, 30f);
                         int itemIndex = items[r].IndexOf(alternative);
+                        if (gapAt == itemIndex)
+                        {
+                            UiDragGhost.DrawSlot(new Rect(0f, y, view.width, 30f), true);
+                            y += 34f;
+                        }
+                        Rect row = new Rect(0f, y, view.width, 30f);
                         bool hovered = Mouse.IsOver(row);
                         if (hovered)
                         {
@@ -890,6 +908,7 @@ namespace OrderedWork.UI
                                 Surface = "added-local-group",
                                 Key = groupKey,
                                 Index = itemIndex,
+                                VisualIndex = itemIndex,
                                 Rect = row,
                                 Before = Mouse.IsOver(new Rect(row.x, row.y,
                                     row.width, row.height / 2f))
@@ -900,10 +919,10 @@ namespace OrderedWork.UI
                         DrawLocalRow(row, alternative.DefName, DefLabel(alternative.DefName),
                             hovered && !equipmentDrag.Active
                             ? BuildApparelTooltip(alternative.DefName, null, 0, 0, true) : null,
-                            hovered || target, target, false, false,
+                            hovered || (target && !useGap), target, false, false,
                             LocalAlternativeColor(rule, alternative.DefName),
                             LocalPrimaryDef(rule, alternative.DefName));
-                        if (target)
+                        if (target && !useGap)
                         {
                             UiDragGhost.DrawInsertion(row,
                                 equipmentDrag.Target?.Before ?? true);

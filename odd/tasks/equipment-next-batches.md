@@ -354,3 +354,4 @@ no duplicated selection or job logic.
 - L27: Apparel drag indicator config: gap vs line, corrected VisualIndex and neutral slot color. Installed 61931350; build 0/0, tests 79/79.
 - L28: Gap/line preference applied to Inventory Local and Added Local Weapon/Cell; grouped remains line-based. Installed A51070BC; build 0/0, tests 79/79.
 - L29: Gap/line corrected across Inventory Local and Added Local Weapon/Cell: VisualIndex set, line suppressed in gap mode, target highlight disabled in gap mode. Installed 43FAED6C; build 0/0, tests 79/79.
+- L30: D3 grouped gap closed; all list surfaces now gap/line configurable. Installed 5608E5A7; build 0/0, tests 79/79.
