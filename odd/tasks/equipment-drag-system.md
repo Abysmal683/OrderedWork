@@ -123,3 +123,9 @@ Status: design agreed; implementation starts with D1.
 - L30: Diagnostic build: UiDragSession logs pending/activate/complete/cancel and the editor logs MouseDown/MouseUp/global clicks. Required remains pending-candidate. Installed ACCE6C89; build 0/0, tests 79/79.
 - L31: Log evidence showed pending→click→activate without a timely complete, and move=False even when committed. Editor click handling moved to MouseUp; top-level Complete now runs before drawing, and global click is suppressed after a real drop. Installed 4AA49480; build 0/0, tests 79/79.
 - L32: Global double-click now uses UiCard.Draw's click result (no MouseUp type dependency), and the floating ghost uses a screen mouse position captured at the start of the window. move=False logging now includes source/target indices. Installed 137F0D01; build 0/0, tests 79/79.
+## Debugging law
+
+- First diagnosis may be visual/log-light.
+- On the second failure of the same issue, stop patching: inspect the API, the web/known behavior and the code from the relevant entry point.
+- Add temporary structured logs for the failing path before changing behavior again.
+- Remove those logs only after the path is confirmed.
