@@ -94,7 +94,7 @@ namespace OrderedWork.UI
 
         private void DrawInventoryCardGhost()
         {
-            if (!inventoryCardDrag.IsAny || string.IsNullOrEmpty(inventoryCardDrag.SourceKey))
+            if (!inventoryCardDrag.Active || string.IsNullOrEmpty(inventoryCardDrag.SourceKey))
             {
                 return;
             }
