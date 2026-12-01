@@ -263,3 +263,5 @@ Candidate cleanup:
 - Unify and rename the stock-query helpers; `FindAvailableInventoryThings` is a map-to-inventory helper, not pawn inventory.
 - Remove the unused mouse parameters from `UiDragState.Begin/Hover` when all callers are touched.
 - Keep `assignedSetDrag`, Grouped header/row and Required drag as separate named states; do not introduce another manager.
+
+- L47: Equip now now uses active-set priority before the worn-stat guard: reordered Mandatory tags can displace an older worn tag, while lower-priority candidates still cannot displace higher-priority worn gear. Assignment add/remove/reorder bumps orderVersion so the pawn plan cache refreshes. Languages copied to the installed mod. Build 0/0, tests 85/85, localization 0/0, installed 0BBAF1EE.

@@ -571,6 +571,7 @@ namespace OrderedWork.UI
             if (from < insert) insert--;
             list.Insert(insert, moved);
             entry.NormalizePolicy();
+            entry.orderVersion++;
         }
         private static void ToggleAssignment(PawnWorkOrder? entry, EquipmentSetRole role, string setId)
         {

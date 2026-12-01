@@ -323,13 +323,14 @@ namespace OrderedWork.Services
 
             Func<string, bool> available = defName =>
                 EquipmentStockService.FindAvailableApparel(pawn, defName, searchRadiusOverride, wholeMap) != null;
-            plan = EquipmentPlanBuilder.BuildPlan(
+            EquipmentPlanBuild build = EquipmentPlanBuilder.Build(
                 pawn,
                 entry!,
                 catalog,
                 sets,
                 available,
                 activeWorkOverride);
+            plan = build.Plan;
             if (!pawn.Drafted)
             {
                 TrimFixedInventory(pawn, plan);
@@ -340,15 +341,15 @@ namespace OrderedWork.Services
                 return jobs;
             }
 
-            BuildApparelJobs(pawn, plan, catalog, searchRadiusOverride, wholeMap, jobs);
+            BuildApparelJobs(pawn, plan, build.ActiveSets, catalog, searchRadiusOverride, wholeMap, jobs);
             BuildPrimaryJobs(pawn, plan, searchRadiusOverride, wholeMap, jobs);
             AddInventoryJobs(pawn, plan, searchRadiusOverride, wholeMap, jobs);
             return OrderJobs(plan, jobs);
         }
 
         private static void BuildApparelJobs(Pawn pawn, EquipmentPlan plan,
-            EquipmentCatalogSnapshot catalog, int? searchRadiusOverride, bool wholeMap,
-            List<Job> jobs)
+            IReadOnlyList<EquipmentSet> activeSets, EquipmentCatalogSnapshot catalog,
+            int? searchRadiusOverride, bool wholeMap, List<Job> jobs)
         {
             foreach (EquipmentSelection selection in plan.Selections)
             {
@@ -365,7 +366,7 @@ namespace OrderedWork.Services
                 {
                     continue;
                 }
-                if (WornBlocksSelection(pawn, selection, apparel, catalog))
+                if (WornBlocksSelection(pawn, selection, apparel, activeSets, catalog))
                 {
                     continue;
                 }
@@ -403,17 +404,36 @@ namespace OrderedWork.Services
         }
 
         private static bool WornBlocksSelection(Pawn pawn, EquipmentSelection selection,
-            Apparel candidate, EquipmentCatalogSnapshot catalog)
+            Apparel candidate, IReadOnlyList<EquipmentSet> activeSets,
+            EquipmentCatalogSnapshot catalog)
         {
             if (pawn?.apparel?.WornApparel == null)
             {
                 return false;
             }
+            (int Rank, int Order) candidatePriority = SelectionPriority(selection, activeSets);
             foreach (Apparel worn in pawn.apparel.WornApparel)
             {
                 if (worn?.def == null || !Overlaps(worn, selection, catalog))
                 {
                     continue;
+                }
+                if (IsForced(pawn, worn))
+                {
+                    return true;
+                }
+                (int Rank, int Order) wornPriority = WornPriority(worn, activeSets, catalog);
+                if (candidatePriority.Rank < wornPriority.Rank
+                    || (candidatePriority.Rank == wornPriority.Rank
+                        && candidatePriority.Order < wornPriority.Order))
+                {
+                    continue;
+                }
+                if (candidatePriority.Rank > wornPriority.Rank
+                    || (candidatePriority.Rank == wornPriority.Rank
+                        && candidatePriority.Order > wornPriority.Order))
+                {
+                    return true;
                 }
                 if (!EquipmentStockService.ShouldReplaceApparel(pawn, worn, candidate))
                 {
@@ -421,6 +441,76 @@ namespace OrderedWork.Services
                 }
             }
             return false;
+        }
+
+        private static (int Rank, int Order) SelectionPriority(EquipmentSelection selection,
+            IReadOnlyList<EquipmentSet> activeSets)
+        {
+            EquipmentSet? set = activeSets.FirstOrDefault(value =>
+                string.Equals(value.Id, selection.SetId, StringComparison.Ordinal));
+            return (SourceRank(selection.Source), set?.Order ?? 0);
+        }
+
+        private static (int Rank, int Order) WornPriority(Apparel worn,
+            IReadOnlyList<EquipmentSet> activeSets, EquipmentCatalogSnapshot catalog)
+        {
+            (int Rank, int Order) best = (99, int.MaxValue);
+            if (!catalog.Footprints.TryGetValue(worn.def.defName, out ApparelFootprint? footprint)
+                || footprint == null)
+            {
+                return best;
+            }
+            foreach (EquipmentSet set in activeSets)
+            {
+                if (set?.Cells == null)
+                {
+                    continue;
+                }
+                foreach (CellRule rule in set.Cells)
+                {
+                    if (rule == null || !footprint.AllCells.Contains(rule.Cell)
+                        || rule.Alternatives == null
+                        || !rule.Alternatives.Any(value => value != null
+                            && string.Equals(value.DefName, worn.def.defName,
+                                StringComparison.Ordinal)))
+                    {
+                        continue;
+                    }
+                    (int Rank, int Order) candidate =
+                        (RoleRank(set.Role), set.Order);
+                    if (candidate.Rank < best.Rank
+                        || (candidate.Rank == best.Rank && candidate.Order < best.Order))
+                    {
+                        best = candidate;
+                    }
+                }
+            }
+            return best;
+        }
+
+        private static int SourceRank(EquipmentSelectionSource source)
+        {
+            return source switch
+            {
+                EquipmentSelectionSource.Forced => 0,
+                EquipmentSelectionSource.Mandatory => 1,
+                EquipmentSelectionSource.Emergency => 2,
+                EquipmentSelectionSource.WorkType => 3,
+                EquipmentSelectionSource.Principal => 4,
+                _ => 99
+            };
+        }
+
+        private static int RoleRank(EquipmentSetRole role)
+        {
+            return role switch
+            {
+                EquipmentSetRole.Mandatory => 1,
+                EquipmentSetRole.Emergency => 2,
+                EquipmentSetRole.WorkType => 3,
+                EquipmentSetRole.Principal => 4,
+                _ => 99
+            };
         }
 
         private static bool Overlaps(Apparel worn, EquipmentSelection selection,
