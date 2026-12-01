@@ -9,10 +9,16 @@ namespace OrderedWork.UI.Layout
     /// </summary>
     public sealed class UiDragState
     {
+        private readonly string name;
         private int sourceIndex = -1;
         private int targetIndex = -1;
         private bool targetBefore;
         private bool active;
+
+        public UiDragState(string name = "row")
+        {
+            this.name = name;
+        }
 
         public bool IsAny => sourceIndex >= 0;
         public bool Active => active;
@@ -29,7 +35,7 @@ namespace OrderedWork.UI.Layout
             sourceIndex = index;
             targetIndex = -1;
             active = false;
-            Log.Message("[OrderedWork][RowDrag] begin index=" + index);
+            Log.Message("[OrderedWork][RowDrag:" + name + "] begin index=" + index);
             return true;
         }
 
@@ -47,7 +53,7 @@ namespace OrderedWork.UI.Layout
             }
             if (!active || targetIndex != index || targetBefore != before)
             {
-                Log.Message("[OrderedWork][RowDrag] target index=" + index
+                Log.Message("[OrderedWork][RowDrag:" + name + "] target index=" + index
                     + " before=" + before);
             }
             targetIndex = index;
@@ -62,8 +68,11 @@ namespace OrderedWork.UI.Layout
             before = targetBefore;
             bool moved = active && sourceIndex >= 0 && targetIndex >= 0
                 && sourceIndex != targetIndex;
-            Log.Message("[OrderedWork][RowDrag] complete moved=" + moved
-                + " source=" + source + " target=" + target + " before=" + before);
+            if (sourceIndex >= 0)
+            {
+                Log.Message("[OrderedWork][RowDrag:" + name + "] complete moved=" + moved
+                    + " source=" + source + " target=" + target + " before=" + before);
+            }
             Clear();
             return moved;
         }
@@ -72,7 +81,7 @@ namespace OrderedWork.UI.Layout
         {
             if (IsAny)
             {
-                Log.Message("[OrderedWork][RowDrag] cancel source=" + sourceIndex);
+                Log.Message("[OrderedWork][RowDrag:" + name + "] cancel source=" + sourceIndex);
             }
             Clear();
         }

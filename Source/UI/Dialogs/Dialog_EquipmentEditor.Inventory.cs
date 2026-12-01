@@ -19,7 +19,7 @@ namespace OrderedWork.UI
         private readonly object inventoryScrollOwner = new object();
         private readonly object inventoryLocalScrollOwner = new object();
         private bool windowDragBlocked;
-        private readonly UiDragState inventoryLocalDrag = new UiDragState();
+        private readonly UiDragState inventoryLocalDrag = new UiDragState("inventory-local");
 
         private void ClearInventoryDragState()
         {

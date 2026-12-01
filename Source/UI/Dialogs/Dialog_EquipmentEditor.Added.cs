@@ -345,11 +345,11 @@ namespace OrderedWork.UI
             return BuildApparelTooltip(entry.DefName, null, 0, 0, true);
         }
 
-        private readonly UiDragState addedGlobalDrag = new UiDragState();
-        private readonly UiDragState addedLocalCellDrag = new UiDragState();
-        private readonly UiDragState addedLocalWeaponDrag = new UiDragState();
-        private readonly UiDragState addedLocalGroupDrag = new UiDragState();
-        private readonly UiDragState addedLocalGroupHeaderDrag = new UiDragState();
+        private readonly UiDragState addedGlobalDrag = new UiDragState("global");
+        private readonly UiDragState addedLocalCellDrag = new UiDragState("cell");
+        private readonly UiDragState addedLocalWeaponDrag = new UiDragState("weapon");
+        private readonly UiDragState addedLocalGroupDrag = new UiDragState("group");
+        private readonly UiDragState addedLocalGroupHeaderDrag = new UiDragState("group-header");
         private ApparelSlotKey? addedLocalGroupCell;
         private string? selectedGlobalRowKey;
         private float lastGlobalClickAt;
