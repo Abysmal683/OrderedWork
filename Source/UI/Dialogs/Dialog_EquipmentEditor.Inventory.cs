@@ -19,10 +19,12 @@ namespace OrderedWork.UI
         private readonly object inventoryScrollOwner = new object();
         private readonly object inventoryLocalScrollOwner = new object();
         private bool windowDragBlocked;
+        private readonly UiDragState inventoryLocalDrag = new UiDragState();
 
         private void ClearInventoryDragState()
         {
             equipmentDrag.Cancel();
+            inventoryLocalDrag.Cancel();
         }
 
         private void BlockWindowDragOver(Rect rect)
@@ -307,6 +309,36 @@ namespace OrderedWork.UI
             dirty = true;
         }
 
+        private void ApplyInventoryLocalDrop(List<EquipmentEntry> entries,
+            int sourceIndex, int targetIndex, bool before)
+        {
+            if (set == null || sourceIndex < 0 || targetIndex < 0
+                || sourceIndex >= entries.Count || targetIndex >= entries.Count)
+            {
+                return;
+            }
+            EquipmentEntry sourceEntry = entries[sourceIndex];
+            EquipmentEntry targetEntry = entries[targetIndex];
+            int sourceExec = set.ExecutionOrder.IndexOf(sourceEntry);
+            int targetExec = set.ExecutionOrder.IndexOf(targetEntry);
+            if (sourceExec < 0 || targetExec < 0)
+            {
+                return;
+            }
+            if (!before)
+            {
+                targetExec++;
+            }
+            if (sourceExec < targetExec)
+            {
+                targetExec--;
+            }
+            if (EquipmentSetEditing.MoveExecutionEntry(set, sourceEntry.Key, targetExec))
+            {
+                dirty = true;
+            }
+        }
+
         private void DrawAddedLocalInventory(Rect list)
         {
             if (set == null)
@@ -334,28 +366,19 @@ namespace OrderedWork.UI
                 return;
             }
 
-            bool useGap = OrderedWorkMod.Settings?.equipmentApparelDragGap ?? true;
-            float contentHeight = entries.Count * 34f + 4f;
-            if (useGap && equipmentDrag.Active && equipmentDrag.Target != null
-                && equipmentDrag.Target.Surface == "inventory-local")
+            if (Event.current.type == EventType.MouseUp
+                && inventoryLocalDrag.Complete(out int sourceIndex, out int targetIndex,
+                    out bool targetBefore))
             {
-                contentHeight += 34f;
+                ApplyInventoryLocalDrop(entries, sourceIndex, targetIndex, targetBefore);
             }
-            UiScrollPane.Draw(list, ref inventoryLocalScroll, Mathf.Max(list.height, contentHeight), inventoryLocalScrollOwner,
+            UiScrollPane.Draw(list, ref inventoryLocalScroll, Mathf.Max(list.height, entries.Count * 34f + 4f),
+                inventoryLocalScrollOwner,
                 delegate(Rect view)
                 {
                     UiRows rows = new UiRows(view, 30f, 4f);
-                    int gapAt = useGap && equipmentDrag.Active && equipmentDrag.Target != null
-                        && equipmentDrag.Target.Surface == "inventory-local"
-                        ? equipmentDrag.Target.VisualIndex
-                            + (equipmentDrag.Target.Before ? 0 : 1)
-                        : -1;
                     for (int i = 0; i < entries.Count; i++)
                     {
-                        if (gapAt == i)
-                        {
-                            UiDragGhost.DrawSlot(rows.Next(), true);
-                        }
                         EquipmentEntry entry = entries[i];
                         InventoryTarget? target = set.Inventory.FirstOrDefault(value => value.DefName == entry.DefName);
                         if (target == null)
@@ -364,7 +387,7 @@ namespace OrderedWork.UI
                         }
                         Rect row = rows.Next();
                         bool hovered = Mouse.IsOver(row);
-                        bool isTarget = equipmentDrag.IsTarget("inventory-local", entry.Key);
+                        bool isTarget = inventoryLocalDrag.IsTarget(i);
                         if (Event.current.type == EventType.MouseDown && Event.current.button == 1
                             && Mouse.IsOver(row))
                         {
@@ -373,41 +396,24 @@ namespace OrderedWork.UI
                             break;
                         }
                         if (Event.current.type == EventType.MouseDown && Event.current.button == 0
-                            && Mouse.IsOver(row) && !equipmentDrag.IsAny)
+                            && Mouse.IsOver(row) && !inventoryLocalDrag.IsAny)
                         {
-                            equipmentDrag.Begin(new UiDragSource
-                            {
-                                Surface = "inventory-local",
-                                Key = entry.Key,
-                                Index = set.ExecutionOrder.IndexOf(entry),
-                                Rect = row,
-                                Icon = ApparelIconResolver.IconOf(entry.DefName),
-                                Label = DefLabel(entry.DefName)
-                            }, Event.current.mousePosition);
+                            inventoryLocalDrag.Begin(i, Event.current.mousePosition);
                         }
-                        else if (equipmentDrag.Armed && Mouse.IsOver(row)
-                            && !equipmentDrag.IsSource("inventory-local", entry.Key))
+                        else if (inventoryLocalDrag.IsAny && Mouse.IsOver(row))
                         {
-                            equipmentDrag.Hover(new UiDragTarget
-                            {
-                                Surface = "inventory-local",
-                                Key = entry.Key,
-                                Index = set.ExecutionOrder.IndexOf(entry),
-                                VisualIndex = i,
-                                Rect = row,
-                                Before = Mouse.IsOver(new Rect(row.x, row.y,
-                                    row.width, row.height / 2f))
-                            });
+                            inventoryLocalDrag.Hover(i,
+                                Mouse.IsOver(new Rect(row.x, row.y, row.width, row.height / 2f)),
+                                Event.current.mousePosition);
                         }
 
                         DrawLocalRow(row, entry.DefName, DefLabel(entry.DefName),
-                            hovered && !equipmentDrag.Active
+                            hovered && !inventoryLocalDrag.Active
                             ? BuildInventoryTooltip(entry.DefName) : null,
-                            hovered || (isTarget && !useGap), false, false, false);
-                        if (isTarget && !useGap)
+                            hovered || isTarget, false, false, false);
+                        if (isTarget)
                         {
-                            UiDragGhost.DrawInsertion(row,
-                                equipmentDrag.Target?.Before ?? true);
+                            UiDragGhost.DrawInsertion(row, inventoryLocalDrag.TargetBefore);
                         }
                         Text.Font = GameFont.Tiny;
                         Text.Anchor = TextAnchor.UpperRight;
@@ -435,20 +441,13 @@ namespace OrderedWork.UI
                             ChangeInventory(entry.DefName, step);
                             break;
                         }
-                        bool dragPending = equipmentDrag.Active
-                            && equipmentDrag.Source != null && equipmentDrag.Target != null
-                            && !string.Equals(equipmentDrag.Source.Key, equipmentDrag.Target.Key,
-                                StringComparison.Ordinal);
+                        bool dragPending = inventoryLocalDrag.Active;
                         if (!dragPending && Widgets.ButtonInvisible(row))
                         {
                             metadataState.SelectedDefName = entry.DefName;
                         }
                     }
-                    if (gapAt == entries.Count)
-                    {
-                        UiDragGhost.DrawSlot(rows.Next(), true);
-                    }
-                }, true, Mathf.Max(list.width, 220f), false, equipmentDrag.IsAny);
+                }, true, Mathf.Max(list.width, 220f), false, inventoryLocalDrag.IsAny);
         }
 
         private void DrawInventoryCandidates(Rect area)
