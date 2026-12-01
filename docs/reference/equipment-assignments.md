@@ -29,6 +29,20 @@ WorkTypeConfig
 - The UI label for the stored `Principal` role is **Default**. The persisted
   role value and save schema are unchanged.
 
+## Primary reserve switch
+
+Each tag with a primary weapon may expose a per-tag switch:
+
+```text
+Reserve primary when a higher primary exists
+```
+
+When on and another tag wins the hand primary, this tag contributes one
+inventory target for its primary/first entry. When off, it contributes no
+reserve. Secondary alternatives never contribute a reserve. The default for
+the switch is still open; the player must be able to see whether the tag is
+reserving an item.
+
 ## Tag status
 
 The pawn set list shows a read-only status next to each assigned tag:

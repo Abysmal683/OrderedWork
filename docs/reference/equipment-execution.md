@@ -103,34 +103,36 @@ is DPS + accuracy with AP/range as secondary factors.
 Only one primary can be in hand. The primary winner is the highest-priority
 function/tag that provides a primary weapon, respecting Forced first.
 
-A lower-priority tag still keeps its own primary relevance:
+A lower-priority tag keeps its primary relevance only when its
+**Reserve primary when a higher primary exists** switch is enabled:
 
 ```text
-winning tag primary       → hand (E)
-lower tag selected primary → inventory reserve (C)
+winning tag primary        → hand (E)
+lower tag reserve switch on → +1 inventory target for its primary/first entry
+lower tag reserve switch off→ no reserve contribution
 ```
 
-The reserve is only the lower tag's **primary / first entry**.
-Secondary alternatives never become inventory reserves, even when the primary
-is unavailable; that tag then contributes no reserve. Each lower tag contributes
-one reserve; if three tags select the same Def, the target count is three, not
-one.
+The reserve is only the tag's **primary / first entry**. Secondary alternatives
+never become inventory reserves, even when the primary is unavailable; that tag
+then contributes no reserve. Each enabled tag contributes one reserve; if three
+tags select the same Def, the target count is three, not one.
 
 The inventory card should distinguish:
 
 ```text
 E = equipped primary (ghost row, not a carried item)
-C = carried reserve
+C = carried item in the pawn's hands (carry tracker)
 ```
 
-`E` counts toward the required target for that Def under option A. A matching
-hand weapon satisfies Target 1; Target 2 means one hand and one carried spare.
-Execution subtracts matching equipped + carried from Target and never moves the
-equipped weapon into inventory. The equipped row has a minimum target of 1 and
-does not disappear while the matching weapon remains in hand; a manual
-increase to 2 turns it into a normal override reserve, and reducing it returns
-it to the ghost at 1. A negative override cannot reduce the equipped row below
-1.
+`C` is not an inventory reserve. A reserve is a normal inventory target; `C`
+only describes a thing currently carried by the pawn.
+
+`E` is an availability projection, not a forced target by itself. A matching
+hand weapon satisfies one copy of that Def's target. The first explicit
+increment from an empty E row establishes target 1, not target 2; further
+increments add carried reserves. If the hand weapon is unequipped and no tag or
+override demands that Def, the E row disappears. If a demand remains, the row
+becomes a normal solid inventory/reserve row.
 
 The `E` row belongs to the primary weapon menu, not the inventory menu. It may
 be shown in the actual inventory and Required views as a read-only projection;
@@ -141,19 +143,20 @@ still provide reserve copies, but never replace the forced primary.
 
 `E` is the equipped primary projected into the inventory/Required views. It
 uses the existing primary weapon menu, never the inventory menu. `C` is a
-carried (carry-tracker) or carried-reserve item and uses the inventory/carry
-menu.
+carried item in the pawn's hands (carry tracker), not an inventory reserve, and
+uses the carry menu.
 
 The `C` menu should expose only actions that are valid for a carried item:
 
 ```text
 Drop
-Store in inventory
+Store in inventory (non-living only)
 Use (when the item supports it)
 Info card
 ```
 
-If the pawn is carrying the thing for another job, an explicit menu action must
+If the pawn is carrying a living being, only Drop and Info card apply. If the
+pawn is carrying the thing for another job, an explicit menu action must
 interrupt or refresh that job rather than corrupting it. Use the vanilla
 carry/inventory/job APIs; do not mutate the container while the job still owns
 the carried thing.
