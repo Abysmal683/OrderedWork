@@ -849,6 +849,24 @@ namespace OrderedWork.UI
             MoveAlternativeInSelection(alternatives[sourceIndex].DefName, index);
         }
 
+        private static bool GroupTargetBefore(Rect rect, UiDragState drag, int index)
+        {
+            float ratio = (Event.current.mousePosition.y - rect.y) / Mathf.Max(1f, rect.height);
+            if (drag.IsTarget(index))
+            {
+                if (ratio < 0.35f)
+                {
+                    return true;
+                }
+                if (ratio > 0.65f)
+                {
+                    return false;
+                }
+                return drag.TargetBefore;
+            }
+            return ratio < 0.5f;
+        }
+
         private static string GroupedDragKey(ApparelSlotKey cell, string defName)
         {
             return cell.BodyDefName + "|" + cell.BodyPartGroupDefName + "|"
@@ -951,11 +969,11 @@ namespace OrderedWork.UI
                         {
                             addedLocalGroupHeaderDrag.Begin(r, entry.Key, Event.current.mousePosition);
                         }
-                        else if (addedLocalGroupHeaderDrag.IsAny && Mouse.IsOver(header))
+                        else if (addedLocalGroupHeaderDrag.IsAny && Mouse.IsOver(header)
+                            && r != addedLocalGroupHeaderDrag.SourceIndex)
                         {
                             addedLocalGroupHeaderDrag.Hover(new UiDragTarget(r, entry.Key,
-                                    Mouse.IsOver(new Rect(header.x, header.y,
-                                        header.width, header.height / 2f))),
+                                    GroupTargetBefore(header, addedLocalGroupHeaderDrag, r)),
                                 Event.current.mousePosition);
                         }
                         if (addedLocalGroupHeaderDrag.IsTarget(r))
@@ -996,12 +1014,12 @@ namespace OrderedWork.UI
                             SelectTabForCell(rule.Cell);
                         }
                         else if (addedLocalGroupDrag.IsAny
-                            && addedLocalGroupCell == rule.Cell && Mouse.IsOver(row))
+                            && addedLocalGroupCell == rule.Cell && Mouse.IsOver(row)
+                            && itemIndex != addedLocalGroupDrag.SourceIndex)
                         {
                             addedLocalGroupDrag.Hover(new UiDragTarget(itemIndex,
                                     GroupedDragKey(rule.Cell, alternative.DefName),
-                                    Mouse.IsOver(new Rect(row.x, row.y,
-                                        row.width, row.height / 2f))),
+                                    GroupTargetBefore(row, addedLocalGroupDrag, itemIndex)),
                                 Event.current.mousePosition);
                         }
 

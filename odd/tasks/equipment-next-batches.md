@@ -239,3 +239,5 @@ border + neutral interior
 Recommended default: border only, because it preserves the green/yellow/gray cell-state colors. Expose the quality palette in mod settings; include a reset and a colorblind-safe default set. Quality color describes the selected/equipped item's quality; it must not replace cell state colors or be the only signal (keep the quality label/tooltip).
 
 - L40: Shared tag attribution implemented: a selected piece matching a tag's own cell alternative counts as shared coverage; OwnerCells/SharedCells expose the split. Latest DLL CA891ABF.
+
+- L41: Grouped drag stabilization: header/row Hover skips the source row and uses a center dead zone for before/after, preventing target/line flicker while the pointer stays in the middle. Build 0/0, tests 84/84, localization 0/0, installed 6457AB3A.
