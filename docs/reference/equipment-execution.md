@@ -30,6 +30,47 @@ pre-work path still queues and waits for the current job to finish.
    and queue `JobDefOf.Equip`.
 8. Log a summary under `OrderedWorkLogCategory.Equipment`.
 
+## Candidate sources
+
+The desired Def is chosen by the set/tag first. For that Def, gather copies from
+these sources:
+
+```text
+1. worn apparel / primary in hand
+2. pawn inventory
+3. ground (ListerThings.ThingsOfDef)
+```
+
+Read worn/inventory first because both are small in-memory lists. Ground remains
+the expensive source and uses the def index. Reading first does not make a
+source win; sources are compared after policy and priority.
+
+Forbidden is a hard gate for automatic equipping:
+
+- ground candidates already require `!IsForbidden(pawn)`;
+- inventory candidates must check forbidden too;
+- a worn forbidden item is treated as player-owned: automatic equipping must
+  not remove or replace it;
+- only an explicit player action may move a forbidden item.
+
+Do not reuse `FindAvailableInventoryThings`: that method finds map items to take
+into inventory, not items already inside the pawn.
+
+## Weapon candidates
+
+Weapons also have material/quality stats, but unlike apparel a single average is
+wrong. Compare weapons by type:
+
+```text
+ranged: damage/cooldown, accuracy, armor penetration, range
+melee:  damage/cooldown, armor penetration, hit chance
+```
+
+Quality and stuff already feed `GetStatValue`; do not double-weight them. Stats
+choose between copies of the desired weapon type; the tag/alternative priority
+chooses the desired type. Quality and durability break remaining ties, then
+source and distance.
+
 ## Current limits
 
 - Reservations are owned by the vanilla job/driver, not preclaimed.
