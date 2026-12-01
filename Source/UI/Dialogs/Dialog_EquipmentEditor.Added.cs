@@ -143,43 +143,22 @@ namespace OrderedWork.UI
                         }
 
                         if (Event.current.type == EventType.MouseDown && Event.current.button == 0
-                            && (Mouse.IsOver(row) || row.Contains(Event.current.mousePosition))
-                            && !equipmentDrag.IsAny)
+                            && Mouse.IsOver(row) && !addedGlobalDrag.IsAny)
                         {
-                            equipmentDrag.Begin(new UiDragSource
-                            {
-                                Surface = "added-global",
-                                Key = entry.Key,
-                                Index = set.ExecutionOrder.IndexOf(entry),
-                                VisualIndex = i,
-                                Rect = row,
-                                Icon = EntryIcon(entry),
-                                Label = EntryLabel(entry)
-                            }, Event.current.mousePosition);
+                            addedGlobalDrag.Begin(i, Event.current.mousePosition);
                         }
-                        else if (equipmentDrag.Armed
-                            && (Mouse.IsOver(row) || row.Contains(Event.current.mousePosition))
-                            && !equipmentDrag.IsSource("added-global", entry.Key))
+                        else if (addedGlobalDrag.IsAny && Mouse.IsOver(row))
                         {
-                            equipmentDrag.Hover(new UiDragTarget
-                            {
-                                Surface = "added-global",
-                                Key = entry.Key,
-                                Index = set.ExecutionOrder.IndexOf(entry),
-                                VisualIndex = i,
-                                Rect = row,
-                                Before = equipmentDrag.SourceIndex >= 0
-                                    && i > equipmentDrag.SourceIndex
-                                    ? false
-                                    : true
-                            });
+                            addedGlobalDrag.Hover(i,
+                                Mouse.IsOver(new Rect(row.x, row.y, row.width, row.height / 2f)),
+                                Event.current.mousePosition);
                         }
 
                         string label = EntryLabel(entry);
                         string sub = EntrySubLabel(entry, order);
                         bool cardClicked = UiCard.Draw(row, label, sub, selected,
                             EntryIcon(entry),
-                            hovered && !equipmentDrag.Active ? EntryTooltip(entry) : null,
+                            hovered && !addedGlobalDrag.Active ? EntryTooltip(entry) : null,
                             outline, fill);
                         if (cardClicked && !addedGlobalDrag.Active)
                         {
@@ -368,6 +347,8 @@ namespace OrderedWork.UI
 
         private readonly UiDragState addedGlobalDrag = new UiDragState();
         private readonly UiDragState addedLocalCellDrag = new UiDragState();
+        private readonly UiDragState addedLocalWeaponDrag = new UiDragState();
+        private readonly UiDragState addedLocalGroupDrag = new UiDragState();
         private string? selectedGlobalRowKey;
         private float lastGlobalClickAt;
         private string? lastGlobalClickKey;
@@ -489,28 +470,20 @@ namespace OrderedWork.UI
                 return;
             }
 
-            bool useGap = OrderedWorkMod.Settings?.equipmentApparelDragGap ?? true;
-            float contentHeight = alternatives.Count * (UiCard.RowHeight(false) + 4f) + 4f;
-            if (useGap && equipmentDrag.Active && equipmentDrag.Target != null
-                && equipmentDrag.Target.Surface == "added-local-weapon")
+            if (Event.current.type == EventType.MouseUp
+                && addedLocalWeaponDrag.Complete(out int sourceWeapon,
+                    out int targetWeapon, out bool beforeWeapon))
             {
-                contentHeight += UiCard.RowHeight(false) + 4f;
+                ApplyAddedLocalWeaponDrop(alternatives, sourceWeapon, targetWeapon, beforeWeapon);
             }
-            UiScrollPane.Draw(list, ref addedScroll, Mathf.Max(list.height, contentHeight), addedScrollOwner,
+            UiScrollPane.Draw(list, ref addedScroll,
+                Mathf.Max(list.height, alternatives.Count * (UiCard.RowHeight(false) + 4f) + 4f),
+                addedScrollOwner,
                 delegate(Rect view)
                 {
                     UiRows rows = new UiRows(view, UiCard.RowHeight(false), 4f);
-                    int gapAt = useGap && equipmentDrag.Active && equipmentDrag.Target != null
-                        && equipmentDrag.Target.Surface == "added-local-weapon"
-                        ? equipmentDrag.Target.VisualIndex
-                            + (equipmentDrag.Target.Before ? 0 : 1)
-                        : -1;
                     for (int i = 0; i < alternatives.Count; i++)
                     {
-                        if (gapAt == i)
-                        {
-                            UiDragGhost.DrawSlot(rows.Next(), true);
-                        }
                         string defName = alternatives[i];
                         Rect row = rows.Next();
                         BlockWindowDragOver(row);
@@ -532,51 +505,32 @@ namespace OrderedWork.UI
                         }
 
                         if (Event.current.type == EventType.MouseDown && Event.current.button == 0
-                            && (Mouse.IsOver(row) || row.Contains(Event.current.mousePosition))
-                            && !equipmentDrag.IsAny)
+                            && Mouse.IsOver(row) && !addedLocalWeaponDrag.IsAny)
                         {
-                            equipmentDrag.Begin(new UiDragSource
-                            {
-                                Surface = "added-local-weapon",
-                                Key = defName,
-                                Index = i,
-                                Rect = row,
-                                Icon = ApparelIconResolver.IconOf(defName),
-                                Label = DefLabel(defName)
-                            }, Event.current.mousePosition);
+                            addedLocalWeaponDrag.Begin(i, Event.current.mousePosition);
                             metadataState.SelectedDefName = defName;
                         }
-                        else if (equipmentDrag.Armed && Mouse.IsOver(row)
-                            && !equipmentDrag.IsSource("added-local-weapon", defName))
+                        else if (addedLocalWeaponDrag.IsAny && Mouse.IsOver(row))
                         {
-                            equipmentDrag.Hover(new UiDragTarget
-                            {
-                                Surface = "added-local-weapon",
-                                Key = defName,
-                                Index = i,
-                                VisualIndex = i,
-                                Rect = row,
-                                Before = equipmentDrag.SourceIndex >= 0
-                                    && i > equipmentDrag.SourceIndex
-                                    ? false
-                                    : true
-                            });
+                            addedLocalWeaponDrag.Hover(i,
+                                Mouse.IsOver(new Rect(row.x, row.y, row.width, row.height / 2f)),
+                                Event.current.mousePosition);
                         }
-                        bool target = equipmentDrag.IsTarget("added-local-weapon", defName);
+                        bool target = addedLocalWeaponDrag.IsTarget(i);
                         bool dragging = target;
                         if (DrawLocalRow(row, defName, DefLabel(defName),
-                            hovered && !equipmentDrag.Active ? BuildWeaponTooltip(defName) : null,
-                            hovered || (target && !useGap), dragging, true) && !equipmentDrag.Active)
+                            hovered && !addedLocalWeaponDrag.Active ? BuildWeaponTooltip(defName) : null,
+                            hovered || target, dragging, true) && !addedLocalWeaponDrag.Active)
                         {
                             metadataState.SelectedDefName = defName;
                         }
-                        if (target && !useGap)
+                        if (target)
                         {
                             UiDragGhost.DrawInsertion(row,
-                                equipmentDrag.Target?.Before ?? true);
+                                addedLocalWeaponDrag.TargetBefore);
                         }
                     }
-                }, true, Mathf.Max(list.width, 240f), false, addedLocalCellDrag.IsAny);
+                }, true, Mathf.Max(list.width, 240f), false, addedLocalWeaponDrag.IsAny);
         }
 
         private void DrawAddedLocal(Rect list)
@@ -707,6 +661,22 @@ namespace OrderedWork.UI
                     }
                 }
             }, true, Mathf.Max(list.width, 240f), false, addedLocalCellDrag.IsAny);
+        }
+
+        private void ApplyAddedLocalWeaponDrop(List<string> alternatives,
+            int sourceIndex, int targetIndex, bool before)
+        {
+            if (sourceIndex < 0 || targetIndex < 0
+                || sourceIndex >= alternatives.Count || targetIndex >= alternatives.Count)
+            {
+                return;
+            }
+            int index = targetIndex + (before ? 0 : 1);
+            if (EquipmentSetEditing.MovePrimaryAlternative(set,
+                alternatives[sourceIndex], index))
+            {
+                dirty = true;
+            }
         }
 
         private void ApplyAddedGlobalDrop(List<EquipmentEntry> entries,
