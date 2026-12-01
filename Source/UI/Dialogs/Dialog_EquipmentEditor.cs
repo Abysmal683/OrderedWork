@@ -43,6 +43,7 @@ namespace OrderedWork.UI
         private readonly object addedScrollOwner = new object();
         private readonly object availableScrollOwner = new object();
         private readonly UiDragSession equipmentDrag = new UiDragSession();
+        private bool suppressGlobalClick;
         private string search = "";
         private Vector2 bodyScroll;
         private Vector2 gridScroll;
@@ -101,7 +102,13 @@ namespace OrderedWork.UI
         {
             if (Event.current.type == EventType.MouseDown)
             {
+                suppressGlobalClick = false;
                 equipmentDrag.Cancel();
+                ClearInventoryDragState();
+            }
+            else if (Event.current.type == EventType.MouseUp)
+            {
+                suppressGlobalClick = equipmentDrag.Complete();
                 ClearInventoryDragState();
             }
             // Parent dragging is enabled only when the pointer is over empty
@@ -160,11 +167,6 @@ namespace OrderedWork.UI
             {
                 bodyScroll = Vector2.zero;
                 drawBody(new Rect(0f, bodyTop, inRect.width, bodyHeight));
-            }
-            if (Event.current.type == EventType.MouseUp)
-            {
-                equipmentDrag.Complete();
-                ClearInventoryDragState();
             }
             equipmentDrag.DrawFloatingGhost(Event.current.mousePosition);
             draggable = !windowDragBlocked && !equipmentDrag.IsAny;
