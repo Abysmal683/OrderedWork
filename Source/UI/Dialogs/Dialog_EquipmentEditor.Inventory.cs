@@ -27,6 +27,10 @@ namespace OrderedWork.UI
             inventoryLocalDrag.Cancel();
             addedGlobalDrag.Cancel();
             addedLocalCellDrag.Cancel();
+            addedLocalWeaponDrag.Cancel();
+            addedLocalGroupDrag.Cancel();
+            addedLocalGroupHeaderDrag.Cancel();
+            addedLocalGroupCell = null;
         }
 
         private void BlockWindowDragOver(Rect rect)
