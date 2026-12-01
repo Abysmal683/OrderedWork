@@ -53,6 +53,9 @@ The pawn set list shows a read-only status next to each assigned tag:
   but not all of them.
 - **Pending** — the piece is planned/expected, but the pawn has not put it on
   yet. The row is blue while pending.
+- **Paused** — the function is not currently active (for example an Emergency
+  tag outside draft). The row is blue but labeled Paused, not Pending. A foreign
+  plan selection from another tag does not create Pending.
 - **Inactive** — no desired cell is worn and no matching piece is pending.
 
 A cell covered by a different higher-priority tag does not by itself make the

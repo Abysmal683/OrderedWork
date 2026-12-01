@@ -71,6 +71,8 @@ namespace OrderedWork.Tests
             Run("Equipment tag status does not inherit coverage from a higher tag", TestEquipmentTagStatusHigherLayer);
             Run("Equipment tag status shares an identical selected piece", TestEquipmentTagSharedCoverage);
             Run("Equipment tag status reports pending until the piece is worn", TestEquipmentTagPending);
+            Run("Equipment tag status ignores foreign plan selections", TestEquipmentTagForeignSelection);
+            Run("Equipment emergency pending is paused outside draft", TestEquipmentTagEmergencyPaused);
             Run("Equipment inventory plan reports demand and missing stock", TestEquipmentInventoryPlanMath);
             Run("Equipment inventory plan treats an equipped copy as available", TestEquipmentInventoryPlanEquipped);
             Run("Equipment candidate evaluation previews available pieces", TestEquipmentCandidateEvaluation);
@@ -1972,6 +1974,61 @@ namespace OrderedWork.Tests
             Assert(states[1].Status == EquipmentTagStatus.Complete, "shared tag is complete");
             AssertEqual(0, states[1].OwnerCells);
             AssertEqual(1, states[1].SharedCells);
+        }
+        private static void TestEquipmentTagForeignSelection()
+        {
+            ApparelSlotKey torso = new ApparelSlotKey("Human", "Torso", "Shell");
+            EquipmentSet tag = new EquipmentSet
+            {
+                Id = "tag",
+                Name = "Tag",
+                Role = EquipmentSetRole.Mandatory,
+                Cells = new List<CellRule>
+                {
+                    new CellRule { Cell = torso, Alternatives = new List<CellAlternative>
+                        { new CellAlternative { DefName = "Coat" } } }
+                }
+            };
+            EquipmentSelection foreign = new EquipmentSelection
+            {
+                DefName = "Armor", SetId = "other", Cells = new List<ApparelSlotKey> { torso }
+            };
+            EquipmentPlan plan = new EquipmentPlan();
+            plan.Selections.Add(foreign);
+            plan.ByCell[torso] = foreign;
+            List<EquipmentTagState> states = EquipmentTagAnalysis.Analyze(
+                new[] { tag }, plan, new Dictionary<ApparelSlotKey, string>());
+            Assert(states[0].Status == EquipmentTagStatus.Inactive,
+                "a different Def in the same cell is not pending for this tag");
+        }
+
+        private static void TestEquipmentTagEmergencyPaused()
+        {
+            ApparelSlotKey torso = new ApparelSlotKey("Human", "Torso", "Shell");
+            EquipmentSet tag = new EquipmentSet
+            {
+                Id = "emergency",
+                Name = "Emergency",
+                Role = EquipmentSetRole.Emergency,
+                Cells = new List<CellRule>
+                {
+                    new CellRule { Cell = torso, Alternatives = new List<CellAlternative>
+                        { new CellAlternative { DefName = "Coat" } } }
+                }
+            };
+            EquipmentSelection selection = new EquipmentSelection
+            {
+                DefName = "Coat", SetId = "emergency", Cells = new List<ApparelSlotKey> { torso }
+            };
+            EquipmentPlan plan = new EquipmentPlan();
+            plan.Selections.Add(selection);
+            plan.ByCell[torso] = selection;
+            List<EquipmentTagState> states = EquipmentTagAnalysis.Analyze(
+                new[] { tag }, plan, new Dictionary<ApparelSlotKey, string>(), false);
+            Assert(states[0].Status == EquipmentTagStatus.Paused, "inactive emergency is paused");
+            states = EquipmentTagAnalysis.Analyze(
+                new[] { tag }, plan, new Dictionary<ApparelSlotKey, string>(), true);
+            Assert(states[0].Status == EquipmentTagStatus.Pending, "drafted emergency is pending");
         }
         private static void TestEquipmentTagPending()
         {

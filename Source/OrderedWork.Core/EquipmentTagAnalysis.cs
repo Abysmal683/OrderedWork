@@ -9,7 +9,8 @@ namespace OrderedWork.Core
         Inactive = 0,
         Contributing = 1,
         Pending = 2,
-        Complete = 3
+        Complete = 3,
+        Paused = 4
     }
 
     /// <summary>Read-only status of one active set/tag in a resolved plan.</summary>
@@ -39,7 +40,8 @@ namespace OrderedWork.Core
         public static List<EquipmentTagState> Analyze(
             IEnumerable<EquipmentSet>? activeSets,
             EquipmentPlan? plan,
-            IReadOnlyDictionary<ApparelSlotKey, string>? worn = null)
+            IReadOnlyDictionary<ApparelSlotKey, string>? worn = null,
+            bool emergencyActive = true)
         {
             List<EquipmentTagState> result = new List<EquipmentTagState>();
             if (activeSets == null)
@@ -97,7 +99,9 @@ namespace OrderedWork.Core
                             wornCells++;
                         }
                     }
-                    else if (!hasWorn)
+                    else if (!hasWorn
+                        && (string.Equals(selection.SetId, set.Id, StringComparison.Ordinal)
+                            || MatchesCellAlternative(set, cell, selection.DefName)))
                     {
                         pendingCells++;
                     }
@@ -134,7 +138,10 @@ namespace OrderedWork.Core
                     SharedCells = sharedCells,
                     WornCells = wornCells,
                     PendingCells = pendingCells,
-                    Status = status
+                    Status = status == EquipmentTagStatus.Pending
+                        && set.Role == EquipmentSetRole.Emergency && !emergencyActive
+                            ? EquipmentTagStatus.Paused
+                            : status
                 });
             }
 

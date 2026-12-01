@@ -374,6 +374,7 @@ namespace OrderedWork.UI
                     : tagState.Status == EquipmentTagStatus.Contributing
                         ? UiColors.WarningText
                         : tagState.Status == EquipmentTagStatus.Pending
+                            || tagState.Status == EquipmentTagStatus.Paused
                             ? UiColors.CompareBlue
                             : (Color?)null;
             }
@@ -628,6 +629,8 @@ namespace OrderedWork.UI
                     return " · " + OrderedWorkText.T("OrderedWork.Equipment.TagStatus.Contributing", "Contributing");
                 case EquipmentTagStatus.Pending:
                     return " · " + OrderedWorkText.T("OrderedWork.Equipment.TagStatus.Pending", "Pending");
+                case EquipmentTagStatus.Paused:
+                    return " · " + OrderedWorkText.T("OrderedWork.Equipment.TagStatus.Paused", "Paused");
                 default:
                     return " · " + OrderedWorkText.T("OrderedWork.Equipment.TagStatus.Inactive", "Inactive");
             }

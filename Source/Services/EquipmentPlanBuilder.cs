@@ -91,7 +91,7 @@ namespace OrderedWork.Services
             };
             result.ActiveSets.AddRange(active);
             result.TagStates.AddRange(EquipmentTagAnalysis.Analyze(active, plan,
-                BuildWornMap(pawn, catalog)));
+                BuildWornMap(pawn, catalog), pawn.Drafted));
             return result;
         }
 
