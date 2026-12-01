@@ -255,7 +255,8 @@ namespace OrderedWork.UI
                 EquipmentSet? source = sets.FirstOrDefault(value => value.Id == assignedSetDrag.SourceKey);
                 if (source != null)
                 {
-                    UiDragGhost.DrawFloating(null, source.Name, Event.current.mousePosition);
+                    UiDragGhost.DrawFloating(AssignedSetIcon(source), source.Name,
+                        Event.current.mousePosition);
                 }
             }
         }
@@ -512,6 +513,21 @@ namespace OrderedWork.UI
                 }
             });
         }
+        private static Texture2D? AssignedSetIcon(EquipmentSet set)
+        {
+            CellRule? rule = set.Cells?.FirstOrDefault(value => value != null
+                && value.Alternatives != null
+                && value.Alternatives.Any(alternative => alternative != null
+                    && !string.IsNullOrWhiteSpace(alternative.DefName)));
+            string? defName = rule?.Alternatives
+                .Where(value => value != null && !string.IsNullOrWhiteSpace(value.DefName))
+                .OrderBy(value => value.Priority)
+                .Select(value => value.DefName)
+                .FirstOrDefault();
+            return string.IsNullOrWhiteSpace(defName)
+                ? null : ApparelIconResolver.IconOf(defName);
+        }
+
         private static List<string>? GetAssignedIds(PawnWorkOrder? entry, EquipmentSetRole role)
         {
             if (entry == null)

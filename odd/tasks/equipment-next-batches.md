@@ -245,3 +245,5 @@ Recommended default: border only, because it preserves the green/yellow/gray cel
 - L42: Grouped drag coordinate fix: hit tests and before/after now use GUI.matrix-inverse local mouse coordinates instead of raw Event mouse position, addressing nested-scroll tremble. Build 0/0, tests 84/84, localization 0/0, installed BCFF2A21.
 
 - L43: Assigned tag rows migrated from immediate dragEquipmentSetId reorder to UiDragState assigned-set: idle/pending/dragging, line, floating ghost, blockDrag and MouseUp commit with before/after. Build 0/0, tests 84/84, localization 0/0, installed DC3B7312.
+
+- L44: Assigned-set floating ghost now uses the first available set apparel icon plus the set name; full held-card mirror remains a future visual slice. Build 0/0, tests 84/84, localization 0/0; install blocked while RimWorld was running.
