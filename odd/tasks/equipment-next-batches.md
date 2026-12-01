@@ -273,3 +273,34 @@ Candidate cleanup:
 - L50: Paused is now the fallback for an inactive Emergency tag even when no plan selection exists, so blue means Pending only while drafted and Paused while not drafted. Work inactive already uses the same Paused state. Build 0/0, tests 87/87, localization 0/0; install blocked while RimWorld was running.
 
 - L51: Paused now requires a tag with at least one desired piece; an empty tag remains Inactive. Emergency outside draft with content is Paused; active/draft Emergency without a plan is Inactive. Build 0/0, tests 87/87, localization 0/0; install blocked while RimWorld was running.
+
+## Dual status lamps (B2.5)
+
+The current tag status only covers apparel cells. Primary/inventory are not part
+of `EquipmentTagAnalysis` yet, and the per-tag reserve switch has not been
+implemented.
+
+Plan the two indicators after B2.4:
+
+```text
+Lamp 1 = apparel cells
+Lamp 2 = primary + inventory
+```
+
+Aggregate rules proposed:
+
+```text
+both Inactive                  → Inactive
+any Pending/Paused             → blue aggregate (tooltip names which lamp)
+both Complete                  → Complete / green
+Complete + Inactive            → Contributing / yellow
+Complete + Contributing        → Contributing / yellow
+Complete + Paused/Pending      → blue
+Contributing + Inactive        → Contributing / yellow
+```
+
+The two small squares live in the assigned tag row. The main row color is the
+aggregate; the tooltip names both lamps, their states, and why. This is a visual
+slice and must not invent a second resolver.
+
+Editor switch belongs to B2.4: `Reserve primary when a higher primary exists`.
