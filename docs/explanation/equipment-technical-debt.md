@@ -161,3 +161,15 @@ Do not keep a second "current state" in the README. Link it to
 - Lock/unlock/cancel work through one service.
 - Equipment view files stay under a bounded size.
 - `verify.ps1` checks docs links and required documents.
+
+## B2 simplification review (2026-12-01)
+
+Do these in order; each slice must be behavior-preserving until its tests prove otherwise:
+
+1. **Inventory read model first.** Add `Tags`, `Override`, `Target`, `Carried`, `Equipped` and `HasDemand` to `InventoryPlanEntry`. Put `demand = tags + override`, `available = carried + equipped`, `missing = max(0, demand - available)` in one helper. Required and execution consume it.
+2. **One stock query.** `EquipmentStockService` currently repeats filtering for apparel, primary equipment and map items. Extract one cheap-filter pipeline: def index, spawned/wearer/forbidden, area, `ApparelPolicy`, `CanReserve`, score, `CanReach` last. Rename `FindAvailableInventoryThings` to a map-items-to-haul helper.
+3. **Split `BuildDressJobs` by source.** Keep the plan build; extract apparel, primary and inventory job builders. Do not change action order in the split commit.
+4. **Then E/C and reserve.** Add the equipped/carry projections and the per-tag reserve switch against the read model. Do not add a new inventory state enum; E is a projection, C is carry, Dynamic/Fixed remains inventory retention.
+5. **Remove dead parameters/helpers.** `UiDragState.Hover` no longer uses its mouse parameter; delete it when the drag API is touched. Delete any helper with no caller before adding a new abstraction.
+
+Open items: reserve switch default, E-plus-reserve count interpretation, safe carry-job interruption API, pinned E placement in actual inventory, and final weapon stat weights.

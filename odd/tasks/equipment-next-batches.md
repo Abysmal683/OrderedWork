@@ -478,3 +478,18 @@ Order before new feature work:
 E mode slot: when an equipped primary has no tag/override demand, Required shows E only (primary menu), never Dynamic/Fixed. When demand exists, show the normal Dynamic/Fixed row and count E as available.
 
 Open: reserve switch default; E + reserve count interpretation; carry API for interrupting a job; whether E appears as a pinned actual-inventory row; exact weapon stat weights.
+
+## Batch status audit — 2026-12-01
+
+- D1-D5 and the old `UiDragSession` contract are historical. The current drag contract is `UiDragState` + `UiDragTarget` + `UiDragResult`/`TryComplete` + `UiDragAxis`; see `docs/explanation/equipment-drag-model.md`.
+- B0 inventory read model: implemented (`InventoryPlanEntry`, `InventoryEntries`); keep B0 verification/documentation as prerequisite, do not recreate.
+- B1.1-B1.3: file split/action helper/dead-code pass mostly implemented; verify rather than repeat.
+- B1.5 Required inventory order: implemented.
+- B1.6 set editor inventory order and drag parity: implemented.
+- B1.7 drag unification: implemented; old D tasks must not be restarted.
+- B1.8 UI density/if cleanup: paused.
+- B1.9 Detail tab parent-drag parity: paused.
+- B1.10 naming normalization: paused; UI Default label exists, code rename not done.
+- B2: active. Original "set groups" wording is superseded by the confirmed functions/tags model below. Next slices are read model, stock source unification, E/C projection, per-tag reserve switch and force fallback.
+- B3: the Equip now/radius gadget exists; emergency gizmo and the remaining thin action facade are pending.
+- B4: autonomous execution remains pending.

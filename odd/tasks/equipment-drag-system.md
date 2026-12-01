@@ -1,3 +1,4 @@
+> Status audit 2026-12-01: D1-D5 below are superseded. The current implementation uses named `UiDragState` instances, `UiDragTarget`, `UiDragResult`/`TryComplete`, `UiDragAxis` and `UiDragGhost`; do not follow the D-task list as a new plan.
 > Historical: this spec describes the deleted UiDragSession. Current contract: docs/explanation/equipment-drag-model.md; do not use UiDragSession or quipmentDrag in new work.
 
 # Ordered Work — unified drag system
