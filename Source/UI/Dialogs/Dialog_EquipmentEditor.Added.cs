@@ -102,7 +102,7 @@ namespace OrderedWork.UI
                         int order = set.ExecutionOrder.IndexOf(entry) + 1;
                         bool selected = entry.Kind == EquipmentEntryKind.ApparelCell
                             ? selectedCells.Contains(entry.Cell)
-                            : selectedGlobalEntryKey == entry.Key;
+                            : selectedGlobalRowKey == entry.Key;
                         Rect row = rows.Next();
                         BlockWindowDragOver(row);
                         bool hovered = Mouse.IsOver(row);
@@ -175,19 +175,22 @@ namespace OrderedWork.UI
                                 Index = set.ExecutionOrder.IndexOf(entry),
                                 VisualIndex = i,
                                 Rect = row,
-                                Before = Mouse.IsOver(new Rect(row.x, row.y,
-                                    row.width, row.height / 2f))
+                                Before = equipmentDrag.SourceIndex >= 0
+                                    && i > equipmentDrag.SourceIndex
+                                    ? false
+                                    : true
                             });
                         }
 
                         string label = EntryLabel(entry);
                         string sub = EntrySubLabel(entry, order);
-                        if (UiCard.Draw(row, label, sub, selected,
+                        bool cardClicked = UiCard.Draw(row, label, sub, selected,
                             EntryIcon(entry),
                             hovered && !equipmentDrag.Active ? EntryTooltip(entry) : null,
-                            outline, fill))
+                            outline, fill);
+                        if (cardClicked && !equipmentDrag.IsAny)
                         {
-                            SelectGlobalEntry(entry);
+                            HandleGlobalClick(entry);
                         }
                         if (target && !useGap)
                         {
@@ -374,8 +377,34 @@ namespace OrderedWork.UI
             return BuildApparelTooltip(entry.DefName, null, 0, 0, true);
         }
 
+        private string? selectedGlobalRowKey;
+        private float lastGlobalClickAt;
+        private string? lastGlobalClickKey;
+
+        private void HandleGlobalClick(EquipmentEntry entry)
+        {
+            float now = Time.realtimeSinceStartup;
+            bool doubleClick = string.Equals(lastGlobalClickKey, entry.Key,
+                    StringComparison.Ordinal)
+                && now - lastGlobalClickAt <= 0.35f;
+            lastGlobalClickKey = entry.Key;
+            lastGlobalClickAt = now;
+            selectedGlobalRowKey = entry.Key;
+            metadataState.SelectedDefName = entry.Kind == EquipmentEntryKind.ApparelCell
+                ? set?.Cells.FirstOrDefault(value => value.Cell == entry.Cell)?.Alternatives
+                    .OrderBy(value => value.Priority).FirstOrDefault()?.DefName
+                : entry.Kind == EquipmentEntryKind.Weapon
+                    ? set?.PrimaryEquipmentAlternatives?.FirstOrDefault()
+                    : entry.DefName;
+            if (doubleClick)
+            {
+                SelectGlobalEntry(entry);
+            }
+        }
+
         private void SelectGlobalEntry(EquipmentEntry entry)
         {
+            selectedGlobalRowKey = null;
             EnterGlobalEntryContext(entry);
         }
         private void ConfirmRemoveWeapon()
@@ -535,8 +564,10 @@ namespace OrderedWork.UI
                                 Index = i,
                                 VisualIndex = i,
                                 Rect = row,
-                                Before = Mouse.IsOver(new Rect(row.x, row.y,
-                                    row.width, row.height / 2f))
+                                Before = equipmentDrag.SourceIndex >= 0
+                                    && i > equipmentDrag.SourceIndex
+                                    ? false
+                                    : true
                             });
                         }
                         bool target = equipmentDrag.IsTarget("added-local-weapon", defName);
