@@ -201,8 +201,11 @@ namespace OrderedWork.UI
                                 effectivePlan.Cells.TryGetValue(entry.Cell, out EquipmentCellState? cellState) &&
                                 cellState != null)
                             {
-                                if (cellState.Kind == EquipmentCellStateKind.Alternative &&
-                                    effectivePlan.ByCell.TryGetValue(entry.Cell, out EquipmentSelection? chosen) &&
+                                if (cellState.Kind == EquipmentCellStateKind.Interference)
+                                {
+                                    DrawReservedBadge(row, cellState.DefName, target ? 24f : 4f);
+                                }
+                                else if (effectivePlan.ByCell.TryGetValue(entry.Cell, out EquipmentSelection? chosen) &&
                                     chosen != null)
                                 {
                                     CellRule? ruleRow = set.Cells.FirstOrDefault(value => value.Cell == entry.Cell);
@@ -213,10 +216,6 @@ namespace OrderedWork.UI
                                     {
                                         DrawSubstituteBadge(row, chosen.DefName, target ? 24f : 4f);
                                     }
-                                }
-                                else if (cellState.Kind == EquipmentCellStateKind.Interference)
-                                {
-                                    DrawReservedBadge(row, cellState.DefName, target ? 24f : 4f);
                                 }
                             }
                         }
