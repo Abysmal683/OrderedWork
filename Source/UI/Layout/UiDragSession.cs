@@ -73,12 +73,26 @@ namespace OrderedWork.UI.Layout
 
         public void Hover(UiDragTarget next)
         {
-            if (!Armed || !Active || next == null || string.IsNullOrEmpty(next.Surface)
+            if (!Armed || next == null || string.IsNullOrEmpty(next.Surface)
                 || string.IsNullOrEmpty(next.Key))
             {
                 return;
             }
+            if (string.Equals(source?.Surface, next.Surface, StringComparison.Ordinal)
+                && string.Equals(source?.Key, next.Key, StringComparison.Ordinal)
+                && source?.Index == next.Index)
+            {
+                target = null;
+                Active = false;
+                return;
+            }
+            if ((Event.current.mousePosition - startMouse).sqrMagnitude
+                < movementThreshold * movementThreshold)
+            {
+                return;
+            }
             target = next;
+            Active = true;
         }
 
         public void Update(Vector2 mouse)
@@ -86,11 +100,6 @@ namespace OrderedWork.UI.Layout
             if (!Armed)
             {
                 return;
-            }
-            if (!Active && Event.current.type == EventType.MouseDrag
-                && (mouse - startMouse).sqrMagnitude >= movementThreshold * movementThreshold)
-            {
-                Active = true;
             }
             if (Active)
             {

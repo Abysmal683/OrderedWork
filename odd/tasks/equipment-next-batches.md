@@ -361,3 +361,4 @@ no duplicated selection or job logic.
 - L34: Drag cleanup is event-only; close/MouseDown are the safety nets, no Repaint polling. Installed 32447502; build 0/0, tests 79/79.
 - L35: Required card insertion now uses Before/After and the shared session; event-only cleanup remains. Installed DB77C73B; build 0/0, tests 79/79.
 - L36: Drag threshold derived from item size instead of a hardcoded pixel value. Installed 1B82BA1A; build 0/0, tests 79/79.
+- L37: Target-gated drag activation; small/same-target drags no longer create ghosts. Build 0/0, tests 79/79; install pending (PID 15096).
