@@ -126,11 +126,6 @@ namespace OrderedWork.UI.Layout
             {
                 return;
             }
-            if (!Active && Event.current.type == EventType.MouseDrag
-                && (mouse - startMouse).sqrMagnitude >= MovementThreshold * MovementThreshold)
-            {
-                Active = true;
-            }
             if (Active)
             {
                 AutoScroll(mouse);
