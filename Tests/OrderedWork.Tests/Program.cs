@@ -67,6 +67,8 @@ namespace OrderedWork.Tests
             Run("Equipment resolver does not paint yellow for a blue fallback", TestEquipmentResolverFallbackDoesNotPaintYellow);
             Run("Equipment plan analysis reports holes and piece colors", TestEquipmentPlanAnalysisHolesAndPieces);
             Run("Equipment plan analysis unions active sets", TestEquipmentPlanAnalysisMultipleSets);
+            Run("Equipment tag status reports complete, contributing and inactive", TestEquipmentTagStatus);
+            Run("Equipment tag status does not inherit coverage from a higher tag", TestEquipmentTagStatusHigherLayer);
             Run("Equipment candidate evaluation previews available pieces", TestEquipmentCandidateEvaluation);
             Run("Equipment resolver allows the same apparel in different sets", TestEquipmentResolverDuplicateAcrossSets);
             Run("Equipment resolver lets WorkType replace Principal", TestEquipmentResolverWorkTypeWins);
@@ -1925,6 +1927,78 @@ namespace OrderedWork.Tests
                 null, null, null, _ => 1f)) < 0.001f, "null gear is zero");
         }
 
+        private static void TestEquipmentTagStatus()
+        {
+            ApparelSlotKey torso = new ApparelSlotKey("Human", "Torso", "Shell");
+            ApparelSlotKey head = new ApparelSlotKey("Human", "Head", "Shell");
+            EquipmentSet tag = new EquipmentSet
+            {
+                Id = "tag",
+                Name = "Tag",
+                Role = EquipmentSetRole.Mandatory,
+                Cells = new List<CellRule>
+                {
+                    new CellRule { Cell = torso, Alternatives = new List<CellAlternative>
+                        { new CellAlternative { DefName = "Coat" } } },
+                    new CellRule { Cell = head, Alternatives = new List<CellAlternative>
+                        { new CellAlternative { DefName = "Helmet" } } }
+                }
+            };
+            EquipmentPlan plan = new EquipmentPlan();
+            EquipmentSelection coat = new EquipmentSelection
+            {
+                DefName = "Coat", SetId = "tag", Cells = new List<ApparelSlotKey> { torso }
+            };
+            plan.Selections.Add(coat);
+            plan.ByCell[torso] = coat;
+
+            List<EquipmentTagState> states = EquipmentTagAnalysis.Analyze(new[] { tag }, plan);
+            AssertEqual(1, states.Count);
+            Assert(states[0].Status == EquipmentTagStatus.Contributing, "one of two cells is contributing");
+            AssertEqual(2, states[0].DesiredCells);
+            AssertEqual(1, states[0].FilledCells);
+
+            EquipmentSelection helmet = new EquipmentSelection
+            {
+                DefName = "Helmet", SetId = "tag", Cells = new List<ApparelSlotKey> { head }
+            };
+            plan.Selections.Add(helmet);
+            plan.ByCell[head] = helmet;
+            states = EquipmentTagAnalysis.Analyze(new[] { tag }, plan);
+            Assert(states[0].Status == EquipmentTagStatus.Complete, "both cells complete the tag");
+
+            plan.Selections.Clear();
+            plan.ByCell.Clear();
+            states = EquipmentTagAnalysis.Analyze(new[] { tag }, plan);
+            Assert(states[0].Status == EquipmentTagStatus.Inactive, "no cells is inactive");
+        }
+
+        private static void TestEquipmentTagStatusHigherLayer()
+        {
+            ApparelSlotKey torso = new ApparelSlotKey("Human", "Torso", "Shell");
+            EquipmentSet lower = new EquipmentSet
+            {
+                Id = "lower",
+                Name = "Lower",
+                Role = EquipmentSetRole.Principal,
+                Cells = new List<CellRule>
+                {
+                    new CellRule { Cell = torso, Alternatives = new List<CellAlternative>
+                        { new CellAlternative { DefName = "Coat" } } }
+                }
+            };
+            EquipmentSelection higher = new EquipmentSelection
+            {
+                DefName = "Armor", SetId = "higher", Cells = new List<ApparelSlotKey> { torso }
+            };
+            EquipmentPlan plan = new EquipmentPlan();
+            plan.Selections.Add(higher);
+            plan.ByCell[torso] = higher;
+
+            List<EquipmentTagState> states = EquipmentTagAnalysis.Analyze(new[] { lower }, plan);
+            Assert(states[0].Status == EquipmentTagStatus.Inactive,
+                "a higher tag's cell does not complete a lower tag");
+        }
         private static void AssertSequence(IEnumerable<string> expected, IEnumerable<string> actual)
         {
             string[] expectedArray = expected.ToArray();

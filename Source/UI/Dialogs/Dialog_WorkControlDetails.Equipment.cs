@@ -133,7 +133,7 @@ namespace OrderedWork.UI
                 OrderedWorkText.T("OrderedWork.Equipment.Sets", "Sets"));
             TooltipHandler.TipRegion(setsTitle,
                 OrderedWorkText.T("OrderedWork.Equipment.SetsReadHint",
-                    "Sets are applied top to bottom within each role. Mandatory wins over Emergency, then Principal; Job is the active WorkType set. Drag rows to reorder; right-click removes an assignment."));
+                    "Sets are applied top to bottom within each role. Mandatory wins over Emergency, then Default; Job is the active WorkType set. Drag rows to reorder; right-click removes an assignment."));
             Rect[] actions = UiFlex.Columns(headerRows.Next(24f), 4f, 1f, 1f, 1f);
             if (UiButtonBar.Button(actions[0],
                 OrderedWorkText.T("OrderedWork.Equipment.EquipNow", "Equip now"), entry != null,
@@ -175,6 +175,10 @@ namespace OrderedWork.UI
                 return;
             }
 
+            EquipmentEffectivePlan? pawnPlan = GetPawnPlan(entry, catalog, sets);
+            Dictionary<string, EquipmentTagState> tagStates = pawnPlan == null
+                ? new Dictionary<string, EquipmentTagState>(StringComparer.Ordinal)
+                : pawnPlan.TagStates.ToDictionary(value => value.SetId, StringComparer.Ordinal);
             List<WorkTypeSetBinding> workSets = GetWorkTypeSetBindings(sets);
             int assignedRows = workSets.Count;
             int emptyRoleRows = 0;
@@ -210,7 +214,7 @@ namespace OrderedWork.UI
                         EquipmentSetRole.Principal
                     })
                     {
-                        DrawRoleHeader(rows, entry, role, sets);
+                        DrawRoleHeader(rows, entry, role, sets, tagStates);
                     }
 
                     if (workSets.Count > 0)
@@ -229,14 +233,16 @@ namespace OrderedWork.UI
                                     ? " · " + OrderedWorkText.T("OrderedWork.Equipment.Active", "Active")
                                     : "");
                             DrawAssignedSetRow(rows, entry, EquipmentSetRole.WorkType, binding.Set, i,
-                                suffix, binding.Active ? UiColors.SelectionGreen : null);
+                                suffix, binding.Active ? UiColors.SelectionGreen : null,
+                                tagStates.TryGetValue(binding.Set.Id, out EquipmentTagState? workState)
+                                    ? workState : null);
                         }
                     }
                 });
         }
 
         private void DrawRoleHeader(UiRows rows, PawnWorkOrder? entry, EquipmentSetRole role,
-            List<EquipmentSet> sets)
+            List<EquipmentSet> sets, IReadOnlyDictionary<string, EquipmentTagState> tagStates)
         {
             Rect header = rows.Next(22f);
             Widgets.Label(new Rect(header.x, header.y, Mathf.Max(0f, header.width - 24f), header.height),
@@ -285,12 +291,15 @@ namespace OrderedWork.UI
             }
             for (int i = 0; i < assigned.Count; i++)
             {
-                DrawAssignedSetRow(rows, entry, role, assigned[i], i);
+                DrawAssignedSetRow(rows, entry, role, assigned[i], i, null, null,
+                    tagStates.TryGetValue(assigned[i].Id, out EquipmentTagState? state)
+                        ? state : null);
             }
         }
 
         private void DrawAssignedSetRow(UiRows rows, PawnWorkOrder? entry, EquipmentSetRole role,
-            EquipmentSet item, int rowIndex, string? suffix = null, Color? labelColor = null)
+            EquipmentSet item, int rowIndex, string? suffix = null, Color? labelColor = null,
+            EquipmentTagState? tagState = null)
         {
             Rect row = rows.Next();
             bool hovered = Mouse.IsOver(row);
@@ -334,8 +343,18 @@ namespace OrderedWork.UI
                 tooltip += "\n" + suffix.Trim(' ', '·');
             }
             Color? zebra = !selected && (rowIndex & 1) == 1 ? UiColors.RowZebra : (Color?)null;
-            string label = item.Name + (suffix ?? "");
-            if (UiCard.Draw(row, label, null, selected, null, tooltip, null, zebra, true, labelColor))
+            string status = TagStatusLabel(tagState);
+            string label = item.Name + (suffix ?? "") + status;
+            Color? rowColor = labelColor;
+            if (rowColor == null && tagState != null)
+            {
+                rowColor = tagState.Status == EquipmentTagStatus.Complete
+                    ? UiColors.SelectionGreen
+                    : tagState.Status == EquipmentTagStatus.Contributing
+                        ? UiColors.WarningText
+                        : (Color?)null;
+            }
+            if (UiCard.Draw(row, label, null, selected, null, tooltip, null, zebra, true, rowColor))
             {
                 selectedEquipmentSetId = item.Id;
             }
@@ -546,6 +565,23 @@ namespace OrderedWork.UI
             return list != null && list.Contains(setId);
         }
 
+        private static string TagStatusLabel(EquipmentTagState? state)
+        {
+            if (state == null)
+            {
+                return "";
+            }
+            switch (state.Status)
+            {
+                case EquipmentTagStatus.Complete:
+                    return " · " + OrderedWorkText.T("OrderedWork.Equipment.TagStatus.Complete", "Complete");
+                case EquipmentTagStatus.Contributing:
+                    return " · " + OrderedWorkText.T("OrderedWork.Equipment.TagStatus.Contributing", "Contributing");
+                default:
+                    return " · " + OrderedWorkText.T("OrderedWork.Equipment.TagStatus.Inactive", "Inactive");
+            }
+        }
+
         private static string RoleLabel(EquipmentSetRole role)
         {
             switch (role)
@@ -557,7 +593,7 @@ namespace OrderedWork.UI
                 case EquipmentSetRole.WorkType:
                     return OrderedWorkText.T("OrderedWork.Equipment.Role.Job", "Job");
                 default:
-                    return OrderedWorkText.T("OrderedWork.Equipment.Role.Principal", "Principal");
+                    return OrderedWorkText.T("OrderedWork.Equipment.Role.Principal", "Default");
             }
         }
     }

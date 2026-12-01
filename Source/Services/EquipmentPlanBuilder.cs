@@ -17,6 +17,7 @@ namespace OrderedWork.Services
     {
         public EquipmentPlan Plan { get; set; } = new EquipmentPlan();
         public List<EquipmentSet> ActiveSets { get; } = new List<EquipmentSet>();
+        public List<EquipmentTagState> TagStates { get; } = new List<EquipmentTagState>();
         public string? WorkTypeDefName { get; set; }
     }
 
@@ -89,6 +90,7 @@ namespace OrderedWork.Services
                 WorkTypeDefName = workTypeDefName
             };
             result.ActiveSets.AddRange(active);
+            result.TagStates.AddRange(EquipmentTagAnalysis.Analyze(active, plan));
             return result;
         }
 

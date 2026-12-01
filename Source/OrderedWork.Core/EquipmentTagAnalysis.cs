@@ -1,0 +1,101 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace OrderedWork.Core
+{
+    public enum EquipmentTagStatus
+    {
+        Inactive = 0,
+        Contributing = 1,
+        Complete = 2
+    }
+
+    /// <summary>Read-only status of one active set/tag in a resolved plan.</summary>
+    public sealed class EquipmentTagState
+    {
+        public string SetId { get; set; } = "";
+        public string Name { get; set; } = "";
+        public EquipmentSetRole Role { get; set; }
+        public int Order { get; set; }
+        public int DesiredCells { get; set; }
+        public int FilledCells { get; set; }
+        public EquipmentTagStatus Status { get; set; }
+    }
+
+    /// <summary>
+    /// Measures active tags against the resolved plan. A tag is complete only when
+    /// every desired direct cell has a selected piece from that same tag; pieces
+    /// placed by higher layers count as not filled for this tag.
+    /// </summary>
+    public static class EquipmentTagAnalysis
+    {
+        public static List<EquipmentTagState> Analyze(
+            IEnumerable<EquipmentSet>? activeSets,
+            EquipmentPlan? plan)
+        {
+            List<EquipmentTagState> result = new List<EquipmentTagState>();
+            if (activeSets == null)
+            {
+                return result;
+            }
+
+            HashSet<string> seen = new HashSet<string>(StringComparer.Ordinal);
+            foreach (EquipmentSet set in activeSets)
+            {
+                if (set == null || !seen.Add(set.Id))
+                {
+                    continue;
+                }
+
+                List<ApparelSlotKey> desired = (set.Cells ?? new List<CellRule>())
+                    .Where(rule => rule != null && rule.Alternatives != null
+                        && rule.Alternatives.Any(value => value != null
+                            && !string.IsNullOrWhiteSpace(value.DefName)))
+                    .Select(rule => rule.Cell)
+                    .Distinct()
+                    .ToList();
+                int filled = 0;
+                if (plan != null)
+                {
+                    foreach (ApparelSlotKey cell in desired)
+                    {
+                        if (plan.ByCell.TryGetValue(cell, out EquipmentSelection? selection)
+                            && selection != null
+                            && string.Equals(selection.SetId, set.Id, StringComparison.Ordinal))
+                        {
+                            filled++;
+                        }
+                    }
+                }
+
+                EquipmentTagStatus status;
+                if (desired.Count == 0 || filled == 0)
+                {
+                    status = EquipmentTagStatus.Inactive;
+                }
+                else if (filled >= desired.Count)
+                {
+                    status = EquipmentTagStatus.Complete;
+                }
+                else
+                {
+                    status = EquipmentTagStatus.Contributing;
+                }
+
+                result.Add(new EquipmentTagState
+                {
+                    SetId = set.Id,
+                    Name = set.Name,
+                    Role = set.Role,
+                    Order = set.Order,
+                    DesiredCells = desired.Count,
+                    FilledCells = filled,
+                    Status = status
+                });
+            }
+
+            return result;
+        }
+    }
+}

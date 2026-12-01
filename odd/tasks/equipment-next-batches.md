@@ -418,3 +418,4 @@ Confirmed with the user; planning notes only.
 - Implementation gaps: completion measurement including yellow/blocked cells;
   worn baseline/displacement; quality/durability ordering in stock search;
   vanilla displacement/drop; emergency gizmo; naming migration.
+- L31: B2.1 first slice: added EquipmentTagAnalysis/tag status (Complete/Contributing/Inactive), surfaced status on assigned set rows, renamed Principal UI label to Default, and ordered stock candidates by quality/durability before distance. Build 0/0, tests 81/81, localization 0/0, installed A2E4E9FD.

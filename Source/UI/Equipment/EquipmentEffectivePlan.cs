@@ -61,6 +61,7 @@ namespace OrderedWork.UI
             new Dictionary<string, InventoryRetentionMode>(StringComparer.Ordinal);
         public List<InventoryPlanEntry> InventoryEntries { get; } =
             new List<InventoryPlanEntry>();
+        public List<EquipmentTagState> TagStates { get; } = new List<EquipmentTagState>();
 
         private EquipmentSet? previewSet;
         private EquipmentPlan? resolvedPlan;
@@ -244,6 +245,7 @@ namespace OrderedWork.UI
 
             plan.PopulateFromPlan(resolved, catalog);
             plan.Analysis = EquipmentPlanAnalysis.Analyze(preview, resolved, catalog.Footprints);
+            plan.TagStates.AddRange(EquipmentTagAnalysis.Analyze(new[] { preview }, resolved));
             plan.previewSet = preview;
             plan.resolvedPlan = resolved;
             plan.sourceCatalog = catalog;
@@ -263,6 +265,7 @@ namespace OrderedWork.UI
 
             plan.PopulateFromPlan(resolved, catalog);
             plan.Analysis = EquipmentPlanAnalysis.Analyze(activeSets, resolved, catalog.Footprints);
+            plan.TagStates.AddRange(EquipmentTagAnalysis.Analyze(activeSets, resolved));
             plan.previewSet = null;
             plan.resolvedPlan = resolved;
             plan.sourceCatalog = catalog;

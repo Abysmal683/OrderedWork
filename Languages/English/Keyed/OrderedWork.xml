@@ -309,7 +309,7 @@
   <OrderedWork.Equipment.PrimaryTip>Current primary weapon/tool. Click to filter Addable to map weapons.</OrderedWork.Equipment.PrimaryTip>
   <OrderedWork.Equipment.None>None</OrderedWork.Equipment.None>
   <OrderedWork.Equipment.NoSummary>No summary rows.</OrderedWork.Equipment.NoSummary>
-  <OrderedWork.Equipment.SetsReadHint>Sets are applied top to bottom within each role. Mandatory wins over Emergency, then Principal; Job is the active WorkType set. Drag rows to reorder; right-click removes an assignment.</OrderedWork.Equipment.SetsReadHint>
+  <OrderedWork.Equipment.SetsReadHint>Sets are applied top to bottom within each role. Mandatory wins over Emergency, then Default; Job is the active WorkType set. Drag rows to reorder; right-click removes an assignment.</OrderedWork.Equipment.SetsReadHint>
   <OrderedWork.Equipment.RoleReadHint>Sets in this role are read top to bottom. Drag to reorder; right-click removes; + assigns another.</OrderedWork.Equipment.RoleReadHint>
   <OrderedWork.Equipment.JobSetHint>The active WorkType set is global; edit it from the WorkType palette.</OrderedWork.Equipment.JobSetHint>
   <OrderedWork.Equipment.EquipWeaponQueued>Queued Equip for {0}.</OrderedWork.Equipment.EquipWeaponQueued>
@@ -367,7 +367,10 @@
   <OrderedWork.Equipment.Available>available</OrderedWork.Equipment.Available>
   <OrderedWork.Equipment.Role.Mandatory>Mandatory</OrderedWork.Equipment.Role.Mandatory>
   <OrderedWork.Equipment.Role.Emergency>Emergency</OrderedWork.Equipment.Role.Emergency>
-  <OrderedWork.Equipment.Role.Principal>Principal</OrderedWork.Equipment.Role.Principal>
+  <OrderedWork.Equipment.TagStatus.Complete>Complete</OrderedWork.Equipment.TagStatus.Complete>
+  <OrderedWork.Equipment.TagStatus.Contributing>Contributing</OrderedWork.Equipment.TagStatus.Contributing>
+  <OrderedWork.Equipment.TagStatus.Inactive>Inactive</OrderedWork.Equipment.TagStatus.Inactive>
+  <OrderedWork.Equipment.Role.Principal>Default</OrderedWork.Equipment.Role.Principal>
   <OrderedWork.Equipment.TabFailed>Equipment tab unavailable.</OrderedWork.Equipment.TabFailed>
   <OrderedWork.Tab.Equipment>Equipment</OrderedWork.Tab.Equipment>
   <OrderedWork.Common.DropdownArrow>  ▼</OrderedWork.Common.DropdownArrow>

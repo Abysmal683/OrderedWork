@@ -342,20 +342,22 @@ namespace OrderedWork.Services
 
             foreach (EquipmentSelection selection in plan.Selections)
             {
-                if (pawn.apparel.WornApparel.Any(value => value.def.defName == selection.DefName))
-                {
-                    continue;
-                }
-
+                Apparel? worn = pawn.apparel.WornApparel.FirstOrDefault(value =>
+                    string.Equals(value.def.defName, selection.DefName, StringComparison.Ordinal));
                 Apparel? apparel = EquipmentStockService.FindAvailableApparel(
                     pawn,
                     selection.DefName,
                     searchRadiusOverride,
                     wholeMap);
-                if (apparel != null)
+                if (apparel == null)
                 {
-                    jobs.Add(JobMaker.MakeJob(JobDefOf.Wear, apparel));
+                    continue;
                 }
+                if (worn != null && EquipmentStockService.IsAtLeastAsGood(worn, apparel))
+                {
+                    continue;
+                }
+                jobs.Add(JobMaker.MakeJob(JobDefOf.Wear, apparel));
             }
 
             List<string> primaryAlternatives = plan.PrimaryEquipmentAlternatives.Count > 0

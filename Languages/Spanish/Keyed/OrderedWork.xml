@@ -309,7 +309,7 @@
   <OrderedWork.Equipment.PrimaryTip>Arma o herramienta principal actual. Clic para filtrar Agregable a las armas del mapa.</OrderedWork.Equipment.PrimaryTip>
   <OrderedWork.Equipment.None>Ninguno</OrderedWork.Equipment.None>
   <OrderedWork.Equipment.NoSummary>Sin filas de resumen.</OrderedWork.Equipment.NoSummary>
-  <OrderedWork.Equipment.SetsReadHint>Los conjuntos se aplican de arriba a abajo dentro de cada rol. Obligatorio gana sobre Emergencia y luego Principal; Trabajo es el conjunto global del WorkType activo. Arrastra para reordenar; clic derecho quita una asignación.</OrderedWork.Equipment.SetsReadHint>
+  <OrderedWork.Equipment.SetsReadHint>Los conjuntos se aplican de arriba a abajo dentro de cada rol. Obligatorio gana sobre Emergencia y luego Predeterminado; Trabajo es el conjunto global del WorkType activo. Arrastra para reordenar; clic derecho quita una asignación.</OrderedWork.Equipment.SetsReadHint>
   <OrderedWork.Equipment.RoleReadHint>Los conjuntos de este rol se leen de arriba a abajo. Arrastra para reordenar; clic derecho quita; + asigna otro.</OrderedWork.Equipment.RoleReadHint>
   <OrderedWork.Equipment.JobSetHint>El conjunto del WorkType activo es global; edítalo desde la paleta de WorkType.</OrderedWork.Equipment.JobSetHint>
   <OrderedWork.Equipment.EquipWeaponQueued>Equip encolado para {0}.</OrderedWork.Equipment.EquipWeaponQueued>
@@ -367,7 +367,10 @@
   <OrderedWork.Equipment.Available>disponible</OrderedWork.Equipment.Available>
   <OrderedWork.Equipment.Role.Mandatory>Obligatorio</OrderedWork.Equipment.Role.Mandatory>
   <OrderedWork.Equipment.Role.Emergency>Emergencia</OrderedWork.Equipment.Role.Emergency>
-  <OrderedWork.Equipment.Role.Principal>Principal</OrderedWork.Equipment.Role.Principal>
+  <OrderedWork.Equipment.TagStatus.Complete>Completo</OrderedWork.Equipment.TagStatus.Complete>
+  <OrderedWork.Equipment.TagStatus.Contributing>Contribuyendo</OrderedWork.Equipment.TagStatus.Contributing>
+  <OrderedWork.Equipment.TagStatus.Inactive>Inactivo</OrderedWork.Equipment.TagStatus.Inactive>
+  <OrderedWork.Equipment.Role.Principal>Predeterminado</OrderedWork.Equipment.Role.Principal>
   <OrderedWork.Equipment.TabFailed>Pestaña de equipo no disponible.</OrderedWork.Equipment.TabFailed>
   <OrderedWork.Tab.Equipment>Equipo</OrderedWork.Tab.Equipment>
   <OrderedWork.Common.DropdownArrow>  ▼</OrderedWork.Common.DropdownArrow>

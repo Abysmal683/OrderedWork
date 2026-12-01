@@ -32,7 +32,9 @@ namespace OrderedWork.Services
                 .Where(value => pawn.CanReserve(value))
                 .Where(value => pawn.CanReach(value, PathEndMode.ClosestTouch, Danger.Deadly))
                 .Where(value => InSearchArea(pawn, value, searchRadiusOverride, wholeMap))
-                .OrderBy(value => value.Position.DistanceToSquared(pawn.Position))
+                .OrderByDescending(ThingQuality)
+                .ThenByDescending(ThingDurability)
+                .ThenBy(value => value.Position.DistanceToSquared(pawn.Position))
                 .FirstOrDefault();
         }
 
@@ -54,7 +56,9 @@ namespace OrderedWork.Services
                 .Where(value => pawn.CanReserve(value))
                 .Where(value => pawn.CanReach(value, PathEndMode.ClosestTouch, Danger.Deadly))
                 .Where(value => InSearchArea(pawn, value, searchRadiusOverride, wholeMap))
-                .OrderBy(value => value.Position.DistanceToSquared(pawn.Position))
+                .OrderByDescending(ThingQuality)
+                .ThenByDescending(ThingDurability)
+                .ThenBy(value => value.Position.DistanceToSquared(pawn.Position))
                 .FirstOrDefault();
         }
 
@@ -76,23 +80,29 @@ namespace OrderedWork.Services
                 .Where(value => pawn.CanReach(value, PathEndMode.ClosestTouch, Danger.Deadly))
                 .Where(value => InSearchArea(pawn, value, searchRadiusOverride, wholeMap))
                 .Where(value => pawn.inventory.innerContainer.CanAcceptAnyOf(value, true))
-                .OrderByDescending(InventoryQuality)
-                .ThenByDescending(InventoryDurability)
+                .OrderByDescending(ThingQuality)
+                .ThenByDescending(ThingDurability)
                 .ThenByDescending(value => value.MarketValue)
                 .ThenBy(value => value.Position.DistanceToSquared(pawn.Position))
                 .ToList();
         }
 
-        private static int InventoryQuality(Thing thing)
+        private static int ThingQuality(Thing thing)
         {
             return thing.TryGetQuality(out QualityCategory quality) ? (int)quality : 0;
         }
 
-        private static float InventoryDurability(Thing thing)
+        private static float ThingDurability(Thing thing)
         {
             return thing.def.useHitPoints && thing.MaxHitPoints > 0
                 ? (float)thing.HitPoints / thing.MaxHitPoints
                 : 0f;
+        }
+
+        internal static bool IsAtLeastAsGood(Thing candidate, Thing current)
+        {
+            return ThingQuality(candidate) >= ThingQuality(current)
+                && ThingDurability(candidate) >= ThingDurability(current);
         }
 
         private static bool InSearchArea(Pawn pawn, Thing thing, int? searchRadiusOverride, bool wholeMap)
