@@ -362,6 +362,7 @@ namespace OrderedWork.UI
                         }
                         Rect row = rows.Next();
                         bool hovered = Mouse.IsOver(row);
+                        bool isTarget = equipmentDrag.IsTarget("inventory-local", entry.Key);
                         if (Event.current.type == EventType.MouseDown && Event.current.button == 1
                             && Mouse.IsOver(row))
                         {
@@ -390,13 +391,21 @@ namespace OrderedWork.UI
                                 Surface = "inventory-local",
                                 Key = entry.Key,
                                 Index = set.ExecutionOrder.IndexOf(entry),
-                                Rect = row
+                                Rect = row,
+                                Before = Mouse.IsOver(new Rect(row.x, row.y,
+                                    row.width, row.height / 2f))
                             });
                         }
 
                         DrawLocalRow(row, entry.DefName, DefLabel(entry.DefName),
                             hovered && !equipmentDrag.Active
-                            ? BuildInventoryTooltip(entry.DefName) : null, hovered, false, false, false);
+                            ? BuildInventoryTooltip(entry.DefName) : null,
+                            hovered || isTarget, false, false, false);
+                        if (isTarget)
+                        {
+                            UiDragGhost.DrawInsertion(row,
+                                equipmentDrag.Target?.Before ?? true);
+                        }
                         Text.Font = GameFont.Tiny;
                         Text.Anchor = TextAnchor.UpperRight;
                         Color old = GUI.color;

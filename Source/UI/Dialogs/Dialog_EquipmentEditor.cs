@@ -219,6 +219,10 @@ namespace OrderedWork.UI
                 && target.Surface == "inventory-local")
             {
                 int index = target.Index;
+                if (index >= 0 && !target.Before)
+                {
+                    index++;
+                }
                 if (index >= 0 && source.Index >= 0 && source.Index < index)
                 {
                     index--;
