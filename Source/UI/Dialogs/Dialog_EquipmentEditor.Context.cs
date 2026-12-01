@@ -17,6 +17,7 @@ namespace OrderedWork.UI
         private void ResetContextForSetLoad()
         {
             context.Reset();
+            selectedGlobalRowKey = null;
             ClearInventoryDragState();
         }
 
