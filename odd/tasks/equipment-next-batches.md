@@ -223,3 +223,19 @@ click a row without moving
 Do this before B2.4 UI work, because E/C will add more Special rows to the same inventory views.
 
 - L39: Assignment order bug: cloned sets now use their position in the pawn role list as resolver Order instead of the saved set editor order. Reordering assigned tags now changes function/tag priority as shown in the UI. Build 0/0, tests 83/83, localization 0/0, installed 63EFD3B7.
+
+## Future visual — quality color
+
+Add a player-configurable quality color for apparel, weapon and equipment cells/cards. Do not implement until E/C and the stock model are stable.
+
+Options:
+
+```text
+border only
+inner tint only
+border + neutral interior
+```
+
+Recommended default: border only, because it preserves the green/yellow/gray cell-state colors. Expose the quality palette in mod settings; include a reset and a colorblind-safe default set. Quality color describes the selected/equipped item's quality; it must not replace cell state colors or be the only signal (keep the quality label/tooltip).
+
+- L40: Shared tag attribution implemented: a selected piece matching a tag's own cell alternative counts as shared coverage; OwnerCells/SharedCells expose the split. Latest DLL CA891ABF.

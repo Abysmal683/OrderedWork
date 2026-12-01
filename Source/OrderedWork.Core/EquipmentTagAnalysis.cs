@@ -20,13 +20,16 @@ namespace OrderedWork.Core
         public int Order { get; set; }
         public int DesiredCells { get; set; }
         public int FilledCells { get; set; }
+        public int OwnerCells { get; set; }
+        public int SharedCells { get; set; }
         public EquipmentTagStatus Status { get; set; }
     }
 
     /// <summary>
-    /// Measures active tags against the resolved plan. A tag is complete only when
-    /// every desired direct cell has a selected piece from that same tag; pieces
-    /// placed by higher layers count as not filled for this tag.
+    /// Measures active tags against the resolved plan. A tag is complete when
+    /// every desired direct cell is covered by a selected piece that belongs to
+    /// the tag or matches one of that tag's alternatives for the same cell.
+    /// A different higher-layer piece does not count as shared coverage.
     /// </summary>
     public static class EquipmentTagAnalysis
     {
@@ -55,20 +58,29 @@ namespace OrderedWork.Core
                     .Select(rule => rule.Cell)
                     .Distinct()
                     .ToList();
-                int filled = 0;
+                int ownerCells = 0;
+                int sharedCells = 0;
                 if (plan != null)
                 {
                     foreach (ApparelSlotKey cell in desired)
                     {
-                        if (plan.ByCell.TryGetValue(cell, out EquipmentSelection? selection)
-                            && selection != null
-                            && string.Equals(selection.SetId, set.Id, StringComparison.Ordinal))
+                        if (!plan.ByCell.TryGetValue(cell, out EquipmentSelection? selection)
+                            || selection == null)
                         {
-                            filled++;
+                            continue;
+                        }
+                        if (string.Equals(selection.SetId, set.Id, StringComparison.Ordinal))
+                        {
+                            ownerCells++;
+                        }
+                        else if (MatchesCellAlternative(set, cell, selection.DefName))
+                        {
+                            sharedCells++;
                         }
                     }
                 }
 
+                int filled = ownerCells + sharedCells;
                 EquipmentTagStatus status;
                 if (desired.Count == 0 || filled == 0)
                 {
@@ -91,11 +103,23 @@ namespace OrderedWork.Core
                     Order = set.Order,
                     DesiredCells = desired.Count,
                     FilledCells = filled,
+                    OwnerCells = ownerCells,
+                    SharedCells = sharedCells,
                     Status = status
                 });
             }
 
             return result;
+        }
+
+        private static bool MatchesCellAlternative(EquipmentSet set, ApparelSlotKey cell,
+            string defName)
+        {
+            CellRule? rule = set.Cells?.FirstOrDefault(value => value != null
+                && value.Cell == cell);
+            return rule?.Alternatives != null && rule.Alternatives.Any(value =>
+                value != null
+                && string.Equals(value.DefName, defName, StringComparison.Ordinal));
         }
     }
 }

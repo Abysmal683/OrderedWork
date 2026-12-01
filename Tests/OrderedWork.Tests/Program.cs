@@ -69,6 +69,7 @@ namespace OrderedWork.Tests
             Run("Equipment plan analysis unions active sets", TestEquipmentPlanAnalysisMultipleSets);
             Run("Equipment tag status reports complete, contributing and inactive", TestEquipmentTagStatus);
             Run("Equipment tag status does not inherit coverage from a higher tag", TestEquipmentTagStatusHigherLayer);
+            Run("Equipment tag status shares an identical selected piece", TestEquipmentTagSharedCoverage);
             Run("Equipment inventory plan reports demand and missing stock", TestEquipmentInventoryPlanMath);
             Run("Equipment inventory plan treats an equipped copy as available", TestEquipmentInventoryPlanEquipped);
             Run("Equipment candidate evaluation previews available pieces", TestEquipmentCandidateEvaluation);
@@ -1929,6 +1930,48 @@ namespace OrderedWork.Tests
                 null, null, null, _ => 1f)) < 0.001f, "null gear is zero");
         }
 
+        private static void TestEquipmentTagSharedCoverage()
+        {
+            ApparelSlotKey torso = new ApparelSlotKey("Human", "Torso", "Shell");
+            EquipmentSet first = new EquipmentSet
+            {
+                Id = "first",
+                Name = "First",
+                Role = EquipmentSetRole.Mandatory,
+                Cells = new List<CellRule>
+                {
+                    new CellRule { Cell = torso, Alternatives = new List<CellAlternative>
+                        { new CellAlternative { DefName = "Coat" } } }
+                }
+            };
+            EquipmentSet second = new EquipmentSet
+            {
+                Id = "second",
+                Name = "Second",
+                Role = EquipmentSetRole.Principal,
+                Cells = new List<CellRule>
+                {
+                    new CellRule { Cell = torso, Alternatives = new List<CellAlternative>
+                        { new CellAlternative { DefName = "Coat" } } }
+                }
+            };
+            EquipmentSelection selection = new EquipmentSelection
+            {
+                DefName = "Coat", SetId = "first", Cells = new List<ApparelSlotKey> { torso }
+            };
+            EquipmentPlan plan = new EquipmentPlan();
+            plan.Selections.Add(selection);
+            plan.ByCell[torso] = selection;
+
+            List<EquipmentTagState> states = EquipmentTagAnalysis.Analyze(
+                new[] { first, second }, plan);
+            Assert(states[0].Status == EquipmentTagStatus.Complete, "owner is complete");
+            AssertEqual(1, states[0].OwnerCells);
+            AssertEqual(0, states[0].SharedCells);
+            Assert(states[1].Status == EquipmentTagStatus.Complete, "shared tag is complete");
+            AssertEqual(0, states[1].OwnerCells);
+            AssertEqual(1, states[1].SharedCells);
+        }
         private static void TestEquipmentInventoryPlanMath()
         {
             InventoryPlanEntry entry = new InventoryPlanEntry
