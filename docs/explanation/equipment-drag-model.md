@@ -35,7 +35,7 @@ Drop or Cancel
 - `MouseUp` always clears, including after drop.
 - Right-click never enters this machine.
 
-## Target
+## Stable keys\n\n`UiDragState` now exposes both visual indices and opaque `SourceKey`/\n`TargetKey`. Indices drive the line/target visual; keys drive the apply step so\nfiltering, grouping or insertion cannot silently retarget the drop. Group header\nkeys use the execution entry key; group row keys use `cell::def`.\n\n## Target
 
 A target belongs to the same surface as its source. A Global source cannot target
 Local; a Local source cannot target Global.
