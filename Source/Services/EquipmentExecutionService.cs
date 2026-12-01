@@ -346,8 +346,6 @@ namespace OrderedWork.Services
                 {
                     continue;
                 }
-                Apparel? worn = pawn.apparel.WornApparel.FirstOrDefault(value =>
-                    string.Equals(value.def.defName, selection.DefName, StringComparison.Ordinal));
                 Apparel? apparel = EquipmentStockService.FindAvailableApparel(
                     pawn,
                     selection.DefName,
@@ -357,7 +355,7 @@ namespace OrderedWork.Services
                 {
                     continue;
                 }
-                if (worn != null && !EquipmentStockService.ShouldReplaceApparel(pawn, worn, apparel))
+                if (WornBlocksSelection(pawn, selection, apparel, catalog))
                 {
                     continue;
                 }
@@ -391,6 +389,39 @@ namespace OrderedWork.Services
 
             AddInventoryJobs(pawn, plan, searchRadiusOverride, wholeMap, jobs);
             return OrderJobs(plan, jobs);
+        }
+
+        private static bool WornBlocksSelection(Pawn pawn, EquipmentSelection selection,
+            Apparel candidate, EquipmentCatalogSnapshot catalog)
+        {
+            if (pawn?.apparel?.WornApparel == null)
+            {
+                return false;
+            }
+            foreach (Apparel worn in pawn.apparel.WornApparel)
+            {
+                if (worn?.def == null || !Overlaps(worn, selection, catalog))
+                {
+                    continue;
+                }
+                if (!EquipmentStockService.ShouldReplaceApparel(pawn, worn, candidate))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static bool Overlaps(Apparel worn, EquipmentSelection selection,
+            EquipmentCatalogSnapshot catalog)
+        {
+            if (string.Equals(worn.def.defName, selection.DefName, StringComparison.Ordinal))
+            {
+                return true;
+            }
+            return catalog.Footprints.TryGetValue(worn.def.defName, out ApparelFootprint? footprint)
+                && footprint != null
+                && footprint.AllCells.Any(cell => selection.Cells.Contains(cell));
         }
 
         private static bool ConflictsWithForced(Pawn pawn, EquipmentSelection selection,

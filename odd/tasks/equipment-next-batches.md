@@ -422,3 +422,4 @@ Confirmed with the user; planning notes only.
 - L32: B2 stock/replacement pass: ApparelPolicy filters candidates; protection stats (sharp/blunt/heat) sort before quality; durability alone no longer causes replacement; forced apparel cells are excluded from Equip now. Build 0/0, tests 81/81, installed D7A95A6E.
 - L33: Fixed assigned role binding: Mandatory/Emergency/Default sets are cloned with the assignment role instead of the saved set role; WorkType already did this. Build 0/0, tests 81/81, installed 1DDD04B8.
 - L34: Documentation synced with B2 implementation: execution flow (policy/protection/forced/forced jobs), assignment role binding, tag status, Default naming and vanilla API boundaries.
+- L35: Worn overlap guard: Equip now compares a selected candidate against every worn apparel piece sharing its cells; a better/equal worn piece blocks the Wear job. Build 0/0, tests 81/81, installed BA0BC7BB.
