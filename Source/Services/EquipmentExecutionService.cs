@@ -52,7 +52,7 @@ namespace OrderedWork.Services
                 bool first = true;
                 foreach (Job job in jobs)
                 {
-                    Queue(pawn, job, ref first);
+                    Queue(pawn, job, ref first, true);
                 }
                 EquipmentDressTracker.Register(pawn, jobs);
 
@@ -570,10 +570,17 @@ namespace OrderedWork.Services
             }
         }
 
-        private static void Queue(Pawn pawn, Job job, ref bool first)
+        private static void Queue(Pawn pawn, Job job, ref bool first, bool force = false)
         {
-            // Never cancel a pawn that is already working. Dress jobs wait in the
-            // queue until the current job ends; idle pawns start immediately.
+            // Automatic pre-work dressing waits for the current job. Equip now and
+            // the gizmo intentionally interrupt so the result is visible immediately.
+            if (force && first)
+            {
+                pawn.jobs.StartJob(job, JobCondition.InterruptForced);
+                first = false;
+                return;
+            }
+
             bool working = pawn.jobs.curJob != null && !(pawn.jobs.curDriver is JobDriver_Wait);
             if (working)
             {
