@@ -21,8 +21,10 @@ pre-work path still queues and waits for the current job to finish.
    - reachable;
    - permitted by `ApparelPolicy` including its quality/hit-point filter.
 6. Choose the best candidate by protection (sharp/blunt/heat), then quality,
-   then distance. Do not replace a policy-compliant worn piece for durability
-   alone.
+   then distance. Before queuing, compare it with every worn piece whose
+   footprint overlaps the selection: keep the worn piece when it is equal or
+   better; replace only when the candidate wins. Do not replace a
+   policy-compliant worn piece for durability alone.
 7. Start the first `JobDefOf.Wear` with `InterruptForced`; queue the remaining
    jobs. If the plan has a different primary, find an available equipment item
    and queue `JobDefOf.Equip`.
