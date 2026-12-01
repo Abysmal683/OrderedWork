@@ -74,30 +74,20 @@ namespace OrderedWork.UI
                 return;
             }
 
-            float rowHeight = UiCard.RowHeight(true);
-            bool useGap = OrderedWorkMod.Settings?.equipmentApparelDragGap ?? true;
-            float contentHeight = entries.Count * (rowHeight + 4f) + 4f;
-            if (useGap && equipmentDrag.Active && equipmentDrag.Target != null
-                && equipmentDrag.Target.Surface == "added-global")
+            if (Event.current.type == EventType.MouseUp
+                && addedGlobalDrag.Complete(out int sourceGlobal, out int targetGlobal,
+                    out bool beforeGlobal))
             {
-                contentHeight += rowHeight + 4f;
+                ApplyAddedGlobalDrop(entries, sourceGlobal, targetGlobal, beforeGlobal);
             }
-            UiScrollPane.Draw(list, ref addedScroll, Mathf.Max(list.height, contentHeight), addedScrollOwner,
+            float rowHeight = UiCard.RowHeight(true);
+            UiScrollPane.Draw(list, ref addedScroll,
+                Mathf.Max(list.height, entries.Count * (rowHeight + 4f) + 4f), addedScrollOwner,
                 delegate(Rect view)
                 {
                     UiRows rows = new UiRows(view, rowHeight, 4f);
-                    int gapAt = useGap && equipmentDrag.Active
-                        && equipmentDrag.Target != null
-                        && equipmentDrag.Target.Surface == "added-global"
-                        ? equipmentDrag.Target.VisualIndex
-                            + (equipmentDrag.Target.Before ? 0 : 1)
-                        : -1;
                     for (int i = 0; i < entries.Count; i++)
                     {
-                        if (gapAt == i)
-                        {
-                            UiDragGhost.DrawSlot(rows.Next(), true);
-                        }
                         EquipmentEntry entry = entries[i];
                         int order = set.ExecutionOrder.IndexOf(entry) + 1;
                         bool selected = entry.Kind == EquipmentEntryKind.ApparelCell
@@ -123,9 +113,9 @@ namespace OrderedWork.UI
                                 previewCells = new HashSet<ApparelSlotKey>(hoverFootprint.AllCells);
                             }
                         }
-                        bool source = equipmentDrag.IsSource("added-global", entry.Key);
-                        bool target = equipmentDrag.IsTarget("added-global", entry.Key);
-                        Color? outline = source || selected || (target && !useGap) ? UiColors.SelectionGreen
+                        bool source = addedGlobalDrag.IsSource(i);
+                        bool target = addedGlobalDrag.IsTarget(i);
+                        Color? outline = source || selected || target ? UiColors.SelectionGreen
                             : (hovered ? UiColors.AvailableHighlight : null);
                         Color? fill = selected ? UiColors.PinnedGreen : (hovered ? UiColors.CellHover : null);
 
@@ -191,14 +181,14 @@ namespace OrderedWork.UI
                             EntryIcon(entry),
                             hovered && !equipmentDrag.Active ? EntryTooltip(entry) : null,
                             outline, fill);
-                        if (cardClicked && !equipmentDrag.IsAny)
+                        if (cardClicked && !addedGlobalDrag.Active)
                         {
                             HandleGlobalClick(entry);
                         }
-                        if (target && !useGap)
+                        if (target)
                         {
                             UiDragGhost.DrawInsertion(row,
-                                equipmentDrag.Target?.Before ?? true);
+                                addedGlobalDrag.TargetBefore);
                         }
                         if (entry.Kind == EquipmentEntryKind.ApparelCell)
                         {
@@ -235,11 +225,7 @@ namespace OrderedWork.UI
                             GUI.color = old;
                         }
                     }
-                    if (gapAt == entries.Count)
-                    {
-                        UiDragGhost.DrawSlot(rows.Next(), true);
-                    }
-                }, true, Mathf.Max(list.width, 240f), false, addedLocalCellDrag.IsAny);
+                }, true, Mathf.Max(list.width, 240f), false, addedGlobalDrag.IsAny);
         }
 
         private bool IsVisibleGlobalEntry(EquipmentEntry entry, string term)
@@ -380,6 +366,7 @@ namespace OrderedWork.UI
             return BuildApparelTooltip(entry.DefName, null, 0, 0, true);
         }
 
+        private readonly UiDragState addedGlobalDrag = new UiDragState();
         private readonly UiDragState addedLocalCellDrag = new UiDragState();
         private string? selectedGlobalRowKey;
         private float lastGlobalClickAt;
@@ -720,6 +707,43 @@ namespace OrderedWork.UI
                     }
                 }
             }, true, Mathf.Max(list.width, 240f), false, addedLocalCellDrag.IsAny);
+        }
+
+        private void ApplyAddedGlobalDrop(List<EquipmentEntry> entries,
+            int sourceIndex, int targetIndex, bool before)
+        {
+            if (set == null || sourceIndex < 0 || targetIndex < 0
+                || sourceIndex >= entries.Count || targetIndex >= entries.Count)
+            {
+                return;
+            }
+            EquipmentEntry sourceEntry = entries[sourceIndex];
+            EquipmentEntry targetEntry = entries[targetIndex];
+            int sourceExec = set.ExecutionOrder.IndexOf(sourceEntry);
+            int targetExec = set.ExecutionOrder.IndexOf(targetEntry);
+            if (sourceExec < 0 || targetExec < 0)
+            {
+                return;
+            }
+            if (!before)
+            {
+                targetExec++;
+            }
+            if (sourceExec < targetExec)
+            {
+                targetExec--;
+            }
+            bool moved = EquipmentSetEditing.MoveExecutionGroup(set, sourceEntry.Key, targetExec);
+            if (!moved)
+            {
+                moved = EquipmentSetEditing.MoveExecutionEntry(set, sourceEntry.Key, targetExec);
+            }
+            if (moved)
+            {
+                dirty = true;
+            }
+            Log.Message("[OrderedWork][RowDrag] global apply moved=" + moved
+                + " source=" + sourceEntry.Key + " target=" + targetEntry.Key);
         }
 
         private void ApplyAddedLocalCellDrop(List<CellAlternative> alternatives,

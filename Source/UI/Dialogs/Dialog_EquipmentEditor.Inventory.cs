@@ -25,6 +25,7 @@ namespace OrderedWork.UI
         {
             equipmentDrag.Cancel();
             inventoryLocalDrag.Cancel();
+            addedGlobalDrag.Cancel();
             addedLocalCellDrag.Cancel();
         }
 
