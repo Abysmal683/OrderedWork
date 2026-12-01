@@ -98,6 +98,50 @@ the tag/alternative list decides which Def is sought.
 Open weighting choices are recorded in the B2 notes; the current recommendation
 is DPS + accuracy with AP/range as secondary factors.
 
+## Forced primary weapon and inventory ghost (design notes)
+
+These are B2/B3 decisions, not implemented yet.
+
+A weapon force must be stored on the **pawn override**, not on the map Thing:
+
+```text
+forced_primary (pawn override, by DefName)
+```
+
+A Thing-level lock would disappear when the weapon is dropped, traded or
+swapped by another mod. The Def-level force survives and `Equip now` can look
+for another copy. If no copy exists, report it; do not silently fall back to a
+tag.
+
+The float menu should expose:
+
+```text
+Force this primary weapon
+Unforce primary weapon
+```
+
+`Equip now` only needs to check the forced primary first: if the pawn already
+holds it, do nothing; otherwise equip it and do not let a tag drop it.
+
+Inventory ghost is a read-model issue:
+
+```text
+InventoryPlanEntry
+  Target
+  Carried
+  Equipped matching Def
+```
+
+The hand weapon may count as an available copy for a required inventory Def,
+shown as a ghost: it satisfies availability without taking a second item. If
+the player wants a spare, the required quantity must be 2: one in hand and one
+carried. Execution subtracts carried + matching equipped from the target and
+never moves the equipped copy into inventory.
+
+Open choice: whether the hand ghost counts toward the target (recommended) or
+only the carried inventory satisfies the target and the hand is a separate
+display. The former avoids unnecessary hauling; the latter guarantees a spare.
+
 ## Current limits
 
 - Reservations are owned by the vanilla job/driver, not preclaimed.

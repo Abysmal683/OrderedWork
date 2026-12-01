@@ -443,3 +443,12 @@ Open weighting choices:
 2. Whether a weapon already in hand wins ties regardless of an equal-stat inventory copy. Recommended: yes, to avoid unnecessary jobs.
 3. Whether AP should outweigh raw DPS against armored targets. Deferred until an armor-aware target model exists.
 4. Whether range should be a gate for ranged tags (e.g. minimum range) or only a score factor. Recommended: score factor for now.
+
+## Forced primary weapon and inventory ghost — open design
+
+- Store weapon force on `PawnEquipmentOverride` as `forced_primary` by DefName, not on the map Thing; a Thing lock is lost when dropped/swapped.
+- Float menu: Force primary weapon / Unforce primary weapon.
+- Equip now checks the forced primary before tags; if already held, do nothing; if missing, report instead of silent tag fallback.
+- Inventory required should expose Target, Carried and matching Equipped counts. Recommended: a matching hand weapon counts as a ghost available copy, so Target 1 does not require a second item; set Target 2 to keep a spare in inventory.
+- Execution subtracts carried + matching equipped from Target and never moves the equipped weapon into inventory.
+- Open: Def-level force vs exact-Thing force; hand ghost counts toward required target vs separate display only; whether unforced weapons can be auto-dropped by tag changes.
