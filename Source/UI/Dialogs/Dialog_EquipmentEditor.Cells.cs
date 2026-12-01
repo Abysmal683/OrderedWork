@@ -245,19 +245,18 @@ namespace OrderedWork.UI
 
             if (!previewActive && persistent != null)
             {
-                if (persistent.Kind == EquipmentCellStateKind.Alternative &&
-                    chosen != null &&
+                if (persistent.Kind == EquipmentCellStateKind.Interference &&
+                    !string.IsNullOrWhiteSpace(persistent.DefName))
+                {
+                    DrawCellCornerBadge(rect, persistent.DefName,
+                        T("OrderedWork.Equipment.Editor.ReservedBy", "Reserved by"), UiColors.PreviewWarningFill);
+                }
+                else if (chosen != null &&
                     first != null &&
                     !string.Equals(chosen.DefName, first.DefName, StringComparison.Ordinal))
                 {
                     DrawCellCornerBadge(rect, chosen.DefName,
                         T("OrderedWork.Equipment.Editor.Substitute", "Substitute"), UiColors.CompareBlueFill);
-                }
-                else if (persistent.Kind == EquipmentCellStateKind.Interference &&
-                    !string.IsNullOrWhiteSpace(persistent.DefName))
-                {
-                    DrawCellCornerBadge(rect, persistent.DefName,
-                        T("OrderedWork.Equipment.Editor.ReservedBy", "Reserved by"), UiColors.PreviewWarningFill);
                 }
             }
 
