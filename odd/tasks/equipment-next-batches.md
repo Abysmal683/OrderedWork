@@ -521,3 +521,35 @@ Rules:
   the player presses Equip now again, which cancels all tracked jobs;
 - each job uses its own EquipDelay and conflict-removal delay; total dressing
   time is the sum of the jobs, not one global timer.
+
+## Wear job targets and duplicates
+
+Never identify a Wear target by DefName alone; multiple copies may share it.
+Use the runtime `Thing` reference and, for logs/read models, its unique load ID
+(`Thing.GetUniqueLoadID()`); `thingIDNumber` is enough for a local used-set.
+
+Job build:
+
+```text
+usedTargets = HashSet<int>
+for each apparel selection:
+  find best available Apparel not in usedTargets
+  if none: skip the job
+  usedTargets.Add(apparel.thingIDNumber)
+  create Wear job with that exact Apparel
+```
+
+This prevents two jobs from targeting the same instance. Two cells needing the
+same Def consume two different copies; if only one copy exists, the second job
+is not created.
+
+A queued job must still revalidate at start and completion:
+
+```text
+inventory target: pawn.inventory.innerContainer.Contains(target)
+ground target:    !target.Destroyed && target.Spawned
+```
+
+If the target is no longer available, end that job as Incompletable. Do not
+recreate the target. Do not restore already-removed old apparel; earlier jobs
+remain committed.
