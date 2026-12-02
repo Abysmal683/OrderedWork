@@ -135,6 +135,44 @@ namespace OrderedWork.Services
             }
         }
 
+        public static int DropNonRequiredInventory(Pawn pawn, PawnWorkOrder? entry,
+            EquipmentCatalogSnapshot catalog, List<EquipmentSet> sets)
+        {
+            if (pawn?.inventory?.innerContainer == null || entry == null)
+            {
+                return -1;
+            }
+            try
+            {
+                Func<string, bool> available = defName =>
+                    EquipmentStockService.IsApparelAvailable(pawn, defName, null, false);
+                EquipmentPlanBuild build = EquipmentPlanBuilder.Build(
+                    pawn, entry, catalog, sets, available, null);
+                HashSet<string> required = new HashSet<string>(
+                    build.Plan.InventoryEntries
+                        .Where(value => value.Target > 0)
+                        .Select(value => value.DefName),
+                    StringComparer.Ordinal);
+                List<Thing> drop = pawn.inventory.innerContainer
+                    .Where(value => value != null && !required.Contains(value.def.defName))
+                    .ToList();
+                int count = 0;
+                foreach (Thing thing in drop)
+                {
+                    EquipmentDressTracker.CancelTarget(pawn, thing);
+                    if (DropInventory(pawn, thing, thing.stackCount))
+                    {
+                        count++;
+                    }
+                }
+                return count;
+            }
+            catch (Exception exception)
+            {
+                Log.ErrorOnce("[Ordered Work] Drop non-required inventory failed: " + exception, 817248);
+                return -1;
+            }
+        }
         public static int FillRequiredInventory(Pawn pawn, PawnWorkOrder? entry,
             EquipmentCatalogSnapshot catalog, List<EquipmentSet> sets)
         {

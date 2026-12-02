@@ -36,10 +36,9 @@ namespace OrderedWork.UI
                 equipmentInventoryExpectedScroll = Vector2.zero;
                 ClearExpectedDragState();
             }
-            Rect dropAll = new Rect(area.xMax - 70f, area.y, 70f, 20f);
-            Rect fillRequired = new Rect(area.xMax - 142f, area.y, 68f, 20f);
+            Rect more = new Rect(area.xMax - 70f, area.y, 70f, 20f);
             Rect inventoryHeader = new Rect(area.x + 66f, area.y,
-                Mathf.Max(0f, area.width - 212f), 22f);
+                Mathf.Max(0f, area.width - 140f), 22f);
             Widgets.Label(inventoryHeader,
                 T("OrderedWork.Equipment.Inventory", "Inventory") + " · " + entries.Count
                 + (pending.Count > 0 ? " + " + pending.Count : ""));
@@ -47,21 +46,12 @@ namespace OrderedWork.UI
             {
                 ToggleAddableMode(AddableMode.Inventory);
             }
-            if (UiButtonBar.Button(fillRequired,
-                T("OrderedWork.Equipment.FillRequired", "Fill"),
-                true,
-                T("OrderedWork.Equipment.FillRequiredTip",
-                    "Take only the inventory items required by the current plan.")))
-            {
-                EquipmentExecutionService.FillRequiredInventory(pawn, order,
-                    GetEquipmentCatalog(), GetEquipmentSets());
-            }
-            if (UiButtonBar.Button(dropAll,
-                T("OrderedWork.Equipment.DropAllInventory", "Drop all"),
+            if (UiButtonBar.Button(more,
+                T("OrderedWork.Equipment.More", "..."),
                 entries.Count > 0,
-                T("OrderedWork.Equipment.DropAllInventoryTip", "Drop every inventory item.")))
+                T("OrderedWork.Equipment.MoreTip", "Inventory actions.")))
             {
-                DropAllInventory(entries);
+                OpenInventoryMoreMenu(entries, order);
             }
             Rect list = new Rect(area.x, area.y + 24f, area.width, Mathf.Max(0f, area.height - 24f));
             float gridWidth = Mathf.Max(0f, list.width - 16f);

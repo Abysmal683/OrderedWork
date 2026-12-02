@@ -879,3 +879,5 @@ Open: whether forced removal asks for unforce or confirms a direct override;
 whether pending rows belong in the same list.
 
 - L78: B2.4.2 first slice: inventory header has Fill required; direct apparel menu now defaults to Wear (store replaced) and offers Wear and drop replaced; FillRequiredInventory uses the current plan and existing TakeInventory jobs. Installed 3B740D52.
+
+- L79: Inventory header collapsed to a More menu with Fill required / Drop non-required / Drop all. Drop non-required derives required Defs from current plan targets and ignores dynamic/fixed retention. Direct apparel default uses Store replaced; drop is explicit. Installed AE38B1B2.

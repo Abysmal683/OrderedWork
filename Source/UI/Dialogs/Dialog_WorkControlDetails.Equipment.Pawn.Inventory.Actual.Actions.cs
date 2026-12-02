@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using OrderedWork.Data;
 using OrderedWork.Localization;
 using OrderedWork.Services;
 using RimWorld;
@@ -109,6 +110,29 @@ namespace OrderedWork.UI
                 options.Add(new FloatMenuOption(T("OrderedWork.Equipment.NoActions", "No actions."),
                     null));
             }
+            Find.WindowStack.Add(new FloatMenu(options));
+        }
+
+        private void OpenInventoryMoreMenu(List<InventoryEntry> entries,
+            PawnWorkOrder? order)
+        {
+            List<FloatMenuOption> options = new List<FloatMenuOption>
+            {
+                new FloatMenuOption(T("OrderedWork.Equipment.FillRequired", "Fill required"),
+                    delegate
+                    {
+                        EquipmentExecutionService.FillRequiredInventory(pawn, order,
+                            GetEquipmentCatalog(), GetEquipmentSets());
+                    }),
+                new FloatMenuOption(T("OrderedWork.Equipment.DropNonRequired", "Drop non-required"),
+                    delegate
+                    {
+                        EquipmentExecutionService.DropNonRequiredInventory(pawn, order,
+                            GetEquipmentCatalog(), GetEquipmentSets());
+                    }),
+                new FloatMenuOption(T("OrderedWork.Equipment.DropAllInventory", "Drop all"),
+                    delegate { DropAllInventory(entries); })
+            };
             Find.WindowStack.Add(new FloatMenu(options));
         }
 
