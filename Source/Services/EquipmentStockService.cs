@@ -32,9 +32,9 @@ namespace OrderedWork.Services
                 .OfType<Apparel>()
                 .Where(value => value.Wearer == null)
                 .Where(value => PolicyAllows(pawn, value))
-                .OrderByDescending(ThingQuality)
-                .ThenByDescending(ApparelProtection)
-                .ThenBy(value => value.Position.DistanceToSquared(pawn.Position));
+                .OrderByDescending(ApparelStatScore)
+                .ThenByDescending(ThingQuality)
+                .ThenBy(value => PathCost(pawn, value));
             return FirstReachable(pawn, candidates);
         }
 
@@ -51,9 +51,8 @@ namespace OrderedWork.Services
                 // forbidden flag is irrelevant here and must not block wearing.
                 .Where(value => PolicyAllows(pawn, value))
                 .Where(value => excluded == null || !excluded.Contains(value.thingIDNumber))
-                .OrderByDescending(ThingQuality)
-                .ThenByDescending(ApparelProtection)
-                .ThenByDescending(ThingDurability)
+                .OrderByDescending(ApparelStatScore)
+                .ThenByDescending(ThingQuality)
                 .FirstOrDefault(value => value.def == def);
         }
 
@@ -67,9 +66,8 @@ namespace OrderedWork.Services
             return pawn.inventory.innerContainer.OfType<ThingWithComps>()
                 .Where(value => value.def == def && !value.Destroyed)
                 .Where(value => CanEquipByBiocode(pawn, value))
-                .OrderByDescending(ThingQuality)
-                .ThenByDescending(WeaponScore)
-                .ThenByDescending(ThingDurability)
+                .OrderByDescending(WeaponScore)
+                .ThenByDescending(ThingQuality)
                 .FirstOrDefault();
         }
 
@@ -129,9 +127,8 @@ namespace OrderedWork.Services
                 .Where(value => pawn.inventory.innerContainer.CanAcceptAnyOf(value, true))
                 .Where(value => pawn.CanReach(value, PathEndMode.ClosestTouch, Danger.Deadly))
                 .OrderByDescending(ThingQuality)
-                .ThenByDescending(ThingDurability)
                 .ThenByDescending(value => value.MarketValue)
-                .ThenBy(value => value.Position.DistanceToSquared(pawn.Position))
+                .ThenBy(value => PathCost(pawn, value))
                 .ToList();
         }
 
@@ -162,12 +159,6 @@ namespace OrderedWork.Services
             return thing.TryGetQuality(out QualityCategory quality) ? (int)quality : 0;
         }
 
-        private static float ThingDurability(Thing thing)
-        {
-            return thing.def.useHitPoints && thing.MaxHitPoints > 0
-                ? (float)thing.HitPoints / thing.MaxHitPoints
-                : 0f;
-        }
 
         internal static bool IsBetterWeapon(ThingWithComps candidate, ThingWithComps current)
         {
@@ -267,29 +258,71 @@ namespace OrderedWork.Services
             int result = CompareApparel(candidate, current);
             Log.Message("[OrderedWork][ApparelCompare] current="
                 + current.def.defName + " q=" + ThingQuality(current)
-                + " p=" + ApparelProtection(current).ToString("0.###")
+                + " s=" + ApparelStatScore(current).ToString("0.###")
                 + " candidate=" + candidate.def.defName
                 + " q=" + ThingQuality(candidate)
-                + " p=" + ApparelProtection(candidate).ToString("0.###")
+                + " s=" + ApparelStatScore(candidate).ToString("0.###")
                 + " result=" + result);
             return result > 0;
         }
 
         internal static int CompareApparel(Apparel left, Apparel right)
         {
-            // Quality is the primary signal for copies of the same Def. A
-            // masterwork piece must not displace a legendary one merely because
-            // its material raises raw protection.
-            int quality = ThingQuality(left).CompareTo(ThingQuality(right));
-            return quality != 0 ? quality
-                : ApparelProtection(left).CompareTo(ApparelProtection(right));
+            int stats = ApparelStatScore(left).CompareTo(ApparelStatScore(right));
+            if (stats != 0)
+            {
+                return stats;
+            }
+            // Durability is a hard floor, not a quality ladder: a wearable piece
+            // is not better merely because it has more unused hit points.
+            int usable = (ApparelUsable(left) ? 1 : 0).CompareTo(
+                ApparelUsable(right) ? 1 : 0);
+            if (usable != 0)
+            {
+                return usable;
+            }
+            return ThingQuality(left).CompareTo(ThingQuality(right));
         }
 
-        private static float ApparelProtection(Apparel apparel)
+        private static bool ApparelUsable(Apparel apparel)
         {
-            return (apparel.GetStatValue(StatDefOf.ArmorRating_Sharp)
+            return apparel != null && !apparel.Destroyed && apparel.HitPoints > 0;
+        }
+
+        private static float ApparelStatScore(Apparel apparel)
+        {
+            if (apparel?.def == null)
+            {
+                return 0f;
+            }
+            // These are the stats that actually change apparel value. Quality
+            // and material flow through GetStatValue; they are not separate
+            // gates that can hide a better material.
+            return apparel.GetStatValue(StatDefOf.ArmorRating_Sharp)
                 + apparel.GetStatValue(StatDefOf.ArmorRating_Blunt)
-                + apparel.GetStatValue(StatDefOf.ArmorRating_Heat)) / 3f;
+                + apparel.GetStatValue(StatDefOf.ArmorRating_Heat)
+                + 0.5f * apparel.GetStatValue(StatDefOf.Insulation_Cold)
+                + 0.5f * apparel.GetStatValue(StatDefOf.Insulation_Heat);
+        }
+
+        internal static float PathCost(Pawn pawn, Thing thing)
+        {
+            if (pawn?.Map == null || thing == null || !thing.Spawned
+                || pawn.Position == thing.Position)
+            {
+                return 0f;
+            }
+            PawnPath path = pawn.Map.pathFinder.FindPathNow(
+                pawn.Position, new LocalTargetInfo(thing), pawn, null,
+                PathEndMode.ClosestTouch);
+            try
+            {
+                return path.Found ? path.TotalCost : float.MaxValue;
+            }
+            finally
+            {
+                path.ReleaseToPool();
+            }
         }
 
         private static bool IsForbiddenForEquipment(Thing thing, Pawn pawn)

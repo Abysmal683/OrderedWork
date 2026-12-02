@@ -1012,3 +1012,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L113: Apparel candidate selection now compares inventory versus ground for the same Def instead of blindly preferring inventory. Same-Def replacement uses quality first, then protection; ApparelCompare logs include quality/protection. Build 0/0, tests 89/89, localization 0/0.
 
 - L114: Ground apparel jobs are ordered farthest-to-nearest (inventory jobs keep their positions); a lower worn alternative or a different primary is now Pending rather than Contributing when the plan has an actionable higher choice. Build 0/0, tests 89/89, localization 0/0.
+
+- L115: Apparel comparison now uses stats, then wearable durability floor, then quality; ground/inventory candidates use pathfinding cost (walls included) and ground jobs execute farthest-to-nearest. Inventory stock selection ignores durability. Build 0/0, tests 89/89, localization 0/0.

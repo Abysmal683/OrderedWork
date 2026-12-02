@@ -866,8 +866,8 @@ namespace OrderedWork.Services
             List<Job> ground = jobs.Where(job => job != null
                     && EquipmentJobDefs.IsGroundWear(job)
                     && job.targetA.Thing?.Spawned == true)
-                .OrderByDescending(job => job.targetA.Thing.Position
-                    .DistanceToSquared(pawn.Position))
+                .OrderByDescending(job => EquipmentStockService.PathCost(
+                    pawn, job.targetA.Thing))
                 .ToList();
             if (ground.Count < 2)
             {
