@@ -234,6 +234,29 @@ namespace OrderedWork.Services
             return removed;
         }
 
+        public static int CancelAll(Pawn? pawn)
+        {
+            if (pawn?.jobs == null || !states.TryGetValue(pawn, out State? state))
+            {
+                return 0;
+            }
+
+            int removed = 0;
+            if (pawn.jobs.curJob != null && state.Jobs.Contains(pawn.jobs.curJob))
+            {
+                pawn.jobs.EndCurrentJob(JobCondition.InterruptForced);
+                removed++;
+            }
+            if (pawn.jobs.jobQueue != null)
+            {
+                int before = pawn.jobs.jobQueue.Count;
+                pawn.jobs.jobQueue.RemoveAll(pawn, job => job != null && state.Jobs.Contains(job));
+                removed += before - pawn.jobs.jobQueue.Count;
+            }
+            states.Remove(pawn);
+            return removed;
+        }
+
         public static void Clear(Pawn? pawn)
         {
             if (pawn != null)

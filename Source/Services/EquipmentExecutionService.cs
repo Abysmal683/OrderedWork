@@ -27,6 +27,10 @@ namespace OrderedWork.Services
 
             try
             {
+                int cancelled = EquipmentDressTracker.CancelAll(pawn);
+                OrderedWorkMod.DebugLog("Equip now " + pawn.LabelShort + ": cancelled "
+                    + cancelled + " previous ordered job(s).",
+                    OrderedWorkLogCategory.Equipment);
                 EquipmentPlan plan;
                 List<Job> jobs = BuildDressJobs(
                     pawn,
@@ -373,8 +377,15 @@ namespace OrderedWork.Services
                 }
                 if (WornBlocksSelection(pawn, selection, apparel, activeSets, catalog))
                 {
+                    OrderedWorkMod.DebugLog("Equip now " + pawn.LabelShort
+                        + ": skipped " + selection.DefName
+                        + " because worn gear has priority or better stats.",
+                        OrderedWorkLogCategory.Equipment);
                     continue;
                 }
+                OrderedWorkMod.DebugLog("Equip now " + pawn.LabelShort + ": selected "
+                    + selection.DefName + " from " + (fromInventory ? "inventory" : "ground") + ".",
+                    OrderedWorkLogCategory.Equipment);
                 if (fromInventory)
                 {
                     Job? inventoryJob = PrepareInventoryApparelForWear(pawn, apparel);
