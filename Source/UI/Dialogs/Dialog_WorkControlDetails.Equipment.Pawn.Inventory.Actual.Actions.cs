@@ -22,7 +22,7 @@ namespace OrderedWork.UI
                     delegate
                     {
                         if (!EquipmentExecutionService.EquipFromInventory(pawn,
-                                (ThingWithComps)entry.Thing))
+                                (ThingWithComps)entry.Thing, Event.current.shift))
                         {
                             Messages.Message(T("OrderedWork.Equipment.InventoryEquipFailed",
                                 "Could not equip that inventory weapon."),

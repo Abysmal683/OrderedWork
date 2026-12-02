@@ -25,6 +25,12 @@
     <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
   </JobDef>
   <JobDef>
+    <defName>OrderedWork_EquipFromInventory</defName>
+    <driverClass>OrderedWork.Jobs.JobDriver_EquipFromInventory</driverClass>
+    <reportString>equipping TargetA.</reportString>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+  </JobDef>
+  <JobDef>
     <defName>OrderedWork_RemoveAllWorn_Drop</defName>
     <driverClass>OrderedWork.Jobs.JobDriver_RemoveAllWornIntent</driverClass>
     <reportString>removing worn equipment.</reportString>

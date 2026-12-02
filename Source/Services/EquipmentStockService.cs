@@ -182,7 +182,7 @@ namespace OrderedWork.Services
             return ForbidUtility.IsForbidden(thing, pawn?.Faction ?? Faction.OfPlayer);
         }
 
-        private static bool CanEquipByBiocode(Pawn pawn, ThingWithComps thing)
+        internal static bool CanEquipByBiocode(Pawn pawn, ThingWithComps thing)
         {
             CompBiocodable? biocode = thing.TryGetComp<CompBiocodable>();
             return biocode == null || !biocode.Biocoded || biocode.CodedPawn == pawn;

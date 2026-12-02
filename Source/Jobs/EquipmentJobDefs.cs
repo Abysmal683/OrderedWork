@@ -11,6 +11,7 @@ namespace OrderedWork.Jobs
         public const string WearFromGroundDrop = "OrderedWork_WearFromGround_Drop";
         public const string WearFromGroundStore = "OrderedWork_WearFromGround_Store";
         public const string EquipmentIntent = "OrderedWork_EquipmentIntent";
+        public const string EquipFromInventoryDef = "OrderedWork_EquipFromInventory";
         public const string RemoveAllWornDropDef = "OrderedWork_RemoveAllWorn_Drop";
         public const string RemoveAllWornStoreDef = "OrderedWork_RemoveAllWorn_Store";
 
@@ -19,6 +20,7 @@ namespace OrderedWork.Jobs
         public static JobDef GroundDrop => DefDatabase<JobDef>.GetNamed(WearFromGroundDrop);
         public static JobDef GroundStore => DefDatabase<JobDef>.GetNamed(WearFromGroundStore);
         public static JobDef Intent => DefDatabase<JobDef>.GetNamed(EquipmentIntent);
+        public static JobDef EquipFromInventory => DefDatabase<JobDef>.GetNamed(EquipFromInventoryDef);
         public static JobDef RemoveAllWornDrop => DefDatabase<JobDef>.GetNamed(RemoveAllWornDropDef);
         public static JobDef RemoveAllWornStore => DefDatabase<JobDef>.GetNamed(RemoveAllWornStoreDef);
 

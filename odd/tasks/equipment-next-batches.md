@@ -926,3 +926,5 @@ Do not build a class hierarchy or a generic job framework. One scheduler and thr
 modes are enough.
 
 - L84: Single-target actions can now queue with shift: EquipPrimaryNow, TakeInventoryNow, EquipApparelFromInventory, FillRequiredInventory, Wear planned apparel; DropPrimary registers for cancel; Drop all/NonRequired remain explicit. Installed 76ABCCFB.
+
+- L85: Consistent single-target/plan queueing: EquipFromInventory is now a custom delayed job with inventory target, stores old primary, validates biocode and target, accepts shift queue; DropPrimary tracked. Installed FCAD0E50 plus JobDef.

@@ -297,35 +297,21 @@ namespace OrderedWork.Services
             }
         }
 
-        public static bool EquipFromInventory(Pawn pawn, ThingWithComps weapon)
+        public static bool EquipFromInventory(Pawn pawn, ThingWithComps weapon, bool queue = false)
         {
             if (pawn?.inventory?.innerContainer == null || pawn.equipment == null || weapon == null
                 || weapon.Destroyed || weapon.def.equipmentType != EquipmentType.Primary
-                || !pawn.inventory.innerContainer.Contains(weapon))
+                || !pawn.inventory.innerContainer.Contains(weapon)
+                || !EquipmentStockService.CanEquipByBiocode(pawn, weapon))
             {
                 return false;
             }
             try
             {
-                ThingWithComps? current = pawn.equipment.Primary;
-                if (current != null)
-                {
-                    pawn.equipment.Remove(current);
-                    if (current.Spawned)
-                    {
-                        current.DeSpawn();
-                    }
-                    if (!pawn.inventory.innerContainer.TryAdd(current))
-                    {
-                        GenPlace.TryPlaceThing(current, pawn.PositionHeld, pawn.MapHeld,
-                            ThingPlaceMode.Near);
-                    }
-                }
-                if (!pawn.inventory.innerContainer.Remove(weapon))
-                {
-                    return false;
-                }
-                pawn.equipment.AddEquipment(weapon);
+                Job job = JobMaker.MakeJob(
+                    EquipmentJobDefs.EquipFromInventory, weapon);
+                EquipmentDressTracker.Register(pawn, new[] { job });
+                pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc, queue);
                 return true;
             }
             catch (Exception exception)
