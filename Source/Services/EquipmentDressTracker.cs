@@ -18,12 +18,13 @@ namespace OrderedWork.Services
         private sealed class State
         {
             public readonly HashSet<Job> Jobs = new HashSet<Job>();
+            public readonly HashSet<Job> ManualJobs = new HashSet<Job>();
         }
 
         private static readonly ConditionalWeakTable<Pawn, State> states =
             new ConditionalWeakTable<Pawn, State>();
 
-        public static void Register(Pawn? pawn, IEnumerable<Job>? jobs)
+        public static void Register(Pawn? pawn, IEnumerable<Job>? jobs, bool manual = true)
         {
             if (pawn == null || jobs == null)
             {
@@ -33,11 +34,86 @@ namespace OrderedWork.Services
             State state = states.GetOrCreateValue(pawn);
             foreach (Job job in jobs)
             {
-                if (job != null)
+                if (job == null)
                 {
-                    state.Jobs.Add(job);
+                    continue;
+                }
+                state.Jobs.Add(job);
+                if (manual)
+                {
+                    state.ManualJobs.Add(job);
                 }
             }
+        }
+
+        public static bool HasManual(Pawn? pawn)
+        {
+            if (pawn?.jobs == null || !states.TryGetValue(pawn, out State? state))
+            {
+                return false;
+            }
+            CleanCompleted(pawn, state);
+            return state.ManualJobs.Count > 0;
+        }
+
+        public static int CancelManual(Pawn? pawn)
+        {
+            if (pawn?.jobs == null || !states.TryGetValue(pawn, out State? state))
+            {
+                return 0;
+            }
+            return CancelSet(pawn, state, state.ManualJobs, removeAllWhenEmpty: true);
+        }
+
+        private static void CleanCompleted(Pawn pawn, State state)
+        {
+            state.Jobs.RemoveWhere(job => !IsPending(pawn, job));
+            state.ManualJobs.RemoveWhere(job => !IsPending(pawn, job));
+            if (state.Jobs.Count == 0)
+            {
+                states.Remove(pawn);
+            }
+        }
+
+        private static bool IsPending(Pawn pawn, Job job)
+        {
+            if (job == null)
+            {
+                return false;
+            }
+            if (pawn.jobs.curJob == job)
+            {
+                return true;
+            }
+            return pawn.jobs.jobQueue != null
+                && pawn.jobs.jobQueue.Any(queued => queued?.job == job);
+        }
+
+        private static int CancelSet(Pawn pawn, State state, HashSet<Job> jobs,
+            bool removeAllWhenEmpty)
+        {
+            int removed = 0;
+            if (pawn.jobs.curJob != null && jobs.Contains(pawn.jobs.curJob))
+            {
+                pawn.jobs.EndCurrentJob(JobCondition.InterruptForced);
+                removed++;
+            }
+            if (pawn.jobs.jobQueue != null)
+            {
+                int before = pawn.jobs.jobQueue.Count;
+                pawn.jobs.jobQueue.RemoveAll(pawn, job => job != null && jobs.Contains(job));
+                removed += before - pawn.jobs.jobQueue.Count;
+            }
+            foreach (Job job in jobs)
+            {
+                state.Jobs.Remove(job);
+            }
+            jobs.Clear();
+            if (removeAllWhenEmpty && state.Jobs.Count == 0)
+            {
+                states.Remove(pawn);
+            }
+            return removed;
         }
 
         public static bool IsTracked(Pawn? pawn, Job? job)

@@ -414,6 +414,8 @@
   <OrderedWork.Config.General.EquipmentDragGapTip>Activado: reserva un hueco vacío al arrastrar. Desactivado: muestra solo una línea de inserción.</OrderedWork.Config.General.EquipmentDragGapTip>
   <OrderedWork.Config.General.EquipmentRadius>Radio de búsqueda: {0}</OrderedWork.Config.General.EquipmentRadius>
   <OrderedWork.Config.General.EquipmentSearchDisabled>El área de búsqueda está inactiva mientras el sistema de equipo está desactivado.</OrderedWork.Config.General.EquipmentSearchDisabled>
+  <OrderedWork.Equipment.CancelGizmo>Cancelar equipamiento</OrderedWork.Equipment.CancelGizmo>
+  <OrderedWork.Equipment.CancelGizmoTip>Cancela solo los trabajos de equipamiento iniciados por el jugador.</OrderedWork.Equipment.CancelGizmoTip>
   <OrderedWork.Equipment.Gizmo>Equipo</OrderedWork.Equipment.Gizmo>
   <OrderedWork.Equipment.GizmoTip>Equipar ahora; clic derecho para radio/mapa completo o abrir la pestaña de equipo del colono.</OrderedWork.Equipment.GizmoTip>
   <OrderedWork.Equipment.GizmoCurrent>Equipar ahora · radio {0}</OrderedWork.Equipment.GizmoCurrent>

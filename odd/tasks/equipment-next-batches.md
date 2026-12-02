@@ -758,3 +758,5 @@ biocoded/body/age rejection before B2.5 visual work.
 - L69: Custom wear path now distinguishes inventory vs ground at start: ground targets get GotoThing; inventory targets do not. If an inventory target is dropped mid-job, the job ends instead of teleporting/ghosting. Cropped left half of equipment_gizmo.png to Textures/UI/Gizmos/equipment_gizmo.png (128x128, 4px padding). Build 0/0, tests 88/88, localization 0/0, installed 6632AE44 plus texture.
 
 - L70: Wired the gizmo to Textures/UI/Gizmos/equipment_gizmo.png (cropped left half, 128x128), with TexButton.Info fallback. Installed 5CE06620 plus texture.
+
+- L71: Added a player-only Cancel equipment gizmo backed by EquipmentDressTracker.HasManual/CancelManual. Automatic pre-work jobs are registered non-manual and cannot be cancelled by this gizmo. Installed E10A7C09 plus texture.

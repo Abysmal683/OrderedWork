@@ -60,7 +60,7 @@ namespace OrderedWork.Services
                     return false;
                 }
 
-                EquipmentDressTracker.Register(pawn, jobs);
+                EquipmentDressTracker.Register(pawn, jobs, manual: false);
                 pawn.jobs.jobQueue.EnqueueLast(newJob, null);
                 for (int index = jobs.Count - 1; index >= 0; index--)
                 {
