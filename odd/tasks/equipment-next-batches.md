@@ -881,3 +881,5 @@ whether pending rows belong in the same list.
 - L78: B2.4.2 first slice: inventory header has Fill required; direct apparel menu now defaults to Wear (store replaced) and offers Wear and drop replaced; FillRequiredInventory uses the current plan and existing TakeInventory jobs. Installed 3B740D52.
 
 - L79: Inventory header collapsed to a More menu with Fill required / Drop non-required / Drop all. Drop non-required derives required Defs from current plan targets and ignores dynamic/fixed retention. Direct apparel default uses Store replaced; drop is explicit. Installed AE38B1B2.
+
+- L80: Drop all now uses CancelAllAndForced: clears tracked automatic/manual jobs and player-forced current/queued jobs before dropping. Build 0/0, tests 88/88, localization 0/0; install blocked by RimWorld PID 1608.

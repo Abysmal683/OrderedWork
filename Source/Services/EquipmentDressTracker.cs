@@ -95,6 +95,27 @@ namespace OrderedWork.Services
             return CancelSet(pawn, state, state.ManualJobs, removeAllWhenEmpty: true);
         }
 
+        public static int CancelAllAndForced(Pawn? pawn)
+        {
+            if (pawn?.jobs == null)
+            {
+                return 0;
+            }
+            int removed = CancelAll(pawn);
+            if (pawn.jobs.curJob?.playerForced == true)
+            {
+                pawn.jobs.EndCurrentJob(JobCondition.InterruptForced);
+                removed++;
+            }
+            if (pawn.jobs.jobQueue != null)
+            {
+                int before = pawn.jobs.jobQueue.Count;
+                pawn.jobs.jobQueue.RemoveAll(pawn, job => job != null && job.playerForced);
+                removed += before - pawn.jobs.jobQueue.Count;
+            }
+            return removed;
+        }
+
         public static int CancelManualAndForced(Pawn? pawn)
         {
             if (pawn?.jobs == null)

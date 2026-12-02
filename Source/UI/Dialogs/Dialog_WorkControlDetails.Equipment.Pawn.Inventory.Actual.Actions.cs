@@ -138,7 +138,7 @@ namespace OrderedWork.UI
 
         private void DropAllInventory(List<InventoryEntry> entries)
         {
-            EquipmentDressTracker.CancelManual(pawn);
+            EquipmentDressTracker.CancelAllAndForced(pawn);
             foreach (InventoryEntry entry in entries.ToList())
             {
                 DropEntry(entry, entry.Count);
