@@ -422,6 +422,7 @@ namespace OrderedWork.Services
                 pawn.inventory.innerContainer.TryAdd(apparel);
                 return null;
             }
+            ForbidUtility.SetForbidden(apparel, false, false);
             return JobMaker.MakeJob(JobDefOf.Wear, apparel);
         }
 

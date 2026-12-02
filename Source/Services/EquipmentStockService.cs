@@ -45,7 +45,8 @@ namespace OrderedWork.Services
                 return null;
             }
             return pawn.inventory.innerContainer.OfType<Apparel>()
-                .Where(value => !IsForbiddenForEquipment(value, pawn))
+                // Inventory content is already held by the pawn; the map
+                // forbidden flag is irrelevant here and must not block wearing.
                 .Where(value => PolicyAllows(pawn, value))
                 .OrderByDescending(ApparelProtection)
                 .ThenByDescending(ThingQuality)

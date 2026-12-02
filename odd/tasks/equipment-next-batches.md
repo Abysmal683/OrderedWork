@@ -404,3 +404,5 @@ Only after these should B2.4 add E/C, reserve switch, inventory source and the d
 - L62: EquipProbe confirmed inventory source was used while inventory had matching pieces; after selected apparel were moved out, source fell back to ground. Thing has no Forbidden field; keep IsForbidden(pawn) as the API gate and add a probe later if needed. Build 0/0, tests 88/88, localization 0/0, installed 795D5BAE.
 
 - L63: Forbidden gate now uses ForbidUtility.IsForbidden(Thing, Faction) so drafted pawns cannot bypass it; equipment candidates also reject biocoded items not coded to the pawn. Inventory-primary source/status remains B2.4 pending. Build 0/0, tests 88/88, localization 0/0, installed A8712598.
+
+- L64: Inventory apparel ignores the map forbidden flag by design (already held by the pawn); preparing an inventory piece clears forbidden after placing it for the Wear job. Ground remains faction-forbidden gated. Build 0/0, tests 88/88, localization 0/0, installed E4A6EDEC.
