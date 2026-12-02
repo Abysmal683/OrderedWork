@@ -1008,3 +1008,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L111: Root fix: WornBlocksSelection returned true for BOTH block and replace, while the caller read true as block. Inverted the allow/replace branches; a higher-priority candidate or a different planned alternative now proceeds. Added stationary StopDead for inventory wear. Build 0/0, tests 89/89, localization 0/0.
 
 - L112: Same-Def apparel replacement now compares quality first, so a legendary worn copy is not replaced by a masterwork/stock copy. Ground/inventory candidate ordering also prefers quality before protection. Build 0/0, tests 89/89, localization 0/0.
+
+- L113: Apparel candidate selection now compares inventory versus ground for the same Def instead of blindly preferring inventory. Same-Def replacement uses quality first, then protection; ApparelCompare logs include quality/protection. Build 0/0, tests 89/89, localization 0/0.

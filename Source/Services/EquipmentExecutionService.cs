@@ -512,19 +512,19 @@ namespace OrderedWork.Services
                         + selection.DefName);
                     continue;
                 }
-                Apparel? apparel = EquipmentStockService.FindInventoryApparel(
+                Apparel? inventory = EquipmentStockService.FindInventoryApparel(
                     pawn, selection.DefName, usedTargets);
-                bool fromInventory = apparel != null;
+                Apparel? ground = EquipmentStockService.FindAvailableApparel(
+                    pawn,
+                    selection.DefName,
+                    searchRadiusOverride,
+                    wholeMap);
+                Apparel? apparel = BestApparelSource(inventory, ground);
+                bool fromInventory = apparel != null && ReferenceEquals(apparel, inventory);
                 Log.Message("[OrderedWork][EquipProbe] selection=" + selection.DefName
-                    + " source=" + (fromInventory ? "inventory" : "not-inventory"));
-                if (apparel == null)
-                {
-                    apparel = EquipmentStockService.FindAvailableApparel(
-                        pawn,
-                        selection.DefName,
-                        searchRadiusOverride,
-                        wholeMap);
-                }
+                    + " source=" + (fromInventory ? "inventory" : "ground")
+                    + " inventoryQ=" + ApparelQuality(inventory)
+                    + " groundQ=" + ApparelQuality(ground));
                 if (apparel == null || usedTargets.Contains(apparel.thingIDNumber))
                 {
                     continue;
@@ -698,6 +698,27 @@ namespace OrderedWork.Services
             return entry?.equipmentOverrides?.FirstOrDefault(value => value != null
                 && string.Equals(value.kind, "primary_equipment", StringComparison.Ordinal)
                 && !string.IsNullOrWhiteSpace(value.defName))?.defName;
+        }
+
+        private static Apparel? BestApparelSource(Apparel? inventory, Apparel? ground)
+        {
+            if (inventory == null)
+            {
+                return ground;
+            }
+            if (ground == null)
+            {
+                return inventory;
+            }
+            return EquipmentStockService.CompareApparel(ground, inventory) > 0
+                ? ground
+                : inventory;
+        }
+
+        private static int ApparelQuality(Apparel? apparel)
+        {
+            return apparel != null && apparel.TryGetQuality(out QualityCategory quality)
+                ? (int)quality : 0;
         }
 
         private static bool WornBlocksSelection(Pawn pawn, EquipmentSelection selection,

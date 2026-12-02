@@ -264,10 +264,18 @@ namespace OrderedWork.Services
             {
                 return false;
             }
-            return CompareApparel(candidate, current) > 0;
+            int result = CompareApparel(candidate, current);
+            Log.Message("[OrderedWork][ApparelCompare] current="
+                + current.def.defName + " q=" + ThingQuality(current)
+                + " p=" + ApparelProtection(current).ToString("0.###")
+                + " candidate=" + candidate.def.defName
+                + " q=" + ThingQuality(candidate)
+                + " p=" + ApparelProtection(candidate).ToString("0.###")
+                + " result=" + result);
+            return result > 0;
         }
 
-        private static int CompareApparel(Apparel left, Apparel right)
+        internal static int CompareApparel(Apparel left, Apparel right)
         {
             // Quality is the primary signal for copies of the same Def. A
             // masterwork piece must not displace a legendary one merely because
