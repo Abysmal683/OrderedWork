@@ -828,3 +828,52 @@ This belongs before or with the header job strip (B2.4.6), because both expose q
 - L76: Header split into gear/jobs/set sections; removed Current gear title; cancel uses UiButtonBar disabled style; job strip shows current, queue count, tooltip and cancel. Installed 8AC58BD8.
 
 - L77: Header polish: forced count reads vanilla forced apparel; Active Work shows only the work type; queue shows first queued job beside Cancel; Cancel uses UiButtonBar disabled style and cancels player-forced jobs plus our manual jobs. Installed 4559ECFA.
+
+## Worn pieces summary view (B2.6)
+
+A second, simpler view of actual worn apparel. It does not replace the Cells
+coverage view; it sits beside it.
+
+```text
+Cells    -> exact coverage, reservations, alternatives
+Worn     -> one row per actually worn apparel
+```
+
+Recommended placement: a `Cells / Worn` toggle inside the existing Cells panel.
+Do not add a new detail tab yet.
+
+Each row shows:
+
+```text
+icon + label
+quality + durability
+owned/attribute cells
+owner tag/set if it comes from the plan
+forced lock state
+pending indicator only if useful
+```
+
+Actions:
+
+```text
+Store in inventory
+Drop
+Force / Unforce
+Info
+```
+
+Rules:
+
+- only actual `pawn.apparel.WornApparel`; no primary or inventory;
+- sorting by apparel layer/body slot, then label;
+- multi-cell apparel appears once, with its full cell coverage in tooltip;
+- a forced piece shows a lock; remove/store requires unforce or explicit confirmation;
+- pending wear jobs are not shown as worn; they can appear as a separate small
+  pending section only if the UI stays simple.
+
+This is a summary/interaction view, not a second resolver. Reuse the current
+`EquipmentPlan`, `EquipmentTagState`, `RemoveWornApparel`, `ForcedHandler`, and
+`UiCard`/`UiScrollPane`.
+
+Open: whether forced removal asks for unforce or confirms a direct override;
+whether pending rows belong in the same list.
