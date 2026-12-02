@@ -134,7 +134,9 @@ namespace OrderedWork.Services
                 .Where(value => value.stackCount > 0)
                 .Where(value => pawn.inventory.innerContainer.CanAcceptAnyOf(value, true))
                 .Where(value => pawn.CanReach(value, PathEndMode.ClosestTouch, Danger.Deadly))
-                .OrderByDescending(ThingQuality)
+                .OrderByDescending(InventoryArmor)
+                .ThenByDescending(InventoryComfort)
+                .ThenByDescending(ThingQuality)
                 .ThenByDescending(value => value.MarketValue)
                 .ThenBy(value => PathCost(pawn, value))
                 .ToList();
@@ -366,6 +368,16 @@ namespace OrderedWork.Services
                 return usable;
             }
             return ThingQuality(left).CompareTo(ThingQuality(right));
+        }
+
+        private static float InventoryArmor(Thing thing)
+        {
+            return thing is Apparel apparel ? ApparelArmor(apparel) : 0f;
+        }
+
+        private static float InventoryComfort(Thing thing)
+        {
+            return thing is Apparel apparel ? ApparelComfort(apparel) : 0f;
         }
 
         private static bool ApparelUsable(Apparel apparel)
