@@ -183,11 +183,11 @@ namespace OrderedWork.UI
             bool queued;
             if (addableMode == AddableMode.Primary && copy is ThingWithComps equipment)
             {
-                queued = EquipmentExecutionService.EquipPrimaryNow(pawn, equipment);
+                queued = EquipmentExecutionService.EquipPrimaryNow(pawn, equipment, Event.current.shift);
             }
             else if (addableMode == AddableMode.Inventory)
             {
-                queued = EquipmentExecutionService.TakeInventoryNow(pawn, copy, copy.stackCount);
+                queued = EquipmentExecutionService.TakeInventoryNow(pawn, copy, copy.stackCount, Event.current.shift);
             }
             else if (copy is Apparel apparel)
             {

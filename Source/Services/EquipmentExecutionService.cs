@@ -124,7 +124,7 @@ namespace OrderedWork.Services
         }
 
         /// <summary>Queues one vanilla Equip job for an exact primary equipment copy.</summary>
-        public static bool EquipPrimaryNow(Pawn pawn, ThingWithComps equipment)
+        public static bool EquipPrimaryNow(Pawn pawn, ThingWithComps equipment, bool queue = false)
         {
             if (pawn == null || pawn.jobs == null || pawn.equipment == null || equipment == null
                 || equipment.Destroyed || !equipment.Spawned || pawn.Map == null
@@ -137,7 +137,7 @@ namespace OrderedWork.Services
             {
                 Job job = JobMaker.MakeJob(JobDefOf.Equip, equipment);
                 EquipmentDressTracker.Register(pawn, new[] { job });
-                pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
+                pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc, queue);
                 return true;
             }
             catch (Exception exception)
@@ -240,7 +240,7 @@ namespace OrderedWork.Services
             }
         }
         public static int FillRequiredInventory(Pawn pawn, PawnWorkOrder? entry,
-            EquipmentCatalogSnapshot catalog, List<EquipmentSet> sets)
+            EquipmentCatalogSnapshot catalog, List<EquipmentSet> sets, bool queue = false)
         {
             if (!CanExecute(pawn, entry))
             {
@@ -261,7 +261,7 @@ namespace OrderedWork.Services
                 bool first = true;
                 foreach (Job job in jobs)
                 {
-                    Queue(pawn, job, ref first, force: true);
+                    Queue(pawn, job, ref first, force: !queue, queue: queue);
                 }
                 EquipmentDressTracker.Register(pawn, jobs);
                 return jobs.Count;
@@ -282,6 +282,7 @@ namespace OrderedWork.Services
             try
             {
                 Job drop = JobMaker.MakeJob(JobDefOf.DropEquipment, primary);
+                EquipmentDressTracker.Register(pawn, new[] { drop });
                 pawn.jobs.TryTakeOrderedJob(drop, JobTag.Misc);
                 if (toInventory)
                 {
@@ -334,7 +335,7 @@ namespace OrderedWork.Services
             }
         }
 
-        public static bool TakeInventoryNow(Pawn pawn, Thing thing, int count)
+        public static bool TakeInventoryNow(Pawn pawn, Thing thing, int count, bool queue = false)
         {
             if (pawn?.jobs == null || pawn.inventory?.innerContainer == null
                 || thing == null || thing.Destroyed || !thing.Spawned
@@ -346,7 +347,8 @@ namespace OrderedWork.Services
             {
                 Job job = JobMaker.MakeJob(JobDefOf.TakeCountToInventory, thing);
                 job.count = Mathf.Max(1, Mathf.Min(count, thing.stackCount));
-                pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
+                EquipmentDressTracker.Register(pawn, new[] { job });
+                pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc, queue);
                 return true;
             }
             catch (Exception exception)
@@ -383,7 +385,8 @@ namespace OrderedWork.Services
             }
             return false;
         }
-        public static bool EquipApparelFromInventory(Pawn pawn, Apparel apparel, bool collectReplaced = false)
+        public static bool EquipApparelFromInventory(Pawn pawn, Apparel apparel,
+            bool collectReplaced = false, bool queue = false)
         {
             if (pawn?.apparel == null || pawn.inventory?.innerContainer == null
                 || apparel == null || apparel.Destroyed
@@ -402,7 +405,7 @@ namespace OrderedWork.Services
                     : EquipmentJobDefs.InventoryDrop, apparel);
                 job.playerForced = true;
                 EquipmentDressTracker.Register(pawn, new[] { job });
-                pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
+                pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc, queue);
                 return true;
             }
             catch (Exception exception)

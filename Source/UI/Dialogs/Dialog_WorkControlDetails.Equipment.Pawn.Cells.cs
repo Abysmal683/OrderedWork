@@ -69,7 +69,8 @@ namespace OrderedWork.UI
                             ? delegate
                             {
                                 EquipmentExecutionService.EquipApparelOnlyNow(
-                                    pawn, order, catalog, GetEquipmentSets());
+                                    pawn, order, catalog, GetEquipmentSets(),
+                                    queue: Event.current.shift);
                             }
                             : null),
                     new FloatMenuOption(

@@ -924,3 +924,5 @@ Recommended split:
 
 Do not build a class hierarchy or a generic job framework. One scheduler and three
 modes are enough.
+
+- L84: Single-target actions can now queue with shift: EquipPrimaryNow, TakeInventoryNow, EquipApparelFromInventory, FillRequiredInventory, Wear planned apparel; DropPrimary registers for cancel; Drop all/NonRequired remain explicit. Installed 76ABCCFB.

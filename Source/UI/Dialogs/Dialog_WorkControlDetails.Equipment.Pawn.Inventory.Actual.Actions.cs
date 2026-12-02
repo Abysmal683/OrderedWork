@@ -5,6 +5,7 @@ using OrderedWork.Data;
 using OrderedWork.Localization;
 using OrderedWork.Services;
 using RimWorld;
+using UnityEngine;
 using Verse;
 
 namespace OrderedWork.UI
@@ -35,7 +36,7 @@ namespace OrderedWork.UI
                     T("OrderedWork.Equipment.EquipInventoryApparel", "Wear apparel"),
                     delegate
                     {
-                        if (!EquipmentExecutionService.EquipApparelFromInventory(pawn, apparel, true))
+                        if (!EquipmentExecutionService.EquipApparelFromInventory(pawn, apparel, true, Event.current.shift))
                         {
                             Messages.Message(T("OrderedWork.Equipment.EquipDirectFailed",
                                 "Could not queue the Wear job."),
@@ -46,7 +47,7 @@ namespace OrderedWork.UI
                     T("OrderedWork.Equipment.WearAndDrop", "Wear and drop replaced"),
                     delegate
                     {
-                        if (!EquipmentExecutionService.EquipApparelFromInventory(pawn, apparel, false))
+                        if (!EquipmentExecutionService.EquipApparelFromInventory(pawn, apparel, false, Event.current.shift))
                         {
                             Messages.Message(T("OrderedWork.Equipment.EquipDirectFailed",
                                 "Could not queue the Wear job."),
@@ -128,22 +129,22 @@ namespace OrderedWork.UI
             {
                 new FloatMenuOption(T("OrderedWork.Equipment.FillRequired", "Fill required"),
                     canFill
-                        ? delegate
+                        ? (Action)delegate
                         {
                             EquipmentExecutionService.FillRequiredInventory(pawn, order,
-                                GetEquipmentCatalog(), GetEquipmentSets());
+                                GetEquipmentCatalog(), GetEquipmentSets(), Event.current.shift);
                         }
                         : null),
                 new FloatMenuOption(T("OrderedWork.Equipment.DropNonRequired", "Drop non-required"),
                     canDropNonRequired
-                        ? delegate
+                        ? (Action)delegate
                         {
                             EquipmentExecutionService.DropNonRequiredInventory(pawn, order,
                                 GetEquipmentCatalog(), GetEquipmentSets());
                         }
                         : null),
                 new FloatMenuOption(T("OrderedWork.Equipment.DropAllInventory", "Drop all"),
-                    canDropAll ? delegate { DropAllInventory(entries); } : null)
+                    canDropAll ? (Action)delegate { DropAllInventory(entries); } : null)
             };
             Find.WindowStack.Add(new FloatMenu(options));
         }
