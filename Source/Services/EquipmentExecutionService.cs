@@ -550,16 +550,17 @@ namespace OrderedWork.Services
                 + " alternatives=" + string.Join(",", primaryAlternatives)
                 + " forced=" + (forcedDef ?? "none"));
 
-            if (primaryAlternatives.Count > 0
-                && string.Equals(currentPrimary, primaryAlternatives[0], StringComparison.Ordinal))
-            {
-                return;
-            }
-
             foreach (string defName in primaryAlternatives)
             {
                 if (string.Equals(currentPrimary, defName, StringComparison.Ordinal))
                 {
+                    ThingWithComps? currentWeapon = pawn.equipment?.Primary;
+                    if (currentWeapon != null
+                        && TryBuildPrimaryUpgrade(pawn, currentWeapon,
+                            searchRadiusOverride, wholeMap, jobs))
+                    {
+                        return;
+                    }
                     return;
                 }
                 if (TryBuildPrimaryJob(pawn, defName, searchRadiusOverride, wholeMap, jobs))
@@ -596,6 +597,27 @@ namespace OrderedWork.Services
                     }
                 }
             }
+        }
+
+        private static bool TryBuildPrimaryUpgrade(Pawn pawn, ThingWithComps current,
+            int? searchRadiusOverride, bool wholeMap, List<Job> jobs)
+        {
+            ThingWithComps? candidate = EquipmentStockService.FindInventoryEquipment(
+                pawn, current.def.defName);
+            if (candidate == null || !EquipmentStockService.IsBetterWeapon(candidate, current))
+            {
+                candidate = EquipmentStockService.FindAvailableEquipment(
+                    pawn, current.def.defName, searchRadiusOverride, wholeMap);
+            }
+            if (candidate == null || !EquipmentStockService.IsBetterWeapon(candidate, current))
+            {
+                return false;
+            }
+            Job job = candidate.Spawned
+                ? JobMaker.MakeJob(JobDefOf.Equip, candidate)
+                : JobMaker.MakeJob(EquipmentJobDefs.EquipFromInventory, candidate);
+            jobs.Add(job);
+            return true;
         }
 
         private static bool TryBuildPrimaryJob(Pawn pawn, string defName,

@@ -940,3 +940,5 @@ modes are enough.
 - L90: Primary force UI added: right-click primary card to Force/Unforce a Def via primary_equipment override; forced card uses green outline and tooltip. Resolver already prioritizes this override. Installed D6AFA2B7.
 
 - L91: Primary force fallback B + visuals: force searches tags when the forced Def is unavailable; primary hover is inner, selection/forced outer (forced red); empty primary tooltip/menu exposes forced Def and Unforce. Weapon stat scoring remains pending. Installed 5B0C9A43.
+
+- L92: Primary force visuals/fallback/upgrade: red/mismatch orange/expanded borders, inner hover; forced fallback to tag primaries; forced no-weapon tooltip and Unforce; same-Def weapon quality upgrade now queues a better copy. Weapon stat scoring still pending. Installed 9C4D7A13.

@@ -28,16 +28,17 @@ namespace OrderedWork.UI
             bool primaryForced = forcedDef != null
                 && display != null
                 && string.Equals(forcedDef, display.def.defName, StringComparison.Ordinal);
+            bool primaryMismatch = forcedDef != null && !primaryForced;
             Rect card = rows.Next(Mathf.Min(UiCard.RowHeight(true), Mathf.Max(44f, rows.Remaining.height)));
             Widgets.DrawBoxSolid(card, UiColors.Card);
             Widgets.DrawBox(card, 1);
             bool primarySelected = addableMode == AddableMode.Primary;
             bool hovered = Mouse.IsOver(card) || card.Contains(Event.current.mousePosition);
-            if (hovered && !primarySelected && !primaryForced)
+            if (hovered)
             {
                 Color previousHover = GUI.color;
                 GUI.color = UiColors.AvailableHighlight;
-                Widgets.DrawBox(UiInset.All(card, 2f), 1);
+                Widgets.DrawBox(UiInset.All(card, 3f), 1);
                 GUI.color = previousHover;
             }
             if (primarySelected)
@@ -47,11 +48,18 @@ namespace OrderedWork.UI
                 Widgets.DrawBox(card, 2);
                 GUI.color = previousHover;
             }
-            if (primaryForced || forcedDef != null)
+            if (primaryForced)
             {
                 Color previousHover = GUI.color;
                 GUI.color = UiColors.Forced;
-                Widgets.DrawBox(card, 2);
+                Widgets.DrawBox(card.ExpandedBy(2f), 2);
+                GUI.color = previousHover;
+            }
+            else if (primaryMismatch)
+            {
+                Color previousHover = GUI.color;
+                GUI.color = UiColors.WarningText;
+                Widgets.DrawBox(card.ExpandedBy(2f), 2);
                 GUI.color = previousHover;
             }
 
@@ -123,8 +131,9 @@ namespace OrderedWork.UI
             PawnWorkOrder? entry, string? forcedDef)
         {
             List<FloatMenuOption> options = new List<FloatMenuOption>();
-            bool forced = forcedDef != null && primary != null
-                && string.Equals(forcedDef, primary.def.defName, StringComparison.Ordinal);
+            bool forced = forcedDef != null
+                && (primary == null
+                    || string.Equals(forcedDef, primary.def.defName, StringComparison.Ordinal));
             if (entry != null && (primary != null || forcedDef != null))
             {
                 string forceTarget = primary?.def.defName ?? forcedDef!;

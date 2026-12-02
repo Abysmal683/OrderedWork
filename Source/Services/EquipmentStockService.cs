@@ -156,6 +156,17 @@ namespace OrderedWork.Services
                 : 0f;
         }
 
+        internal static bool IsBetterWeapon(ThingWithComps candidate, ThingWithComps current)
+        {
+            int candidateQuality = ThingQuality(candidate);
+            int currentQuality = ThingQuality(current);
+            if (candidateQuality != currentQuality)
+            {
+                return candidateQuality > currentQuality;
+            }
+            return ThingDurability(candidate) > ThingDurability(current);
+        }
+
         internal static bool ShouldReplaceApparel(Pawn pawn, Apparel current, Apparel candidate)
         {
             if (candidate == null)
