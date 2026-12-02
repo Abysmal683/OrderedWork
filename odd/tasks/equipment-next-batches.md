@@ -1004,3 +1004,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L109: Apparel diagnostics added for forced/worn/eligibility/job decisions; lower-priority worn alternative now contributes but does not make a tag complete when another alternative is planned. Build 0/0, tests 89/89, localization 0/0.
 
 - L110: Planner availability now includes already-worn apparel, so a set alternative that is currently worn is a valid fallback instead of a missing item. Worn priority no longer uses the 99/Max sentinel for unknown pieces; priority diagnostics added. Manual direct actions also clear the job queue before StopAll. Build 0/0, tests 89/89, localization 0/0.
+
+- L111: Root fix: WornBlocksSelection returned true for BOTH block and replace, while the caller read true as block. Inverted the allow/replace branches; a higher-priority candidate or a different planned alternative now proceeds. Added stationary StopDead for inventory wear. Build 0/0, tests 89/89, localization 0/0.

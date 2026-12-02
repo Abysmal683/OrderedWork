@@ -47,6 +47,12 @@ namespace OrderedWork.Jobs
         public override void Notify_Starting()
         {
             base.Notify_Starting();
+            if (StartedInInventory)
+            {
+                // Inventory wear is a stationary action. Do not retain a path
+                // from the interrupted job.
+                pawn.pather?.StopDead();
+            }
             Log.Message("[OrderedWork][WearJob] start " + pawn.LabelShort
                 + " source=" + (StartedInInventory ? "inventory" : "ground")
                 + " target=" + (Apparel == null ? "null" : Apparel.LabelShort)

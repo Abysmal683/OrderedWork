@@ -730,13 +730,13 @@ namespace OrderedWork.Services
                     || (candidatePriority.Rank == wornPriority.Rank
                         && candidatePriority.Order < wornPriority.Order))
                 {
-                    continue;
+                    return true;
                 }
                 if (candidatePriority.Rank > wornPriority.Rank
                     || (candidatePriority.Rank == wornPriority.Rank
                         && candidatePriority.Order > wornPriority.Order))
                 {
-                    return true;
+                    return false;
                 }
                 // When the plan chose a different alternative from the one worn,
                 // the plan order wins. Stats only decide between copies of the
@@ -744,7 +744,7 @@ namespace OrderedWork.Services
                 if (!string.Equals(candidate.def.defName, worn.def.defName,
                     StringComparison.Ordinal))
                 {
-                    return true;
+                    return false;
                 }
                 if (!EquipmentStockService.ShouldReplaceApparel(pawn, worn, candidate))
                 {
