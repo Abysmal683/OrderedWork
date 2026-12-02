@@ -320,6 +320,9 @@
   <OrderedWork.Equipment.RemoveWorn>Remove worn item</OrderedWork.Equipment.RemoveWorn>
   <OrderedWork.Equipment.RemoveWornFailed>Could not remove the worn item.</OrderedWork.Equipment.RemoveWornFailed>
   <OrderedWork.Equipment.NoCellActions>No cell actions.</OrderedWork.Equipment.NoCellActions>
+  <OrderedWork.Equipment.ForcePrimary>Force primary</OrderedWork.Equipment.ForcePrimary>
+  <OrderedWork.Equipment.UnforcePrimary>Unforce primary</OrderedWork.Equipment.UnforcePrimary>
+  <OrderedWork.Equipment.PrimaryForced>Forced primary</OrderedWork.Equipment.PrimaryForced>
   <OrderedWork.Equipment.MovePrimaryToInventory>Move to inventory</OrderedWork.Equipment.MovePrimaryToInventory>
   <OrderedWork.Equipment.DropPrimary>Drop on the ground</OrderedWork.Equipment.DropPrimary>
   <OrderedWork.Equipment.PrimaryActionFailed>Could not move the primary weapon.</OrderedWork.Equipment.PrimaryActionFailed>

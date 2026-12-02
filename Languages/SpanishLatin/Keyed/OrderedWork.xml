@@ -320,6 +320,9 @@
   <OrderedWork.Equipment.RemoveWorn>Quitar objeto puesto</OrderedWork.Equipment.RemoveWorn>
   <OrderedWork.Equipment.RemoveWornFailed>No se pudo quitar el objeto puesto.</OrderedWork.Equipment.RemoveWornFailed>
   <OrderedWork.Equipment.NoCellActions>No hay acciones para esta celda.</OrderedWork.Equipment.NoCellActions>
+  <OrderedWork.Equipment.ForcePrimary>Forzar primaria</OrderedWork.Equipment.ForcePrimary>
+  <OrderedWork.Equipment.UnforcePrimary>Quitar forzado de primaria</OrderedWork.Equipment.UnforcePrimary>
+  <OrderedWork.Equipment.PrimaryForced>Primaria forzada</OrderedWork.Equipment.PrimaryForced>
   <OrderedWork.Equipment.MovePrimaryToInventory>Mover al inventario</OrderedWork.Equipment.MovePrimaryToInventory>
   <OrderedWork.Equipment.DropPrimary>Soltar en el suelo</OrderedWork.Equipment.DropPrimary>
   <OrderedWork.Equipment.PrimaryActionFailed>No se pudo mover el arma principal.</OrderedWork.Equipment.PrimaryActionFailed>

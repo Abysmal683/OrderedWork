@@ -936,3 +936,5 @@ modes are enough.
 - L88: Primary pending ghost now recognizes custom EquipFromInventory; OrderJobs matches both equip defs; added PrimaryProbe log for current/alternatives. Build 0/0, tests 88/88, installed 2A6A2C0A.
 
 - L89: Primary alternatives now respect order: current primary only stops at the first matching alternative; a held fallback is upgraded when a higher alternative is available. PrimaryProbe log confirms current/alternatives. Build 0/0, tests 88/88, installed 7C3A9F3E.
+
+- L90: Primary force UI added: right-click primary card to Force/Unforce a Def via primary_equipment override; forced card uses green outline and tooltip. Resolver already prioritizes this override. Installed D6AFA2B7.

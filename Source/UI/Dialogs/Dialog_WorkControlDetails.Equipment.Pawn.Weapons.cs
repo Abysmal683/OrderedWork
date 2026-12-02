@@ -23,15 +23,20 @@ namespace OrderedWork.UI
             ThingWithComps? primary = pawn.equipment?.Primary;
             ThingWithComps? pending = EquipmentDressTracker.PendingEquip(pawn).FirstOrDefault();
             ThingWithComps? display = primary ?? pending;
+            PawnWorkOrder? weaponOrder = OrderedWorkGameComponent.GetOrCreate()?.GetEntry(pawn);
+            bool primaryForced = display != null
+                && IsPrimaryForced(weaponOrder, display.def.defName);
             Rect card = rows.Next(Mathf.Min(UiCard.RowHeight(true), Mathf.Max(44f, rows.Remaining.height)));
             Widgets.DrawBoxSolid(card, UiColors.Card);
             Widgets.DrawBox(card, 1);
             bool primarySelected = addableMode == AddableMode.Primary;
             bool hovered = Mouse.IsOver(card) || card.Contains(Event.current.mousePosition);
-            if (primarySelected || hovered)
+            if (primarySelected || hovered || primaryForced)
             {
                 Color previousHover = GUI.color;
-                GUI.color = primarySelected ? UiColors.SelectionGreen : UiColors.AvailableHighlight;
+                GUI.color = primaryForced
+                    ? UiColors.SelectionGreen
+                    : (primarySelected ? UiColors.SelectionGreen : UiColors.AvailableHighlight);
                 Widgets.DrawBox(card, 2);
                 GUI.color = previousHover;
             }
@@ -80,12 +85,16 @@ namespace OrderedWork.UI
                 tooltip += "\n" + T("OrderedWork.Equipment.Equipping", "Equipping") + ": "
                     + pending.LabelCap;
             }
+            if (primaryForced)
+            {
+                tooltip += "\n" + T("OrderedWork.Equipment.PrimaryForced", "Forced primary");
+            }
             TooltipHandler.TipRegion(card, tooltip);
 
             if (Event.current.type == EventType.MouseDown && Event.current.button == 1
                 && (Mouse.IsOver(card) || card.Contains(Event.current.mousePosition)))
             {
-                OpenPrimaryMenu(primary);
+                OpenPrimaryMenu(display, weaponOrder, primaryForced);
                 Event.current.Use();
                 return;
             }
@@ -95,9 +104,21 @@ namespace OrderedWork.UI
             }
         }
 
-        private void OpenPrimaryMenu(ThingWithComps? primary)
+        private void OpenPrimaryMenu(ThingWithComps? primary,
+            PawnWorkOrder? entry, bool forced)
         {
             List<FloatMenuOption> options = new List<FloatMenuOption>();
+            if (primary != null && entry != null)
+            {
+                options.Add(new FloatMenuOption(
+                    forced
+                        ? T("OrderedWork.Equipment.UnforcePrimary", "Unforce primary")
+                        : T("OrderedWork.Equipment.ForcePrimary", "Force primary"),
+                    delegate
+                    {
+                        SetPrimaryForced(entry, primary.def.defName, !forced);
+                    }));
+            }
             if (primary != null)
             {
                 options.Add(new FloatMenuOption(
@@ -132,6 +153,30 @@ namespace OrderedWork.UI
                 options.Add(new FloatMenuOption(T("OrderedWork.Equipment.None", "None"), null));
             }
             Find.WindowStack.Add(new FloatMenu(options));
+        }
+
+        private static bool IsPrimaryForced(PawnWorkOrder? entry, string defName)
+        {
+            return entry?.equipmentOverrides?.Any(value => value != null
+                && string.Equals(value.kind, "primary_equipment", StringComparison.Ordinal)
+                && string.Equals(value.defName, defName, StringComparison.Ordinal)) == true;
+        }
+
+        private void SetPrimaryForced(PawnWorkOrder entry, string defName, bool forced)
+        {
+            entry.equipmentOverrides.RemoveAll(value => value != null
+                && string.Equals(value.kind, "primary_equipment", StringComparison.Ordinal));
+            if (forced)
+            {
+                entry.equipmentOverrides.Add(new PawnEquipmentOverride
+                {
+                    kind = "primary_equipment",
+                    defName = defName
+                });
+            }
+            entry.NormalizePolicy();
+            entry.orderVersion++;
+            InventoriesChanged();
         }
 
     }
