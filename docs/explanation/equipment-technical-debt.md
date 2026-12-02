@@ -173,3 +173,11 @@ Do these in order; each slice must be behavior-preserving until its tests prove 
 5. **Remove dead parameters/helpers.** `UiDragState.Hover` no longer uses its mouse parameter; delete it when the drag API is touched. Delete any helper with no caller before adding a new abstraction.
 
 Open items: reserve switch default, E-plus-reserve count interpretation, safe carry-job interruption API, pinned E placement in actual inventory, and final weapon stat weights.
+
+## Pattern review
+
+- **Parameter Object** is already used by `UiDragTarget` and `UiDragResult`. It is a good fit for future `EquipmentCandidate`/`TagStatusSnapshot`; extend it rather than adding more `out` parameters.
+- **State pattern** is not worth a class per `Idle/Pending/Dragging` right now. `UiDragState` is a small encapsulated state machine with tests and no allocations; keep it.
+- **Tagged union / discriminated union** is the useful model for status: `FunctionActive + Coverage` already separates function from coverage safely. C#/Unity compatibility favors an enum plus readonly struct over inheritance.
+- **Strategy pattern** is only justified when source selection (worn/inventory/ground) becomes genuinely polymorphic. A source enum and one candidate query are enough for now.
+- **Result pattern**: `TryComplete(out UiDragResult)` is sufficient; do not introduce a full Result/Either hierarchy.

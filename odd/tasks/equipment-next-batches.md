@@ -386,3 +386,5 @@ Only after these should B2.4 add E/C, reserve switch, inventory source and the d
 - L53: Pre-B2.4 simplification slice 1: extracted shared EquipmentPriority for source/role ranks and selection ordering; EquipmentTagAnalysis and EquipmentExecutionService now use it. Build 0/0, tests 88/88, localization 0/0, installed A4FE5495.
 
 - L54: Pre-B2.4 slice 2: tag state now separates FunctionActive and Coverage from the legacy Status enum; Pending/Paused are derived, and Work synthetic paused states carry the same dimensions. Build 0/0, tests 88/88, localization 0/0.
+
+- L55: Pattern review recorded: Parameter Object already in UiDragTarget/UiDragResult; keep UiDragState lightweight; use FunctionActive+Coverage as the tagged status box; no State/Strategy class hierarchy yet.
