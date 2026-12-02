@@ -226,9 +226,12 @@ namespace OrderedWork.Jobs
             pawn.apparel.Wear(target, dropReplacedApparel: !StoreReplaced);
             if (target.Wearer != pawn)
             {
-                if (!target.Spawned)
+                if (!target.Spawned
+                    && pawn.inventory?.innerContainer?.TryAdd(target) != true
+                    && pawn.MapHeld != null)
                 {
-                    pawn.inventory?.innerContainer.TryAdd(target);
+                    GenPlace.TryPlaceThing(target, pawn.PositionHeld, pawn.MapHeld,
+                        ThingPlaceMode.Near);
                 }
                 Log.Message("[OrderedWork][WearJob] wear failed " + pawn.LabelShort
                     + " target=" + target.LabelShort);

@@ -102,16 +102,16 @@ namespace OrderedWork.Services
                 return 0;
             }
             int removed = CancelAll(pawn);
-            if (pawn.jobs.curJob?.playerForced == true)
-            {
-                pawn.jobs.EndCurrentJob(JobCondition.InterruptForced);
-                removed++;
-            }
             if (pawn.jobs.jobQueue != null)
             {
                 int before = pawn.jobs.jobQueue.Count;
                 pawn.jobs.jobQueue.RemoveAll(pawn, job => job != null && job.playerForced);
                 removed += before - pawn.jobs.jobQueue.Count;
+            }
+            if (pawn.jobs.curJob?.playerForced == true)
+            {
+                pawn.jobs.EndCurrentJob(JobCondition.InterruptForced);
+                removed++;
             }
             return removed;
         }
@@ -123,16 +123,16 @@ namespace OrderedWork.Services
                 return 0;
             }
             int removed = CancelManual(pawn);
-            if (pawn.jobs.curJob?.playerForced == true)
-            {
-                pawn.jobs.EndCurrentJob(JobCondition.InterruptForced);
-                removed++;
-            }
             if (pawn.jobs.jobQueue != null)
             {
                 int before = pawn.jobs.jobQueue.Count;
                 pawn.jobs.jobQueue.RemoveAll(pawn, job => job != null && job.playerForced);
                 removed += before - pawn.jobs.jobQueue.Count;
+            }
+            if (pawn.jobs.curJob?.playerForced == true)
+            {
+                pawn.jobs.EndCurrentJob(JobCondition.InterruptForced);
+                removed++;
             }
             return removed;
         }
@@ -350,18 +350,19 @@ namespace OrderedWork.Services
             }
 
             int removed = 0;
-            if (pawn.jobs.curJob != null && state.Jobs.Contains(pawn.jobs.curJob)
-                && JobTargets(pawn.jobs.curJob, target))
-            {
-                pawn.jobs.EndCurrentJob(JobCondition.InterruptForced);
-                removed++;
-            }
+            // Queue first: ending the current job may start the next queued job.
             if (pawn.jobs.jobQueue != null)
             {
                 int before = pawn.jobs.jobQueue.Count;
                 pawn.jobs.jobQueue.RemoveAll(pawn, job =>
                     job != null && state.Jobs.Contains(job) && JobTargets(job, target));
                 removed += before - pawn.jobs.jobQueue.Count;
+            }
+            if (pawn.jobs.curJob != null && state.Jobs.Contains(pawn.jobs.curJob)
+                && JobTargets(pawn.jobs.curJob, target))
+            {
+                pawn.jobs.EndCurrentJob(JobCondition.InterruptForced);
+                removed++;
             }
             return removed;
         }

@@ -1026,3 +1026,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L120: Inventory wear jobs now execute first; ground wear follows the nearest route; drop/remove/drop-primary actions stop the prior current job. Build 0/0, tests 89/89, localization 0/0.
 
 - L121: Apparel More menu now disables lock/drop/store actions when no worn apparel. Job audit fixes: forced old cleared during manual replacement, old weapon re-equipped if inventory+map storage fail, old apparel re-worn if inventory+map fallback fails. Build 0/0, tests 89/89, localization 0/0.
+
+- L122: Apparel More menu disables lock/drop/store without worn apparel. Job audit: CancelFor/CancelAllAndForced/CancelManualAndForced remove queue before ending current; forced old cleared on manual replacement; fallbacks avoid losing swapped apparel/weapons in full inventory/caravan. Build 0/0, tests 89/89, localization 0/0.
