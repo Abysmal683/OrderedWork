@@ -877,3 +877,5 @@ This is a summary/interaction view, not a second resolver. Reuse the current
 
 Open: whether forced removal asks for unforce or confirms a direct override;
 whether pending rows belong in the same list.
+
+- L78: B2.4.2 first slice: inventory header has Fill required; direct apparel menu now defaults to Wear (store replaced) and offers Wear and drop replaced; FillRequiredInventory uses the current plan and existing TakeInventory jobs. Installed 3B740D52.

@@ -34,7 +34,7 @@ namespace OrderedWork.UI
                     T("OrderedWork.Equipment.EquipInventoryApparel", "Wear apparel"),
                     delegate
                     {
-                        if (!EquipmentExecutionService.EquipApparelFromInventory(pawn, apparel))
+                        if (!EquipmentExecutionService.EquipApparelFromInventory(pawn, apparel, true))
                         {
                             Messages.Message(T("OrderedWork.Equipment.EquipDirectFailed",
                                 "Could not queue the Wear job."),
@@ -42,10 +42,10 @@ namespace OrderedWork.UI
                         }
                     }));
                 options.Add(new FloatMenuOption(
-                    T("OrderedWork.Equipment.WearAndCollect", "Wear and collect replaced"),
+                    T("OrderedWork.Equipment.WearAndDrop", "Wear and drop replaced"),
                     delegate
                     {
-                        if (!EquipmentExecutionService.EquipApparelFromInventory(pawn, apparel, true))
+                        if (!EquipmentExecutionService.EquipApparelFromInventory(pawn, apparel, false))
                         {
                             Messages.Message(T("OrderedWork.Equipment.EquipDirectFailed",
                                 "Could not queue the Wear job."),

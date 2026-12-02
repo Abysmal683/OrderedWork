@@ -135,6 +135,39 @@ namespace OrderedWork.Services
             }
         }
 
+        public static int FillRequiredInventory(Pawn pawn, PawnWorkOrder? entry,
+            EquipmentCatalogSnapshot catalog, List<EquipmentSet> sets)
+        {
+            if (!CanExecute(pawn, entry))
+            {
+                return -1;
+            }
+            try
+            {
+                Func<string, bool> available = defName =>
+                    EquipmentStockService.IsApparelAvailable(pawn, defName, null, false);
+                EquipmentPlanBuild build = EquipmentPlanBuilder.Build(
+                    pawn, entry!, catalog, sets, available, null);
+                List<Job> jobs = new List<Job>();
+                AddInventoryJobs(pawn, build.Plan, null, false, jobs);
+                if (jobs.Count == 0)
+                {
+                    return 0;
+                }
+                bool first = true;
+                foreach (Job job in jobs)
+                {
+                    Queue(pawn, job, ref first, force: true);
+                }
+                EquipmentDressTracker.Register(pawn, jobs);
+                return jobs.Count;
+            }
+            catch (Exception exception)
+            {
+                Log.ErrorOnce("[Ordered Work] Fill required inventory failed: " + exception, 817247);
+                return -1;
+            }
+        }
         public static bool DropPrimary(Pawn pawn, bool toInventory)
         {
             ThingWithComps? primary = pawn?.equipment?.Primary;

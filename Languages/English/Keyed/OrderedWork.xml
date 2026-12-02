@@ -335,6 +335,9 @@
   <OrderedWork.Equipment.DropOne>Drop 1</OrderedWork.Equipment.DropOne>
   <OrderedWork.Equipment.DropX>Drop X...</OrderedWork.Equipment.DropX>
   <OrderedWork.Equipment.DropAll>Drop all</OrderedWork.Equipment.DropAll>  <OrderedWork.Equipment.DropXTitle>Drop {0} x {1}</OrderedWork.Equipment.DropXTitle>
+  <OrderedWork.Equipment.FillRequired>Fill</OrderedWork.Equipment.FillRequired>
+  <OrderedWork.Equipment.FillRequiredTip>Take only the inventory items required by the current plan.</OrderedWork.Equipment.FillRequiredTip>
+  <OrderedWork.Equipment.WearAndDrop>Wear and drop replaced</OrderedWork.Equipment.WearAndDrop>
   <OrderedWork.Equipment.DropAllInventory>Drop all</OrderedWork.Equipment.DropAllInventory>
   <OrderedWork.Equipment.DropAllInventoryTip>Drop every inventory item.</OrderedWork.Equipment.DropAllInventoryTip>
   <OrderedWork.Equipment.EquipmentActions>Equipped item actions.</OrderedWork.Equipment.EquipmentActions>

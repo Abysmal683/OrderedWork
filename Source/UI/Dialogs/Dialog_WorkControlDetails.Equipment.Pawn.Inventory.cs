@@ -37,14 +37,24 @@ namespace OrderedWork.UI
                 ClearExpectedDragState();
             }
             Rect dropAll = new Rect(area.xMax - 70f, area.y, 70f, 20f);
+            Rect fillRequired = new Rect(area.xMax - 142f, area.y, 68f, 20f);
             Rect inventoryHeader = new Rect(area.x + 66f, area.y,
-                Mathf.Max(0f, area.width - 140f), 22f);
+                Mathf.Max(0f, area.width - 212f), 22f);
             Widgets.Label(inventoryHeader,
                 T("OrderedWork.Equipment.Inventory", "Inventory") + " · " + entries.Count
                 + (pending.Count > 0 ? " + " + pending.Count : ""));
             if (Widgets.ButtonInvisible(inventoryHeader))
             {
                 ToggleAddableMode(AddableMode.Inventory);
+            }
+            if (UiButtonBar.Button(fillRequired,
+                T("OrderedWork.Equipment.FillRequired", "Fill"),
+                true,
+                T("OrderedWork.Equipment.FillRequiredTip",
+                    "Take only the inventory items required by the current plan.")))
+            {
+                EquipmentExecutionService.FillRequiredInventory(pawn, order,
+                    GetEquipmentCatalog(), GetEquipmentSets());
             }
             if (UiButtonBar.Button(dropAll,
                 T("OrderedWork.Equipment.DropAllInventory", "Drop all"),
