@@ -31,7 +31,16 @@ namespace OrderedWork.Jobs
 
         public override bool TryMakePreToilReservations(bool errorOnFailed)
         {
-            return Apparel != null;
+            Apparel? target = Apparel;
+            if (target == null)
+            {
+                return false;
+            }
+            if (pawn.inventory?.innerContainer?.Contains(target) == true)
+            {
+                return true;
+            }
+            return pawn.Reserve(target, job, 1, -1, null, errorOnFailed);
         }
 
         public override void Notify_Starting()
@@ -88,10 +97,16 @@ namespace OrderedWork.Jobs
 
         private bool IsTargetAvailable()
         {
-            return pawn?.inventory?.innerContainer != null
-                && Apparel != null
-                && !Apparel.Destroyed
-                && pawn.inventory.innerContainer.Contains(Apparel);
+            Apparel? target = Apparel;
+            if (target == null || target.Destroyed)
+            {
+                return false;
+            }
+            if (pawn?.inventory?.innerContainer?.Contains(target) == true)
+            {
+                return true;
+            }
+            return target.Spawned && target.Map == pawn?.Map;
         }
 
         private void TryUnequipSomething()
@@ -144,7 +159,7 @@ namespace OrderedWork.Jobs
                     && GenPlace.TryPlaceThing(old, pawn.PositionHeld, pawn.MapHeld,
                         ThingPlaceMode.Near))
                 {
-                    ForbidUtility.SetForbidden(old, false, false);
+                    ForbidUtility.SetForbidden(old, true, false);
                     return;
                 }
                 pawn.inventory.innerContainer.TryAdd(old);
@@ -184,7 +199,10 @@ namespace OrderedWork.Jobs
             pawn.apparel.Wear(target, dropReplacedApparel: !StoreReplaced);
             if (target.Wearer != pawn)
             {
-                pawn.inventory.innerContainer.TryAdd(target);
+                if (!target.Spawned)
+                {
+                    pawn.inventory?.innerContainer.TryAdd(target);
+                }
                 Log.Message("[OrderedWork][WearJob] wear failed " + pawn.LabelShort
                     + " target=" + target.LabelShort);
                 EndJobWith(JobCondition.Incompletable);

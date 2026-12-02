@@ -90,14 +90,16 @@ namespace OrderedWork.Services
         public static bool EquipApparelNow(Pawn pawn, Apparel apparel)
         {
             if (pawn == null || pawn.jobs == null || apparel == null
-                || apparel.Destroyed || apparel.Wearer != null || pawn.Map == null)
+                || apparel.Destroyed || apparel.Wearer != null || pawn.Map == null
+                || !WearEligibility.CanWear(pawn, apparel, playerForced: false))
             {
                 return false;
             }
 
             try
             {
-                pawn.jobs.TryTakeOrderedJob(JobMaker.MakeJob(JobDefOf.Wear, apparel), JobTag.Misc);
+                pawn.jobs.TryTakeOrderedJob(JobMaker.MakeJob(
+                    EquipmentJobDefs.WearStore, apparel), JobTag.Misc);
                 return true;
             }
             catch (Exception exception)
@@ -391,9 +393,7 @@ namespace OrderedWork.Services
                 OrderedWorkMod.DebugLog("Equip now " + pawn.LabelShort + ": selected "
                     + selection.DefName + " from " + (fromInventory ? "inventory" : "ground") + ".",
                     OrderedWorkLogCategory.Equipment);
-                jobs.Add(fromInventory
-                    ? JobMaker.MakeJob(EquipmentJobDefs.WearDrop, apparel)
-                    : JobMaker.MakeJob(JobDefOf.Wear, apparel));
+                jobs.Add(JobMaker.MakeJob(EquipmentJobDefs.WearStore, apparel));
             }
         }
 
