@@ -46,6 +46,24 @@ namespace OrderedWork.Services
             }
         }
 
+        public static bool HasCancelable(Pawn? pawn)
+        {
+            if (HasManual(pawn))
+            {
+                return true;
+            }
+            if (pawn?.jobs == null)
+            {
+                return false;
+            }
+            if (pawn.jobs.curJob?.playerForced == true)
+            {
+                return true;
+            }
+            return pawn.jobs.jobQueue != null
+                && pawn.jobs.jobQueue.Any(queued => queued?.job?.playerForced == true);
+        }
+
         public static bool HasManual(Pawn? pawn)
         {
             if (pawn?.jobs == null || !states.TryGetValue(pawn, out State? state))
@@ -75,6 +93,27 @@ namespace OrderedWork.Services
                 return 0;
             }
             return CancelSet(pawn, state, state.ManualJobs, removeAllWhenEmpty: true);
+        }
+
+        public static int CancelManualAndForced(Pawn? pawn)
+        {
+            if (pawn?.jobs == null)
+            {
+                return 0;
+            }
+            int removed = CancelManual(pawn);
+            if (pawn.jobs.curJob?.playerForced == true)
+            {
+                pawn.jobs.EndCurrentJob(JobCondition.InterruptForced);
+                removed++;
+            }
+            if (pawn.jobs.jobQueue != null)
+            {
+                int before = pawn.jobs.jobQueue.Count;
+                pawn.jobs.jobQueue.RemoveAll(pawn, job => job != null && job.playerForced);
+                removed += before - pawn.jobs.jobQueue.Count;
+            }
+            return removed;
         }
 
         private static void CleanCompleted(Pawn pawn, State state)

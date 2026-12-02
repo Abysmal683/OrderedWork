@@ -826,3 +826,5 @@ This belongs before or with the header job strip (B2.4.6), because both expose q
 - L75: Added header job strip: current job, queued count, queue tooltip and disabled/enabled Cancel button wired to CancelManual. Installed 917DC2F7.
 
 - L76: Header split into gear/jobs/set sections; removed Current gear title; cancel uses UiButtonBar disabled style; job strip shows current, queue count, tooltip and cancel. Installed 8AC58BD8.
+
+- L77: Header polish: forced count reads vanilla forced apparel; Active Work shows only the work type; queue shows first queued job beside Cancel; Cancel uses UiButtonBar disabled style and cancels player-forced jobs plus our manual jobs. Installed 4559ECFA.

@@ -148,15 +148,10 @@ namespace OrderedWork.UI
         {
             Job? current = pawn.jobs?.curJob;
             string currentText = current?.GetReport(pawn) ?? "—";
-            Widgets.Label(new Rect(area.x, area.y, Mathf.Max(0f, area.width - 76f), 20f),
+            Widgets.Label(new Rect(area.x, area.y, Mathf.Max(0f, area.width - 92f), 20f),
                 OrderedWorkText.T("OrderedWork.Equipment.CurrentJob", "Job") + ": " + currentText);
             var queue = pawn.jobs?.jobQueue;
             int queued = queue?.Count ?? 0;
-            string queueText = queued == 0
-                ? OrderedWorkText.T("OrderedWork.Equipment.NoQueuedJobs", "Queue: —")
-                : OrderedWorkText.T("OrderedWork.Equipment.QueuedJobs", "Queue") + ": " + queued;
-            Widgets.Label(new Rect(area.x, area.y + 22f, area.width, 20f), queueText);
-
             List<string> reports = new List<string>();
             if (queue != null)
             {
@@ -168,19 +163,25 @@ namespace OrderedWork.UI
                     }
                 }
             }
+            string next = reports.Count > 0 ? " · " + reports[0] : "";
+            string queueText = queued == 0
+                ? OrderedWorkText.T("OrderedWork.Equipment.NoQueuedJobs", "Queue: —")
+                : OrderedWorkText.T("OrderedWork.Equipment.QueuedJobs", "Queue") + ": " + queued + next;
+            Widgets.Label(new Rect(area.x, area.y + 22f, Mathf.Max(0f, area.width - 92f), 20f),
+                queueText);
             if (reports.Count > 0)
             {
                 TooltipHandler.TipRegion(area, string.Join("\n", reports));
             }
 
-            bool canCancel = EquipmentDressTracker.HasManual(pawn);
-            if (UiButtonBar.Button(new Rect(area.x, area.y + 44f, 86f, 20f),
+            bool canCancel = EquipmentDressTracker.HasCancelable(pawn);
+            if (UiButtonBar.Button(new Rect(area.xMax - 86f, area.y + 22f, 86f, 20f),
                 OrderedWorkText.T("OrderedWork.Equipment.CancelShort", "Cancel"),
                 canCancel,
                 OrderedWorkText.T("OrderedWork.Equipment.CancelGizmoTip",
-                    "Cancel only the equipment jobs started by the player.")))
+                    "Cancel equipment jobs and player-forced jobs.")))
             {
-                EquipmentDressTracker.CancelManual(pawn);
+                EquipmentDressTracker.CancelManualAndForced(pawn);
             }
         }
 
@@ -189,13 +190,12 @@ namespace OrderedWork.UI
         {
             WorkTypeSetBinding? active = GetWorkTypeSetBindings(sets)
                 .FirstOrDefault(binding => binding.Active);
-            int forcedCount = entry?.equipmentOverrides?.Count(value =>
-                value != null && string.Equals(value.kind, "forced_apparel", StringComparison.Ordinal)) ?? 0;
+            int forcedCount = pawn.outfits?.forcedHandler?.ForcedApparel?.Count ?? 0;
             int wornCount = pawn.apparel?.WornApparel.Count ?? 0;
             Widgets.Label(new Rect(area.x, area.y, area.width, 20f),
                 OrderedWorkText.T("OrderedWork.Equipment.ActiveWork", "Active Work") + ": "
                 + (active != null
-                    ? active.Set.Name + " · " + DefLabel(active.WorkTypeDefName)
+                    ? DefLabel(active.WorkTypeDefName)
                     : "—"));
             Widgets.Label(new Rect(area.x, area.y + 22f, area.width, 20f),
                 OrderedWorkText.T("OrderedWork.Equipment.Worn", "Worn") + ": " + wornCount

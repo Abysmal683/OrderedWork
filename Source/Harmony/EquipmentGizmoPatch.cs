@@ -39,16 +39,16 @@ namespace OrderedWork.Harmony
                 return result;
             }
 
-            if (EquipmentDressTracker.HasManual(__instance))
+            if (EquipmentDressTracker.HasCancelable(__instance))
             {
                 result.Add(new Command_Action
                 {
                     defaultLabel = OrderedWorkText.T("OrderedWork.Equipment.CancelGizmo",
                         "Cancel equipment"),
                     defaultDesc = OrderedWorkText.T("OrderedWork.Equipment.CancelGizmoTip",
-                        "Cancel only the equipment jobs started by the player."),
+                        "Cancel equipment jobs and player-forced jobs."),
                     icon = TexButton.CloseXSmall,
-                    action = delegate { EquipmentDressTracker.CancelManual(__instance); }
+                    action = delegate { EquipmentDressTracker.CancelManualAndForced(__instance); }
                 });
             }
 
