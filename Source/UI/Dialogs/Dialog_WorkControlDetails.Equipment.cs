@@ -379,6 +379,7 @@ namespace OrderedWork.UI
             {
                 selectedEquipmentSetId = item.Id;
             }
+            EquipmentTagStatusView.DrawLamps(row, tagState);
             if (dragTarget)
             {
                 UiDragGhost.DrawInsertion(row, UiDragAxis.Horizontal,

@@ -982,3 +982,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L98: Melee weapon score no longer uses context-dependent MeleeWeapon_AverageDPS; it derives DPS from tool power, quality damage multiplier, stuff sharp/blunt multipliers and material cooldown. This makes held/inventory/ground copies comparable. Installed 71D3C9B2.
 
 - L99: B2.5 data prerequisites: primary owner/contributors and inventory source-set provenance added; EquipmentTagState now carries PrimaryCoverage and InventoryCoverage. Build 0/0, tests 88/88, installed 8D3C8A0F.
+
+- L100: B2.5 UI slice: two tag lamps (apparel; primary+inventory), aggregate row status, lamp tooltip, primary/inventory coverage provenance. Installed 6E9DF1B5.

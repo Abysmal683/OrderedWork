@@ -37,6 +37,8 @@ namespace OrderedWork.Core
         public int BlockedCells { get; set; }
         public bool FunctionActive { get; set; }
         public EquipmentTagCoverage Coverage { get; set; }
+        public EquipmentTagCoverage PrimaryCoverage { get; set; }
+        public EquipmentTagCoverage InventoryCoverage { get; set; }
         public EquipmentTagStatus Status { get; set; }
     }
 
@@ -189,6 +191,8 @@ namespace OrderedWork.Core
                     BlockedCells = blockedCells,
                     FunctionActive = functionActive,
                     Coverage = coverage,
+                    PrimaryCoverage = PrimaryCoverageFor(set, plan, functionActive),
+                    InventoryCoverage = InventoryCoverageFor(set, plan),
                     Status = status
                 });
             }
