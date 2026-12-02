@@ -657,3 +657,49 @@ add a class per incompatibility.
 - L65: Implemented custom WearFromInventory job driver + two JobDefs (drop/store), eligibility helper, inventory target dedupe, forced-target semantics, tracker/order recognition, and direct inventory action. Installed 3A5CF56F plus Defs/JobDefs/EquipmentJobs.xml; runtime test pending.
 
 - L66: Added unconditional WearJob logs for start, unavailable, forced-old block, replacement mode, completion and wear failure. Build 0/0, tests 88/88, localization 0/0; install blocked because RimWorld PID 13692 was running.
+
+## Clothing retention and autonomous work wardrobe
+
+Current custom wear job works; next decide the default retention policy.
+
+Recommended defaults:
+
+```text
+Equip now / gizmo:
+  old apparel -> pawn inventory (Store)
+  if inventory cannot accept -> drop + forbid
+  optional explicit "drop instead" action/menu
+```
+
+Why store by default: avoids leaving clothes where another pawn can take them.
+The dropped fallback must be forbidden so another pawn cannot silently claim it.
+
+Generalize the custom driver target support:
+
+```text
+target in pawn inventory -> remove at completion
+target spawned on ground  -> wear as vanilla
+```
+
+This lets Store mode apply to both inventory and ground targets without adding a
+third job. Keep the Drop mode for explicit player choice.
+
+### Autonomous work wardrobe (B4 outline)
+
+Use the same job primitives, not a new system:
+
+```text
+before work:
+  remember current apparel
+  equip work set, storing the old apparel in inventory
+
+after work:
+  re-equip remembered apparel from inventory
+  store or drop the work apparel
+```
+
+This is a job chain in B4, not a second wardrobe resolver. If remembered apparel
+is gone, do not recreate it; continue with the current valid plan.
+
+Open decisions: whether the default is always Store, whether fallback drop is
+forbidden, and whether "drop instead" belongs in the gizmo or the row menu.
