@@ -703,3 +703,50 @@ is gone, do not recreate it; continue with the current valid plan.
 
 Open decisions: whether the default is always Store, whether fallback drop is
 forbidden, and whether "drop instead" belongs in the gizmo or the row menu.
+
+## B2.4 execution checklist
+
+### B2.4.1 Retention policy
+
+- Default `Equip now` / gizmo: Store replaced apparel.
+- Store fallback when inventory cannot accept: drop and forbid.
+- Explicit "equip and drop" option uses the Drop job.
+- Generalize the custom driver target: inventory or ground target.
+- Keep one driver and two JobDefs.
+
+### B2.4.2 Action menus
+
+Inventory actions live in one compact action group:
+
+```text
+Fill required inventory
+Drop non-required inventory
+Drop all inventory
+```
+
+`Drop non-required` means inventory items not demanded by the current plan,
+override, primary, or pending job. It must not drop the primary weapon or a
+piece reserved for a job. `Drop all` is the explicit dangerous action.
+
+Equip options:
+
+```text
+Equip now (store replaced)   default
+Equip now and drop replaced  explicit
+```
+
+Show the same two labels wherever an inventory apparel/weapon row can be
+equipped. The existing `collectReplaced` flag maps to Store; false maps to Drop.
+
+### B2.4.3 Remaining read model
+
+- E/C projections and hand/inventory availability.
+- Primary source from inventory before ground, with forced/tag precedence.
+- Per-tag reserve switch and target arithmetic.
+- Status lamps consume the same read model.
+
+### B2.4.4 Verification
+
+Test default Store, explicit Drop, forbidden fallback, non-required drop,
+target loss/cancel, forced old, forced new, duplicate copies, and
+biocoded/body/age rejection before B2.5 visual work.
