@@ -653,3 +653,5 @@ remove a forced old piece; a manual forced job may explicitly replace it.
 
 Only one eligibility helper and two JobDefs (drop/store) should exist; do not
 add a class per incompatibility.
+
+- L65: Implemented custom WearFromInventory job driver + two JobDefs (drop/store), eligibility helper, inventory target dedupe, forced-target semantics, tracker/order recognition, and direct inventory action. Installed 3A5CF56F plus Defs/JobDefs/EquipmentJobs.xml; runtime test pending.

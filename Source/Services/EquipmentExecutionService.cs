@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using OrderedWork.Core;
 using OrderedWork.Data;
+using OrderedWork.Jobs;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -247,31 +248,18 @@ namespace OrderedWork.Services
             {
                 return false;
             }
+            if (!WearEligibility.CanWear(pawn, apparel, playerForced: true))
+            {
+                return false;
+            }
             try
             {
-                List<Apparel> replaced = collectReplaced
-                    ? pawn.apparel.WornApparel.ToList()
-                    : new List<Apparel>();
-                if (!pawn.inventory.innerContainer.Remove(apparel))
-                {
-                    return false;
-                }
-                if (!GenPlace.TryPlaceThing(apparel, pawn.PositionHeld, pawn.MapHeld,
-                        ThingPlaceMode.Near))
-                {
-                    pawn.inventory.innerContainer.TryAdd(apparel);
-                    return false;
-                }
-                Job job = JobMaker.MakeJob(JobDefOf.Wear, apparel);
+                Job job = JobMaker.MakeJob(collectReplaced
+                    ? EquipmentJobDefs.WearStore
+                    : EquipmentJobDefs.WearDrop, apparel);
+                job.playerForced = true;
                 EquipmentDressTracker.Register(pawn, new[] { job });
                 pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
-                if (collectReplaced)
-                {
-                    foreach (Apparel old in replaced)
-                    {
-                        EquipmentTransferTracker.Register(pawn, old, true);
-                    }
-                }
                 return true;
             }
             catch (Exception exception)
@@ -359,13 +347,15 @@ namespace OrderedWork.Services
             IReadOnlyList<EquipmentSet> activeSets, EquipmentCatalogSnapshot catalog,
             int? searchRadiusOverride, bool wholeMap, List<Job> jobs)
         {
+            HashSet<int> usedTargets = new HashSet<int>();
             foreach (EquipmentSelection selection in plan.Selections)
             {
                 if (ConflictsWithForced(pawn, selection, catalog))
                 {
                     continue;
                 }
-                Apparel? apparel = EquipmentStockService.FindInventoryApparel(pawn, selection.DefName);
+                Apparel? apparel = EquipmentStockService.FindInventoryApparel(
+                    pawn, selection.DefName, usedTargets);
                 bool fromInventory = apparel != null;
                 Log.Message("[OrderedWork][EquipProbe] selection=" + selection.DefName
                     + " source=" + (fromInventory ? "inventory" : "not-inventory"));
@@ -377,7 +367,7 @@ namespace OrderedWork.Services
                         searchRadiusOverride,
                         wholeMap);
                 }
-                if (apparel == null)
+                if (apparel == null || usedTargets.Contains(apparel.thingIDNumber))
                 {
                     continue;
                 }
@@ -389,41 +379,22 @@ namespace OrderedWork.Services
                         OrderedWorkLogCategory.Equipment);
                     continue;
                 }
+                if (!WearEligibility.CanWear(pawn, apparel, playerForced: false))
+                {
+                    OrderedWorkMod.DebugLog("Equip now " + pawn.LabelShort
+                        + ": skipped " + selection.DefName
+                        + " because wear eligibility rejected it.",
+                        OrderedWorkLogCategory.Equipment);
+                    continue;
+                }
+                usedTargets.Add(apparel.thingIDNumber);
                 OrderedWorkMod.DebugLog("Equip now " + pawn.LabelShort + ": selected "
                     + selection.DefName + " from " + (fromInventory ? "inventory" : "ground") + ".",
                     OrderedWorkLogCategory.Equipment);
-                if (fromInventory)
-                {
-                    Job? inventoryJob = PrepareInventoryApparelForWear(pawn, apparel);
-                    if (inventoryJob != null)
-                    {
-                        jobs.Add(inventoryJob);
-                    }
-                    continue;
-                }
-                jobs.Add(JobMaker.MakeJob(JobDefOf.Wear, apparel));
+                jobs.Add(fromInventory
+                    ? JobMaker.MakeJob(EquipmentJobDefs.WearDrop, apparel)
+                    : JobMaker.MakeJob(JobDefOf.Wear, apparel));
             }
-        }
-
-        private static Job? PrepareInventoryApparelForWear(Pawn pawn, Apparel apparel)
-        {
-            if (pawn?.inventory?.innerContainer == null || apparel == null
-                || !pawn.inventory.innerContainer.Contains(apparel))
-            {
-                return null;
-            }
-            if (!pawn.inventory.innerContainer.Remove(apparel))
-            {
-                return null;
-            }
-            if (!GenPlace.TryPlaceThing(apparel, pawn.PositionHeld, pawn.MapHeld,
-                    ThingPlaceMode.Near))
-            {
-                pawn.inventory.innerContainer.TryAdd(apparel);
-                return null;
-            }
-            ForbidUtility.SetForbidden(apparel, false, false);
-            return JobMaker.MakeJob(JobDefOf.Wear, apparel);
         }
 
         private static void BuildPrimaryJobs(Pawn pawn, EquipmentPlan plan,
@@ -602,7 +573,7 @@ namespace OrderedWork.Services
                 if (entry.Kind == EquipmentEntryKind.ApparelCell
                     && plan.ByCell.TryGetValue(entry.Cell, out EquipmentSelection? selection))
                 {
-                    match = jobs.FirstOrDefault(job => job.def == JobDefOf.Wear
+                    match = jobs.FirstOrDefault(job => EquipmentJobDefs.IsWearJob(job)
                         && job.targetA.Thing?.def.defName == selection.DefName);
                 }
                 else if (entry.Kind == EquipmentEntryKind.Weapon)

@@ -37,7 +37,8 @@ namespace OrderedWork.Services
             return FirstReachable(pawn, candidates);
         }
 
-        public static Apparel? FindInventoryApparel(Pawn pawn, string defName)
+        public static Apparel? FindInventoryApparel(Pawn pawn, string defName,
+            ISet<int>? excluded = null)
         {
             ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail(defName);
             if (def == null || pawn?.inventory?.innerContainer == null)
@@ -48,6 +49,7 @@ namespace OrderedWork.Services
                 // Inventory content is already held by the pawn; the map
                 // forbidden flag is irrelevant here and must not block wearing.
                 .Where(value => PolicyAllows(pawn, value))
+                .Where(value => excluded == null || !excluded.Contains(value.thingIDNumber))
                 .OrderByDescending(ApparelProtection)
                 .ThenByDescending(ThingQuality)
                 .ThenByDescending(ThingDurability)

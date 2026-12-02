@@ -5,6 +5,7 @@ using RimWorld;
 using UnityEngine;
 using Verse;
 using Verse.AI;
+using OrderedWork.Jobs;
 
 namespace OrderedWork.Services
 {
@@ -67,7 +68,8 @@ namespace OrderedWork.Services
 
         private static void AddPending(Job? job, List<Apparel> result)
         {
-            if (job?.def != JobDefOf.Wear || !(job.targetA.Thing is Apparel apparel)
+            if (job == null || !EquipmentJobDefs.IsWearJob(job)
+                || !(job.targetA.Thing is Apparel apparel)
                 || apparel.Destroyed)
             {
                 return;

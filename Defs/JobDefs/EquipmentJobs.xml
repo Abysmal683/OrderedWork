@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <JobDef>
+    <defName>OrderedWork_WearFromInventory_Drop</defName>
+    <driverClass>OrderedWork.Jobs.JobDriver_WearFromInventory</driverClass>
+    <reportString>wearing TargetA.</reportString>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+  </JobDef>
+  <JobDef>
+    <defName>OrderedWork_WearFromInventory_Store</defName>
+    <driverClass>OrderedWork.Jobs.JobDriver_WearFromInventory</driverClass>
+    <reportString>wearing TargetA.</reportString>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+  </JobDef>
+</Defs>
