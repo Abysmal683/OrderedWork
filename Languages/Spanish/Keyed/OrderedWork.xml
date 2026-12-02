@@ -384,10 +384,10 @@
   <OrderedWork.Equipment.TagStatus.Inactive>Inactivo</OrderedWork.Equipment.TagStatus.Inactive>
   <OrderedWork.Equipment.Lamp.Apparel>Ropa</OrderedWork.Equipment.Lamp.Apparel>
   <OrderedWork.Equipment.Lamp.PrimaryInventory>Principal + inventario</OrderedWork.Equipment.Lamp.PrimaryInventory>
-  <OrderedWork.Equipment.Lamp.Overall>General</OrderedWork.Equipment.Lamp.Overall>
-  <OrderedWork.Equipment.Lamp.Cells>celdas</OrderedWork.Equipment.Lamp.Cells>
-  <OrderedWork.Equipment.Lamp.Pending>Celdas pendientes</OrderedWork.Equipment.Lamp.Pending>
-  <OrderedWork.Equipment.Lamp.Blocked>Celdas bloqueadas</OrderedWork.Equipment.Lamp.Blocked>
+  <OrderedWork.Equipment.TagTooltip.Overall>General</OrderedWork.Equipment.TagTooltip.Overall>
+  <OrderedWork.Equipment.TagTooltip.Cells>celdas</OrderedWork.Equipment.TagTooltip.Cells>
+  <OrderedWork.Equipment.TagTooltip.Pending>Celdas pendientes</OrderedWork.Equipment.TagTooltip.Pending>
+  <OrderedWork.Equipment.TagTooltip.Blocked>Celdas bloqueadas</OrderedWork.Equipment.TagTooltip.Blocked>
   <OrderedWork.Equipment.Lamp.ApparelShort>R</OrderedWork.Equipment.Lamp.ApparelShort>
   <OrderedWork.Equipment.Lamp.PrimaryInventoryShort>P</OrderedWork.Equipment.Lamp.PrimaryInventoryShort>
   <OrderedWork.Equipment.Role.Principal>Predeterminado</OrderedWork.Equipment.Role.Principal>

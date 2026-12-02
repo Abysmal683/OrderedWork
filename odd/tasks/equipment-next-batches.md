@@ -988,3 +988,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L101: Empty primary/inventory requirements are now vacuously Complete rather than Inactive, preventing a tag with only apparel from showing a false yellow lamp. Empty tags stay Inactive. Installed 2D7A2B9C.
 
 - L102: B2.4.3 target arithmetic now counts an equipped primary (ntry.Equipped) when checking inventory demand, so a primary held in hand no longer spawns a duplicate TakeInventory job. Lamps now use white borders with A/P marks and a full-row localized tooltip; added English/Spanish/SpanishLatin lamp strings. Build 0/0, tests 88/88, localization 0/0.
+
+- L103: Forced apparel now comes from vanilla orcedHandler.ForcedApparel instead of legacy persisted orced_apparel overrides, so unlocking a forced bag stops the resolver from reserving its slot. Fixed lamp tooltip localization keys to TagTooltip.* and ran scripts/verify-localization.ps1. Build 0/0, tests 88/88, localization 0/0.

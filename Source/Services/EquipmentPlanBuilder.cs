@@ -60,6 +60,7 @@ namespace OrderedWork.Services
             }
 
             EquipmentOverrides overrides = EquipmentOverridesMapper.Build(entry);
+            ApplyVanillaForcedApparel(pawn, catalog, overrides);
             EquipmentResolutionContext context = new EquipmentResolutionContext(
                 catalog.Footprints,
                 catalog.AllowedApparel,
@@ -93,6 +94,30 @@ namespace OrderedWork.Services
             result.TagStates.AddRange(EquipmentTagAnalysis.Analyze(active, plan,
                 BuildWornMap(pawn, catalog), pawn.Drafted));
             return result;
+        }
+
+        private static void ApplyVanillaForcedApparel(Pawn pawn,
+            EquipmentCatalogSnapshot catalog, EquipmentOverrides overrides)
+        {
+            // Vanilla owns the forced-apparel list. Persisted forced_apparel
+            // overrides are legacy data; using them after an unlock would keep
+            // the old piece reserved forever.
+            overrides.ForcedApparel.Clear();
+            foreach (Apparel apparel in pawn.outfits?.forcedHandler?.ForcedApparel
+                ?? Enumerable.Empty<Apparel>())
+            {
+                if (apparel?.def == null
+                    || !catalog.Footprints.TryGetValue(apparel.def.defName,
+                        out ApparelFootprint? footprint)
+                    || footprint == null)
+                {
+                    continue;
+                }
+                foreach (ApparelSlotKey cell in footprint.Cells)
+                {
+                    overrides.ForcedApparel[cell] = apparel.def.defName;
+                }
+            }
         }
 
         private static Dictionary<ApparelSlotKey, string> BuildWornMap(Pawn pawn,
