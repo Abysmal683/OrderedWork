@@ -101,6 +101,10 @@ namespace OrderedWork.UI
                         }
 
                         bool hovered = Mouse.IsOver(card) || card.Contains(Event.current.mousePosition);
+                        if (hovered)
+                        {
+                            TooltipHandler.TipRegion(card, tooltip);
+                        }
                         Widgets.DrawBoxSolid(card, UiColors.Card);
                         Widgets.DrawBox(card, 1);
                         if (hovered)
