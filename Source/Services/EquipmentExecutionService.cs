@@ -448,7 +448,7 @@ namespace OrderedWork.Services
         {
             EquipmentSet? set = activeSets.FirstOrDefault(value =>
                 string.Equals(value.Id, selection.SetId, StringComparison.Ordinal));
-            return (SourceRank(selection.Source), set?.Order ?? 0);
+            return (EquipmentPriority.Rank(selection.Source), set?.Order ?? 0);
         }
 
         private static (int Rank, int Order) WornPriority(Apparel worn,
@@ -477,7 +477,7 @@ namespace OrderedWork.Services
                         continue;
                     }
                     (int Rank, int Order) candidate =
-                        (RoleRank(set.Role), set.Order);
+                        (EquipmentPriority.Rank(set.Role), set.Order);
                     if (candidate.Rank < best.Rank
                         || (candidate.Rank == best.Rank && candidate.Order < best.Order))
                     {
@@ -486,31 +486,6 @@ namespace OrderedWork.Services
                 }
             }
             return best;
-        }
-
-        private static int SourceRank(EquipmentSelectionSource source)
-        {
-            return source switch
-            {
-                EquipmentSelectionSource.Forced => 0,
-                EquipmentSelectionSource.Mandatory => 1,
-                EquipmentSelectionSource.Emergency => 2,
-                EquipmentSelectionSource.WorkType => 3,
-                EquipmentSelectionSource.Principal => 4,
-                _ => 99
-            };
-        }
-
-        private static int RoleRank(EquipmentSetRole role)
-        {
-            return role switch
-            {
-                EquipmentSetRole.Mandatory => 1,
-                EquipmentSetRole.Emergency => 2,
-                EquipmentSetRole.WorkType => 3,
-                EquipmentSetRole.Principal => 4,
-                _ => 99
-            };
         }
 
         private static bool Overlaps(Apparel worn, EquipmentSelection selection,

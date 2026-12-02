@@ -382,3 +382,5 @@ behavior-preserving consolidation, not a new feature.
 5. **Keep `UiDragState` as-is.** No new drag abstraction; only remove unused parameters when the callers are touched.
 
 Only after these should B2.4 add E/C, reserve switch, inventory source and the dual lamps.
+
+- L53: Pre-B2.4 simplification slice 1: extracted shared EquipmentPriority for source/role ranks and selection ordering; EquipmentTagAnalysis and EquipmentExecutionService now use it. Build 0/0, tests 88/88, localization 0/0, installed A4FE5495.

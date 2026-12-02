@@ -193,8 +193,8 @@ namespace OrderedWork.Core
                 return false;
             }
 
-            int setRank = RoleRank(set.Role);
-            int selectionRank = SourceRank(selection.Source);
+            int setRank = EquipmentPriority.Rank(set.Role);
+            int selectionRank = EquipmentPriority.Rank(selection.Source);
             if (selectionRank < setRank)
             {
                 return true;
@@ -219,29 +219,6 @@ namespace OrderedWork.Core
                 && string.Equals(value.DefName, defName, StringComparison.Ordinal));
         }
 
-        private static int SourceRank(EquipmentSelectionSource source)
-        {
-            return source switch
-            {
-                EquipmentSelectionSource.Forced => 0,
-                EquipmentSelectionSource.Mandatory => 1,
-                EquipmentSelectionSource.Emergency => 2,
-                EquipmentSelectionSource.WorkType => 3,
-                EquipmentSelectionSource.Principal => 4,
-                _ => 99
-            };
-        }
 
-        private static int RoleRank(EquipmentSetRole role)
-        {
-            return role switch
-            {
-                EquipmentSetRole.Mandatory => 1,
-                EquipmentSetRole.Emergency => 2,
-                EquipmentSetRole.WorkType => 3,
-                EquipmentSetRole.Principal => 4,
-                _ => 99
-            };
-        }
     }
 }
