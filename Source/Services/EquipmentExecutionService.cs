@@ -720,6 +720,12 @@ namespace OrderedWork.Services
                     return true;
                 }
                 (int Rank, int Order) wornPriority = WornPriority(worn, activeSets, catalog);
+                Log.Message("[OrderedWork][ApparelProbe] priority candidate="
+                    + candidatePriority.Rank + ":" + candidatePriority.Order
+                    + " worn=" + wornPriority.Rank + ":" + wornPriority.Order
+                    + " candidateDef=" + selection.DefName
+                    + " wornDef=" + worn.def.defName
+                    + " forced=" + IsForced(pawn, worn));
                 if (candidatePriority.Rank < wornPriority.Rank
                     || (candidatePriority.Rank == wornPriority.Rank
                         && candidatePriority.Order < wornPriority.Order))
@@ -759,7 +765,7 @@ namespace OrderedWork.Services
         private static (int Rank, int Order) WornPriority(Apparel worn,
             IReadOnlyList<EquipmentSet> activeSets, EquipmentCatalogSnapshot catalog)
         {
-            (int Rank, int Order) best = (99, int.MaxValue);
+            (int Rank, int Order) best = (int.MinValue, 0);
             if (!catalog.Footprints.TryGetValue(worn.def.defName, out ApparelFootprint? footprint)
                 || footprint == null)
             {
@@ -888,6 +894,7 @@ namespace OrderedWork.Services
             // CancelAll only knows jobs registered by this layer. A manual order
             // must also stop an unrelated current job so the pawn cannot keep
             // walking while starting the new wear/equip job.
+            pawn.jobs?.ClearQueuedJobs(false);
             pawn.jobs?.StopAll(false, false);
         }
 

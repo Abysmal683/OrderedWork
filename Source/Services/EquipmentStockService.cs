@@ -76,6 +76,17 @@ namespace OrderedWork.Services
         public static bool IsApparelAvailable(Pawn pawn, string defName,
             int? searchRadiusOverride, bool wholeMap)
         {
+            if (pawn == null)
+            {
+                return false;
+            }
+            // A worn piece is available for planning: replacing it with a spare
+            // is unnecessary, and falling back to it must not be a hole.
+            if (pawn.apparel?.WornApparel?.Any(value => value?.def != null
+                && string.Equals(value.def.defName, defName, StringComparison.Ordinal)) == true)
+            {
+                return true;
+            }
             return FindInventoryApparel(pawn, defName) != null
                 || FindAvailableApparel(pawn, defName, searchRadiusOverride, wholeMap) != null;
         }
