@@ -287,6 +287,7 @@ namespace OrderedWork.Services
             }
             try
             {
+                StopCurrentWork(pawn);
                 Job drop = JobMaker.MakeJob(JobDefOf.DropEquipment, primary);
                 EquipmentDressTracker.Register(pawn, new[] { drop });
                 pawn.jobs.TryTakeOrderedJob(drop, JobTag.Misc);
@@ -367,6 +368,7 @@ namespace OrderedWork.Services
             }
             try
             {
+                StopCurrentWork(pawn);
                 if (pawn.inventory.innerContainer.Contains(thing))
                 {
                     return pawn.inventory.innerContainer.TryDrop(thing, ThingPlaceMode.Near,
@@ -429,6 +431,10 @@ namespace OrderedWork.Services
             }
             try
             {
+                if (prioritize)
+                {
+                    StopCurrentWork(pawn);
+                }
                 Job remove = JobMaker.MakeJob(JobDefOf.RemoveApparel, apparel);
                 EquipmentDressTracker.Register(pawn, new[] { remove });
                 if (prioritize)
@@ -897,16 +903,17 @@ namespace OrderedWork.Services
                 current = best.targetA.Thing.Position;
             }
 
-            int index = 0;
-            for (int i = 0; i < jobs.Count; i++)
-            {
-                if (jobs[i] != null && EquipmentJobDefs.IsGroundWear(jobs[i])
-                    && jobs[i].targetA.Thing?.Spawned == true)
-                {
-                    jobs[i] = route[index++];
-                }
-            }
-            return jobs;
+            // Inventory wear is stationary and cheap. Do it first, then walk
+            // the ground route, then leave the remaining jobs in their order.
+            List<Job> result = new List<Job>(jobs.Count);
+            result.AddRange(jobs.Where(job => job != null
+                && EquipmentJobDefs.IsInventoryWear(job)));
+            result.AddRange(route);
+            result.AddRange(jobs.Where(job => job != null
+                && !EquipmentJobDefs.IsInventoryWear(job)
+                && !(EquipmentJobDefs.IsGroundWear(job)
+                    && job.targetA.Thing?.Spawned == true)));
+            return result;
         }
 
         private static List<Job> OrderJobs(EquipmentPlan plan, List<Job> jobs)
