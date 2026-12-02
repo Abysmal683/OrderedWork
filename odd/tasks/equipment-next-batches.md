@@ -367,3 +367,18 @@ Additional action surface (after B2.4):
   second resolver.
 
 - L52: Pending/Paused now require at least one unblocked desired cell. Emergency in draft with Mandatory already occupying its cells is Inactive, not a false Paused; inactive Work tags use the same blocked-cell check. Build 0/0, tests 88/88, localization 0/0, installed 02900A00.
+
+## Pre-B2.4 simplification pass
+
+Do this before adding inventory/primary status and the dual lamps. It is a
+behavior-preserving consolidation, not a new feature.
+
+1. **Shared priority helper.** Move `SourceRank`/`RoleRank` and set-order comparison out of `EquipmentTagAnalysis` and `EquipmentExecutionService` into one `EquipmentPriority` helper. Blocked-cell detection and worn-replacement both consume it.
+2. **Split tag state dimensions.** Stop encoding function state and coverage in one enum. Keep the UI aggregate status for now, but expose:
+   `FunctionActive`, `BlockedCells`, `ApparelCoverage`, `PendingCells`.
+   `Paused`/`Pending` are then derived, not stored as competing states.
+3. **Extract the tag row view.** Move label, status suffix, row color, tooltip and later the two lamps into a small `EquipmentTagStatusView` helper. Do not grow `DrawAssignedSetRow` further.
+4. **One stock candidate query.** Unify apparel/equipment search filters and source order before adding pawn inventory. Rename the map-to-inventory helper.
+5. **Keep `UiDragState` as-is.** No new drag abstraction; only remove unused parameters when the callers are touched.
+
+Only after these should B2.4 add E/C, reserve switch, inventory source and the dual lamps.
