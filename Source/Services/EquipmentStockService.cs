@@ -32,7 +32,8 @@ namespace OrderedWork.Services
                 .OfType<Apparel>()
                 .Where(value => value.Wearer == null)
                 .Where(value => PolicyAllows(pawn, value))
-                .OrderByDescending(ApparelStatScore)
+                .OrderByDescending(ApparelArmor)
+                .ThenByDescending(ApparelComfort)
                 .ThenByDescending(ThingQuality)
                 .ThenBy(value => PathCost(pawn, value));
             return FirstReachable(pawn, candidates);
@@ -51,7 +52,8 @@ namespace OrderedWork.Services
                 // forbidden flag is irrelevant here and must not block wearing.
                 .Where(value => PolicyAllows(pawn, value))
                 .Where(value => excluded == null || !excluded.Contains(value.thingIDNumber))
-                .OrderByDescending(ApparelStatScore)
+                .OrderByDescending(ApparelArmor)
+                .ThenByDescending(ApparelComfort)
                 .ThenByDescending(ThingQuality)
                 .FirstOrDefault(value => value.def == def);
         }
@@ -66,7 +68,10 @@ namespace OrderedWork.Services
             return pawn.inventory.innerContainer.OfType<ThingWithComps>()
                 .Where(value => value.def == def && !value.Destroyed)
                 .Where(value => CanEquipByBiocode(pawn, value))
-                .OrderByDescending(WeaponScore)
+                .OrderByDescending(WeaponDps)
+                .ThenByDescending(WeaponAccuracy)
+                .ThenByDescending(WeaponPenetration)
+                .ThenByDescending(WeaponRange)
                 .ThenByDescending(ThingQuality)
                 .FirstOrDefault();
         }
@@ -105,9 +110,12 @@ namespace OrderedWork.Services
                     searchRadiusOverride, wholeMap)
                 .OfType<ThingWithComps>()
                 .Where(value => CanEquipByBiocode(pawn, value))
-                .OrderByDescending(WeaponScore)
+                .OrderByDescending(WeaponDps)
+                .ThenByDescending(WeaponAccuracy)
+                .ThenByDescending(WeaponPenetration)
+                .ThenByDescending(WeaponRange)
                 .ThenByDescending(ThingQuality)
-                .ThenBy(value => value.Position.DistanceToSquared(pawn.Position));
+                .ThenBy(value => PathCost(pawn, value));
             return FirstReachable(pawn, candidates);
         }
 
@@ -162,15 +170,81 @@ namespace OrderedWork.Services
 
         internal static bool IsBetterWeapon(ThingWithComps candidate, ThingWithComps current)
         {
-            float candidateScore = WeaponScore(candidate);
-            float currentScore = WeaponScore(current);
-            if (!Mathf.Approximately(candidateScore, currentScore))
+            int dps = WeaponDps(candidate).CompareTo(WeaponDps(current));
+            if (dps != 0)
             {
-                return candidateScore > currentScore;
+                return dps > 0;
             }
-            int candidateQuality = ThingQuality(candidate);
-            int currentQuality = ThingQuality(current);
-            return candidateQuality > currentQuality;
+            int accuracy = WeaponAccuracy(candidate).CompareTo(WeaponAccuracy(current));
+            if (accuracy != 0)
+            {
+                return accuracy > 0;
+            }
+            int penetration = WeaponPenetration(candidate).CompareTo(
+                WeaponPenetration(current));
+            if (penetration != 0)
+            {
+                return penetration > 0;
+            }
+            int range = WeaponRange(candidate).CompareTo(WeaponRange(current));
+            if (range != 0)
+            {
+                return range > 0;
+            }
+            return ThingQuality(candidate) > ThingQuality(current);
+        }
+
+        private static float WeaponDps(ThingWithComps weapon)
+        {
+            if (weapon?.def == null)
+            {
+                return 0f;
+            }
+            if (weapon.def.IsMeleeWeapon)
+            {
+                return WeaponScore(weapon);
+            }
+            if (!weapon.def.IsRangedWeapon || weapon.def.Verbs == null
+                || weapon.def.Verbs.Count == 0)
+            {
+                return 0f;
+            }
+            VerbProperties verb = weapon.def.Verbs[0];
+            float damage = weapon.GetStatValue(
+                StatDefOf.RangedWeapon_DamageMultiplier, true)
+                * Mathf.Max(1, verb.burstShotCount);
+            float warmup = Mathf.Max(0.01f, verb.warmupTime
+                * weapon.GetStatValue(StatDefOf.RangedWeapon_WarmupMultiplier, true));
+            float cooldown = Mathf.Max(0.01f,
+                weapon.GetStatValue(StatDefOf.RangedWeapon_Cooldown, true));
+            return damage / (warmup + cooldown);
+        }
+
+        private static float WeaponAccuracy(ThingWithComps weapon)
+        {
+            if (weapon?.def == null || weapon.def.IsMeleeWeapon)
+            {
+                return 1f;
+            }
+            return (weapon.GetStatValue(StatDefOf.AccuracyTouch, true)
+                + weapon.GetStatValue(StatDefOf.AccuracyShort, true)
+                + weapon.GetStatValue(StatDefOf.AccuracyMedium, true)
+                + weapon.GetStatValue(StatDefOf.AccuracyLong, true)) / 4f;
+        }
+
+        private static float WeaponPenetration(ThingWithComps weapon)
+        {
+            return weapon?.def == null || weapon.def.IsMeleeWeapon ? 0f
+                : Mathf.Max(0.01f,
+                    weapon.GetStatValue(
+                        StatDefOf.RangedWeapon_ArmorPenetrationMultiplier, true));
+        }
+
+        private static float WeaponRange(ThingWithComps weapon)
+        {
+            return weapon?.def == null || weapon.def.IsMeleeWeapon ? 0f
+                : Mathf.Max(0.01f,
+                    weapon.GetStatValue(StatDefOf.RangedWeapon_RangeMultiplier, true));
         }
 
         internal static float WeaponScore(ThingWithComps weapon)
@@ -258,20 +332,30 @@ namespace OrderedWork.Services
             int result = CompareApparel(candidate, current);
             Log.Message("[OrderedWork][ApparelCompare] current="
                 + current.def.defName + " q=" + ThingQuality(current)
-                + " s=" + ApparelStatScore(current).ToString("0.###")
+                + " armor=" + ApparelArmor(current).ToString("0.###")
+                + " comfort=" + ApparelComfort(current).ToString("0.###")
                 + " candidate=" + candidate.def.defName
                 + " q=" + ThingQuality(candidate)
-                + " s=" + ApparelStatScore(candidate).ToString("0.###")
+                + " armor=" + ApparelArmor(candidate).ToString("0.###")
+                + " comfort=" + ApparelComfort(candidate).ToString("0.###")
                 + " result=" + result);
             return result > 0;
         }
 
         internal static int CompareApparel(Apparel left, Apparel right)
         {
-            int stats = ApparelStatScore(left).CompareTo(ApparelStatScore(right));
-            if (stats != 0)
+            // Purpose order: protection first, then comfort/insulation. These
+            // are separate purposes; a large insulation value must not compensate
+            // for weaker armor.
+            int armor = ApparelArmor(left).CompareTo(ApparelArmor(right));
+            if (armor != 0)
             {
-                return stats;
+                return armor;
+            }
+            int comfort = ApparelComfort(left).CompareTo(ApparelComfort(right));
+            if (comfort != 0)
+            {
+                return comfort;
             }
             // Durability is a hard floor, not a quality ladder: a wearable piece
             // is not better merely because it has more unused hit points.
@@ -289,20 +373,19 @@ namespace OrderedWork.Services
             return apparel != null && !apparel.Destroyed && apparel.HitPoints > 0;
         }
 
-        private static float ApparelStatScore(Apparel apparel)
+        private static float ApparelArmor(Apparel apparel)
         {
-            if (apparel?.def == null)
-            {
-                return 0f;
-            }
-            // These are the stats that actually change apparel value. Quality
-            // and material flow through GetStatValue; they are not separate
-            // gates that can hide a better material.
-            return apparel.GetStatValue(StatDefOf.ArmorRating_Sharp)
+            return apparel?.def == null ? 0f
+                : apparel.GetStatValue(StatDefOf.ArmorRating_Sharp)
                 + apparel.GetStatValue(StatDefOf.ArmorRating_Blunt)
-                + apparel.GetStatValue(StatDefOf.ArmorRating_Heat)
-                + 0.5f * apparel.GetStatValue(StatDefOf.Insulation_Cold)
-                + 0.5f * apparel.GetStatValue(StatDefOf.Insulation_Heat);
+                + apparel.GetStatValue(StatDefOf.ArmorRating_Heat);
+        }
+
+        private static float ApparelComfort(Apparel apparel)
+        {
+            return apparel?.def == null ? 0f
+                : apparel.GetStatValue(StatDefOf.Insulation_Cold)
+                + apparel.GetStatValue(StatDefOf.Insulation_Heat);
         }
 
         internal static float PathCost(Pawn pawn, Thing thing)

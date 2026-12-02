@@ -1016,3 +1016,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L115: Apparel comparison now uses stats, then wearable durability floor, then quality; ground/inventory candidates use pathfinding cost (walls included) and ground jobs execute farthest-to-nearest. Inventory stock selection ignores durability. Build 0/0, tests 89/89, localization 0/0.
 
 - L116: Ground wear now chooses a greedy nearest-neighbour route: first target from the pawn position, then each next target from the previously worn item location. Uses path cost, not Euclidean distance. Build 0/0, tests 89/89, localization 0/0.
+
+- L117: Apparel purpose order is armor, comfort, durability floor, quality, then path; weapons use DPS, accuracy, penetration, range, quality (no durability). Build 0/0, tests 89/89, localization 0/0.
