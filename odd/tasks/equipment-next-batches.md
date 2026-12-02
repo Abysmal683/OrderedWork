@@ -798,3 +798,27 @@ Remove worn apparel and store/drop jobs must register as manual jobs so the
 header/gizmo cancel clears them too.
 
 - L74: Implemented shift-click queueing for Equip now/gizmo, registered RemoveApparel/direct equip jobs as manual, and planned B2.4.6 header job strip. Installed 2EBE8748.
+
+## Queued equipment intents
+
+Current shift-click behavior queues concrete jobs built at click time. If the pawn changes clothes or inventory before those jobs start, the queued snapshot is stale. That is expected from the current implementation, but not the desired behavior.
+
+Recommended fix:
+
+```text
+shift-click -> enqueue an EquipmentIntent/meta job
+meta job starts -> rebuild the plan from the pawn's current state
+then enqueue the concrete jobs
+```
+
+Rules:
+
+- direct click can keep the immediate path;
+- one meta intent per user action;
+- cancel gizmo/header treats the meta job as manual;
+- preserve radius/whole-map and replacement mode in the intent;
+- no per-tick rescan; rebuild once when the intent starts.
+
+Open: where to persist the intent parameters across save/load (a small serialized request or JobDriver fields). Do not use a static dictionary that is lost on load.
+
+This belongs before or with the header job strip (B2.4.6), because both expose queued work.
