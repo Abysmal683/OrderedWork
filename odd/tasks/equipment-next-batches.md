@@ -822,3 +822,5 @@ Rules:
 Open: where to persist the intent parameters across save/load (a small serialized request or JobDriver fields). Do not use a static dictionary that is lost on load.
 
 This belongs before or with the header job strip (B2.4.6), because both expose queued work.
+
+- L75: Added header job strip: current job, queued count, queue tooltip and disabled/enabled Cancel button wired to CancelManual. Installed 917DC2F7.

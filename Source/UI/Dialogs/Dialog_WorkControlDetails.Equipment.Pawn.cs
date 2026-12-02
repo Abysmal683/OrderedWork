@@ -84,6 +84,47 @@ namespace OrderedWork.UI
             assignedSetDragRole = null;
         }
 
+        private void DrawJobStrip(Rect area)
+        {
+            Job? current = pawn.jobs?.curJob;
+            string currentText = current?.GetReport(pawn) ?? "—";
+            Widgets.Label(new Rect(area.x, area.y, Mathf.Max(0f, area.width - 76f), 20f),
+                OrderedWorkText.T("OrderedWork.Equipment.CurrentJob", "Job") + ": " + currentText);
+            var queue = pawn.jobs?.jobQueue;
+            int queued = queue?.Count ?? 0;
+            string queueText = queued == 0
+                ? OrderedWorkText.T("OrderedWork.Equipment.NoQueuedJobs", "Queue: —")
+                : OrderedWorkText.T("OrderedWork.Equipment.QueuedJobs", "Queue") + ": " + queued;
+            Widgets.Label(new Rect(area.x, area.y + 22f, area.width, 20f), queueText);
+
+            List<string> reports = new List<string>();
+            if (queue != null)
+            {
+                foreach (QueuedJob queuedJob in queue)
+                {
+                    if (queuedJob?.job != null)
+                    {
+                        reports.Add(queuedJob.job.GetReport(pawn));
+                    }
+                }
+            }
+            if (reports.Count > 0)
+            {
+                TooltipHandler.TipRegion(area, string.Join("\n", reports));
+            }
+
+            bool canCancel = EquipmentDressTracker.HasManual(pawn);
+            Rect button = new Rect(area.xMax - 70f, area.y, 70f, 20f);
+            bool oldEnabled = GUI.enabled;
+            GUI.enabled = canCancel;
+            if (Widgets.ButtonText(button,
+                OrderedWorkText.T("OrderedWork.Equipment.CancelShort", "Cancel")))
+            {
+                EquipmentDressTracker.CancelManual(pawn);
+            }
+            GUI.enabled = oldEnabled;
+        }
+
         private void DrawPawnHeader(Rect area, PawnWorkOrder? entry, EquipmentEffectivePlan? plan,
             List<EquipmentSet> sets)
         {
@@ -145,9 +186,10 @@ namespace OrderedWork.UI
                 OrderedWorkText.T("OrderedWork.Equipment.Metadata.ComfortTip",
                     "The pawn's comfortable temperature range after worn apparel. This is the pawn stat ComfyTemperatureMin/Max, not the apparel insulation offset."));
 
-            if (area.width > 620f)
+            if (area.width > 760f)
             {
                 float rightX = area.xMax - 300f;
+                DrawJobStrip(new Rect(area.x + 190f, area.y, Mathf.Max(0f, rightX - area.x - 198f), 44f));
                 WorkTypeSetBinding? active = GetWorkTypeSetBindings(sets)
                     .FirstOrDefault(binding => binding.Active);
                 int forcedCount = entry?.equipmentOverrides?.Count(value =>

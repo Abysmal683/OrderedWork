@@ -414,6 +414,10 @@
   <OrderedWork.Config.General.EquipmentDragGapTip>On: reserve an empty slot while dragging. Off: show an insertion line only.</OrderedWork.Config.General.EquipmentDragGapTip>
   <OrderedWork.Config.General.EquipmentRadius>Search radius: {0}</OrderedWork.Config.General.EquipmentRadius>
   <OrderedWork.Config.General.EquipmentSearchDisabled>Search area is inactive while the equipment system is disabled.</OrderedWork.Config.General.EquipmentSearchDisabled>
+  <OrderedWork.Equipment.CurrentJob>Job</OrderedWork.Equipment.CurrentJob>
+  <OrderedWork.Equipment.NoQueuedJobs>Queue: —</OrderedWork.Equipment.NoQueuedJobs>
+  <OrderedWork.Equipment.QueuedJobs>Queue</OrderedWork.Equipment.QueuedJobs>
+  <OrderedWork.Equipment.CancelShort>Cancel</OrderedWork.Equipment.CancelShort>
   <OrderedWork.Equipment.CancelGizmo>Cancel equipment</OrderedWork.Equipment.CancelGizmo>
   <OrderedWork.Equipment.CancelGizmoTip>Cancel only the equipment jobs started by the player.</OrderedWork.Equipment.CancelGizmoTip>
   <OrderedWork.Equipment.Gizmo>Equipment</OrderedWork.Equipment.Gizmo>

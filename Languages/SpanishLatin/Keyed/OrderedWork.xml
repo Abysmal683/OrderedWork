@@ -414,6 +414,10 @@
   <OrderedWork.Config.General.EquipmentDragGapTip>Activado: reserva un hueco vacío al arrastrar. Desactivado: muestra solo una línea de inserción.</OrderedWork.Config.General.EquipmentDragGapTip>
   <OrderedWork.Config.General.EquipmentRadius>Radio de búsqueda: {0}</OrderedWork.Config.General.EquipmentRadius>
   <OrderedWork.Config.General.EquipmentSearchDisabled>El área de búsqueda está inactiva mientras el sistema de equipo está desactivado.</OrderedWork.Config.General.EquipmentSearchDisabled>
+  <OrderedWork.Equipment.CurrentJob>Trabajo</OrderedWork.Equipment.CurrentJob>
+  <OrderedWork.Equipment.NoQueuedJobs>Cola: —</OrderedWork.Equipment.NoQueuedJobs>
+  <OrderedWork.Equipment.QueuedJobs>Cola</OrderedWork.Equipment.QueuedJobs>
+  <OrderedWork.Equipment.CancelShort>Cancelar</OrderedWork.Equipment.CancelShort>
   <OrderedWork.Equipment.CancelGizmo>Cancelar equipamiento</OrderedWork.Equipment.CancelGizmo>
   <OrderedWork.Equipment.CancelGizmoTip>Cancela solo los trabajos de equipamiento iniciados por el jugador.</OrderedWork.Equipment.CancelGizmoTip>
   <OrderedWork.Equipment.Gizmo>Equipo</OrderedWork.Equipment.Gizmo>
