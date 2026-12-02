@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using UnityEngine;
 using OrderedWork.Core;
 using RimWorld;
 using Verse;
@@ -66,7 +67,8 @@ namespace OrderedWork.Services
             return pawn.inventory.innerContainer.OfType<ThingWithComps>()
                 .Where(value => value.def == def && !value.Destroyed)
                 .Where(value => CanEquipByBiocode(pawn, value))
-                .OrderByDescending(ThingQuality)
+                .OrderByDescending(WeaponScore)
+                .ThenByDescending(ThingQuality)
                 .ThenByDescending(ThingDurability)
                 .FirstOrDefault();
         }
@@ -94,7 +96,8 @@ namespace OrderedWork.Services
                     searchRadiusOverride, wholeMap)
                 .OfType<ThingWithComps>()
                 .Where(value => CanEquipByBiocode(pawn, value))
-                .OrderByDescending(ThingQuality)
+                .OrderByDescending(WeaponScore)
+                .ThenByDescending(ThingQuality)
                 .ThenByDescending(ThingDurability)
                 .ThenBy(value => value.Position.DistanceToSquared(pawn.Position));
             return FirstReachable(pawn, candidates);
@@ -158,13 +161,55 @@ namespace OrderedWork.Services
 
         internal static bool IsBetterWeapon(ThingWithComps candidate, ThingWithComps current)
         {
+            float candidateScore = WeaponScore(candidate);
+            float currentScore = WeaponScore(current);
+            if (!Mathf.Approximately(candidateScore, currentScore))
+            {
+                return candidateScore > currentScore;
+            }
             int candidateQuality = ThingQuality(candidate);
             int currentQuality = ThingQuality(current);
-            if (candidateQuality != currentQuality)
+            return candidateQuality != currentQuality
+                ? candidateQuality > currentQuality
+                : ThingDurability(candidate) > ThingDurability(current);
+        }
+
+        internal static float WeaponScore(ThingWithComps weapon)
+        {
+            if (weapon?.def == null)
             {
-                return candidateQuality > currentQuality;
+                return 0f;
             }
-            return ThingDurability(candidate) > ThingDurability(current);
+            if (weapon.def.IsMeleeWeapon)
+            {
+                return weapon.GetStatValue(StatDefOf.MeleeWeapon_AverageDPS, true);
+            }
+            if (!weapon.def.IsRangedWeapon || weapon.def.Verbs == null
+                || weapon.def.Verbs.Count == 0)
+            {
+                return 0f;
+            }
+
+            VerbProperties verb = weapon.def.Verbs[0];
+            // Base damage and burst count are constants for the same weapon Def;
+            // quality/material change the multiplier, accuracy and timing.
+            float damage = weapon.GetStatValue(
+                StatDefOf.RangedWeapon_DamageMultiplier, true)
+                * Mathf.Max(1, verb.burstShotCount);
+            float warmup = Mathf.Max(0.01f, verb.warmupTime
+                * weapon.GetStatValue(StatDefOf.RangedWeapon_WarmupMultiplier, true));
+            float cooldown = Mathf.Max(0.01f,
+                weapon.GetStatValue(StatDefOf.RangedWeapon_Cooldown, true));
+            float accuracy = (weapon.GetStatValue(StatDefOf.AccuracyTouch, true)
+                + weapon.GetStatValue(StatDefOf.AccuracyShort, true)
+                + weapon.GetStatValue(StatDefOf.AccuracyMedium, true)
+                + weapon.GetStatValue(StatDefOf.AccuracyLong, true)) / 4f;
+            float penetration = Mathf.Max(0.01f,
+                weapon.GetStatValue(StatDefOf.RangedWeapon_ArmorPenetrationMultiplier, true));
+            float range = Mathf.Max(0.01f,
+                weapon.GetStatValue(StatDefOf.RangedWeapon_RangeMultiplier, true));
+            return damage * Mathf.Clamp01(accuracy) * penetration * range
+                / (warmup + cooldown);
         }
 
         internal static bool ShouldReplaceApparel(Pawn pawn, Apparel current, Apparel candidate)
