@@ -585,3 +585,32 @@ Drop mode uses `pawn.apparel.TryDrop` with vanilla forbid semantics. Store mode
 removes the piece from `wornApparel` and tries `innerContainer.TryAdd`; if that
 fails, use an explicit fallback (recommended: drop, never delete). A forced
 piece must not be removed; the job should stop safely.
+
+## Force semantics for wear jobs
+
+Separate two axes:
+
+1. **Existing forced worn piece**: player-owned lock; normal tag/Equip now jobs must not remove it.
+2. **Newly worn target**: only a player-forced action marks the target forced after successful wear.
+   Tags and normal Equip now leave the target unforced.
+
+Job matrix:
+
+```text
+tag / Equip now
+  target not forced
+  forced old conflict -> do not start; report blocked; wait for unforce/tag change
+
+manual force-wear from inventory
+  job.playerForced = true
+  target forced after successful wear
+  forced old conflict -> require unforce; do not silently override
+```
+
+Do not make the job loop/fail repeatedly while the forced old piece remains.
+Prefer not creating the job and showing the block. A queued job that becomes
+blocked still stops safely without restoring old pieces.
+
+On cancellation, destruction or unavailability, the job ends without setting
+the new target forced. Vanilla `JobDriver_Wear` already sets forced only when
+`job.playerForced` succeeds; copy that rule.
