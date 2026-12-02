@@ -382,6 +382,14 @@
   <OrderedWork.Equipment.TagStatus.Complete>Complete</OrderedWork.Equipment.TagStatus.Complete>
   <OrderedWork.Equipment.TagStatus.Contributing>Contributing</OrderedWork.Equipment.TagStatus.Contributing>
   <OrderedWork.Equipment.TagStatus.Inactive>Inactive</OrderedWork.Equipment.TagStatus.Inactive>
+  <OrderedWork.Equipment.Lamp.Apparel>Apparel</OrderedWork.Equipment.Lamp.Apparel>
+  <OrderedWork.Equipment.Lamp.PrimaryInventory>Primary + inventory</OrderedWork.Equipment.Lamp.PrimaryInventory>
+  <OrderedWork.Equipment.Lamp.Overall>Overall</OrderedWork.Equipment.Lamp.Overall>
+  <OrderedWork.Equipment.Lamp.Cells>cells</OrderedWork.Equipment.Lamp.Cells>
+  <OrderedWork.Equipment.Lamp.Pending>Pending cells</OrderedWork.Equipment.Lamp.Pending>
+  <OrderedWork.Equipment.Lamp.Blocked>Blocked cells</OrderedWork.Equipment.Lamp.Blocked>
+  <OrderedWork.Equipment.Lamp.ApparelShort>A</OrderedWork.Equipment.Lamp.ApparelShort>
+  <OrderedWork.Equipment.Lamp.PrimaryInventoryShort>P</OrderedWork.Equipment.Lamp.PrimaryInventoryShort>
   <OrderedWork.Equipment.Role.Principal>Default</OrderedWork.Equipment.Role.Principal>
   <OrderedWork.Equipment.TabFailed>Equipment tab unavailable.</OrderedWork.Equipment.TabFailed>
   <OrderedWork.Tab.Equipment>Equipment</OrderedWork.Tab.Equipment>

@@ -986,3 +986,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L100: B2.5 UI slice: two tag lamps (apparel; primary+inventory), aggregate row status, lamp tooltip, primary/inventory coverage provenance. Installed 6E9DF1B5.
 
 - L101: Empty primary/inventory requirements are now vacuously Complete rather than Inactive, preventing a tag with only apparel from showing a false yellow lamp. Empty tags stay Inactive. Installed 2D7A2B9C.
+
+- L102: B2.4.3 target arithmetic now counts an equipped primary (ntry.Equipped) when checking inventory demand, so a primary held in hand no longer spawns a duplicate TakeInventory job. Lamps now use white borders with A/P marks and a full-row localized tooltip; added English/Spanish/SpanishLatin lamp strings. Build 0/0, tests 88/88, localization 0/0.

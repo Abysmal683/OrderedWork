@@ -919,7 +919,8 @@ namespace OrderedWork.Services
                     continue;
                 }
 
-                int current = pawn.inventory.innerContainer.TotalStackCountOfDef(def);
+                int current = pawn.inventory.innerContainer.TotalStackCountOfDef(def)
+                    + entry.Equipped;
                 int remaining = entry.Target - current;
                 if (remaining <= 0)
                 {
