@@ -1010,3 +1010,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L112: Same-Def apparel replacement now compares quality first, so a legendary worn copy is not replaced by a masterwork/stock copy. Ground/inventory candidate ordering also prefers quality before protection. Build 0/0, tests 89/89, localization 0/0.
 
 - L113: Apparel candidate selection now compares inventory versus ground for the same Def instead of blindly preferring inventory. Same-Def replacement uses quality first, then protection; ApparelCompare logs include quality/protection. Build 0/0, tests 89/89, localization 0/0.
+
+- L114: Ground apparel jobs are ordered farthest-to-nearest (inventory jobs keep their positions); a lower worn alternative or a different primary is now Pending rather than Contributing when the plan has an actionable higher choice. Build 0/0, tests 89/89, localization 0/0.

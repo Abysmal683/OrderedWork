@@ -2115,7 +2115,7 @@ namespace OrderedWork.Tests
 
             worn[torso] = "Coat";
             states = EquipmentTagAnalysis.Analyze(new[] { tag }, plan, worn);
-            Assert(states[0].Status == EquipmentTagStatus.Contributing, "one worn is contributing");
+            Assert(states[0].Status == EquipmentTagStatus.Pending, "one worn and one missing is pending");
             AssertEqual(1, states[0].WornCells);
             AssertEqual(1, states[0].PendingCells);
 
@@ -2148,8 +2148,8 @@ namespace OrderedWork.Tests
                 new Dictionary<ApparelSlotKey, string> { [torso] = "Vest" };
             states = EquipmentTagAnalysis.Analyze(new[] { alternatives },
                 alternativePlan, lowerWorn);
-            Assert(states[0].Status == EquipmentTagStatus.Contributing,
-                "a lower worn alternative is not complete");
+            Assert(states[0].Status == EquipmentTagStatus.Pending,
+                "a lower worn alternative is pending, not complete");
 
             EquipmentSelection forcedCoat = new EquipmentSelection
             {
@@ -2186,8 +2186,8 @@ namespace OrderedWork.Tests
             Assert(states[0].PrimaryCoverage == EquipmentTagCoverage.Complete,
                 "planned and equipped primary is complete");
             states = EquipmentTagAnalysis.Analyze(new[] { tag }, plan, null, true, "Shotgun");
-            Assert(states[0].PrimaryCoverage == EquipmentTagCoverage.Contributing,
-                "different listed primary contributes");
+            Assert(states[0].PrimaryCoverage == EquipmentTagCoverage.Pending,
+                "different listed primary is pending");
             states = EquipmentTagAnalysis.Analyze(new[] { tag }, plan, null, true, null);
             Assert(states[0].PrimaryCoverage == EquipmentTagCoverage.Pending,
                 "planned primary is pending until equipped");

@@ -93,7 +93,8 @@ namespace OrderedWork.Core
                         wornCells++;
                     }
 
-                    if (IsBlockedByHigher(set, cell, plan, sets))
+                    bool blockedByHigher = IsBlockedByHigher(set, cell, plan, sets);
+                    if (blockedByHigher)
                     {
                         blockedCells++;
                     }
@@ -119,7 +120,7 @@ namespace OrderedWork.Core
                     {
                         wornPlanCells++;
                     }
-                    else if (hasWorn)
+                    else if (hasWorn && !blockedByHigher)
                     {
                         wornAlternativeCells++;
                     }
@@ -159,7 +160,11 @@ namespace OrderedWork.Core
                 {
                     coverage = EquipmentTagCoverage.Complete;
                 }
-                else if (covered > 0 || wornAlternativeCells > 0)
+                else if (pendingCells > 0 || wornAlternativeCells > 0)
+                {
+                    coverage = EquipmentTagCoverage.Pending;
+                }
+                else if (covered > 0)
                 {
                     coverage = EquipmentTagCoverage.Contributing;
                 }
@@ -306,9 +311,13 @@ namespace OrderedWork.Core
 
             if (matchesEquipped)
             {
-                return ownsPlan && isPlanned
-                    ? EquipmentTagCoverage.Complete
-                    : EquipmentTagCoverage.Contributing;
+                if (ownsPlan)
+                {
+                    return isPlanned
+                        ? EquipmentTagCoverage.Complete
+                        : EquipmentTagCoverage.Pending;
+                }
+                return EquipmentTagCoverage.Contributing;
             }
 
             if (plan == null)

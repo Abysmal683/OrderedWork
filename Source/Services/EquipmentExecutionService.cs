@@ -496,7 +496,7 @@ namespace OrderedWork.Services
             BuildApparelJobs(pawn, plan, build.ActiveSets, catalog, searchRadiusOverride, wholeMap, jobs);
             BuildPrimaryJobs(pawn, entry!, plan, build.ActiveSets, searchRadiusOverride, wholeMap, jobs);
             AddInventoryJobs(pawn, plan, searchRadiusOverride, wholeMap, jobs);
-            return OrderJobs(plan, jobs);
+            return OrderGroundByDistance(pawn, OrderJobs(plan, jobs));
         }
 
         private static void BuildApparelJobs(Pawn pawn, EquipmentPlan plan,
@@ -859,6 +859,30 @@ namespace OrderedWork.Services
         {
             return pawn.outfits?.forcedHandler?.ForcedApparel?.Contains(apparel) == true
                 || pawn.outfits?.forcedHandler?.IsForced(apparel) == true;
+        }
+
+        private static List<Job> OrderGroundByDistance(Pawn pawn, List<Job> jobs)
+        {
+            List<Job> ground = jobs.Where(job => job != null
+                    && EquipmentJobDefs.IsGroundWear(job)
+                    && job.targetA.Thing?.Spawned == true)
+                .OrderByDescending(job => job.targetA.Thing.Position
+                    .DistanceToSquared(pawn.Position))
+                .ToList();
+            if (ground.Count < 2)
+            {
+                return jobs;
+            }
+            int index = 0;
+            for (int i = 0; i < jobs.Count; i++)
+            {
+                if (jobs[i] != null && EquipmentJobDefs.IsGroundWear(jobs[i])
+                    && jobs[i].targetA.Thing?.Spawned == true)
+                {
+                    jobs[i] = ground[index++];
+                }
+            }
+            return jobs;
         }
 
         private static List<Job> OrderJobs(EquipmentPlan plan, List<Job> jobs)
