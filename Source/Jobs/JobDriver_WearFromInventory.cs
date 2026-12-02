@@ -17,6 +17,7 @@ namespace OrderedWork.Jobs
 
         private int duration;
         private int unequipBuffer;
+        private bool startedInInventory;
 
         private Apparel Apparel => (Apparel)job.GetTarget(ApparelInd).Thing;
 
@@ -36,7 +37,8 @@ namespace OrderedWork.Jobs
             {
                 return false;
             }
-            if (pawn.inventory?.innerContainer?.Contains(target) == true)
+            startedInInventory = pawn.inventory?.innerContainer?.Contains(target) == true;
+            if (startedInInventory)
             {
                 return true;
             }
@@ -46,7 +48,9 @@ namespace OrderedWork.Jobs
         public override void Notify_Starting()
         {
             base.Notify_Starting();
+            startedInInventory = pawn.inventory?.innerContainer?.Contains(Apparel) == true;
             Log.Message("[OrderedWork][WearJob] start " + pawn.LabelShort
+                + " source=" + (startedInInventory ? "inventory" : "ground")
                 + " target=" + (Apparel == null ? "null" : Apparel.LabelShort)
                 + " id=" + (Apparel == null ? -1 : Apparel.thingIDNumber)
                 + " forced=" + job.playerForced
@@ -73,6 +77,17 @@ namespace OrderedWork.Jobs
         {
             this.FailOnDestroyedOrNull(ApparelInd);
             this.FailOn(() => !IsTargetAvailable());
+            if (!startedInInventory && Apparel != null && !Apparel.Spawned
+                && pawn.inventory?.innerContainer?.Contains(Apparel) == true)
+            {
+                startedInInventory = true;
+            }
+
+            if (!startedInInventory)
+            {
+                yield return Toils_Goto.GotoThing(ApparelInd, PathEndMode.ClosestTouch)
+                    .FailOnDespawnedNullOrForbidden(ApparelInd);
+            }
 
             Toil prepare = new Toil();
             prepare.initAction = delegate
@@ -102,9 +117,9 @@ namespace OrderedWork.Jobs
             {
                 return false;
             }
-            if (pawn?.inventory?.innerContainer?.Contains(target) == true)
+            if (startedInInventory)
             {
-                return true;
+                return pawn?.inventory?.innerContainer?.Contains(target) == true;
             }
             return target.Spawned && target.Map == pawn?.Map;
         }

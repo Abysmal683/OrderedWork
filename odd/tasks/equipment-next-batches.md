@@ -754,3 +754,5 @@ biocoded/body/age rejection before B2.5 visual work.
 - L67: B2.4.1 implementation: WearStore is now default for Equip now, gizmo and direct apparel equip; custom driver accepts inventory or ground targets, reserves ground targets, stores old apparel with forbidden fallback, and keeps WearDrop explicit. Build 0/0, tests 88/88, localization 0/0, installed 2953E1D7.
 
 - L68: Fixed ground-target wear: FinishWear only removes the target from inventory when it is actually held there; spawned targets now proceed to Wear. Logs showed target remove failed for ground targets with no old apparel. Build 0/0, tests 88/88, localization 0/0, installed 6D41A47D.
+
+- L69: Custom wear path now distinguishes inventory vs ground at start: ground targets get GotoThing; inventory targets do not. If an inventory target is dropped mid-job, the job ends instead of teleporting/ghosting. Cropped left half of equipment_gizmo.png to Textures/UI/Gizmos/equipment_gizmo.png (128x128, 4px padding). Build 0/0, tests 88/88, localization 0/0, installed 6632AE44 plus texture.
