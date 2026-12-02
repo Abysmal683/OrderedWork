@@ -1020,3 +1020,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L117: Apparel purpose order is armor, comfort, durability floor, quality, then path; weapons use DPS, accuracy, penetration, range, quality (no durability). Build 0/0, tests 89/89, localization 0/0.
 
 - L118: Inventory apparel selection also uses armor/comfort before quality; primary weapon comparison uses DPS, accuracy, penetration, range, quality. Build 0/0, tests 89/89, localization 0/0.
+
+- L119: Inventory apparel/weapon selection now uses durability as a reserve-quality criterion; other item types ignore durability. Inventory ground search and primary ground search use path cost. Build 0/0, tests 89/89, localization 0/0.

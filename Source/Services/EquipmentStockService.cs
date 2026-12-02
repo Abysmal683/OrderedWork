@@ -55,6 +55,7 @@ namespace OrderedWork.Services
                 .OrderByDescending(ApparelArmor)
                 .ThenByDescending(ApparelComfort)
                 .ThenByDescending(ThingQuality)
+                .ThenByDescending(ThingDurability)
                 .FirstOrDefault(value => value.def == def);
         }
 
@@ -73,6 +74,7 @@ namespace OrderedWork.Services
                 .ThenByDescending(WeaponPenetration)
                 .ThenByDescending(WeaponRange)
                 .ThenByDescending(ThingQuality)
+                .ThenByDescending(ThingDurability)
                 .FirstOrDefault();
         }
 
@@ -137,6 +139,7 @@ namespace OrderedWork.Services
                 .OrderByDescending(InventoryArmor)
                 .ThenByDescending(InventoryComfort)
                 .ThenByDescending(ThingQuality)
+                .ThenByDescending(InventoryDurability)
                 .ThenByDescending(value => value.MarketValue)
                 .ThenBy(value => PathCost(pawn, value))
                 .ToList();
@@ -169,6 +172,19 @@ namespace OrderedWork.Services
             return thing.TryGetQuality(out QualityCategory quality) ? (int)quality : 0;
         }
 
+
+        private static float InventoryDurability(Thing thing)
+        {
+            return thing is Apparel || thing?.def?.IsWeapon == true
+                ? ThingDurability(thing)
+                : 0f;
+        }
+
+        private static float ThingDurability(Thing thing)
+        {
+            return thing != null && thing.def.useHitPoints && thing.MaxHitPoints > 0
+                ? (float)thing.HitPoints / thing.MaxHitPoints : 0f;
+        }
 
         internal static bool IsBetterWeapon(ThingWithComps candidate, ThingWithComps current)
         {
