@@ -74,11 +74,18 @@ namespace OrderedWork.Jobs
                 {
                     current.DeSpawn();
                 }
-                if (!pawn.inventory!.innerContainer.TryAdd(current)
-                    && pawn.MapHeld != null)
+                bool stored = pawn.inventory!.innerContainer.TryAdd(current);
+                if (!stored && pawn.MapHeld != null)
                 {
-                    GenPlace.TryPlaceThing(current, pawn.PositionHeld, pawn.MapHeld,
-                        ThingPlaceMode.Near);
+                    stored = GenPlace.TryPlaceThing(current, pawn.PositionHeld,
+                        pawn.MapHeld, ThingPlaceMode.Near);
+                }
+                if (!stored)
+                {
+                    // Never lose the old weapon in a full caravan inventory.
+                    pawn.equipment.AddEquipment(current);
+                    EndJobWith(JobCondition.Incompletable);
+                    return;
                 }
             }
 

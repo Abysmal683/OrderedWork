@@ -161,6 +161,12 @@ namespace OrderedWork.Jobs
             Log.Message("[OrderedWork][WearJob] replace " + pawn.LabelShort
                 + " old=" + old.LabelShort + " id=" + old.thingIDNumber
                 + " store=" + StoreReplaced);
+            if (job.playerForced && pawn.outfits?.forcedHandler?.IsForced(old) == true)
+            {
+                // A manual wear may replace a forced item; clear the stale force
+                // together with the item, or it will block the new piece later.
+                pawn.outfits.forcedHandler.SetForced(old, false);
+            }
             if (StoreReplaced)
             {
                 pawn.apparel.Remove(old);
@@ -175,7 +181,14 @@ namespace OrderedWork.Jobs
                     ForbidUtility.SetForbidden(old, true, false);
                     return;
                 }
-                pawn.inventory.innerContainer.TryAdd(old);
+                if (pawn.inventory.innerContainer.TryAdd(old))
+                {
+                    return;
+                }
+                // Last resort: keep the old piece on the pawn rather than
+                // deleting it when inventory and map placement both fail.
+                pawn.apparel.Wear(old, dropReplacedApparel: false);
+                EndJobWith(JobCondition.Incompletable);
                 return;
             }
 

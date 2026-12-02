@@ -59,8 +59,25 @@ namespace OrderedWork.UI
                 T("OrderedWork.Equipment.EquipmentActions", "Equipped item actions.")))
             {
                 List<Apparel> worn = pawn.apparel?.WornApparel ?? new List<Apparel>();
-                bool allLocked = worn.Count > 0 && worn.All(IsVanillaForced);
+                bool hasWorn = worn.Count > 0;
+                bool allLocked = hasWorn && worn.All(IsVanillaForced);
                 PawnWorkOrder? order = OrderedWorkGameComponent.GetOrCreate()?.GetEntry(pawn);
+                Action? lockAll = hasWorn
+                    ? (Action)delegate
+                    {
+                        foreach (Apparel apparel in worn)
+                        {
+                            pawn.outfits?.forcedHandler?.SetForced(apparel, !allLocked);
+                        }
+                        InventoriesChanged();
+                    }
+                    : null;
+                Action? dropAll = hasWorn
+                    ? (Action)delegate { ApplyToAllWorn(false, Event.current.shift); }
+                    : null;
+                Action? storeAll = hasWorn
+                    ? (Action)delegate { ApplyToAllWorn(true, Event.current.shift); }
+                    : null;
                 Find.WindowStack.Add(new FloatMenu(new List<FloatMenuOption>
                 {
                     new FloatMenuOption(
@@ -77,20 +94,13 @@ namespace OrderedWork.UI
                         allLocked
                             ? T("OrderedWork.Equipment.UnlockAllWorn", "Unlock all equipped")
                             : T("OrderedWork.Equipment.LockAllWorn", "Lock all equipped"),
-                        delegate
-                        {
-                            foreach (Apparel apparel in worn)
-                            {
-                                pawn.outfits?.forcedHandler?.SetForced(apparel, !allLocked);
-                            }
-                            InventoriesChanged();
-                        }),
+                        lockAll),
                     new FloatMenuOption(
                         T("OrderedWork.Equipment.DropAllWorn", "Drop all equipped"),
-                        delegate { ApplyToAllWorn(false, Event.current.shift); }),
+                        dropAll),
                     new FloatMenuOption(
                         T("OrderedWork.Equipment.StoreAllWorn", "Remove and store all"),
-                        delegate { ApplyToAllWorn(true, Event.current.shift); })
+                        storeAll)
                 }));
             }
 

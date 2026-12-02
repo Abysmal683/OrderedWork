@@ -1024,3 +1024,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L119: Inventory apparel/weapon selection now uses durability as a reserve-quality criterion; other item types ignore durability. Inventory ground search and primary ground search use path cost. Build 0/0, tests 89/89, localization 0/0.
 
 - L120: Inventory wear jobs now execute first; ground wear follows the nearest route; drop/remove/drop-primary actions stop the prior current job. Build 0/0, tests 89/89, localization 0/0.
+
+- L121: Apparel More menu now disables lock/drop/store actions when no worn apparel. Job audit fixes: forced old cleared during manual replacement, old weapon re-equipped if inventory+map storage fail, old apparel re-worn if inventory+map fallback fails. Build 0/0, tests 89/89, localization 0/0.
