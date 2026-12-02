@@ -307,13 +307,18 @@ namespace OrderedWork.Services
 
         internal static float PathCost(Pawn pawn, Thing thing)
         {
+            return pawn == null ? float.MaxValue : PathCost(pawn, thing, pawn.Position);
+        }
+
+        internal static float PathCost(Pawn pawn, Thing thing, IntVec3 from)
+        {
             if (pawn?.Map == null || thing == null || !thing.Spawned
-                || pawn.Position == thing.Position)
+                || from == thing.Position)
             {
                 return 0f;
             }
             PawnPath path = pawn.Map.pathFinder.FindPathNow(
-                pawn.Position, new LocalTargetInfo(thing), pawn, null,
+                from, new LocalTargetInfo(thing), pawn, null,
                 PathEndMode.ClosestTouch);
             try
             {

@@ -863,23 +863,47 @@ namespace OrderedWork.Services
 
         private static List<Job> OrderGroundByDistance(Pawn pawn, List<Job> jobs)
         {
-            List<Job> ground = jobs.Where(job => job != null
+            List<Job> remaining = jobs.Where(job => job != null
                     && EquipmentJobDefs.IsGroundWear(job)
                     && job.targetA.Thing?.Spawned == true)
-                .OrderByDescending(job => EquipmentStockService.PathCost(
-                    pawn, job.targetA.Thing))
                 .ToList();
-            if (ground.Count < 2)
+            if (remaining.Count < 2)
             {
                 return jobs;
             }
+
+            // Greedy nearest-neighbour route: after each ground item is worn,
+            // the next target is measured from that item, not from the original
+            // pawn position. Path cost includes walls and reachability.
+            List<Job> route = new List<Job>(remaining.Count);
+            IntVec3 current = pawn.Position;
+            while (remaining.Count > 0)
+            {
+                Job best = remaining[0];
+                float bestCost = EquipmentStockService.PathCost(
+                    pawn, best.targetA.Thing, current);
+                for (int i = 1; i < remaining.Count; i++)
+                {
+                    float cost = EquipmentStockService.PathCost(
+                        pawn, remaining[i].targetA.Thing, current);
+                    if (cost < bestCost)
+                    {
+                        best = remaining[i];
+                        bestCost = cost;
+                    }
+                }
+                route.Add(best);
+                remaining.Remove(best);
+                current = best.targetA.Thing.Position;
+            }
+
             int index = 0;
             for (int i = 0; i < jobs.Count; i++)
             {
                 if (jobs[i] != null && EquipmentJobDefs.IsGroundWear(jobs[i])
                     && jobs[i].targetA.Thing?.Spawned == true)
                 {
-                    jobs[i] = ground[index++];
+                    jobs[i] = route[index++];
                 }
             }
             return jobs;
