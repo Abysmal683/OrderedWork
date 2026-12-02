@@ -546,20 +546,28 @@ namespace OrderedWork.Services
             Log.Message("[OrderedWork][PrimaryProbe] " + pawn.LabelShort
                 + " current=" + (currentPrimary ?? "none")
                 + " alternatives=" + string.Join(",", primaryAlternatives));
-            if (!string.IsNullOrWhiteSpace(currentPrimary) && primaryAlternatives.Contains(currentPrimary))
+            if (primaryAlternatives.Count == 0
+                || string.Equals(currentPrimary, primaryAlternatives[0], StringComparison.Ordinal))
             {
-                primaryAlternatives.Clear();
+                return;
             }
 
             foreach (string defName in primaryAlternatives)
             {
+                // Alternatives are ordered. If we reach the currently held
+                // fallback, every higher option was unavailable; keep it.
+                if (string.Equals(currentPrimary, defName, StringComparison.Ordinal))
+                {
+                    return;
+                }
+
                 ThingWithComps? equipment = EquipmentStockService.FindInventoryEquipment(
                     pawn, defName);
                 if (equipment != null)
                 {
                     jobs.Add(JobMaker.MakeJob(
                         EquipmentJobDefs.EquipFromInventory, equipment));
-                    break;
+                    return;
                 }
 
                 equipment = EquipmentStockService.FindAvailableEquipment(
@@ -570,7 +578,7 @@ namespace OrderedWork.Services
                 if (equipment != null)
                 {
                     jobs.Add(JobMaker.MakeJob(JobDefOf.Equip, equipment));
-                    break;
+                    return;
                 }
             }
         }
