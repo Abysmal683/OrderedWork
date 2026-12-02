@@ -8,6 +8,7 @@ using OrderedWork.Localization;
 using OrderedWork.Services;
 using OrderedWork.UI;
 using RimWorld;
+using UnityEngine;
 using Verse;
 
 namespace OrderedWork.Harmony
@@ -43,11 +44,23 @@ namespace OrderedWork.Harmony
                 defaultLabel = OrderedWorkText.T("OrderedWork.Equipment.Gizmo", "Equipment"),
                 defaultDesc = OrderedWorkText.T("OrderedWork.Equipment.GizmoTip",
                     "Equip now; right-click for radius/whole map or open the pawn equipment tab."),
-                icon = TexButton.Info,
+                icon = EquipmentGizmoIcon(),
                 action = delegate { Run(__instance, null, false); },
                 MenuFactory = delegate { return BuildMenu(__instance); }
             });
             return result;
+        }
+
+        private static Texture2D? equipmentGizmoIcon;
+
+        private static Texture2D EquipmentGizmoIcon()
+        {
+            if (equipmentGizmoIcon == null)
+            {
+                equipmentGizmoIcon = ContentFinder<Texture2D>.Get(
+                    "UI/Gizmos/equipment_gizmo", false) ?? TexButton.Info;
+            }
+            return equipmentGizmoIcon;
         }
 
         private static List<FloatMenuOption> BuildMenu(Pawn source)
