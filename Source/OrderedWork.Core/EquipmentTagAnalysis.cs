@@ -77,12 +77,15 @@ namespace OrderedWork.Core
                 int ownerCells = 0;
                 int sharedCells = 0;
                 int wornCells = 0;
+                int wornPlanCells = 0;
+                int wornAlternativeCells = 0;
                 int forcedCells = 0;
                 int pendingCells = 0;
                 int blockedCells = 0;
                 foreach (ApparelSlotKey cell in desired)
                 {
-                    bool hasWorn = worn != null && worn.TryGetValue(cell, out string? wornDef)
+                    string? wornDef = null;
+                    bool hasWorn = worn != null && worn.TryGetValue(cell, out wornDef)
                         && !string.IsNullOrEmpty(wornDef)
                         && MatchesCellAlternative(set, cell, wornDef);
                     if (hasWorn)
@@ -111,11 +114,21 @@ namespace OrderedWork.Core
                     bool matchesSelection = string.Equals(selection.SetId, set.Id,
                             StringComparison.Ordinal)
                         || MatchesCellAlternative(set, cell, selection.DefName);
+                    if (hasWorn && string.Equals(selection.DefName, wornDef,
+                            StringComparison.Ordinal))
+                    {
+                        wornPlanCells++;
+                    }
+                    else if (hasWorn)
+                    {
+                        wornAlternativeCells++;
+                    }
                     if (worn == null)
                     {
                         if (matchesSelection)
                         {
                             wornCells++;
+                            wornPlanCells++;
                         }
                     }
                     else if (!hasWorn && matchesSelection)
@@ -133,12 +146,12 @@ namespace OrderedWork.Core
                 }
 
                 int filled = ownerCells + sharedCells;
-                int covered = wornCells + forcedCells;
+                int covered = wornPlanCells + forcedCells;
                 bool hasOpenCell = desired.Count > blockedCells;
                 bool functionActive = set.Role != EquipmentSetRole.Emergency || emergencyActive;
                 EquipmentTagCoverage coverage;
-                if (desired.Count == 0 || (covered == 0 && pendingCells == 0
-                    && !hasOpenCell))
+                if (desired.Count == 0 || (covered == 0 && wornAlternativeCells == 0
+                    && pendingCells == 0 && !hasOpenCell))
                 {
                     coverage = EquipmentTagCoverage.Inactive;
                 }
@@ -146,7 +159,7 @@ namespace OrderedWork.Core
                 {
                     coverage = EquipmentTagCoverage.Complete;
                 }
-                else if (covered > 0)
+                else if (covered > 0 || wornAlternativeCells > 0)
                 {
                     coverage = EquipmentTagCoverage.Contributing;
                 }

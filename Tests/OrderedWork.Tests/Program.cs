@@ -2123,6 +2123,34 @@ namespace OrderedWork.Tests
             states = EquipmentTagAnalysis.Analyze(new[] { tag }, plan, worn);
             Assert(states[0].Status == EquipmentTagStatus.Complete, "both worn is complete");
 
+            EquipmentSet alternatives = new EquipmentSet
+            {
+                Id = "alt",
+                Name = "Alternatives",
+                Role = EquipmentSetRole.Mandatory,
+                Cells = new List<CellRule>
+                {
+                    new CellRule { Cell = torso, Alternatives = new List<CellAlternative>
+                    {
+                        new CellAlternative { DefName = "Coat" },
+                        new CellAlternative { DefName = "Vest", Priority = 1 }
+                    } }
+                }
+            };
+            EquipmentSelection plannedCoat = new EquipmentSelection
+            {
+                DefName = "Coat", SetId = "alt", Cells = new List<ApparelSlotKey> { torso }
+            };
+            EquipmentPlan alternativePlan = new EquipmentPlan();
+            alternativePlan.Selections.Add(plannedCoat);
+            alternativePlan.ByCell[torso] = plannedCoat;
+            Dictionary<ApparelSlotKey, string> lowerWorn =
+                new Dictionary<ApparelSlotKey, string> { [torso] = "Vest" };
+            states = EquipmentTagAnalysis.Analyze(new[] { alternatives },
+                alternativePlan, lowerWorn);
+            Assert(states[0].Status == EquipmentTagStatus.Contributing,
+                "a lower worn alternative is not complete");
+
             EquipmentSelection forcedCoat = new EquipmentSelection
             {
                 DefName = "Coat",

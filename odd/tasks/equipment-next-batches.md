@@ -1000,3 +1000,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L107: Primary coverage now marks a tag contributing when the resolved primary Def is one of its alternatives, even when another tag owns the slot. Build 0/0, tests 88/88, localization 0/0.
 
 - L108: Primary lamp coverage now uses the actually equipped primary (Complete only when the planned primary is equipped; a different listed primary is Contributing; planned-but-not-equipped is Pending). Manual equipment actions now stop unrelated current work before starting, not only tracked jobs. Build 0/0, tests 89/89, localization 0/0.
+
+- L109: Apparel diagnostics added for forced/worn/eligibility/job decisions; lower-priority worn alternative now contributes but does not make a tag complete when another alternative is planned. Build 0/0, tests 89/89, localization 0/0.

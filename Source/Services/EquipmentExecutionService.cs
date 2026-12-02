@@ -508,6 +508,8 @@ namespace OrderedWork.Services
             {
                 if (ConflictsWithForced(pawn, selection, catalog))
                 {
+                    Log.Message("[OrderedWork][ApparelProbe] blockedByForced "
+                        + selection.DefName);
                     continue;
                 }
                 Apparel? apparel = EquipmentStockService.FindInventoryApparel(
@@ -529,6 +531,8 @@ namespace OrderedWork.Services
                 }
                 if (WornBlocksSelection(pawn, selection, apparel, activeSets, catalog))
                 {
+                    Log.Message("[OrderedWork][ApparelProbe] blockedByWorn "
+                        + selection.DefName + " worn=" + apparel.LabelShort);
                     OrderedWorkMod.DebugLog("Equip now " + pawn.LabelShort
                         + ": skipped " + selection.DefName
                         + " because worn gear has priority or better stats.",
@@ -537,6 +541,8 @@ namespace OrderedWork.Services
                 }
                 if (!WearEligibility.CanWear(pawn, apparel, playerForced: false))
                 {
+                    Log.Message("[OrderedWork][ApparelProbe] eligibilityRejected "
+                        + selection.DefName);
                     OrderedWorkMod.DebugLog("Equip now " + pawn.LabelShort
                         + ": skipped " + selection.DefName
                         + " because wear eligibility rejected it.",
@@ -547,8 +553,11 @@ namespace OrderedWork.Services
                 OrderedWorkMod.DebugLog("Equip now " + pawn.LabelShort + ": selected "
                     + selection.DefName + " from " + (fromInventory ? "inventory" : "ground") + ".",
                     OrderedWorkLogCategory.Equipment);
-                jobs.Add(JobMaker.MakeJob(
-                    EquipmentJobDefs.ForSource(fromInventory, store: true), apparel));
+                Job wear = JobMaker.MakeJob(
+                    EquipmentJobDefs.ForSource(fromInventory, store: true), apparel);
+                Log.Message("[OrderedWork][ApparelProbe] job=" + wear.def.defName
+                    + " target=" + selection.DefName);
+                jobs.Add(wear);
             }
         }
 
