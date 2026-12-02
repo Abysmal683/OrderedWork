@@ -390,3 +390,5 @@ Only after these should B2.4 add E/C, reserve switch, inventory source and the d
 - L55: Pattern review recorded: Parameter Object already in UiDragTarget/UiDragResult; keep UiDragState lightweight; use FunctionActive+Coverage as the tagged status box; no State/Strategy class hierarchy yet.
 
 - L56: Pre-B2.4 slice 3: extracted EquipmentTagStatusView for label/row-color mapping; confirmed FunctionActive and Coverage fields on EquipmentTagState. Build 0/0, tests 88/88, localization 0/0.
+
+- L57: Pre-B2.4 slice 4: unified ground candidate filtering in EquipmentStockService (GroundThings/FirstReachable); renamed the misleading FindAvailableInventoryThings to FindMapItemsForInventory. Build 0/0, tests 88/88, localization 0/0, installed AEFFB56E.

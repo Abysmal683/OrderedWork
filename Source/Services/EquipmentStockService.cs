@@ -26,23 +26,15 @@ namespace OrderedWork.Services
                 return null;
             }
 
-            IEnumerable<Apparel> candidates = pawn.Map.listerThings.ThingsOfDef(def)
+            IEnumerable<Apparel> candidates = GroundThings(pawn, def,
+                    searchRadiusOverride, wholeMap)
                 .OfType<Apparel>()
-                .Where(value => value.Spawned && value.Wearer == null && !value.IsForbidden(pawn))
-                .Where(value => InSearchArea(pawn, value, searchRadiusOverride, wholeMap))
+                .Where(value => value.Wearer == null)
                 .Where(value => PolicyAllows(pawn, value))
-                .Where(value => pawn.CanReserve(value))
                 .OrderByDescending(ApparelProtection)
                 .ThenByDescending(ThingQuality)
                 .ThenBy(value => value.Position.DistanceToSquared(pawn.Position));
-            foreach (Apparel candidate in candidates)
-            {
-                if (pawn.CanReach(candidate, PathEndMode.ClosestTouch, Danger.Deadly))
-                {
-                    return candidate;
-                }
-            }
-            return null;
+            return FirstReachable(pawn, candidates);
         }
 
         public static ThingWithComps? FindAvailableEquipment(
@@ -57,25 +49,16 @@ namespace OrderedWork.Services
                 return null;
             }
 
-            IEnumerable<ThingWithComps> candidates = pawn.Map.listerThings.ThingsOfDef(def)
+            IEnumerable<ThingWithComps> candidates = GroundThings(pawn, def,
+                    searchRadiusOverride, wholeMap)
                 .OfType<ThingWithComps>()
-                .Where(value => value.Spawned && !value.IsForbidden(pawn))
-                .Where(value => InSearchArea(pawn, value, searchRadiusOverride, wholeMap))
-                .Where(value => pawn.CanReserve(value))
                 .OrderByDescending(ThingQuality)
                 .ThenByDescending(ThingDurability)
                 .ThenBy(value => value.Position.DistanceToSquared(pawn.Position));
-            foreach (ThingWithComps candidate in candidates)
-            {
-                if (pawn.CanReach(candidate, PathEndMode.ClosestTouch, Danger.Deadly))
-                {
-                    return candidate;
-                }
-            }
-            return null;
+            return FirstReachable(pawn, candidates);
         }
 
-        public static List<Thing> FindAvailableInventoryThings(
+        public static List<Thing> FindMapItemsForInventory(
             Pawn pawn,
             ThingDef def,
             int? searchRadiusOverride,
@@ -86,11 +69,8 @@ namespace OrderedWork.Services
                 return new List<Thing>();
             }
 
-            return pawn.Map.listerThings.ThingsOfDef(def)
-                .Where(value => value.Spawned && !value.IsForbidden(pawn))
+            return GroundThings(pawn, def, searchRadiusOverride, wholeMap)
                 .Where(value => value.stackCount > 0)
-                .Where(value => InSearchArea(pawn, value, searchRadiusOverride, wholeMap))
-                .Where(value => pawn.CanReserve(value))
                 .Where(value => pawn.inventory.innerContainer.CanAcceptAnyOf(value, true))
                 .Where(value => pawn.CanReach(value, PathEndMode.ClosestTouch, Danger.Deadly))
                 .OrderByDescending(ThingQuality)
@@ -98,6 +78,28 @@ namespace OrderedWork.Services
                 .ThenByDescending(value => value.MarketValue)
                 .ThenBy(value => value.Position.DistanceToSquared(pawn.Position))
                 .ToList();
+        }
+
+        private static IEnumerable<Thing> GroundThings(Pawn pawn, ThingDef def,
+            int? searchRadiusOverride, bool wholeMap)
+        {
+            return pawn.Map.listerThings.ThingsOfDef(def)
+                .Where(value => value.Spawned && !value.IsForbidden(pawn))
+                .Where(value => InSearchArea(pawn, value, searchRadiusOverride, wholeMap))
+                .Where(value => pawn.CanReserve(value));
+        }
+
+        private static T? FirstReachable<T>(Pawn pawn, IEnumerable<T> candidates)
+            where T : Thing
+        {
+            foreach (T candidate in candidates)
+            {
+                if (pawn.CanReach(candidate, PathEndMode.ClosestTouch, Danger.Deadly))
+                {
+                    return candidate;
+                }
+            }
+            return null;
         }
 
         private static int ThingQuality(Thing thing)

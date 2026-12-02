@@ -656,7 +656,7 @@ namespace OrderedWork.Services
                     continue;
                 }
 
-                foreach (Thing thing in EquipmentStockService.FindAvailableInventoryThings(
+                foreach (Thing thing in EquipmentStockService.FindMapItemsForInventory(
                     pawn, def, searchRadiusOverride, wholeMap))
                 {
                     if (remaining <= 0)
