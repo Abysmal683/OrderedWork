@@ -24,6 +24,11 @@ namespace OrderedWork.Jobs
         public static JobDef RemoveAllWornDrop => DefDatabase<JobDef>.GetNamed(RemoveAllWornDropDef);
         public static JobDef RemoveAllWornStore => DefDatabase<JobDef>.GetNamed(RemoveAllWornStoreDef);
 
+        public static bool IsEquipJob(Job? job)
+        {
+            return job != null && (job.def == JobDefOf.Equip || job.def == EquipFromInventory);
+        }
+
         public static bool IsWearJob(Job? job)
         {
             return job != null && (job.def == JobDefOf.Wear || IsInventoryWear(job)

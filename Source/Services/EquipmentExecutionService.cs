@@ -543,6 +543,9 @@ namespace OrderedWork.Services
                     ? new List<string>()
                     : new List<string> { plan.PrimaryEquipmentDefName });
             string? currentPrimary = pawn.equipment?.Primary?.def.defName;
+            Log.Message("[OrderedWork][PrimaryProbe] " + pawn.LabelShort
+                + " current=" + (currentPrimary ?? "none")
+                + " alternatives=" + string.Join(",", primaryAlternatives));
             if (!string.IsNullOrWhiteSpace(currentPrimary) && primaryAlternatives.Contains(currentPrimary))
             {
                 primaryAlternatives.Clear();
@@ -724,7 +727,7 @@ namespace OrderedWork.Services
                 }
                 else if (entry.Kind == EquipmentEntryKind.Weapon)
                 {
-                    match = jobs.FirstOrDefault(job => job.def == JobDefOf.Equip);
+                    match = jobs.FirstOrDefault(job => EquipmentJobDefs.IsEquipJob(job));
                 }
                 else if (entry.Kind == EquipmentEntryKind.InventoryItem)
                 {

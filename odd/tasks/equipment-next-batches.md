@@ -932,3 +932,5 @@ modes are enough.
 - L86: Restored inventory card tooltip registration; primary inventory lookup remains pending because BuildPrimaryJobs still uses ground only. Build 0/0, tests 88/88, installed 6A8C5C3D.
 
 - L87: BuildPrimaryJobs now searches pawn inventory before ground for the selected tag primary, using the custom EquipFromInventory job and biocode filter; ground stays vanilla Equip. Vanilla TakeCountToInventory has no delay; JobDefOf.TakeInventory supports takeInventoryDelay. Installed 98930792.
+
+- L88: Primary pending ghost now recognizes custom EquipFromInventory; OrderJobs matches both equip defs; added PrimaryProbe log for current/alternatives. Build 0/0, tests 88/88, installed 2A6A2C0A.

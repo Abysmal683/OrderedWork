@@ -274,7 +274,7 @@ namespace OrderedWork.Services
 
         private static void AddPendingEquip(Job? job, List<ThingWithComps> result)
         {
-            if (job?.def != JobDefOf.Equip
+            if (job == null || !EquipmentJobDefs.IsEquipJob(job)
                 || !(job.targetA.Thing is ThingWithComps equipment)
                 || equipment.Destroyed)
             {
