@@ -179,7 +179,31 @@ namespace OrderedWork.Services
             }
             if (weapon.def.IsMeleeWeapon)
             {
-                return weapon.GetStatValue(StatDefOf.MeleeWeapon_AverageDPS, true);
+                // MeleeWeapon_AverageDPS changes with the current holder context;
+                // copies must be compared from the weapon's own Def/stuff/quality.
+                float quality = weapon.GetStatValue(
+                    StatDefOf.MeleeWeapon_DamageMultiplier, true);
+                float sharp = weapon.GetStatValue(StatDefOf.SharpDamageMultiplier, true);
+                float blunt = weapon.GetStatValue(StatDefOf.BluntDamageMultiplier, true);
+                float cooldownMultiplier = weapon.GetStatValue(
+                    StatDefOf.MeleeWeapon_CooldownMultiplier, true);
+                float total = 0f;
+                int count = 0;
+                foreach (Tool tool in weapon.def.tools ?? new List<Tool>())
+                {
+                    if (tool == null || tool.cooldownTime <= 0f)
+                    {
+                        continue;
+                    }
+                    bool isBlunt = tool.capacities != null
+                        && tool.capacities.Any(capacity => capacity != null
+                            && string.Equals(capacity.defName, "Blunt",
+                                StringComparison.Ordinal));
+                    float toolDamage = tool.power * quality * (isBlunt ? blunt : sharp);
+                    total += toolDamage / (tool.cooldownTime * cooldownMultiplier);
+                    count++;
+                }
+                return count > 0 ? total / count : 0f;
             }
             if (!weapon.def.IsRangedWeapon || weapon.def.Verbs == null
                 || weapon.def.Verbs.Count == 0)
