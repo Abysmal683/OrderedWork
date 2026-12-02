@@ -93,7 +93,8 @@ namespace OrderedWork.Services
             };
             result.ActiveSets.AddRange(active);
             result.TagStates.AddRange(EquipmentTagAnalysis.Analyze(active, plan,
-                BuildWornMap(pawn, catalog), pawn.Drafted));
+                BuildWornMap(pawn, catalog), pawn.Drafted,
+                pawn.equipment?.Primary?.def?.defName));
             return result;
         }
 

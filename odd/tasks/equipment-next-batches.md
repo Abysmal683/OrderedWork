@@ -998,3 +998,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L106: Inventory availability is now populated after resolution, so an equipped primary counts as stock and no duplicate TakeInventory is planned. Manual apparel/weapon/take actions cancel tracked prior equipment jobs before starting; CancelAll removes queued jobs before ending the current one. Forced primaries mark their owning set complete. Build 0/0, tests 88/88, localization 0/0.
 
 - L107: Primary coverage now marks a tag contributing when the resolved primary Def is one of its alternatives, even when another tag owns the slot. Build 0/0, tests 88/88, localization 0/0.
+
+- L108: Primary lamp coverage now uses the actually equipped primary (Complete only when the planned primary is equipped; a different listed primary is Contributing; planned-but-not-equipped is Pending). Manual equipment actions now stop unrelated current work before starting, not only tracked jobs. Build 0/0, tests 89/89, localization 0/0.

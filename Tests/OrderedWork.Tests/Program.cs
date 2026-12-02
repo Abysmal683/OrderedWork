@@ -70,6 +70,7 @@ namespace OrderedWork.Tests
             Run("Equipment tag status reports complete, contributing and inactive", TestEquipmentTagStatus);
             Run("Equipment tag status does not inherit coverage from a higher tag", TestEquipmentTagStatusHigherLayer);
             Run("Equipment tag status shares an identical selected piece", TestEquipmentTagSharedCoverage);
+            Run("Equipment primary status follows the equipped weapon", TestEquipmentPrimaryCoverageActual);
             Run("Equipment tag status reports pending until the piece is worn", TestEquipmentTagPending);
             Run("Equipment tag status ignores foreign plan selections", TestEquipmentTagForeignSelection);
             Run("Equipment emergency pending is paused outside draft", TestEquipmentTagEmergencyPaused);
@@ -2137,6 +2138,31 @@ namespace OrderedWork.Tests
                 "forced alternative contributes without being worn");
             AssertEqual(1, states[0].ForcedCells);
             AssertEqual(0, states[0].PendingCells);
+        }
+        private static void TestEquipmentPrimaryCoverageActual()
+        {
+            EquipmentSet tag = new EquipmentSet
+            {
+                Id = "tag",
+                Name = "Tag",
+                Role = EquipmentSetRole.Mandatory,
+                PrimaryEquipmentAlternatives = new List<string> { "Rifle", "Shotgun" }
+            };
+            EquipmentPlan plan = new EquipmentPlan
+            {
+                PrimaryOwnerSetId = "tag",
+                PrimaryEquipmentDefName = "Rifle"
+            };
+            List<EquipmentTagState> states = EquipmentTagAnalysis.Analyze(
+                new[] { tag }, plan, null, true, "Rifle");
+            Assert(states[0].PrimaryCoverage == EquipmentTagCoverage.Complete,
+                "planned and equipped primary is complete");
+            states = EquipmentTagAnalysis.Analyze(new[] { tag }, plan, null, true, "Shotgun");
+            Assert(states[0].PrimaryCoverage == EquipmentTagCoverage.Contributing,
+                "different listed primary contributes");
+            states = EquipmentTagAnalysis.Analyze(new[] { tag }, plan, null, true, null);
+            Assert(states[0].PrimaryCoverage == EquipmentTagCoverage.Pending,
+                "planned primary is pending until equipped");
         }
         private static void TestEquipmentInventoryPlanMath()
         {

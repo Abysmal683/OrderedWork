@@ -55,7 +55,8 @@ namespace OrderedWork.Core
             IEnumerable<EquipmentSet>? activeSets,
             EquipmentPlan? plan,
             IReadOnlyDictionary<ApparelSlotKey, string>? worn = null,
-            bool emergencyActive = true)
+            bool emergencyActive = true,
+            string? equippedPrimary = null)
         {
             List<EquipmentTagState> result = new List<EquipmentTagState>();
             if (activeSets == null)
@@ -203,7 +204,8 @@ namespace OrderedWork.Core
                     BlockedCells = blockedCells,
                     FunctionActive = functionActive,
                     Coverage = coverage,
-                    PrimaryCoverage = PrimaryCoverageFor(set, plan, functionActive),
+                    PrimaryCoverage = PrimaryCoverageFor(set, plan, functionActive,
+                        equippedPrimary),
                     InventoryCoverage = InventoryCoverageFor(set, plan),
                     Status = status
                 });
@@ -271,7 +273,7 @@ namespace OrderedWork.Core
         }
 
         private static EquipmentTagCoverage PrimaryCoverageFor(EquipmentSet set,
-            EquipmentPlan? plan, bool functionActive)
+            EquipmentPlan? plan, bool functionActive, string? equippedPrimary)
         {
             if (set.PrimaryEquipmentAlternatives == null
                 || set.PrimaryEquipmentAlternatives.Count == 0)
@@ -280,20 +282,37 @@ namespace OrderedWork.Core
                     ? EquipmentTagCoverage.Complete
                     : EquipmentTagCoverage.Inactive;
             }
+
+            bool ownsPlan = plan != null
+                && string.Equals(plan.PrimaryOwnerSetId, set.Id, StringComparison.Ordinal);
+            bool matchesEquipped = !string.IsNullOrWhiteSpace(equippedPrimary)
+                && set.PrimaryEquipmentAlternatives.Contains(equippedPrimary);
+            bool isPlanned = plan != null
+                && string.Equals(plan.PrimaryEquipmentDefName, equippedPrimary,
+                    StringComparison.Ordinal);
+
+            if (matchesEquipped)
+            {
+                return ownsPlan && isPlanned
+                    ? EquipmentTagCoverage.Complete
+                    : EquipmentTagCoverage.Contributing;
+            }
+
             if (plan == null)
             {
-                return EquipmentTagCoverage.Inactive;
+                return functionActive
+                    ? EquipmentTagCoverage.Inactive
+                    : EquipmentTagCoverage.Pending;
             }
-            if (string.Equals(plan.PrimaryOwnerSetId, set.Id, StringComparison.Ordinal))
-            {
-                return EquipmentTagCoverage.Complete;
-            }
-            if (plan.PrimaryContributorSetIds.Contains(set.Id)
+
+            bool expected = ownsPlan
+                || plan.PrimaryContributorSetIds.Contains(set.Id)
                 || (!string.IsNullOrWhiteSpace(plan.PrimaryEquipmentDefName)
                     && set.PrimaryEquipmentAlternatives.Contains(
-                        plan.PrimaryEquipmentDefName)))
+                        plan.PrimaryEquipmentDefName));
+            if (expected)
             {
-                return EquipmentTagCoverage.Contributing;
+                return EquipmentTagCoverage.Pending;
             }
             return functionActive
                 ? EquipmentTagCoverage.Inactive

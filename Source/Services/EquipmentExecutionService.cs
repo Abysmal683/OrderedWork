@@ -42,6 +42,7 @@ namespace OrderedWork.Services
             try
             {
                 int cancelled = EquipmentDressTracker.CancelAll(pawn);
+                StopCurrentWork(pawn);
                 OrderedWorkMod.DebugLog("Equip now " + pawn.LabelShort + ": cancelled "
                     + cancelled + " previous ordered job(s).",
                     OrderedWorkLogCategory.Equipment);
@@ -111,7 +112,7 @@ namespace OrderedWork.Services
 
             try
             {
-                EquipmentDressTracker.CancelAll(pawn);
+                StopCurrentWork(pawn);
                 Job job = JobMaker.MakeJob(EquipmentJobDefs.GroundStore, apparel);
                 EquipmentDressTracker.Register(pawn, new[] { job });
                 pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
@@ -138,7 +139,7 @@ namespace OrderedWork.Services
             {
                 if (!queue)
                 {
-                    EquipmentDressTracker.CancelAll(pawn);
+                    StopCurrentWork(pawn);
                 }
                 Job job = JobMaker.MakeJob(JobDefOf.Equip, equipment);
                 EquipmentDressTracker.Register(pawn, new[] { job });
@@ -315,7 +316,7 @@ namespace OrderedWork.Services
             {
                 if (!queue)
                 {
-                    EquipmentDressTracker.CancelAll(pawn);
+                    StopCurrentWork(pawn);
                 }
                 Job job = JobMaker.MakeJob(
                     EquipmentJobDefs.EquipFromInventory, weapon);
@@ -342,7 +343,7 @@ namespace OrderedWork.Services
             {
                 if (!queue)
                 {
-                    EquipmentDressTracker.CancelAll(pawn);
+                    StopCurrentWork(pawn);
                 }
                 Job job = JobMaker.MakeJob(JobDefOf.TakeCountToInventory, thing);
                 job.count = Mathf.Max(1, Mathf.Min(count, thing.stackCount));
@@ -401,7 +402,7 @@ namespace OrderedWork.Services
             {
                 if (!queue)
                 {
-                    EquipmentDressTracker.CancelAll(pawn);
+                    StopCurrentWork(pawn);
                 }
                 Job job = JobMaker.MakeJob(collectReplaced
                     ? EquipmentJobDefs.InventoryStore
@@ -872,6 +873,15 @@ namespace OrderedWork.Services
             }
             return ordered;
         }
+        private static void StopCurrentWork(Pawn pawn)
+        {
+            EquipmentDressTracker.CancelAll(pawn);
+            // CancelAll only knows jobs registered by this layer. A manual order
+            // must also stop an unrelated current job so the pawn cannot keep
+            // walking while starting the new wear/equip job.
+            pawn.jobs?.StopAll(false, false);
+        }
+
         private static bool CanExecute(Pawn? pawn, PawnWorkOrder? entry)
         {
             return pawn != null && entry != null && pawn.Map != null && pawn.jobs != null
