@@ -938,3 +938,5 @@ modes are enough.
 - L89: Primary alternatives now respect order: current primary only stops at the first matching alternative; a held fallback is upgraded when a higher alternative is available. PrimaryProbe log confirms current/alternatives. Build 0/0, tests 88/88, installed 7C3A9F3E.
 
 - L90: Primary force UI added: right-click primary card to Force/Unforce a Def via primary_equipment override; forced card uses green outline and tooltip. Resolver already prioritizes this override. Installed D6AFA2B7.
+
+- L91: Primary force fallback B + visuals: force searches tags when the forced Def is unavailable; primary hover is inner, selection/forced outer (forced red); empty primary tooltip/menu exposes forced Def and Unforce. Weapon stat scoring remains pending. Installed 5B0C9A43.

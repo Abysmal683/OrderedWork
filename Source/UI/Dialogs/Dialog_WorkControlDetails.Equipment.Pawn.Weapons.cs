@@ -24,19 +24,33 @@ namespace OrderedWork.UI
             ThingWithComps? pending = EquipmentDressTracker.PendingEquip(pawn).FirstOrDefault();
             ThingWithComps? display = primary ?? pending;
             PawnWorkOrder? weaponOrder = OrderedWorkGameComponent.GetOrCreate()?.GetEntry(pawn);
-            bool primaryForced = display != null
-                && IsPrimaryForced(weaponOrder, display.def.defName);
+            string? forcedDef = ForcedPrimaryDefName(weaponOrder);
+            bool primaryForced = forcedDef != null
+                && display != null
+                && string.Equals(forcedDef, display.def.defName, StringComparison.Ordinal);
             Rect card = rows.Next(Mathf.Min(UiCard.RowHeight(true), Mathf.Max(44f, rows.Remaining.height)));
             Widgets.DrawBoxSolid(card, UiColors.Card);
             Widgets.DrawBox(card, 1);
             bool primarySelected = addableMode == AddableMode.Primary;
             bool hovered = Mouse.IsOver(card) || card.Contains(Event.current.mousePosition);
-            if (primarySelected || hovered || primaryForced)
+            if (hovered && !primarySelected && !primaryForced)
             {
                 Color previousHover = GUI.color;
-                GUI.color = primaryForced
-                    ? UiColors.SelectionGreen
-                    : (primarySelected ? UiColors.SelectionGreen : UiColors.AvailableHighlight);
+                GUI.color = UiColors.AvailableHighlight;
+                Widgets.DrawBox(UiInset.All(card, 2f), 1);
+                GUI.color = previousHover;
+            }
+            if (primarySelected)
+            {
+                Color previousHover = GUI.color;
+                GUI.color = UiColors.SelectionGreen;
+                Widgets.DrawBox(card, 2);
+                GUI.color = previousHover;
+            }
+            if (primaryForced || forcedDef != null)
+            {
+                Color previousHover = GUI.color;
+                GUI.color = UiColors.Forced;
                 Widgets.DrawBox(card, 2);
                 GUI.color = previousHover;
             }
@@ -85,16 +99,17 @@ namespace OrderedWork.UI
                 tooltip += "\n" + T("OrderedWork.Equipment.Equipping", "Equipping") + ": "
                     + pending.LabelCap;
             }
-            if (primaryForced)
+            if (forcedDef != null)
             {
-                tooltip += "\n" + T("OrderedWork.Equipment.PrimaryForced", "Forced primary");
+                tooltip += "\n" + T("OrderedWork.Equipment.PrimaryForced", "Forced primary")
+                    + ": " + DefLabel(forcedDef);
             }
             TooltipHandler.TipRegion(card, tooltip);
 
             if (Event.current.type == EventType.MouseDown && Event.current.button == 1
                 && (Mouse.IsOver(card) || card.Contains(Event.current.mousePosition)))
             {
-                OpenPrimaryMenu(display, weaponOrder, primaryForced);
+                OpenPrimaryMenu(display, weaponOrder, forcedDef);
                 Event.current.Use();
                 return;
             }
@@ -105,18 +120,21 @@ namespace OrderedWork.UI
         }
 
         private void OpenPrimaryMenu(ThingWithComps? primary,
-            PawnWorkOrder? entry, bool forced)
+            PawnWorkOrder? entry, string? forcedDef)
         {
             List<FloatMenuOption> options = new List<FloatMenuOption>();
-            if (primary != null && entry != null)
+            bool forced = forcedDef != null && primary != null
+                && string.Equals(forcedDef, primary.def.defName, StringComparison.Ordinal);
+            if (entry != null && (primary != null || forcedDef != null))
             {
+                string forceTarget = primary?.def.defName ?? forcedDef!;
                 options.Add(new FloatMenuOption(
                     forced
                         ? T("OrderedWork.Equipment.UnforcePrimary", "Unforce primary")
                         : T("OrderedWork.Equipment.ForcePrimary", "Force primary"),
                     delegate
                     {
-                        SetPrimaryForced(entry, primary.def.defName, !forced);
+                        SetPrimaryForced(entry, forceTarget, !forced);
                     }));
             }
             if (primary != null)
@@ -153,6 +171,13 @@ namespace OrderedWork.UI
                 options.Add(new FloatMenuOption(T("OrderedWork.Equipment.None", "None"), null));
             }
             Find.WindowStack.Add(new FloatMenu(options));
+        }
+
+        private static string? ForcedPrimaryDefName(PawnWorkOrder? entry)
+        {
+            return entry?.equipmentOverrides?.FirstOrDefault(value => value != null
+                && string.Equals(value.kind, "primary_equipment", StringComparison.Ordinal)
+                && !string.IsNullOrWhiteSpace(value.defName))?.defName;
         }
 
         private static bool IsPrimaryForced(PawnWorkOrder? entry, string defName)

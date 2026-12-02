@@ -476,7 +476,7 @@ namespace OrderedWork.Services
             }
 
             BuildApparelJobs(pawn, plan, build.ActiveSets, catalog, searchRadiusOverride, wholeMap, jobs);
-            BuildPrimaryJobs(pawn, plan, searchRadiusOverride, wholeMap, jobs);
+            BuildPrimaryJobs(pawn, entry!, plan, build.ActiveSets, searchRadiusOverride, wholeMap, jobs);
             AddInventoryJobs(pawn, plan, searchRadiusOverride, wholeMap, jobs);
             return OrderJobs(plan, jobs);
         }
@@ -534,7 +534,8 @@ namespace OrderedWork.Services
             }
         }
 
-        private static void BuildPrimaryJobs(Pawn pawn, EquipmentPlan plan,
+        private static void BuildPrimaryJobs(Pawn pawn, PawnWorkOrder entry,
+            EquipmentPlan plan, IReadOnlyList<EquipmentSet> activeSets,
             int? searchRadiusOverride, bool wholeMap, List<Job> jobs)
         {
             List<string> primaryAlternatives = plan.PrimaryEquipmentAlternatives.Count > 0
@@ -543,44 +544,87 @@ namespace OrderedWork.Services
                     ? new List<string>()
                     : new List<string> { plan.PrimaryEquipmentDefName });
             string? currentPrimary = pawn.equipment?.Primary?.def.defName;
+            string? forcedDef = ForcedPrimaryDefName(entry);
             Log.Message("[OrderedWork][PrimaryProbe] " + pawn.LabelShort
                 + " current=" + (currentPrimary ?? "none")
-                + " alternatives=" + string.Join(",", primaryAlternatives));
-            if (primaryAlternatives.Count == 0
-                || string.Equals(currentPrimary, primaryAlternatives[0], StringComparison.Ordinal))
+                + " alternatives=" + string.Join(",", primaryAlternatives)
+                + " forced=" + (forcedDef ?? "none"));
+
+            if (primaryAlternatives.Count > 0
+                && string.Equals(currentPrimary, primaryAlternatives[0], StringComparison.Ordinal))
             {
                 return;
             }
 
             foreach (string defName in primaryAlternatives)
             {
-                // Alternatives are ordered. If we reach the currently held
-                // fallback, every higher option was unavailable; keep it.
                 if (string.Equals(currentPrimary, defName, StringComparison.Ordinal))
                 {
                     return;
                 }
-
-                ThingWithComps? equipment = EquipmentStockService.FindInventoryEquipment(
-                    pawn, defName);
-                if (equipment != null)
+                if (TryBuildPrimaryJob(pawn, defName, searchRadiusOverride, wholeMap, jobs))
                 {
-                    jobs.Add(JobMaker.MakeJob(
-                        EquipmentJobDefs.EquipFromInventory, equipment));
-                    return;
-                }
-
-                equipment = EquipmentStockService.FindAvailableEquipment(
-                    pawn,
-                    defName,
-                    searchRadiusOverride,
-                    wholeMap);
-                if (equipment != null)
-                {
-                    jobs.Add(JobMaker.MakeJob(JobDefOf.Equip, equipment));
                     return;
                 }
             }
+
+            if (forcedDef == null)
+            {
+                return;
+            }
+
+            // Force fallback B: while the forced weapon is unavailable, let the
+            // highest tag primary fill the hand without cancelling the force.
+            foreach (EquipmentSet set in activeSets
+                .OrderBy(value => EquipmentPriority.Rank(value.Role))
+                .ThenBy(value => value.Order))
+            {
+                foreach (string defName in set.PrimaryEquipmentAlternatives
+                    ?? new List<string>())
+                {
+                    if (string.Equals(defName, forcedDef, StringComparison.Ordinal))
+                    {
+                        continue;
+                    }
+                    if (string.Equals(currentPrimary, defName, StringComparison.Ordinal))
+                    {
+                        return;
+                    }
+                    if (TryBuildPrimaryJob(pawn, defName, searchRadiusOverride, wholeMap, jobs))
+                    {
+                        return;
+                    }
+                }
+            }
+        }
+
+        private static bool TryBuildPrimaryJob(Pawn pawn, string defName,
+            int? searchRadiusOverride, bool wholeMap, List<Job> jobs)
+        {
+            ThingWithComps? equipment = EquipmentStockService.FindInventoryEquipment(
+                pawn, defName);
+            if (equipment != null)
+            {
+                jobs.Add(JobMaker.MakeJob(
+                    EquipmentJobDefs.EquipFromInventory, equipment));
+                return true;
+            }
+
+            equipment = EquipmentStockService.FindAvailableEquipment(
+                pawn, defName, searchRadiusOverride, wholeMap);
+            if (equipment != null)
+            {
+                jobs.Add(JobMaker.MakeJob(JobDefOf.Equip, equipment));
+                return true;
+            }
+            return false;
+        }
+
+        private static string? ForcedPrimaryDefName(PawnWorkOrder? entry)
+        {
+            return entry?.equipmentOverrides?.FirstOrDefault(value => value != null
+                && string.Equals(value.kind, "primary_equipment", StringComparison.Ordinal)
+                && !string.IsNullOrWhiteSpace(value.defName))?.defName;
         }
 
         private static bool WornBlocksSelection(Pawn pawn, EquipmentSelection selection,

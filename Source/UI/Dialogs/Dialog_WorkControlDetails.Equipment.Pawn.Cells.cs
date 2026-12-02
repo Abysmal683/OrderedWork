@@ -362,7 +362,7 @@ namespace OrderedWork.UI
             if (forced)
             {
                 Color previous = GUI.color;
-                GUI.color = UiColors.WarningText;
+                GUI.color = UiColors.Forced;
                 Widgets.DrawBox(rect, 2);
                 Text.Font = GameFont.Tiny;
                 Widgets.Label(new Rect(rect.xMax - 13f, rect.y + 1f, 12f, 12f), "L");
