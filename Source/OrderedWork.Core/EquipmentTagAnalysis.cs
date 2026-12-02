@@ -288,7 +288,10 @@ namespace OrderedWork.Core
             {
                 return EquipmentTagCoverage.Complete;
             }
-            if (plan.PrimaryContributorSetIds.Contains(set.Id))
+            if (plan.PrimaryContributorSetIds.Contains(set.Id)
+                || (!string.IsNullOrWhiteSpace(plan.PrimaryEquipmentDefName)
+                    && set.PrimaryEquipmentAlternatives.Contains(
+                        plan.PrimaryEquipmentDefName)))
             {
                 return EquipmentTagCoverage.Contributing;
             }
