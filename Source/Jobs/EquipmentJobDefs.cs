@@ -10,11 +10,13 @@ namespace OrderedWork.Jobs
         public const string WearFromInventoryStore = "OrderedWork_WearFromInventory_Store";
         public const string WearFromGroundDrop = "OrderedWork_WearFromGround_Drop";
         public const string WearFromGroundStore = "OrderedWork_WearFromGround_Store";
+        public const string EquipmentIntent = "OrderedWork_EquipmentIntent";
 
         public static JobDef InventoryDrop => DefDatabase<JobDef>.GetNamed(WearFromInventoryDrop);
         public static JobDef InventoryStore => DefDatabase<JobDef>.GetNamed(WearFromInventoryStore);
         public static JobDef GroundDrop => DefDatabase<JobDef>.GetNamed(WearFromGroundDrop);
         public static JobDef GroundStore => DefDatabase<JobDef>.GetNamed(WearFromGroundStore);
+        public static JobDef Intent => DefDatabase<JobDef>.GetNamed(EquipmentIntent);
 
         public static bool IsWearJob(Job? job)
         {

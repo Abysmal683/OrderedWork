@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using OrderedWork.Config;
 using OrderedWork.Core;
 using OrderedWork.Data;
 using OrderedWork.Jobs;
@@ -27,9 +28,20 @@ namespace OrderedWork.Services
                 return -1;
             }
 
+            if (queue)
+            {
+                Job intent = JobMaker.MakeJob(EquipmentJobDefs.Intent);
+                intent.count = searchRadiusOverride.HasValue
+                    ? searchRadiusOverride.Value + 1 : 0;
+                intent.playerForced = wholeMap;
+                EquipmentDressTracker.Register(pawn, new[] { intent });
+                pawn.jobs.jobQueue.EnqueueLast(intent, JobTag.Misc);
+                return 1;
+            }
+
             try
             {
-                int cancelled = queue ? 0 : EquipmentDressTracker.CancelAll(pawn);
+                int cancelled = EquipmentDressTracker.CancelAll(pawn);
                 OrderedWorkMod.DebugLog("Equip now " + pawn.LabelShort + ": cancelled "
                     + cancelled + " previous ordered job(s).",
                     OrderedWorkLogCategory.Equipment);
@@ -62,7 +74,7 @@ namespace OrderedWork.Services
                 bool first = true;
                 foreach (Job job in jobs)
                 {
-                    Queue(pawn, job, ref first, force: !queue, queue: queue);
+                    Queue(pawn, job, ref first, true);
                 }
                 EquipmentDressTracker.Register(pawn, jobs);
 
@@ -173,6 +185,20 @@ namespace OrderedWork.Services
                 return -1;
             }
         }
+        public static List<Job> BuildCurrentEquipmentJobs(Pawn pawn,
+            int? searchRadiusOverride, bool wholeMap)
+        {
+            List<Job> jobs = new List<Job>();
+            PawnWorkOrder? entry = OrderedWorkGameComponent.GetOrCreate()?.GetEntry(pawn);
+            if (entry == null)
+            {
+                return jobs;
+            }
+            EquipmentCatalogSnapshot catalog = EquipmentCatalogBuilder.Build(pawn);
+            List<EquipmentSet> sets = EquipmentSetStore.LoadCached();
+            return BuildDressJobs(pawn, entry, catalog, sets, null,
+                searchRadiusOverride, wholeMap, out _);
+        }
         public static int EquipApparelOnlyNow(Pawn pawn, PawnWorkOrder? entry,
             EquipmentCatalogSnapshot catalog, List<EquipmentSet> sets,
             int? searchRadiusOverride = null, bool wholeMap = false, bool queue = false)
@@ -202,7 +228,7 @@ namespace OrderedWork.Services
                 bool first = true;
                 foreach (Job job in jobs)
                 {
-                    Queue(pawn, job, ref first, force: !queue, queue: queue);
+                    Queue(pawn, job, ref first, true);
                 }
                 EquipmentDressTracker.Register(pawn, jobs);
                 return jobs.Count;

@@ -885,3 +885,5 @@ whether pending rows belong in the same list.
 - L80: Drop all now uses CancelAllAndForced: clears tracked automatic/manual jobs and player-forced current/queued jobs before dropping. Build 0/0, tests 88/88, localization 0/0; install blocked by RimWorld PID 1608.
 
 - L81: Inventory More is always openable with disabled entries for impossible actions; Fill enables only when Missing>0; Drop non-required enables only for non-required Defs; Drop all enables only with inventory. Added Wear planned apparel to cells menu using EquipApparelOnlyNow. Installed 0A81838E.
+
+- L82: Shift-click Equip now now queues a deferred EquipmentIntent JobDef; at execution it rebuilds the plan against current state, registers concrete jobs, and inserts them before later queued work. Installed 0702A533 plus JobDef.
