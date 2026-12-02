@@ -114,6 +114,7 @@ namespace OrderedWork.Core
         public int Target { get; set; }
         public int Carried { get; set; }
         public int Equipped { get; set; }
+        public List<string> SourceSetIds { get; set; } = new List<string>();
         public InventoryRetentionMode Mode { get; set; }
         public bool Forbidden { get; set; }
 

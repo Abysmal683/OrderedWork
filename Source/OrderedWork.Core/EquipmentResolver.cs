@@ -58,6 +58,10 @@ namespace OrderedWork.Core
         public List<InventoryPlanEntry> InventoryEntries { get; } =
             new List<InventoryPlanEntry>();
         public string? PrimaryEquipmentDefName { get; set; }
+        public string? PrimaryOwnerSetId { get; set; }
+        public List<string> PrimaryContributorSetIds { get; } = new List<string>();
+        public Dictionary<string, List<string>> InventorySourceSets { get; } =
+            new Dictionary<string, List<string>>(StringComparer.Ordinal);
         public List<string> PrimaryEquipmentAlternatives { get; set; } = new List<string>();
         public List<EquipmentEntry> ExecutionOrder { get; set; } = new List<EquipmentEntry>();
         public Dictionary<ApparelSlotKey, EquipmentCellState> CellStates { get; } =
@@ -577,6 +581,16 @@ namespace OrderedWork.Core
                     plan.InventoryFromSets[entry.DefName] = setCount + entry.Expected;
                     plan.Inventory.TryGetValue(entry.DefName, out int total);
                     plan.Inventory[entry.DefName] = total + entry.Expected;
+                    if (!plan.InventorySourceSets.TryGetValue(entry.DefName,
+                            out List<string>? sources))
+                    {
+                        sources = new List<string>();
+                        plan.InventorySourceSets[entry.DefName] = sources;
+                    }
+                    if (!sources.Contains(set.Id))
+                    {
+                        sources.Add(set.Id);
+                    }
                 }
             }
         }
@@ -603,6 +617,7 @@ namespace OrderedWork.Core
                 {
                     plan.PrimaryEquipmentAlternatives.AddRange(alternatives);
                     plan.PrimaryEquipmentDefName = alternatives[0];
+                    plan.PrimaryOwnerSetId = set.Id;
                     primaryAssigned = true;
                 }
                 else
@@ -611,6 +626,20 @@ namespace OrderedWork.Core
                     plan.InventoryFromSets[alternatives[0]] = setCount + 1;
                     plan.Inventory.TryGetValue(alternatives[0], out int count);
                     plan.Inventory[alternatives[0]] = count + 1;
+                    if (!plan.InventorySourceSets.TryGetValue(alternatives[0],
+                            out List<string>? sources))
+                    {
+                        sources = new List<string>();
+                        plan.InventorySourceSets[alternatives[0]] = sources;
+                    }
+                    if (!sources.Contains(set.Id))
+                    {
+                        sources.Add(set.Id);
+                    }
+                    if (!plan.PrimaryContributorSetIds.Contains(set.Id))
+                    {
+                        plan.PrimaryContributorSetIds.Add(set.Id);
+                    }
                 }
             }
         }
@@ -659,7 +688,11 @@ namespace OrderedWork.Core
                         out InventoryRetentionMode mode)
                         ? mode
                         : InventoryRetentionMode.Dynamic,
-                    Forbidden = context.Overrides.ForbiddenInventory.Contains(defName)
+                    Forbidden = context.Overrides.ForbiddenInventory.Contains(defName),
+                    SourceSetIds = plan.InventorySourceSets.TryGetValue(defName,
+                        out List<string>? sourceSetIds)
+                        ? new List<string>(sourceSetIds)
+                        : new List<string>()
                 });
             }
         }

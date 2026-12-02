@@ -242,6 +242,50 @@ namespace OrderedWork.Core
             return selectionSet != null && selectionSet.Order < set.Order;
         }
 
+        private static EquipmentTagCoverage PrimaryCoverageFor(EquipmentSet set,
+            EquipmentPlan? plan, bool functionActive)
+        {
+            if (set.PrimaryEquipmentAlternatives == null
+                || set.PrimaryEquipmentAlternatives.Count == 0 || plan == null)
+            {
+                return EquipmentTagCoverage.Inactive;
+            }
+            if (string.Equals(plan.PrimaryOwnerSetId, set.Id, StringComparison.Ordinal))
+            {
+                return EquipmentTagCoverage.Complete;
+            }
+            if (plan.PrimaryContributorSetIds.Contains(set.Id))
+            {
+                return EquipmentTagCoverage.Contributing;
+            }
+            return functionActive
+                ? EquipmentTagCoverage.Inactive
+                : EquipmentTagCoverage.Pending;
+        }
+
+        private static EquipmentTagCoverage InventoryCoverageFor(EquipmentSet set,
+            EquipmentPlan? plan)
+        {
+            if (plan == null)
+            {
+                return EquipmentTagCoverage.Inactive;
+            }
+            List<InventoryPlanEntry> entries = plan.InventoryEntries
+                .Where(value => value.SourceSetIds.Contains(set.Id))
+                .ToList();
+            if (entries.Count == 0 || entries.Sum(value => value.Target) <= 0)
+            {
+                return EquipmentTagCoverage.Inactive;
+            }
+            if (entries.All(value => value.Missing <= 0))
+            {
+                return EquipmentTagCoverage.Complete;
+            }
+            return entries.Any(value => value.Available > 0)
+                ? EquipmentTagCoverage.Contributing
+                : EquipmentTagCoverage.Pending;
+        }
+
         private static bool MatchesCellAlternative(EquipmentSet set, ApparelSlotKey cell,
             string defName)
         {
