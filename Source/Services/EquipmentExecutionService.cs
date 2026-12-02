@@ -31,6 +31,10 @@ namespace OrderedWork.Services
                 OrderedWorkMod.DebugLog("Equip now " + pawn.LabelShort + ": cancelled "
                     + cancelled + " previous ordered job(s).",
                     OrderedWorkLogCategory.Equipment);
+                Log.Message("[OrderedWork][EquipProbe] " + pawn.LabelShort
+                    + " cancelled=" + cancelled
+                    + " worn=" + (pawn.apparel?.WornApparel?.Count ?? 0)
+                    + " inventory=" + (pawn.inventory?.innerContainer?.Count ?? 0));
                 EquipmentPlan plan;
                 List<Job> jobs = BuildDressJobs(
                     pawn,
@@ -363,6 +367,8 @@ namespace OrderedWork.Services
                 }
                 Apparel? apparel = EquipmentStockService.FindInventoryApparel(pawn, selection.DefName);
                 bool fromInventory = apparel != null;
+                Log.Message("[OrderedWork][EquipProbe] selection=" + selection.DefName
+                    + " source=" + (fromInventory ? "inventory" : "not-inventory"));
                 if (apparel == null)
                 {
                     apparel = EquipmentStockService.FindAvailableApparel(

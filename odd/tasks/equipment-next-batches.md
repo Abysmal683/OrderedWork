@@ -396,3 +396,5 @@ Only after these should B2.4 add E/C, reserve switch, inventory source and the d
 - L58: B2.4 first inventory slice: apparel in pawn inventory is now an Equip now source; plan availability checks inventory first, and inventory pieces are placed for a Wear job through PrepareInventoryApparelForWear. Primary/inventory lamps and reserve switch remain pending. Build 0/0, tests 88/88, localization 0/0, installed 5FCF4F2B.
 
 - L59: Equip now clears prior tracked jobs before rebuilding; added candidate-source and worn-block diagnostics. Inventory and worn selection remain pending runtime verification. Build 0/0, tests 88/88, localization 0/0, installed D0E02402.
+
+- L60: Added unconditional EquipProbe log lines for cancelled jobs, worn count, inventory count, selected Def, and inventory/ground source to diagnose ground preference; installed 309111D2.
