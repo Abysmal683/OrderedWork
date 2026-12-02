@@ -62,6 +62,8 @@ namespace OrderedWork.UI
         public List<InventoryPlanEntry> InventoryEntries { get; } =
             new List<InventoryPlanEntry>();
         public List<EquipmentTagState> TagStates { get; } = new List<EquipmentTagState>();
+        public List<EquipmentSet> ActiveSets { get; } = new List<EquipmentSet>();
+        public EquipmentPlan? ResolvedPlan => resolvedPlan;
 
         private EquipmentSet? previewSet;
         private EquipmentPlan? resolvedPlan;
@@ -248,6 +250,7 @@ namespace OrderedWork.UI
             plan.TagStates.AddRange(EquipmentTagAnalysis.Analyze(new[] { preview }, resolved));
             plan.previewSet = preview;
             plan.resolvedPlan = resolved;
+            plan.ActiveSets.Add(preview);
             plan.sourceCatalog = catalog;
             return plan;
         }
@@ -269,6 +272,7 @@ namespace OrderedWork.UI
             plan.TagStates.AddRange(tagStates ?? EquipmentTagAnalysis.Analyze(activeSets, resolved));
             plan.previewSet = null;
             plan.resolvedPlan = resolved;
+            plan.ActiveSets.AddRange(activeSets ?? new List<EquipmentSet>());
             plan.sourceCatalog = catalog;
             return plan;
         }

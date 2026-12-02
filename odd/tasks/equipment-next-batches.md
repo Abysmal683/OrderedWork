@@ -365,3 +365,5 @@ Additional action surface (after B2.4):
   `Drop all` and `Collect required`.
 - These actions reuse the same candidate/search model; they do not create a
   second resolver.
+
+- L52: Pending/Paused now require at least one unblocked desired cell. Emergency in draft with Mandatory already occupying its cells is Inactive, not a false Paused; inactive Work tags use the same blocked-cell check. Build 0/0, tests 88/88, localization 0/0, installed 02900A00.

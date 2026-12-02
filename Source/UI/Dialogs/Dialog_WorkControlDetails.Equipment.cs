@@ -248,7 +248,7 @@ namespace OrderedWork.UI
                                 ? foundWorkState : null;
                             if (workState == null && !binding.Active)
                             {
-                                workState = PausedTagState(binding.Set);
+                                workState = PausedTagState(binding.Set, pawnPlan);
                             }
                             DrawAssignedSetRow(rows, entry, EquipmentSetRole.WorkType, binding.Set, i,
                                 suffix, binding.Active ? UiColors.SelectionGreen : null,
@@ -621,18 +621,21 @@ namespace OrderedWork.UI
             return list != null && list.Contains(setId);
         }
 
-        private static EquipmentTagState PausedTagState(EquipmentSet set)
+        private static EquipmentTagState PausedTagState(EquipmentSet set,
+            EquipmentEffectivePlan? plan)
         {
             bool hasPieces = set.Cells != null && set.Cells.Any(rule => rule != null
                 && rule.Alternatives != null
                 && rule.Alternatives.Any(value => value != null
                     && !string.IsNullOrWhiteSpace(value.DefName)));
+            bool hasOpenCell = hasPieces && EquipmentTagAnalysis.HasFreeDesiredCell(
+                set, plan?.ResolvedPlan, plan?.ActiveSets);
             return new EquipmentTagState
             {
                 SetId = set.Id,
                 Name = set.Name,
                 Role = EquipmentSetRole.WorkType,
-                Status = hasPieces ? EquipmentTagStatus.Paused : EquipmentTagStatus.Inactive
+                Status = hasOpenCell ? EquipmentTagStatus.Paused : EquipmentTagStatus.Inactive
             };
         }
 

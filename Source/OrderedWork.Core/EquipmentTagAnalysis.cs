@@ -26,6 +26,7 @@ namespace OrderedWork.Core
         public int SharedCells { get; set; }
         public int WornCells { get; set; }
         public int PendingCells { get; set; }
+        public int BlockedCells { get; set; }
         public EquipmentTagStatus Status { get; set; }
     }
 
@@ -49,25 +50,21 @@ namespace OrderedWork.Core
                 return result;
             }
 
+            List<EquipmentSet> sets = activeSets.Where(value => value != null).ToList();
             HashSet<string> seen = new HashSet<string>(StringComparer.Ordinal);
-            foreach (EquipmentSet set in activeSets)
+            foreach (EquipmentSet set in sets)
             {
-                if (set == null || !seen.Add(set.Id))
+                if (!seen.Add(set.Id))
                 {
                     continue;
                 }
 
-                List<ApparelSlotKey> desired = (set.Cells ?? new List<CellRule>())
-                    .Where(rule => rule != null && rule.Alternatives != null
-                        && rule.Alternatives.Any(value => value != null
-                            && !string.IsNullOrWhiteSpace(value.DefName)))
-                    .Select(rule => rule.Cell)
-                    .Distinct()
-                    .ToList();
+                List<ApparelSlotKey> desired = DesiredCells(set);
                 int ownerCells = 0;
                 int sharedCells = 0;
                 int wornCells = 0;
                 int pendingCells = 0;
+                int blockedCells = 0;
                 foreach (ApparelSlotKey cell in desired)
                 {
                     bool hasWorn = worn != null && worn.TryGetValue(cell, out string? wornDef)
@@ -76,6 +73,11 @@ namespace OrderedWork.Core
                     if (hasWorn)
                     {
                         wornCells++;
+                    }
+
+                    if (IsBlockedByHigher(set, cell, plan, sets))
+                    {
+                        blockedCells++;
                     }
 
                     if (plan == null || !plan.ByCell.TryGetValue(cell,
@@ -108,8 +110,10 @@ namespace OrderedWork.Core
                 }
 
                 int filled = ownerCells + sharedCells;
+                bool hasOpenCell = desired.Count > blockedCells;
                 EquipmentTagStatus status;
-                if (desired.Count == 0 || (wornCells == 0 && pendingCells == 0))
+                if (desired.Count == 0 || (wornCells == 0 && pendingCells == 0
+                    && !hasOpenCell))
                 {
                     status = EquipmentTagStatus.Inactive;
                 }
@@ -121,9 +125,22 @@ namespace OrderedWork.Core
                 {
                     status = EquipmentTagStatus.Contributing;
                 }
-                else
+                else if (set.Role == EquipmentSetRole.Emergency && !emergencyActive
+                    && hasOpenCell)
+                {
+                    status = EquipmentTagStatus.Paused;
+                }
+                else if (set.Role == EquipmentSetRole.WorkType && hasOpenCell)
                 {
                     status = EquipmentTagStatus.Pending;
+                }
+                else if (pendingCells > 0 && hasOpenCell)
+                {
+                    status = EquipmentTagStatus.Pending;
+                }
+                else
+                {
+                    status = EquipmentTagStatus.Inactive;
                 }
 
                 result.Add(new EquipmentTagState
@@ -138,16 +155,58 @@ namespace OrderedWork.Core
                     SharedCells = sharedCells,
                     WornCells = wornCells,
                     PendingCells = pendingCells,
-                    Status = set.Role == EquipmentSetRole.Emergency && !emergencyActive
-                        && desired.Count > 0
-                        && (status == EquipmentTagStatus.Pending
-                            || status == EquipmentTagStatus.Inactive)
-                            ? EquipmentTagStatus.Paused
-                            : status
+                    BlockedCells = blockedCells,
+                    Status = status
                 });
             }
 
             return result;
+        }
+
+        public static bool HasFreeDesiredCell(EquipmentSet set, EquipmentPlan? plan,
+            IEnumerable<EquipmentSet>? activeSets)
+        {
+            List<EquipmentSet> sets = activeSets?.Where(value => value != null).ToList()
+                ?? new List<EquipmentSet>();
+            return DesiredCells(set).Any(cell => !IsBlockedByHigher(set, cell, plan, sets));
+        }
+
+        private static List<ApparelSlotKey> DesiredCells(EquipmentSet set)
+        {
+            return (set.Cells ?? new List<CellRule>())
+                .Where(rule => rule != null && rule.Alternatives != null
+                    && rule.Alternatives.Any(value => value != null
+                        && !string.IsNullOrWhiteSpace(value.DefName)))
+                .Select(rule => rule.Cell)
+                .Distinct()
+                .ToList();
+        }
+
+        private static bool IsBlockedByHigher(EquipmentSet set, ApparelSlotKey cell,
+            EquipmentPlan? plan, IReadOnlyList<EquipmentSet> activeSets)
+        {
+            if (plan == null || !plan.ByCell.TryGetValue(cell,
+                    out EquipmentSelection? selection) || selection == null
+                || string.Equals(selection.SetId, set.Id, StringComparison.Ordinal)
+                || MatchesCellAlternative(set, cell, selection.DefName))
+            {
+                return false;
+            }
+
+            int setRank = RoleRank(set.Role);
+            int selectionRank = SourceRank(selection.Source);
+            if (selectionRank < setRank)
+            {
+                return true;
+            }
+            if (selectionRank > setRank)
+            {
+                return false;
+            }
+
+            EquipmentSet? selectionSet = activeSets.FirstOrDefault(value =>
+                string.Equals(value.Id, selection.SetId, StringComparison.Ordinal));
+            return selectionSet != null && selectionSet.Order < set.Order;
         }
 
         private static bool MatchesCellAlternative(EquipmentSet set, ApparelSlotKey cell,
@@ -158,6 +217,31 @@ namespace OrderedWork.Core
             return rule?.Alternatives != null && rule.Alternatives.Any(value =>
                 value != null
                 && string.Equals(value.DefName, defName, StringComparison.Ordinal));
+        }
+
+        private static int SourceRank(EquipmentSelectionSource source)
+        {
+            return source switch
+            {
+                EquipmentSelectionSource.Forced => 0,
+                EquipmentSelectionSource.Mandatory => 1,
+                EquipmentSelectionSource.Emergency => 2,
+                EquipmentSelectionSource.WorkType => 3,
+                EquipmentSelectionSource.Principal => 4,
+                _ => 99
+            };
+        }
+
+        private static int RoleRank(EquipmentSetRole role)
+        {
+            return role switch
+            {
+                EquipmentSetRole.Mandatory => 1,
+                EquipmentSetRole.Emergency => 2,
+                EquipmentSetRole.WorkType => 3,
+                EquipmentSetRole.Principal => 4,
+                _ => 99
+            };
         }
     }
 }

@@ -2048,6 +2048,30 @@ namespace OrderedWork.Tests
             states = EquipmentTagAnalysis.Analyze(
                 new[] { emptyTag }, empty, new Dictionary<ApparelSlotKey, string>(), false);
             Assert(states[0].Status == EquipmentTagStatus.Inactive, "emergency without pieces stays inactive");
+
+            EquipmentSelection mandatory = new EquipmentSelection
+            {
+                DefName = "Armor", SetId = "mandatory",
+                Source = EquipmentSelectionSource.Mandatory,
+                Cells = new List<ApparelSlotKey> { torso }
+            };
+            EquipmentPlan blocked = new EquipmentPlan();
+            blocked.Selections.Add(mandatory);
+            blocked.ByCell[torso] = mandatory;
+            EquipmentSet mandatorySet = new EquipmentSet
+            {
+                Id = "mandatory", Name = "Mandatory", Role = EquipmentSetRole.Mandatory,
+                Cells = new List<CellRule>
+                {
+                    new CellRule { Cell = torso, Alternatives = new List<CellAlternative>
+                        { new CellAlternative { DefName = "Armor" } } }
+                }
+            };
+            states = EquipmentTagAnalysis.Analyze(
+                new[] { mandatorySet, tag }, blocked,
+                new Dictionary<ApparelSlotKey, string>(), false);
+            Assert(states[1].Status == EquipmentTagStatus.Inactive,
+                "paused must not claim cells blocked by a higher function");
         }
         private static void TestEquipmentTagPending()
         {
