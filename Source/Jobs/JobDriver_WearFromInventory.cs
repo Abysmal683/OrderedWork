@@ -37,8 +37,14 @@ namespace OrderedWork.Jobs
         public override void Notify_Starting()
         {
             base.Notify_Starting();
+            Log.Message("[OrderedWork][WearJob] start " + pawn.LabelShort
+                + " target=" + (Apparel == null ? "null" : Apparel.LabelShort)
+                + " id=" + (Apparel == null ? -1 : Apparel.thingIDNumber)
+                + " forced=" + job.playerForced
+                + " store=" + StoreReplaced);
             if (Apparel == null || !IsTargetAvailable())
             {
+                Log.Message("[OrderedWork][WearJob] unavailable at start " + pawn.LabelShort);
                 EndJobWith(JobCondition.Incompletable);
                 return;
             }
@@ -111,6 +117,8 @@ namespace OrderedWork.Jobs
                 {
                     if (!job.playerForced && WearEligibility.IsForced(pawn, old))
                     {
+                        Log.Message("[OrderedWork][WearJob] forced old blocks " + pawn.LabelShort
+                            + " old=" + old.LabelShort + " id=" + old.thingIDNumber);
                         EndJobWith(JobCondition.Incompletable);
                         return;
                     }
@@ -122,6 +130,9 @@ namespace OrderedWork.Jobs
 
         private void ReplaceOldApparel(Apparel old)
         {
+            Log.Message("[OrderedWork][WearJob] replace " + pawn.LabelShort
+                + " old=" + old.LabelShort + " id=" + old.thingIDNumber
+                + " store=" + StoreReplaced);
             if (StoreReplaced)
             {
                 pawn.apparel.Remove(old);
@@ -152,16 +163,20 @@ namespace OrderedWork.Jobs
             Apparel target = Apparel;
             if (target == null || !IsTargetAvailable())
             {
+                Log.Message("[OrderedWork][WearJob] unavailable at completion " + pawn.LabelShort);
                 EndJobWith(JobCondition.Incompletable);
                 return;
             }
             if (!WearEligibility.CanWear(pawn, target, job.playerForced))
             {
+                Log.Message("[OrderedWork][WearJob] eligibility failed at completion "
+                    + pawn.LabelShort + " target=" + target.LabelShort);
                 EndJobWith(JobCondition.Incompletable);
                 return;
             }
             if (!pawn.inventory.innerContainer.Remove(target))
             {
+                Log.Message("[OrderedWork][WearJob] target remove failed " + pawn.LabelShort);
                 EndJobWith(JobCondition.Incompletable);
                 return;
             }
@@ -170,9 +185,14 @@ namespace OrderedWork.Jobs
             if (target.Wearer != pawn)
             {
                 pawn.inventory.innerContainer.TryAdd(target);
+                Log.Message("[OrderedWork][WearJob] wear failed " + pawn.LabelShort
+                    + " target=" + target.LabelShort);
                 EndJobWith(JobCondition.Incompletable);
                 return;
             }
+            Log.Message("[OrderedWork][WearJob] complete " + pawn.LabelShort
+                + " target=" + target.LabelShort + " id=" + target.thingIDNumber
+                + " forced=" + job.playerForced);
             if (job.playerForced && pawn.outfits?.forcedHandler != null)
             {
                 pawn.outfits.forcedHandler.SetForced(target, true);

@@ -655,3 +655,5 @@ Only one eligibility helper and two JobDefs (drop/store) should exist; do not
 add a class per incompatibility.
 
 - L65: Implemented custom WearFromInventory job driver + two JobDefs (drop/store), eligibility helper, inventory target dedupe, forced-target semantics, tracker/order recognition, and direct inventory action. Installed 3A5CF56F plus Defs/JobDefs/EquipmentJobs.xml; runtime test pending.
+
+- L66: Added unconditional WearJob logs for start, unavailable, forced-old block, replacement mode, completion and wear failure. Build 0/0, tests 88/88, localization 0/0; install blocked because RimWorld PID 13692 was running.
