@@ -343,6 +343,7 @@
   <OrderedWork.Equipment.WearAndDrop>Wear and drop replaced</OrderedWork.Equipment.WearAndDrop>
   <OrderedWork.Equipment.DropAllInventory>Drop all</OrderedWork.Equipment.DropAllInventory>
   <OrderedWork.Equipment.DropAllInventoryTip>Drop every inventory item.</OrderedWork.Equipment.DropAllInventoryTip>
+  <OrderedWork.Equipment.WearPlannedApparel>Wear planned apparel</OrderedWork.Equipment.WearPlannedApparel>
   <OrderedWork.Equipment.EquipmentActions>Equipped item actions.</OrderedWork.Equipment.EquipmentActions>
   <OrderedWork.Equipment.LockAllWorn>Lock all equipped</OrderedWork.Equipment.LockAllWorn>
   <OrderedWork.Equipment.UnlockAllWorn>Unlock all equipped</OrderedWork.Equipment.UnlockAllWorn>  <OrderedWork.Equipment.DropAllWorn>Drop all equipped</OrderedWork.Equipment.DropAllWorn>

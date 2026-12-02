@@ -54,13 +54,23 @@ namespace OrderedWork.UI
             }
             Rect cellActions = new Rect(combo.xMax + 4f, combo.y, 24f, 22f);
             if (UiButtonBar.Button(cellActions, "…",
-                pawn.apparel != null && pawn.apparel.WornApparel.Count > 0,
+                pawn.apparel != null,
                 T("OrderedWork.Equipment.EquipmentActions", "Equipped item actions.")))
             {
                 List<Apparel> worn = pawn.apparel?.WornApparel ?? new List<Apparel>();
                 bool allLocked = worn.Count > 0 && worn.All(IsVanillaForced);
+                PawnWorkOrder? order = OrderedWorkGameComponent.GetOrCreate()?.GetEntry(pawn);
                 Find.WindowStack.Add(new FloatMenu(new List<FloatMenuOption>
                 {
+                    new FloatMenuOption(
+                        T("OrderedWork.Equipment.WearPlannedApparel", "Wear planned apparel"),
+                        order != null
+                            ? delegate
+                            {
+                                EquipmentExecutionService.EquipApparelOnlyNow(
+                                    pawn, order, catalog, GetEquipmentSets());
+                            }
+                            : null),
                     new FloatMenuOption(
                         allLocked
                             ? T("OrderedWork.Equipment.UnlockAllWorn", "Unlock all equipped")

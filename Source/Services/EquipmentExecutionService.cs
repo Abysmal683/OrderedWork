@@ -173,6 +173,46 @@ namespace OrderedWork.Services
                 return -1;
             }
         }
+        public static int EquipApparelOnlyNow(Pawn pawn, PawnWorkOrder? entry,
+            EquipmentCatalogSnapshot catalog, List<EquipmentSet> sets,
+            int? searchRadiusOverride = null, bool wholeMap = false, bool queue = false)
+        {
+            if (!CanExecute(pawn, entry))
+            {
+                return -1;
+            }
+            try
+            {
+                if (!queue)
+                {
+                    EquipmentDressTracker.CancelAll(pawn);
+                }
+                Func<string, bool> available = defName =>
+                    EquipmentStockService.IsApparelAvailable(pawn, defName,
+                        searchRadiusOverride, wholeMap);
+                EquipmentPlanBuild build = EquipmentPlanBuilder.Build(
+                    pawn, entry!, catalog, sets, available, null);
+                List<Job> jobs = new List<Job>();
+                BuildApparelJobs(pawn, build.Plan, build.ActiveSets, catalog,
+                    searchRadiusOverride, wholeMap, jobs);
+                if (jobs.Count == 0)
+                {
+                    return 0;
+                }
+                bool first = true;
+                foreach (Job job in jobs)
+                {
+                    Queue(pawn, job, ref first, force: !queue, queue: queue);
+                }
+                EquipmentDressTracker.Register(pawn, jobs);
+                return jobs.Count;
+            }
+            catch (Exception exception)
+            {
+                Log.ErrorOnce("[Ordered Work] Apparel-only equip failed: " + exception, 817249);
+                return -1;
+            }
+        }
         public static int FillRequiredInventory(Pawn pawn, PawnWorkOrder? entry,
             EquipmentCatalogSnapshot catalog, List<EquipmentSet> sets)
         {

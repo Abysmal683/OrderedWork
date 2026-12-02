@@ -114,24 +114,36 @@ namespace OrderedWork.UI
         }
 
         private void OpenInventoryMoreMenu(List<InventoryEntry> entries,
-            PawnWorkOrder? order)
+            PawnWorkOrder? order, EquipmentEffectivePlan? plan)
         {
+            bool canFill = plan?.InventoryEntries.Any(value => value.Missing > 0) == true;
+            HashSet<string> required = new HashSet<string>(
+                plan?.InventoryEntries.Where(value => value.Target > 0)
+                    .Select(value => value.DefName) ?? Enumerable.Empty<string>(),
+                StringComparer.Ordinal);
+            bool canDropNonRequired = entries.Any(value =>
+                !required.Contains(value.Thing.def.defName));
+            bool canDropAll = entries.Count > 0;
             List<FloatMenuOption> options = new List<FloatMenuOption>
             {
                 new FloatMenuOption(T("OrderedWork.Equipment.FillRequired", "Fill required"),
-                    delegate
-                    {
-                        EquipmentExecutionService.FillRequiredInventory(pawn, order,
-                            GetEquipmentCatalog(), GetEquipmentSets());
-                    }),
+                    canFill
+                        ? delegate
+                        {
+                            EquipmentExecutionService.FillRequiredInventory(pawn, order,
+                                GetEquipmentCatalog(), GetEquipmentSets());
+                        }
+                        : null),
                 new FloatMenuOption(T("OrderedWork.Equipment.DropNonRequired", "Drop non-required"),
-                    delegate
-                    {
-                        EquipmentExecutionService.DropNonRequiredInventory(pawn, order,
-                            GetEquipmentCatalog(), GetEquipmentSets());
-                    }),
+                    canDropNonRequired
+                        ? delegate
+                        {
+                            EquipmentExecutionService.DropNonRequiredInventory(pawn, order,
+                                GetEquipmentCatalog(), GetEquipmentSets());
+                        }
+                        : null),
                 new FloatMenuOption(T("OrderedWork.Equipment.DropAllInventory", "Drop all"),
-                    delegate { DropAllInventory(entries); })
+                    canDropAll ? delegate { DropAllInventory(entries); } : null)
             };
             Find.WindowStack.Add(new FloatMenu(options));
         }

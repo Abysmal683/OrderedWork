@@ -343,6 +343,7 @@
   <OrderedWork.Equipment.WearAndDrop>Vestir y tirar lo reemplazado</OrderedWork.Equipment.WearAndDrop>
   <OrderedWork.Equipment.DropAllInventory>Tirar todo</OrderedWork.Equipment.DropAllInventory>
   <OrderedWork.Equipment.DropAllInventoryTip>Tirar todos los objetos del inventario.</OrderedWork.Equipment.DropAllInventoryTip>
+  <OrderedWork.Equipment.WearPlannedApparel>Vestir ropa del plan</OrderedWork.Equipment.WearPlannedApparel>
   <OrderedWork.Equipment.EquipmentActions>Acciones del equipo puesto.</OrderedWork.Equipment.EquipmentActions>
   <OrderedWork.Equipment.LockAllWorn>Bloquear todo lo puesto</OrderedWork.Equipment.LockAllWorn>
   <OrderedWork.Equipment.UnlockAllWorn>Desbloquear todo lo puesto</OrderedWork.Equipment.UnlockAllWorn>  <OrderedWork.Equipment.DropAllWorn>Tirar todo lo puesto</OrderedWork.Equipment.DropAllWorn>

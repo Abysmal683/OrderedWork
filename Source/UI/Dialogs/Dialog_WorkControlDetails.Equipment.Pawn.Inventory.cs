@@ -48,10 +48,10 @@ namespace OrderedWork.UI
             }
             if (UiButtonBar.Button(more,
                 T("OrderedWork.Equipment.More", "..."),
-                entries.Count > 0,
+                true,
                 T("OrderedWork.Equipment.MoreTip", "Inventory actions.")))
             {
-                OpenInventoryMoreMenu(entries, order);
+                OpenInventoryMoreMenu(entries, order, plan);
             }
             Rect list = new Rect(area.x, area.y + 24f, area.width, Mathf.Max(0f, area.height - 24f));
             float gridWidth = Mathf.Max(0f, list.width - 16f);

@@ -883,3 +883,5 @@ whether pending rows belong in the same list.
 - L79: Inventory header collapsed to a More menu with Fill required / Drop non-required / Drop all. Drop non-required derives required Defs from current plan targets and ignores dynamic/fixed retention. Direct apparel default uses Store replaced; drop is explicit. Installed AE38B1B2.
 
 - L80: Drop all now uses CancelAllAndForced: clears tracked automatic/manual jobs and player-forced current/queued jobs before dropping. Build 0/0, tests 88/88, localization 0/0; install blocked by RimWorld PID 1608.
+
+- L81: Inventory More is always openable with disabled entries for impossible actions; Fill enables only when Missing>0; Drop non-required enables only for non-required Defs; Drop all enables only with inventory. Added Wear planned apparel to cells menu using EquipApparelOnlyNow. Installed 0A81838E.
