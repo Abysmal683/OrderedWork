@@ -990,3 +990,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L102: B2.4.3 target arithmetic now counts an equipped primary (ntry.Equipped) when checking inventory demand, so a primary held in hand no longer spawns a duplicate TakeInventory job. Lamps now use white borders with A/P marks and a full-row localized tooltip; added English/Spanish/SpanishLatin lamp strings. Build 0/0, tests 88/88, localization 0/0.
 
 - L103: Forced apparel now comes from vanilla orcedHandler.ForcedApparel instead of legacy persisted orced_apparel overrides, so unlocking a forced bag stops the resolver from reserving its slot. Fixed lamp tooltip localization keys to TagTooltip.* and ran scripts/verify-localization.ps1. Build 0/0, tests 88/88, localization 0/0.
+
+- L104: Localization checker now also detects the bare T wrapper used by UI views, closing the blind spot that let TagTooltip.* keys pass verification while absent. verify-localization.ps1 passes 0/0.
