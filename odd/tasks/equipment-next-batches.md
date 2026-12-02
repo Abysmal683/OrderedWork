@@ -889,3 +889,38 @@ whether pending rows belong in the same list.
 - L82: Shift-click Equip now now queues a deferred EquipmentIntent JobDef; at execution it rebuilds the plan against current state, registers concrete jobs, and inserts them before later queued work. Installed 0702A533 plus JobDef.
 
 - L83: Deferred RemoveAllWorn intent for shift-click Drop all equipped/Store all: it snapshots worn pieces only when the intent starts, so newly worn vanilla helmets are included. Installed E0908956 plus two JobDefs.
+
+## Equipment action consistency audit
+
+Current behavior is mixed:
+
+```text
+Equip now / gizmo        normal: cancel manual + start
+                         shift: deferred intent + replan
+Wear planned apparel     normal only; concrete jobs
+Fill required            immediate force; no shift path
+Drop all inventory       immediate destructive action
+Drop all/store worn      normal: immediate; shift: deferred intent
+Wear apparel (inventory) direct TryTakeOrderedJob; no shift path
+Equip weapon             direct TryTakeOrderedJob; no shift path
+Remove one apparel       direct StartJob/queue depending caller
+Take inventory           direct TryTakeOrderedJob
+```
+
+Recommended split:
+
+1. **Plan-based actions** need deferred intents:
+   `Equip now`, `Wear planned apparel`, `Fill required`, `Remove/store all worn`.
+2. **Single-target actions** keep concrete jobs but must support queue mode:
+   `Wear apparel`, `Equip weapon`, `Remove one`, `Take inventory`, `Drop primary`.
+3. **Destructive actions** (`Drop all`, `Drop non-required`) stay explicit and immediate;
+   do not silently queue them behind other work.
+4. One scheduler helper accepts:
+   `Immediate`, `Queue`, `Autonomous`.
+   Immediate may cancel the relevant manual batch; Queue never cancels; Autonomous never
+   touches manual jobs.
+5. Every concrete job revalidates its target at start. If the target is invalid,
+   end that job without restoring already-committed changes.
+
+Do not build a class hierarchy or a generic job framework. One scheduler and three
+modes are enough.
