@@ -550,7 +550,16 @@ namespace OrderedWork.Services
 
             foreach (string defName in primaryAlternatives)
             {
-                ThingWithComps? equipment = EquipmentStockService.FindAvailableEquipment(
+                ThingWithComps? equipment = EquipmentStockService.FindInventoryEquipment(
+                    pawn, defName);
+                if (equipment != null)
+                {
+                    jobs.Add(JobMaker.MakeJob(
+                        EquipmentJobDefs.EquipFromInventory, equipment));
+                    break;
+                }
+
+                equipment = EquipmentStockService.FindAvailableEquipment(
                     pawn,
                     defName,
                     searchRadiusOverride,

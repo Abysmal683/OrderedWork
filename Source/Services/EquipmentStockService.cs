@@ -56,6 +56,21 @@ namespace OrderedWork.Services
                 .FirstOrDefault(value => value.def == def);
         }
 
+        public static ThingWithComps? FindInventoryEquipment(Pawn pawn, string defName)
+        {
+            ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail(defName);
+            if (def == null || pawn?.inventory?.innerContainer == null)
+            {
+                return null;
+            }
+            return pawn.inventory.innerContainer.OfType<ThingWithComps>()
+                .Where(value => value.def == def && !value.Destroyed)
+                .Where(value => CanEquipByBiocode(pawn, value))
+                .OrderByDescending(ThingQuality)
+                .ThenByDescending(ThingDurability)
+                .FirstOrDefault();
+        }
+
         public static bool IsApparelAvailable(Pawn pawn, string defName,
             int? searchRadiusOverride, bool wholeMap)
         {

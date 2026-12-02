@@ -930,3 +930,5 @@ modes are enough.
 - L85: Consistent single-target/plan queueing: EquipFromInventory is now a custom delayed job with inventory target, stores old primary, validates biocode and target, accepts shift queue; DropPrimary tracked. Installed FCAD0E50 plus JobDef.
 
 - L86: Restored inventory card tooltip registration; primary inventory lookup remains pending because BuildPrimaryJobs still uses ground only. Build 0/0, tests 88/88, installed 6A8C5C3D.
+
+- L87: BuildPrimaryJobs now searches pawn inventory before ground for the selected tag primary, using the custom EquipFromInventory job and biocode filter; ground stays vanilla Equip. Vanilla TakeCountToInventory has no delay; JobDefOf.TakeInventory supports takeInventoryDelay. Installed 98930792.
