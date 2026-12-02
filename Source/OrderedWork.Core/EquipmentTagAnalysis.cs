@@ -246,11 +246,29 @@ namespace OrderedWork.Core
             return selectionSet != null && selectionSet.Order < set.Order;
         }
 
+        private static bool HasAnyContent(EquipmentSet set)
+        {
+            return (set.Cells != null && set.Cells.Any(rule => rule != null
+                    && rule.Alternatives != null
+                    && rule.Alternatives.Any(value => value != null
+                        && !string.IsNullOrWhiteSpace(value.DefName))))
+                || (set.PrimaryEquipmentAlternatives != null
+                    && set.PrimaryEquipmentAlternatives.Count > 0)
+                || (set.Inventory != null && set.Inventory.Any(value => value != null
+                    && value.Expected > 0));
+        }
+
         private static EquipmentTagCoverage PrimaryCoverageFor(EquipmentSet set,
             EquipmentPlan? plan, bool functionActive)
         {
             if (set.PrimaryEquipmentAlternatives == null
-                || set.PrimaryEquipmentAlternatives.Count == 0 || plan == null)
+                || set.PrimaryEquipmentAlternatives.Count == 0)
+            {
+                return HasAnyContent(set)
+                    ? EquipmentTagCoverage.Complete
+                    : EquipmentTagCoverage.Inactive;
+            }
+            if (plan == null)
             {
                 return EquipmentTagCoverage.Inactive;
             }
@@ -279,7 +297,9 @@ namespace OrderedWork.Core
                 .ToList();
             if (entries.Count == 0 || entries.Sum(value => value.Target) <= 0)
             {
-                return EquipmentTagCoverage.Inactive;
+                return HasAnyContent(set)
+                    ? EquipmentTagCoverage.Complete
+                    : EquipmentTagCoverage.Inactive;
             }
             if (entries.All(value => value.Missing <= 0))
             {
