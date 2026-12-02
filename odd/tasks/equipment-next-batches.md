@@ -948,3 +948,5 @@ modes are enough.
 - L94: Weapon copy ranking now puts quality before computed combat score, then score, then durability/distance; this prevents a lower-quality material copy from winning on a narrow stat weight. Installed 4E4A7D22.
 
 - L95: Weapon ranking restored to score first, quality tie, then durability/distance; quality is not an absolute winner. Installed 2B3B1A7D.
+
+- L96: Weapons no longer use durability as a ranking or replacement criterion; score then quality only. A 1-point durability difference can no longer cause weapon churn. Installed 82C1B7A4.

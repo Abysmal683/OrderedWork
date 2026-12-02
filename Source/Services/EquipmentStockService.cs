@@ -98,7 +98,6 @@ namespace OrderedWork.Services
                 .Where(value => CanEquipByBiocode(pawn, value))
                 .OrderByDescending(WeaponScore)
                 .ThenByDescending(ThingQuality)
-                .ThenByDescending(ThingDurability)
                 .ThenBy(value => value.Position.DistanceToSquared(pawn.Position));
             return FirstReachable(pawn, candidates);
         }
@@ -169,9 +168,7 @@ namespace OrderedWork.Services
             }
             int candidateQuality = ThingQuality(candidate);
             int currentQuality = ThingQuality(current);
-            return candidateQuality != currentQuality
-                ? candidateQuality > currentQuality
-                : ThingDurability(candidate) > ThingDurability(current);
+            return candidateQuality > currentQuality;
         }
 
         internal static float WeaponScore(ThingWithComps weapon)
