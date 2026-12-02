@@ -32,8 +32,8 @@ namespace OrderedWork.Services
                 .OfType<Apparel>()
                 .Where(value => value.Wearer == null)
                 .Where(value => PolicyAllows(pawn, value))
-                .OrderByDescending(ApparelProtection)
-                .ThenByDescending(ThingQuality)
+                .OrderByDescending(ThingQuality)
+                .ThenByDescending(ApparelProtection)
                 .ThenBy(value => value.Position.DistanceToSquared(pawn.Position));
             return FirstReachable(pawn, candidates);
         }
@@ -51,8 +51,8 @@ namespace OrderedWork.Services
                 // forbidden flag is irrelevant here and must not block wearing.
                 .Where(value => PolicyAllows(pawn, value))
                 .Where(value => excluded == null || !excluded.Contains(value.thingIDNumber))
-                .OrderByDescending(ApparelProtection)
-                .ThenByDescending(ThingQuality)
+                .OrderByDescending(ThingQuality)
+                .ThenByDescending(ApparelProtection)
                 .ThenByDescending(ThingDurability)
                 .FirstOrDefault(value => value.def == def);
         }
@@ -269,8 +269,12 @@ namespace OrderedWork.Services
 
         private static int CompareApparel(Apparel left, Apparel right)
         {
-            int protection = ApparelProtection(left).CompareTo(ApparelProtection(right));
-            return protection != 0 ? protection : ThingQuality(left).CompareTo(ThingQuality(right));
+            // Quality is the primary signal for copies of the same Def. A
+            // masterwork piece must not displace a legendary one merely because
+            // its material raises raw protection.
+            int quality = ThingQuality(left).CompareTo(ThingQuality(right));
+            return quality != 0 ? quality
+                : ApparelProtection(left).CompareTo(ApparelProtection(right));
         }
 
         private static float ApparelProtection(Apparel apparel)

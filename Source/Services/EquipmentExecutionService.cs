@@ -726,30 +726,24 @@ namespace OrderedWork.Services
                     + " candidateDef=" + selection.DefName
                     + " wornDef=" + worn.def.defName
                     + " forced=" + IsForced(pawn, worn));
+                // Copies of the same Def are a quality/material choice; tag
+                // priority must not override that comparison.
+                if (string.Equals(candidate.def.defName, worn.def.defName,
+                    StringComparison.Ordinal))
+                {
+                    return !EquipmentStockService.ShouldReplaceApparel(
+                        pawn, worn, candidate);
+                }
                 if (candidatePriority.Rank < wornPriority.Rank
                     || (candidatePriority.Rank == wornPriority.Rank
                         && candidatePriority.Order < wornPriority.Order))
                 {
                     return true;
                 }
-                if (candidatePriority.Rank > wornPriority.Rank
-                    || (candidatePriority.Rank == wornPriority.Rank
-                        && candidatePriority.Order > wornPriority.Order))
-                {
-                    return false;
-                }
-                // When the plan chose a different alternative from the one worn,
-                // the plan order wins. Stats only decide between copies of the
-                // same Def (quality/material upgrade), not between alternatives.
-                if (!string.Equals(candidate.def.defName, worn.def.defName,
-                    StringComparison.Ordinal))
-                {
-                    return false;
-                }
-                if (!EquipmentStockService.ShouldReplaceApparel(pawn, worn, candidate))
-                {
-                    return true;
-                }
+                // Different Defs are resolved by the plan and tag priority. The
+                // selected alternative may replace a lower/equal-priority worn
+                // alternative; stats are not comparable across different Defs.
+                return false;
             }
             return false;
         }
