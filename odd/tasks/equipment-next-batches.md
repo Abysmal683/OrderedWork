@@ -976,3 +976,5 @@ Inventory
 ```
 
 Then aggregate the two lamps. Do not overload the existing apparel status enum.
+
+- L97: Added WeaponProbe logs with current/candidate quality, stuff, HP and score to diagnose primary churn; installed 7D5B4C2E.

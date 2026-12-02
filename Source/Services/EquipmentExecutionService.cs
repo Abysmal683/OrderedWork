@@ -604,20 +604,44 @@ namespace OrderedWork.Services
         {
             ThingWithComps? candidate = EquipmentStockService.FindInventoryEquipment(
                 pawn, current.def.defName);
+            ThingWithComps? ground = EquipmentStockService.FindAvailableEquipment(
+                pawn, current.def.defName, searchRadiusOverride, wholeMap);
+            Log.Message("[OrderedWork][WeaponProbe] " + pawn.LabelShort
+                + " current=" + DescribeWeapon(current)
+                + " inventory=" + DescribeWeapon(candidate)
+                + " ground=" + DescribeWeapon(ground));
             if (candidate == null || !EquipmentStockService.IsBetterWeapon(candidate, current))
             {
-                candidate = EquipmentStockService.FindAvailableEquipment(
-                    pawn, current.def.defName, searchRadiusOverride, wholeMap);
+                candidate = ground;
             }
-            if (candidate == null || !EquipmentStockService.IsBetterWeapon(candidate, current))
+            bool better = candidate != null
+                && EquipmentStockService.IsBetterWeapon(candidate, current);
+            Log.Message("[OrderedWork][WeaponProbe] better=" + better
+                + " candidate=" + DescribeWeapon(candidate));
+            if (!better)
             {
                 return false;
             }
-            Job job = candidate.Spawned
+            Job job = candidate!.Spawned
                 ? JobMaker.MakeJob(JobDefOf.Equip, candidate)
                 : JobMaker.MakeJob(EquipmentJobDefs.EquipFromInventory, candidate);
             jobs.Add(job);
             return true;
+        }
+
+        private static string DescribeWeapon(ThingWithComps? weapon)
+        {
+            if (weapon?.def == null)
+            {
+                return "none";
+            }
+            return weapon.def.defName
+                + "(quality=" + (weapon.TryGetQuality(out QualityCategory quality)
+                    ? quality.ToString() : "none")
+                + ",stuff=" + (weapon.Stuff?.defName ?? "none")
+                + ",hp=" + weapon.HitPoints + "/" + weapon.MaxHitPoints
+                + ",score=" + EquipmentStockService.WeaponScore(weapon).ToString("0.###")
+                + ")";
         }
 
         private static bool TryBuildPrimaryJob(Pawn pawn, string defName,
