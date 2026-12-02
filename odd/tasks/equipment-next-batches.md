@@ -402,3 +402,5 @@ Only after these should B2.4 add E/C, reserve switch, inventory source and the d
 - L61: Ground/inventory candidate filters now reject both Thing.Forbidden and IsForbidden(pawn). EquipProbe evidence showed inventory source was working; PrepareInventoryApparelForWear explains inventory shrinkage by moving selected apparel to the ground. A direct wear-from-inventory job remains the next API task.
 
 - L62: EquipProbe confirmed inventory source was used while inventory had matching pieces; after selected apparel were moved out, source fell back to ground. Thing has no Forbidden field; keep IsForbidden(pawn) as the API gate and add a probe later if needed. Build 0/0, tests 88/88, localization 0/0, installed 795D5BAE.
+
+- L63: Forbidden gate now uses ForbidUtility.IsForbidden(Thing, Faction) so drafted pawns cannot bypass it; equipment candidates also reject biocoded items not coded to the pawn. Inventory-primary source/status remains B2.4 pending. Build 0/0, tests 88/88, localization 0/0, installed A8712598.

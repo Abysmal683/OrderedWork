@@ -45,7 +45,7 @@ namespace OrderedWork.Services
                 return null;
             }
             return pawn.inventory.innerContainer.OfType<Apparel>()
-                .Where(value => !value.IsForbidden(pawn))
+                .Where(value => !IsForbiddenForEquipment(value, pawn))
                 .Where(value => PolicyAllows(pawn, value))
                 .OrderByDescending(ApparelProtection)
                 .ThenByDescending(ThingQuality)
@@ -75,6 +75,7 @@ namespace OrderedWork.Services
             IEnumerable<ThingWithComps> candidates = GroundThings(pawn, def,
                     searchRadiusOverride, wholeMap)
                 .OfType<ThingWithComps>()
+                .Where(value => CanEquipByBiocode(pawn, value))
                 .OrderByDescending(ThingQuality)
                 .ThenByDescending(ThingDurability)
                 .ThenBy(value => value.Position.DistanceToSquared(pawn.Position));
@@ -107,7 +108,7 @@ namespace OrderedWork.Services
             int? searchRadiusOverride, bool wholeMap)
         {
             return pawn.Map.listerThings.ThingsOfDef(def)
-                .Where(value => value.Spawned && !value.IsForbidden(pawn))
+                .Where(value => value.Spawned && !IsForbiddenForEquipment(value, pawn))
                 .Where(value => InSearchArea(pawn, value, searchRadiusOverride, wholeMap))
                 .Where(value => pawn.CanReserve(value));
         }
@@ -171,6 +172,17 @@ namespace OrderedWork.Services
             return (apparel.GetStatValue(StatDefOf.ArmorRating_Sharp)
                 + apparel.GetStatValue(StatDefOf.ArmorRating_Blunt)
                 + apparel.GetStatValue(StatDefOf.ArmorRating_Heat)) / 3f;
+        }
+
+        private static bool IsForbiddenForEquipment(Thing thing, Pawn pawn)
+        {
+            return ForbidUtility.IsForbidden(thing, pawn?.Faction ?? Faction.OfPlayer);
+        }
+
+        private static bool CanEquipByBiocode(Pawn pawn, ThingWithComps thing)
+        {
+            CompBiocodable? biocode = thing.TryGetComp<CompBiocodable>();
+            return biocode == null || !biocode.Biocoded || biocode.CodedPawn == pawn;
         }
 
         private static bool PolicyAllows(Pawn pawn, Thing thing)
