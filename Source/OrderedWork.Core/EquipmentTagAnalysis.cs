@@ -35,6 +35,8 @@ namespace OrderedWork.Core
         public int WornCells { get; set; }
         public int PendingCells { get; set; }
         public int BlockedCells { get; set; }
+        public bool FunctionActive { get; set; }
+        public EquipmentTagCoverage Coverage { get; set; }
         public EquipmentTagStatus Status { get; set; }
     }
 
@@ -185,6 +187,8 @@ namespace OrderedWork.Core
                     WornCells = wornCells,
                     PendingCells = pendingCells,
                     BlockedCells = blockedCells,
+                    FunctionActive = functionActive,
+                    Coverage = coverage,
                     Status = status
                 });
             }

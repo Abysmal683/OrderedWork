@@ -370,20 +370,9 @@ namespace OrderedWork.UI
                 tooltip += "\n" + suffix.Trim(' ', '·');
             }
             Color? zebra = !selected && (rowIndex & 1) == 1 ? UiColors.RowZebra : (Color?)null;
-            string status = TagStatusLabel(tagState);
+            string status = EquipmentTagStatusView.Label(tagState);
             string label = item.Name + (suffix ?? "") + status;
-            Color? rowColor = labelColor;
-            if (rowColor == null && tagState != null)
-            {
-                rowColor = tagState.Status == EquipmentTagStatus.Complete
-                    ? UiColors.SelectionGreen
-                    : tagState.Status == EquipmentTagStatus.Contributing
-                        ? UiColors.WarningText
-                        : tagState.Status == EquipmentTagStatus.Pending
-                            || tagState.Status == EquipmentTagStatus.Paused
-                            ? UiColors.CompareBlue
-                            : (Color?)null;
-            }
+            Color? rowColor = labelColor ?? EquipmentTagStatusView.RowColor(tagState);
             string? drawTooltip = hovered && !assignedSetDrag.Active ? tooltip : null;
             if (UiCard.Draw(row, label, null, selected || dragTarget, null, drawTooltip, null, zebra, true, rowColor))
             {
@@ -639,27 +628,6 @@ namespace OrderedWork.UI
                 Coverage = hasOpenCell ? EquipmentTagCoverage.Pending : EquipmentTagCoverage.Inactive,
                 Status = hasOpenCell ? EquipmentTagStatus.Paused : EquipmentTagStatus.Inactive
             };
-        }
-
-        private static string TagStatusLabel(EquipmentTagState? state)
-        {
-            if (state == null)
-            {
-                return "";
-            }
-            switch (state.Status)
-            {
-                case EquipmentTagStatus.Complete:
-                    return " · " + OrderedWorkText.T("OrderedWork.Equipment.TagStatus.Complete", "Complete");
-                case EquipmentTagStatus.Contributing:
-                    return " · " + OrderedWorkText.T("OrderedWork.Equipment.TagStatus.Contributing", "Contributing");
-                case EquipmentTagStatus.Pending:
-                    return " · " + OrderedWorkText.T("OrderedWork.Equipment.TagStatus.Pending", "Pending");
-                case EquipmentTagStatus.Paused:
-                    return " · " + OrderedWorkText.T("OrderedWork.Equipment.TagStatus.Paused", "Paused");
-                default:
-                    return " · " + OrderedWorkText.T("OrderedWork.Equipment.TagStatus.Inactive", "Inactive");
-            }
         }
 
         private static string RoleLabel(EquipmentSetRole role)

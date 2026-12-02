@@ -388,3 +388,5 @@ Only after these should B2.4 add E/C, reserve switch, inventory source and the d
 - L54: Pre-B2.4 slice 2: tag state now separates FunctionActive and Coverage from the legacy Status enum; Pending/Paused are derived, and Work synthetic paused states carry the same dimensions. Build 0/0, tests 88/88, localization 0/0.
 
 - L55: Pattern review recorded: Parameter Object already in UiDragTarget/UiDragResult; keep UiDragState lightweight; use FunctionActive+Coverage as the tagged status box; no State/Strategy class hierarchy yet.
+
+- L56: Pre-B2.4 slice 3: extracted EquipmentTagStatusView for label/row-color mapping; confirmed FunctionActive and Coverage fields on EquipmentTagState. Build 0/0, tests 88/88, localization 0/0.
