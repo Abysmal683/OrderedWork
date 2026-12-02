@@ -635,6 +635,8 @@ namespace OrderedWork.UI
                 SetId = set.Id,
                 Name = set.Name,
                 Role = EquipmentSetRole.WorkType,
+                FunctionActive = false,
+                Coverage = hasOpenCell ? EquipmentTagCoverage.Pending : EquipmentTagCoverage.Inactive,
                 Status = hasOpenCell ? EquipmentTagStatus.Paused : EquipmentTagStatus.Inactive
             };
         }

@@ -384,3 +384,5 @@ behavior-preserving consolidation, not a new feature.
 Only after these should B2.4 add E/C, reserve switch, inventory source and the dual lamps.
 
 - L53: Pre-B2.4 simplification slice 1: extracted shared EquipmentPriority for source/role ranks and selection ordering; EquipmentTagAnalysis and EquipmentExecutionService now use it. Build 0/0, tests 88/88, localization 0/0, installed A4FE5495.
+
+- L54: Pre-B2.4 slice 2: tag state now separates FunctionActive and Coverage from the legacy Status enum; Pending/Paused are derived, and Work synthetic paused states carry the same dimensions. Build 0/0, tests 88/88, localization 0/0.

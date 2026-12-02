@@ -13,6 +13,14 @@ namespace OrderedWork.Core
         Paused = 4
     }
 
+    public enum EquipmentTagCoverage
+    {
+        Inactive = 0,
+        Contributing = 1,
+        Pending = 2,
+        Complete = 3
+    }
+
     /// <summary>Read-only status of one active set/tag in a resolved plan.</summary>
     public sealed class EquipmentTagState
     {
@@ -111,30 +119,51 @@ namespace OrderedWork.Core
 
                 int filled = ownerCells + sharedCells;
                 bool hasOpenCell = desired.Count > blockedCells;
-                EquipmentTagStatus status;
+                bool functionActive = set.Role != EquipmentSetRole.Emergency || emergencyActive;
+                EquipmentTagCoverage coverage;
                 if (desired.Count == 0 || (wornCells == 0 && pendingCells == 0
                     && !hasOpenCell))
                 {
-                    status = EquipmentTagStatus.Inactive;
+                    coverage = EquipmentTagCoverage.Inactive;
                 }
                 else if (wornCells >= desired.Count)
                 {
-                    status = EquipmentTagStatus.Complete;
+                    coverage = EquipmentTagCoverage.Complete;
                 }
                 else if (wornCells > 0)
                 {
+                    coverage = EquipmentTagCoverage.Contributing;
+                }
+                else if (!hasOpenCell)
+                {
+                    coverage = EquipmentTagCoverage.Inactive;
+                }
+                else if (worn != null
+                    && (pendingCells > 0
+                        || (set.Role == EquipmentSetRole.WorkType && functionActive)
+                        || (set.Role == EquipmentSetRole.Emergency && !functionActive)))
+                {
+                    coverage = EquipmentTagCoverage.Pending;
+                }
+                else
+                {
+                    coverage = EquipmentTagCoverage.Inactive;
+                }
+
+                EquipmentTagStatus status;
+                if (coverage == EquipmentTagCoverage.Complete)
+                {
+                    status = EquipmentTagStatus.Complete;
+                }
+                else if (coverage == EquipmentTagCoverage.Contributing)
+                {
                     status = EquipmentTagStatus.Contributing;
                 }
-                else if (set.Role == EquipmentSetRole.Emergency && !emergencyActive
-                    && hasOpenCell)
+                else if (coverage == EquipmentTagCoverage.Pending && !functionActive)
                 {
                     status = EquipmentTagStatus.Paused;
                 }
-                else if (set.Role == EquipmentSetRole.WorkType && hasOpenCell)
-                {
-                    status = EquipmentTagStatus.Pending;
-                }
-                else if (pendingCells > 0 && hasOpenCell)
+                else if (coverage == EquipmentTagCoverage.Pending)
                 {
                     status = EquipmentTagStatus.Pending;
                 }
