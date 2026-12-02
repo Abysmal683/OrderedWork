@@ -445,3 +445,53 @@ custom def as a Wear job.
 
 Open: whether to reserve the inventory item, how to expose the progress-bar
 target, and whether the direct inventory menu reuses the same driver.
+
+## Wear-from-inventory job modes (advanced job)
+
+Reference: vanilla `JobDriver_Wear` is the functional baseline for timing and
+conflict handling; its `GotoThing` is the only reason it cannot target inventory.
+
+One driver with two JobDefs is enough:
+
+```text
+OrderedWork_WearFromInventory_Drop
+OrderedWork_WearFromInventory_Store
+```
+
+The driver reads the JobDef to choose replacement behavior. Reserve no map
+target; the apparel is already owned. Use the same `EquipDelay` calculation and
+the same unequip-buffer timing as vanilla.
+
+### Drop mode
+
+```text
+at completion:
+  remove target from inventory
+  pawn.apparel.Wear(target, dropReplacedApparel: true)
+```
+
+Old worn apparel is dropped with vanilla semantics.
+
+### Store mode
+
+```text
+at completion:
+  remove conflicting worn apparel
+  put each old piece into pawn.inventory
+  remove target from inventory
+  pawn.apparel.Wear(target, dropReplacedApparel: false)
+```
+
+If inventory cannot accept an old piece, choose an explicit fallback; recommended
+drop to ground rather than delete it.
+
+### Cancel / destruction
+
+- Cancel before completion: target remains in inventory; old pieces already
+  removed are not restored.
+- Target leaves inventory or is destroyed: job stops; no target recreation and
+  no restoration of old pieces.
+- Job completes but `Wear` fails: restore target to inventory if possible.
+- Never delete the target just because the job was cancelled.
+
+Tracker and `OrderJobs` must recognize both custom JobDefs as wear jobs.
