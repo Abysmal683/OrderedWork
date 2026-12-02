@@ -406,3 +406,42 @@ Only after these should B2.4 add E/C, reserve switch, inventory source and the d
 - L63: Forbidden gate now uses ForbidUtility.IsForbidden(Thing, Faction) so drafted pawns cannot bypass it; equipment candidates also reject biocoded items not coded to the pawn. Inventory-primary source/status remains B2.4 pending. Build 0/0, tests 88/88, localization 0/0, installed A8712598.
 
 - L64: Inventory apparel ignores the map forbidden flag by design (already held by the pawn); preparing an inventory piece clears forbidden after placing it for the Wear job. Ground remains faction-forbidden gated. Build 0/0, tests 88/88, localization 0/0, installed E4A6EDEC.
+
+## Wear-from-inventory job design (B2.4)
+
+Vanilla `JobDriver_Wear` cannot wear an item inside `pawn.inventory`:
+
+```text
+TryMakePreToilReservations -> Reserves TargetA
+Notify_Starting            -> EquipDelay duration
+MakeNewToils               -> GotoThing(TargetA)
+                             FailOnDespawnedNullOrForbidden
+                             delay + unequip conflicts
+                             pawn.apparel.Wear(apparel, true)
+```
+
+`GotoThing` requires a spawned target; `Wear` itself does not pull the item out
+of inventory. That is why the current workaround removes/places the item on the
+ground before creating a vanilla Wear job.
+
+Recommended: a custom `JobDriver_WearFromInventory` with the same timing and
+conflict behavior, but without `GotoThing`:
+
+```text
+TryMakePreToilReservations -> true (owned item)
+Notify_Starting            -> same EquipDelay
+Toil delay                 -> same progress bar
+Tick conflicts             -> same TryUnequipSomething copy
+Completion                 -> verify inventory contains apparel
+                              remove from inventory
+                              pawn.apparel.Wear(apparel, true)
+                              restore inventory if removal/Wear fails
+```
+
+Interrupted jobs leave the apparel in inventory; no item disappears. Ground
+Wear jobs stay vanilla. Add a custom `JobDef` XML with a driver class and update
+`BuildApparelJobs`, `OrderJobs` and `EquipmentDressTracker` to recognize the
+custom def as a Wear job.
+
+Open: whether to reserve the inventory item, how to expose the progress-bar
+target, and whether the direct inventory menu reuses the same driver.
