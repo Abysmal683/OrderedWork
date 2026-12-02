@@ -992,3 +992,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L103: Forced apparel now comes from vanilla forcedHandler.ForcedApparel instead of legacy persisted forced_apparel overrides, so unlocking a forced bag stops the resolver from reserving its slot. Fixed lamp tooltip localization keys to TagTooltip.* and ran scripts/verify-localization.ps1. Build 0/0, tests 88/88, localization 0/0.
 
 - L104: Localization checker now also detects the bare T wrapper used by UI views, closing the blind spot that let TagTooltip.* keys pass verification while absent. verify-localization.ps1 passes 0/0.
+
+- L105: Tag coverage treats a forced plan selection that matches a tag alternative as covered (ForcedCells), so a locked in-list piece yields Complete/Contributing instead of Pending. WornBlocksSelection now lets the plan replace a different Def at equal priority; stats only choose between copies of the same Def, fixing the worn bag blocking the planned turret. Build 0/0, tests 88/88, localization 0/0, installed 2982F715.

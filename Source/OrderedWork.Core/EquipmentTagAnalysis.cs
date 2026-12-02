@@ -33,6 +33,7 @@ namespace OrderedWork.Core
         public int OwnerCells { get; set; }
         public int SharedCells { get; set; }
         public int WornCells { get; set; }
+        public int ForcedCells { get; set; }
         public int PendingCells { get; set; }
         public int BlockedCells { get; set; }
         public bool FunctionActive { get; set; }
@@ -75,6 +76,7 @@ namespace OrderedWork.Core
                 int ownerCells = 0;
                 int sharedCells = 0;
                 int wornCells = 0;
+                int forcedCells = 0;
                 int pendingCells = 0;
                 int blockedCells = 0;
                 foreach (ApparelSlotKey cell in desired)
@@ -105,36 +107,45 @@ namespace OrderedWork.Core
                     {
                         sharedCells++;
                     }
+                    bool matchesSelection = string.Equals(selection.SetId, set.Id,
+                            StringComparison.Ordinal)
+                        || MatchesCellAlternative(set, cell, selection.DefName);
                     if (worn == null)
                     {
-                        if (string.Equals(selection.SetId, set.Id, StringComparison.Ordinal)
-                            || MatchesCellAlternative(set, cell, selection.DefName))
+                        if (matchesSelection)
                         {
                             wornCells++;
                         }
                     }
-                    else if (!hasWorn
-                        && (string.Equals(selection.SetId, set.Id, StringComparison.Ordinal)
-                            || MatchesCellAlternative(set, cell, selection.DefName)))
+                    else if (!hasWorn && matchesSelection)
                     {
-                        pendingCells++;
+                        if (selection.Source == EquipmentSelectionSource.Forced
+                            && string.IsNullOrEmpty(selection.SetId))
+                        {
+                            forcedCells++;
+                        }
+                        else
+                        {
+                            pendingCells++;
+                        }
                     }
                 }
 
                 int filled = ownerCells + sharedCells;
+                int covered = wornCells + forcedCells;
                 bool hasOpenCell = desired.Count > blockedCells;
                 bool functionActive = set.Role != EquipmentSetRole.Emergency || emergencyActive;
                 EquipmentTagCoverage coverage;
-                if (desired.Count == 0 || (wornCells == 0 && pendingCells == 0
+                if (desired.Count == 0 || (covered == 0 && pendingCells == 0
                     && !hasOpenCell))
                 {
                     coverage = EquipmentTagCoverage.Inactive;
                 }
-                else if (wornCells >= desired.Count)
+                else if (covered >= desired.Count)
                 {
                     coverage = EquipmentTagCoverage.Complete;
                 }
-                else if (wornCells > 0)
+                else if (covered > 0)
                 {
                     coverage = EquipmentTagCoverage.Contributing;
                 }
@@ -187,6 +198,7 @@ namespace OrderedWork.Core
                     OwnerCells = ownerCells,
                     SharedCells = sharedCells,
                     WornCells = wornCells,
+                    ForcedCells = forcedCells,
                     PendingCells = pendingCells,
                     BlockedCells = blockedCells,
                     FunctionActive = functionActive,

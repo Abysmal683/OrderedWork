@@ -705,6 +705,14 @@ namespace OrderedWork.Services
                 {
                     return true;
                 }
+                // When the plan chose a different alternative from the one worn,
+                // the plan order wins. Stats only decide between copies of the
+                // same Def (quality/material upgrade), not between alternatives.
+                if (!string.Equals(candidate.def.defName, worn.def.defName,
+                    StringComparison.Ordinal))
+                {
+                    return true;
+                }
                 if (!EquipmentStockService.ShouldReplaceApparel(pawn, worn, candidate))
                 {
                     return true;

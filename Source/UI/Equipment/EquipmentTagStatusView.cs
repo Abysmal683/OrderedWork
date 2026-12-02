@@ -91,10 +91,15 @@ namespace OrderedWork.UI
             if (state.DesiredCells > 0)
             {
                 result += " (" + T("OrderedWork.Equipment.TagTooltip.Cells", "cells") + " "
-                    + state.WornCells + "/" + state.DesiredCells + ")";
+                    + (state.WornCells + state.ForcedCells) + "/" + state.DesiredCells + ")";
             }
             result += "\n" + T("OrderedWork.Equipment.Lamp.PrimaryInventory",
                 "Primary + inventory") + ": " + StatusText(supplies);
+            if (state.ForcedCells > 0)
+            {
+                result += "\n" + T("OrderedWork.Equipment.TagTooltip.Forced",
+                    "Forced cells") + ": " + state.ForcedCells;
+            }
             if (state.PendingCells > 0)
             {
                 result += "\n" + T("OrderedWork.Equipment.TagTooltip.Pending",

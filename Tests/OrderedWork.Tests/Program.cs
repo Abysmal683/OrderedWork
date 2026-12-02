@@ -2121,6 +2121,22 @@ namespace OrderedWork.Tests
             worn[head] = "Helmet";
             states = EquipmentTagAnalysis.Analyze(new[] { tag }, plan, worn);
             Assert(states[0].Status == EquipmentTagStatus.Complete, "both worn is complete");
+
+            EquipmentSelection forcedCoat = new EquipmentSelection
+            {
+                DefName = "Coat",
+                Source = EquipmentSelectionSource.Forced,
+                Cells = new List<ApparelSlotKey> { torso }
+            };
+            EquipmentPlan forcedPlan = new EquipmentPlan();
+            forcedPlan.Selections.Add(forcedCoat);
+            forcedPlan.ByCell[torso] = forcedCoat;
+            states = EquipmentTagAnalysis.Analyze(new[] { tag }, forcedPlan,
+                new Dictionary<ApparelSlotKey, string>());
+            Assert(states[0].Status == EquipmentTagStatus.Contributing,
+                "forced alternative contributes without being worn");
+            AssertEqual(1, states[0].ForcedCells);
+            AssertEqual(0, states[0].PendingCells);
         }
         private static void TestEquipmentInventoryPlanMath()
         {

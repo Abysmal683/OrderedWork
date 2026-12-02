@@ -386,6 +386,7 @@
   <OrderedWork.Equipment.Lamp.PrimaryInventory>Principal + inventario</OrderedWork.Equipment.Lamp.PrimaryInventory>
   <OrderedWork.Equipment.TagTooltip.Overall>General</OrderedWork.Equipment.TagTooltip.Overall>
   <OrderedWork.Equipment.TagTooltip.Cells>celdas</OrderedWork.Equipment.TagTooltip.Cells>
+  <OrderedWork.Equipment.TagTooltip.Forced>Celdas forzadas</OrderedWork.Equipment.TagTooltip.Forced>
   <OrderedWork.Equipment.TagTooltip.Pending>Celdas pendientes</OrderedWork.Equipment.TagTooltip.Pending>
   <OrderedWork.Equipment.TagTooltip.Blocked>Celdas bloqueadas</OrderedWork.Equipment.TagTooltip.Blocked>
   <OrderedWork.Equipment.Lamp.ApparelShort>R</OrderedWork.Equipment.Lamp.ApparelShort>
