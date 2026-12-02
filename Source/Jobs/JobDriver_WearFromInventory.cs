@@ -189,7 +189,8 @@ namespace OrderedWork.Jobs
                 EndJobWith(JobCondition.Incompletable);
                 return;
             }
-            if (!pawn.inventory.innerContainer.Remove(target))
+            if (pawn.inventory?.innerContainer?.Contains(target) == true
+                && !pawn.inventory.innerContainer.Remove(target))
             {
                 Log.Message("[OrderedWork][WearJob] target remove failed " + pawn.LabelShort);
                 EndJobWith(JobCondition.Incompletable);

@@ -752,3 +752,5 @@ target loss/cancel, forced old, forced new, duplicate copies, and
 biocoded/body/age rejection before B2.5 visual work.
 
 - L67: B2.4.1 implementation: WearStore is now default for Equip now, gizmo and direct apparel equip; custom driver accepts inventory or ground targets, reserves ground targets, stores old apparel with forbidden fallback, and keeps WearDrop explicit. Build 0/0, tests 88/88, localization 0/0, installed 2953E1D7.
+
+- L68: Fixed ground-target wear: FinishWear only removes the target from inventory when it is actually held there; spawned targets now proceed to Wear. Logs showed target remove failed for ground targets with no old apparel. Build 0/0, tests 88/88, localization 0/0, installed 6D41A47D.
