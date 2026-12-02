@@ -19,7 +19,8 @@ namespace OrderedWork.Services
             EquipmentCatalogSnapshot catalog,
             List<EquipmentSet> sets,
             int? searchRadiusOverride = null,
-            bool wholeMap = false)
+            bool wholeMap = false,
+            bool queue = false)
         {
             if (!CanExecute(pawn, entry))
             {
@@ -28,7 +29,7 @@ namespace OrderedWork.Services
 
             try
             {
-                int cancelled = EquipmentDressTracker.CancelAll(pawn);
+                int cancelled = queue ? 0 : EquipmentDressTracker.CancelAll(pawn);
                 OrderedWorkMod.DebugLog("Equip now " + pawn.LabelShort + ": cancelled "
                     + cancelled + " previous ordered job(s).",
                     OrderedWorkLogCategory.Equipment);
@@ -61,7 +62,7 @@ namespace OrderedWork.Services
                 bool first = true;
                 foreach (Job job in jobs)
                 {
-                    Queue(pawn, job, ref first, true);
+                    Queue(pawn, job, ref first, force: !queue, queue: queue);
                 }
                 EquipmentDressTracker.Register(pawn, jobs);
 
@@ -98,8 +99,9 @@ namespace OrderedWork.Services
 
             try
             {
-                pawn.jobs.TryTakeOrderedJob(JobMaker.MakeJob(
-                    EquipmentJobDefs.GroundStore, apparel), JobTag.Misc);
+                Job job = JobMaker.MakeJob(EquipmentJobDefs.GroundStore, apparel);
+                EquipmentDressTracker.Register(pawn, new[] { job });
+                pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
                 return true;
             }
             catch (Exception exception)
@@ -121,7 +123,9 @@ namespace OrderedWork.Services
 
             try
             {
-                pawn.jobs.TryTakeOrderedJob(JobMaker.MakeJob(JobDefOf.Equip, equipment), JobTag.Misc);
+                Job job = JobMaker.MakeJob(JobDefOf.Equip, equipment);
+                EquipmentDressTracker.Register(pawn, new[] { job });
+                pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
                 return true;
             }
             catch (Exception exception)
@@ -281,6 +285,7 @@ namespace OrderedWork.Services
             try
             {
                 Job remove = JobMaker.MakeJob(JobDefOf.RemoveApparel, apparel);
+                EquipmentDressTracker.Register(pawn, new[] { remove });
                 if (prioritize)
                 {
                     pawn.jobs.StartJob(remove, JobCondition.InterruptForced);
@@ -701,8 +706,15 @@ namespace OrderedWork.Services
             }
         }
 
-        private static void Queue(Pawn pawn, Job job, ref bool first, bool force = false)
+        private static void Queue(Pawn pawn, Job job, ref bool first, bool force = false,
+            bool queue = false)
         {
+            if (queue)
+            {
+                pawn.jobs.jobQueue.EnqueueLast(job, JobTag.Misc);
+                first = false;
+                return;
+            }
             // Automatic pre-work dressing waits for the current job. Equip now and
             // the gizmo intentionally interrupt so the result is visible immediately.
             if (force && first)

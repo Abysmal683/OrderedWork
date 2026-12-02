@@ -58,7 +58,7 @@ namespace OrderedWork.Harmony
                 defaultDesc = OrderedWorkText.T("OrderedWork.Equipment.GizmoTip",
                     "Equip now; right-click for radius/whole map or open the pawn equipment tab."),
                 icon = EquipmentGizmoIcon(),
-                action = delegate { Run(__instance, null, false); },
+                action = delegate { Run(__instance, null, false, Event.current.shift); },
                 MenuFactory = delegate { return BuildMenu(__instance); }
             });
             return result;
@@ -99,7 +99,7 @@ namespace OrderedWork.Harmony
             };
         }
 
-        private static void Run(Pawn source, int? radius, bool wholeMap)
+        private static void Run(Pawn source, int? radius, bool wholeMap, bool queue = false)
         {
             List<Pawn> pawns = Find.Selector.SelectedPawns
                 .Where(value => value != null && value.IsColonistPlayerControlled && !value.Downed)
@@ -121,7 +121,7 @@ namespace OrderedWork.Harmony
                 }
 
                 EquipmentCatalogSnapshot catalog = EquipmentCatalogBuilder.Build(pawn);
-                if (EquipmentExecutionService.EquipNow(pawn, entry, catalog, sets, radius, wholeMap) <= 0)
+                if (EquipmentExecutionService.EquipNow(pawn, entry, catalog, sets, radius, wholeMap, queue) <= 0)
                 {
                     unable++;
                 }

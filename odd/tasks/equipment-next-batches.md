@@ -764,3 +764,37 @@ biocoded/body/age rejection before B2.5 visual work.
 - L72: Drop-all now cancels manual equipment jobs before dropping; per-item drop cancels only the matching manual target. Installed 8423D4B7 plus texture.
 
 - L73: Separate source-aware JobDefs (inventory/ground × drop/store). A job created from inventory now fails if its target leaves inventory instead of reclassifying as ground and walking. CancelSet removes queued jobs before ending current to avoid starting the next cancelled job. Installed D5846C78.
+
+## Header job strip and vanilla cancel
+
+Vanilla cancel only understands vanilla's current/forced job view; it does not
+know the tracker's manual set, source-aware Wear job defs, RemoveApparel jobs,
+or the distinction between manual and autonomous pre-work. Keep our own cancel
+control, but align its visuals and behavior with vanilla.
+
+Header job strip (B2.4.6):
+
+```text
+current job
+queued jobs (compact list)
+Cancel equipment button
+```
+
+Show all current/queued work for context, but mark our tracked jobs and enable
+cancel only when `EquipmentDressTracker.HasManual(pawn)`. Cancel calls the same
+`CancelManual` operation as the gizmo. The control is disabled otherwise.
+
+Shift-click behavior:
+
+```text
+normal click -> cancel prior manual jobs and start now
+shift-click  -> enqueue without cancelling existing jobs
+```
+
+This is implemented for Equip now/gizmo; the same rule should apply to future
+direct actions where RimWorld supports queueing.
+
+Remove worn apparel and store/drop jobs must register as manual jobs so the
+header/gizmo cancel clears them too.
+
+- L74: Implemented shift-click queueing for Equip now/gizmo, registered RemoveApparel/direct equip jobs as manual, and planned B2.4.6 header job strip. Installed 2EBE8748.

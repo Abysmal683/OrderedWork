@@ -140,7 +140,8 @@ namespace OrderedWork.UI
                 OrderedWorkText.T("OrderedWork.Equipment.EquipNowTip",
                     "Builds the plan from every assigned role, not only the selected set.")))
             {
-                int result = EquipmentExecutionService.EquipNow(pawn, entry, catalog, sets);
+                int result = EquipmentExecutionService.EquipNow(pawn, entry, catalog, sets,
+                    queue: Event.current.shift);
                 if (result > 0)
                 {
                     Messages.Message(
