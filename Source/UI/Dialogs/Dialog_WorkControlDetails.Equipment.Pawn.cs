@@ -84,49 +84,7 @@ namespace OrderedWork.UI
             assignedSetDragRole = null;
         }
 
-        private void DrawJobStrip(Rect area)
-        {
-            Job? current = pawn.jobs?.curJob;
-            string currentText = current?.GetReport(pawn) ?? "—";
-            Widgets.Label(new Rect(area.x, area.y, Mathf.Max(0f, area.width - 76f), 20f),
-                OrderedWorkText.T("OrderedWork.Equipment.CurrentJob", "Job") + ": " + currentText);
-            var queue = pawn.jobs?.jobQueue;
-            int queued = queue?.Count ?? 0;
-            string queueText = queued == 0
-                ? OrderedWorkText.T("OrderedWork.Equipment.NoQueuedJobs", "Queue: —")
-                : OrderedWorkText.T("OrderedWork.Equipment.QueuedJobs", "Queue") + ": " + queued;
-            Widgets.Label(new Rect(area.x, area.y + 22f, area.width, 20f), queueText);
-
-            List<string> reports = new List<string>();
-            if (queue != null)
-            {
-                foreach (QueuedJob queuedJob in queue)
-                {
-                    if (queuedJob?.job != null)
-                    {
-                        reports.Add(queuedJob.job.GetReport(pawn));
-                    }
-                }
-            }
-            if (reports.Count > 0)
-            {
-                TooltipHandler.TipRegion(area, string.Join("\n", reports));
-            }
-
-            bool canCancel = EquipmentDressTracker.HasManual(pawn);
-            Rect button = new Rect(area.xMax - 70f, area.y, 70f, 20f);
-            bool oldEnabled = GUI.enabled;
-            GUI.enabled = canCancel;
-            if (Widgets.ButtonText(button,
-                OrderedWorkText.T("OrderedWork.Equipment.CancelShort", "Cancel")))
-            {
-                EquipmentDressTracker.CancelManual(pawn);
-            }
-            GUI.enabled = oldEnabled;
-        }
-
-        private void DrawPawnHeader(Rect area, PawnWorkOrder? entry, EquipmentEffectivePlan? plan,
-            List<EquipmentSet> sets)
+        private void DrawGearSection(Rect area)
         {
             // Mods that expand carrying capacity through MassUtility (e.g. backpack
             // accessories) patch this helper instead of only the pawn stat.
@@ -164,9 +122,7 @@ namespace OrderedWork.UI
 
             float textX = portrait.xMax + EquipmentUiMetrics.PawnPortraitGap;
             float textWidth = Mathf.Max(0f, area.width - portrait.width - EquipmentUiMetrics.PawnPortraitGap);
-            Widgets.Label(new Rect(textX, area.y, textWidth, 22f),
-                OrderedWorkText.T("OrderedWork.Equipment.CurrentGear", "Current gear"));
-            Rect weightRect = new Rect(textX, area.y + 22f, textWidth, 20f);
+            Rect weightRect = new Rect(textX, area.y, textWidth, 20f);
             Widgets.Label(weightRect,
                 OrderedWorkText.T("OrderedWork.Equipment.Weight", "Weight") + ": " + weight);
             TooltipHandler.TipRegion(weightRect, string.Format(
@@ -175,43 +131,105 @@ namespace OrderedWork.UI
                 equipmentMass.ToString("0.#"), apparelMass.ToString("0.#"),
                 inventoryMass.ToString("0.#"), carriedMass.ToString("0.#"),
                 capacity.ToString("0.#")));
-            Widgets.Label(new Rect(textX, area.y + 42f, textWidth, 20f),
+            Widgets.Label(new Rect(textX, area.y + 22f, textWidth, 20f),
                 OrderedWorkText.T("OrderedWork.Equipment.Carrying", "Carrying") + ": " + carrying);
             float cold = pawn.GetStatValue(StatDefOf.ComfyTemperatureMin);
             float heat = pawn.GetStatValue(StatDefOf.ComfyTemperatureMax);
-            Widgets.Label(new Rect(textX, area.y + 62f, textWidth, 20f),
+            Rect comfortRect = new Rect(textX, area.y + 44f, textWidth, 20f);
+            Widgets.Label(comfortRect,
                 OrderedWorkText.T("OrderedWork.Equipment.Metadata.Comfort", "Comfort") + ": "
                 + cold.ToStringTemperature() + " – " + heat.ToStringTemperature());
-            TooltipHandler.TipRegion(new Rect(textX, area.y + 62f, textWidth, 20f),
+            TooltipHandler.TipRegion(comfortRect,
                 OrderedWorkText.T("OrderedWork.Equipment.Metadata.ComfortTip",
                     "The pawn's comfortable temperature range after worn apparel. This is the pawn stat ComfyTemperatureMin/Max, not the apparel insulation offset."));
+        }
 
-            if (area.width > 760f)
+        private void DrawJobStrip(Rect area)
+        {
+            Job? current = pawn.jobs?.curJob;
+            string currentText = current?.GetReport(pawn) ?? "—";
+            Widgets.Label(new Rect(area.x, area.y, Mathf.Max(0f, area.width - 76f), 20f),
+                OrderedWorkText.T("OrderedWork.Equipment.CurrentJob", "Job") + ": " + currentText);
+            var queue = pawn.jobs?.jobQueue;
+            int queued = queue?.Count ?? 0;
+            string queueText = queued == 0
+                ? OrderedWorkText.T("OrderedWork.Equipment.NoQueuedJobs", "Queue: —")
+                : OrderedWorkText.T("OrderedWork.Equipment.QueuedJobs", "Queue") + ": " + queued;
+            Widgets.Label(new Rect(area.x, area.y + 22f, area.width, 20f), queueText);
+
+            List<string> reports = new List<string>();
+            if (queue != null)
             {
-                float rightX = area.xMax - 300f;
-                DrawJobStrip(new Rect(area.x + 190f, area.y, Mathf.Max(0f, rightX - area.x - 198f), 44f));
-                WorkTypeSetBinding? active = GetWorkTypeSetBindings(sets)
-                    .FirstOrDefault(binding => binding.Active);
-                int forcedCount = entry?.equipmentOverrides?.Count(value =>
-                    value != null && string.Equals(value.kind, "forced_apparel", StringComparison.Ordinal)) ?? 0;
-                int wornCount = pawn.apparel?.WornApparel.Count ?? 0;
-                Widgets.Label(new Rect(rightX, area.y, 300f, 20f),
-                    OrderedWorkText.T("OrderedWork.Equipment.ActiveWork", "Active Work") + ": "
-                    + (active != null
-                        ? active.Set.Name + " · " + DefLabel(active.WorkTypeDefName)
-                        : "—"));
-                Widgets.Label(new Rect(rightX, area.y + 22f, 300f, 20f),
-                    OrderedWorkText.T("OrderedWork.Equipment.Worn", "Worn") + ": " + wornCount
-                    + "  ·  " + OrderedWorkText.T("OrderedWork.Equipment.ForcedShort", "Forced") + ": "
-                    + forcedCount);
-                Widgets.Label(new Rect(rightX, area.y + 42f, 300f, 20f),
-                    OrderedWorkText.T("OrderedWork.Equipment.PlanPieces", "Plan pieces") + ": "
-                    + (plan?.ByCell.Count ?? 0));
+                foreach (QueuedJob queuedJob in queue)
+                {
+                    if (queuedJob?.job != null)
+                    {
+                        reports.Add(queuedJob.job.GetReport(pawn));
+                    }
+                }
+            }
+            if (reports.Count > 0)
+            {
+                TooltipHandler.TipRegion(area, string.Join("\n", reports));
+            }
+
+            bool canCancel = EquipmentDressTracker.HasManual(pawn);
+            if (UiButtonBar.Button(new Rect(area.x, area.y + 44f, 86f, 20f),
+                OrderedWorkText.T("OrderedWork.Equipment.CancelShort", "Cancel"),
+                canCancel,
+                OrderedWorkText.T("OrderedWork.Equipment.CancelGizmoTip",
+                    "Cancel only the equipment jobs started by the player.")))
+            {
+                EquipmentDressTracker.CancelManual(pawn);
             }
         }
 
+        private void DrawSetSection(Rect area, PawnWorkOrder? entry, EquipmentEffectivePlan? plan,
+            List<EquipmentSet> sets)
+        {
+            WorkTypeSetBinding? active = GetWorkTypeSetBindings(sets)
+                .FirstOrDefault(binding => binding.Active);
+            int forcedCount = entry?.equipmentOverrides?.Count(value =>
+                value != null && string.Equals(value.kind, "forced_apparel", StringComparison.Ordinal)) ?? 0;
+            int wornCount = pawn.apparel?.WornApparel.Count ?? 0;
+            Widgets.Label(new Rect(area.x, area.y, area.width, 20f),
+                OrderedWorkText.T("OrderedWork.Equipment.ActiveWork", "Active Work") + ": "
+                + (active != null
+                    ? active.Set.Name + " · " + DefLabel(active.WorkTypeDefName)
+                    : "—"));
+            Widgets.Label(new Rect(area.x, area.y + 22f, area.width, 20f),
+                OrderedWorkText.T("OrderedWork.Equipment.Worn", "Worn") + ": " + wornCount
+                + "  ·  " + OrderedWorkText.T("OrderedWork.Equipment.ForcedShort", "Forced") + ": "
+                + forcedCount);
+            Widgets.Label(new Rect(area.x, area.y + 44f, area.width, 20f),
+                OrderedWorkText.T("OrderedWork.Equipment.PlanPieces", "Plan pieces") + ": "
+                + (plan?.ByCell.Count ?? 0));
+        }
 
+        private void DrawPawnHeader(Rect area, PawnWorkOrder? entry, EquipmentEffectivePlan? plan,
+            List<EquipmentSet> sets)
+        {
+            if (area.width < 620f)
+            {
+                DrawGearSection(area);
+                return;
+            }
 
+            float leftWidth = Mathf.Clamp(area.width * 0.27f, 210f, 260f);
+            float rightWidth = Mathf.Clamp(area.width * 0.30f, 250f, 310f);
+            Rect left = new Rect(area.x, area.y, leftWidth, area.height);
+            Rect right = new Rect(area.xMax - rightWidth, area.y, rightWidth, area.height);
+            Rect center = new Rect(left.xMax + 10f, area.y,
+                Mathf.Max(0f, right.x - left.xMax - 20f), area.height);
 
-    }
+            DrawGearSection(left);
+            DrawJobStrip(center);
+            DrawSetSection(right, entry, plan, sets);
+
+            Color old = GUI.color;
+            GUI.color = UiColors.SectionSeparator;
+            Widgets.DrawLineVertical(left.xMax + 4f, area.y + 4f, area.height - 8f);
+            Widgets.DrawLineVertical(right.x - 4f, area.y + 4f, area.height - 8f);
+            GUI.color = old;
+        }    }
 }

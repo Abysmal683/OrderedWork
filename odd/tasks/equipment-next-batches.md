@@ -824,3 +824,5 @@ Open: where to persist the intent parameters across save/load (a small serialize
 This belongs before or with the header job strip (B2.4.6), because both expose queued work.
 
 - L75: Added header job strip: current job, queued count, queue tooltip and disabled/enabled Cancel button wired to CancelManual. Installed 917DC2F7.
+
+- L76: Header split into gear/jobs/set sections; removed Current gear title; cancel uses UiButtonBar disabled style; job strip shows current, queue count, tooltip and cancel. Installed 8AC58BD8.
