@@ -67,8 +67,8 @@ namespace OrderedWork.Services
             return pawn.inventory.innerContainer.OfType<ThingWithComps>()
                 .Where(value => value.def == def && !value.Destroyed)
                 .Where(value => CanEquipByBiocode(pawn, value))
-                .OrderByDescending(WeaponScore)
-                .ThenByDescending(ThingQuality)
+                .OrderByDescending(ThingQuality)
+                .ThenByDescending(WeaponScore)
                 .ThenByDescending(ThingDurability)
                 .FirstOrDefault();
         }
@@ -96,8 +96,8 @@ namespace OrderedWork.Services
                     searchRadiusOverride, wholeMap)
                 .OfType<ThingWithComps>()
                 .Where(value => CanEquipByBiocode(pawn, value))
-                .OrderByDescending(WeaponScore)
-                .ThenByDescending(ThingQuality)
+                .OrderByDescending(ThingQuality)
+                .ThenByDescending(WeaponScore)
                 .ThenByDescending(ThingDurability)
                 .ThenBy(value => value.Position.DistanceToSquared(pawn.Position));
             return FirstReachable(pawn, candidates);
@@ -161,17 +161,19 @@ namespace OrderedWork.Services
 
         internal static bool IsBetterWeapon(ThingWithComps candidate, ThingWithComps current)
         {
+            int candidateQuality = ThingQuality(candidate);
+            int currentQuality = ThingQuality(current);
+            if (candidateQuality != currentQuality)
+            {
+                return candidateQuality > currentQuality;
+            }
             float candidateScore = WeaponScore(candidate);
             float currentScore = WeaponScore(current);
             if (!Mathf.Approximately(candidateScore, currentScore))
             {
                 return candidateScore > currentScore;
             }
-            int candidateQuality = ThingQuality(candidate);
-            int currentQuality = ThingQuality(current);
-            return candidateQuality != currentQuality
-                ? candidateQuality > currentQuality
-                : ThingDurability(candidate) > ThingDurability(current);
+            return ThingDurability(candidate) > ThingDurability(current);
         }
 
         internal static float WeaponScore(ThingWithComps weapon)
