@@ -447,7 +447,7 @@ namespace OrderedWork.UI
             try
             {
                 Func<string, bool> available = defName =>
-                    EquipmentStockService.FindAvailableApparel(pawn, defName, null, false) != null;
+                    EquipmentStockService.IsApparelAvailable(pawn, defName, null, false);
                 EquipmentPlanBuild build = EquipmentPlanBuilder.Build(
                     pawn, entry, catalog, sets, available);
                 equipmentPawnPlanCache = EquipmentEffectivePlan.FromResolvedPlan(

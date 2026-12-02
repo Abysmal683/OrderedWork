@@ -392,3 +392,5 @@ Only after these should B2.4 add E/C, reserve switch, inventory source and the d
 - L56: Pre-B2.4 slice 3: extracted EquipmentTagStatusView for label/row-color mapping; confirmed FunctionActive and Coverage fields on EquipmentTagState. Build 0/0, tests 88/88, localization 0/0.
 
 - L57: Pre-B2.4 slice 4: unified ground candidate filtering in EquipmentStockService (GroundThings/FirstReachable); renamed the misleading FindAvailableInventoryThings to FindMapItemsForInventory. Build 0/0, tests 88/88, localization 0/0, installed AEFFB56E.
+
+- L58: B2.4 first inventory slice: apparel in pawn inventory is now an Equip now source; plan availability checks inventory first, and inventory pieces are placed for a Wear job through PrepareInventoryApparelForWear. Primary/inventory lamps and reserve switch remain pending. Build 0/0, tests 88/88, localization 0/0, installed 5FCF4F2B.

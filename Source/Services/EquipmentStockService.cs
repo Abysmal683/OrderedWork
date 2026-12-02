@@ -37,6 +37,29 @@ namespace OrderedWork.Services
             return FirstReachable(pawn, candidates);
         }
 
+        public static Apparel? FindInventoryApparel(Pawn pawn, string defName)
+        {
+            ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail(defName);
+            if (def == null || pawn?.inventory?.innerContainer == null)
+            {
+                return null;
+            }
+            return pawn.inventory.innerContainer.OfType<Apparel>()
+                .Where(value => !value.IsForbidden(pawn))
+                .Where(value => PolicyAllows(pawn, value))
+                .OrderByDescending(ApparelProtection)
+                .ThenByDescending(ThingQuality)
+                .ThenByDescending(ThingDurability)
+                .FirstOrDefault(value => value.def == def);
+        }
+
+        public static bool IsApparelAvailable(Pawn pawn, string defName,
+            int? searchRadiusOverride, bool wholeMap)
+        {
+            return FindInventoryApparel(pawn, defName) != null
+                || FindAvailableApparel(pawn, defName, searchRadiusOverride, wholeMap) != null;
+        }
+
         public static ThingWithComps? FindAvailableEquipment(
             Pawn pawn,
             string defName,

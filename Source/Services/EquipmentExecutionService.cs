@@ -322,7 +322,7 @@ namespace OrderedWork.Services
             }
 
             Func<string, bool> available = defName =>
-                EquipmentStockService.FindAvailableApparel(pawn, defName, searchRadiusOverride, wholeMap) != null;
+                EquipmentStockService.IsApparelAvailable(pawn, defName, searchRadiusOverride, wholeMap);
             EquipmentPlanBuild build = EquipmentPlanBuilder.Build(
                 pawn,
                 entry!,
@@ -357,11 +357,16 @@ namespace OrderedWork.Services
                 {
                     continue;
                 }
-                Apparel? apparel = EquipmentStockService.FindAvailableApparel(
-                    pawn,
-                    selection.DefName,
-                    searchRadiusOverride,
-                    wholeMap);
+                Apparel? apparel = EquipmentStockService.FindInventoryApparel(pawn, selection.DefName);
+                bool fromInventory = apparel != null;
+                if (apparel == null)
+                {
+                    apparel = EquipmentStockService.FindAvailableApparel(
+                        pawn,
+                        selection.DefName,
+                        searchRadiusOverride,
+                        wholeMap);
+                }
                 if (apparel == null)
                 {
                     continue;
@@ -370,8 +375,37 @@ namespace OrderedWork.Services
                 {
                     continue;
                 }
+                if (fromInventory)
+                {
+                    Job? inventoryJob = PrepareInventoryApparelForWear(pawn, apparel);
+                    if (inventoryJob != null)
+                    {
+                        jobs.Add(inventoryJob);
+                    }
+                    continue;
+                }
                 jobs.Add(JobMaker.MakeJob(JobDefOf.Wear, apparel));
             }
+        }
+
+        private static Job? PrepareInventoryApparelForWear(Pawn pawn, Apparel apparel)
+        {
+            if (pawn?.inventory?.innerContainer == null || apparel == null
+                || !pawn.inventory.innerContainer.Contains(apparel))
+            {
+                return null;
+            }
+            if (!pawn.inventory.innerContainer.Remove(apparel))
+            {
+                return null;
+            }
+            if (!GenPlace.TryPlaceThing(apparel, pawn.PositionHeld, pawn.MapHeld,
+                    ThingPlaceMode.Near))
+            {
+                pawn.inventory.innerContainer.TryAdd(apparel);
+                return null;
+            }
+            return JobMaker.MakeJob(JobDefOf.Wear, apparel);
         }
 
         private static void BuildPrimaryJobs(Pawn pawn, EquipmentPlan plan,
