@@ -56,6 +56,18 @@ namespace OrderedWork.Services
             return state.ManualJobs.Count > 0;
         }
 
+        public static int CancelTarget(Pawn? pawn, Thing? thing)
+        {
+            if (pawn?.jobs == null || thing == null
+                || !states.TryGetValue(pawn, out State? state))
+            {
+                return 0;
+            }
+            HashSet<Job> matches = new HashSet<Job>(state.ManualJobs.Where(job =>
+                job?.targetA.Thing == thing));
+            return CancelSet(pawn, state, matches, removeAllWhenEmpty: true);
+        }
+
         public static int CancelManual(Pawn? pawn)
         {
             if (pawn?.jobs == null || !states.TryGetValue(pawn, out State? state))
