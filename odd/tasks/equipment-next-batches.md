@@ -398,3 +398,7 @@ Only after these should B2.4 add E/C, reserve switch, inventory source and the d
 - L59: Equip now clears prior tracked jobs before rebuilding; added candidate-source and worn-block diagnostics. Inventory and worn selection remain pending runtime verification. Build 0/0, tests 88/88, localization 0/0, installed D0E02402.
 
 - L60: Added unconditional EquipProbe log lines for cancelled jobs, worn count, inventory count, selected Def, and inventory/ground source to diagnose ground preference; installed 309111D2.
+
+- L61: Ground/inventory candidate filters now reject both Thing.Forbidden and IsForbidden(pawn). EquipProbe evidence showed inventory source was working; PrepareInventoryApparelForWear explains inventory shrinkage by moving selected apparel to the ground. A direct wear-from-inventory job remains the next API task.
+
+- L62: EquipProbe confirmed inventory source was used while inventory had matching pieces; after selected apparel were moved out, source fell back to ground. Thing has no Forbidden field; keep IsForbidden(pawn) as the API gate and add a probe later if needed. Build 0/0, tests 88/88, localization 0/0, installed 795D5BAE.
