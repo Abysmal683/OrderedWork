@@ -946,3 +946,5 @@ modes are enough.
 - L93: Weapon scoring first pass: copies of the same Def are ranked by ranged damage/burst, warmup/cooldown, average accuracy, AP multiplier and range multiplier; melee uses MeleeWeapon_AverageDPS. FindInventoryEquipment/FindAvailableEquipment and same-Def upgrades use it. Installed E3C8F5A1.
 
 - L94: Weapon copy ranking now puts quality before computed combat score, then score, then durability/distance; this prevents a lower-quality material copy from winning on a narrow stat weight. Installed 4E4A7D22.
+
+- L95: Weapon ranking restored to score first, quality tie, then durability/distance; quality is not an absolute winner. Installed 2B3B1A7D.

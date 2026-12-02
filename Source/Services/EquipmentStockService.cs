@@ -96,8 +96,8 @@ namespace OrderedWork.Services
                     searchRadiusOverride, wholeMap)
                 .OfType<ThingWithComps>()
                 .Where(value => CanEquipByBiocode(pawn, value))
-                .OrderByDescending(ThingQuality)
-                .ThenByDescending(WeaponScore)
+                .OrderByDescending(WeaponScore)
+                .ThenByDescending(ThingQuality)
                 .ThenByDescending(ThingDurability)
                 .ThenBy(value => value.Position.DistanceToSquared(pawn.Position));
             return FirstReachable(pawn, candidates);
@@ -161,19 +161,17 @@ namespace OrderedWork.Services
 
         internal static bool IsBetterWeapon(ThingWithComps candidate, ThingWithComps current)
         {
-            int candidateQuality = ThingQuality(candidate);
-            int currentQuality = ThingQuality(current);
-            if (candidateQuality != currentQuality)
-            {
-                return candidateQuality > currentQuality;
-            }
             float candidateScore = WeaponScore(candidate);
             float currentScore = WeaponScore(current);
             if (!Mathf.Approximately(candidateScore, currentScore))
             {
                 return candidateScore > currentScore;
             }
-            return ThingDurability(candidate) > ThingDurability(current);
+            int candidateQuality = ThingQuality(candidate);
+            int currentQuality = ThingQuality(current);
+            return candidateQuality != currentQuality
+                ? candidateQuality > currentQuality
+                : ThingDurability(candidate) > ThingDurability(current);
         }
 
         internal static float WeaponScore(ThingWithComps weapon)
