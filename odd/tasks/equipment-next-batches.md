@@ -553,3 +553,35 @@ ground target:    !target.Destroyed && target.Spawned
 If the target is no longer available, end that job as Incompletable. Do not
 recreate the target. Do not restore already-removed old apparel; earlier jobs
 remain committed.
+
+## Replacement handling inside the wear job
+
+Replacement is a phase of the same wear job, not a separate job.
+
+```text
+Job = one target apparel
+  -> wait/equip delay
+  -> remove/replace incompatible worn pieces
+  -> wear target
+  -> end
+```
+
+Two JobDefs share one driver:
+
+```text
+WearFromInventory_Drop   -> old pieces drop to ground
+WearFromInventory_Store  -> old pieces go to pawn inventory
+```
+
+The old-piece behavior is selected by the JobDef, not by enqueueing a separate
+RemoveApparel job. Keeping it in the wear job preserves:
+
+- the sum of target EquipDelay + incompatible old-piece delays;
+- the per-tick unequip buffer;
+- cancellation semantics: already removed pieces stay removed;
+- target persistence: target remains in inventory until completion.
+
+Drop mode uses `pawn.apparel.TryDrop` with vanilla forbid semantics. Store mode
+removes the piece from `wornApparel` and tries `innerContainer.TryAdd`; if that
+fails, use an explicit fallback (recommended: drop, never delete). A forced
+piece must not be removed; the job should stop safely.
