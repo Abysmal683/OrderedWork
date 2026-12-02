@@ -495,3 +495,29 @@ drop to ground rather than delete it.
 - Never delete the target just because the job was cancelled.
 
 Tracker and `OrderJobs` must recognize both custom JobDefs as wear jobs.
+
+## Wear-from-inventory queue granularity
+
+Use one custom Wear job per apparel. Do not batch multiple pieces into one job.
+
+```text
+selection 1 -> job 1 -> target apparel 1
+selection 2 -> job 2 -> target apparel 2
+selection 3 -> job 3 -> target apparel 3
+```
+
+`BuildApparelJobs` emits the jobs in plan/ExecutionOrder order; RimWorld
+executes them sequentially. This gives the natural "one piece at a time" feel
+and keeps each target/replacement outcome independent.
+
+Rules:
+
+- each job keeps its own target apparel and its own mode (drop/store replacement);
+- distinct selections must reference distinct inventory items; deduplicate
+  targets before building jobs;
+- a cancelled job leaves its target in inventory and does not restore pieces
+  already removed by earlier jobs;
+- a destroyed/dropped target ends that job only; queued jobs may continue unless
+  the player presses Equip now again, which cancels all tracked jobs;
+- each job uses its own EquipDelay and conflict-removal delay; total dressing
+  time is the sum of the jobs, not one global timer.
