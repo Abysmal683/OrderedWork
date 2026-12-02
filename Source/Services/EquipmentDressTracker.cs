@@ -394,16 +394,18 @@ namespace OrderedWork.Services
             }
 
             int removed = 0;
-            if (pawn.jobs.curJob != null && state.Jobs.Contains(pawn.jobs.curJob))
-            {
-                pawn.jobs.EndCurrentJob(JobCondition.InterruptForced);
-                removed++;
-            }
+            // Remove queued jobs first. Ending the current job can immediately
+            // start the next queued job, which would then escape cancellation.
             if (pawn.jobs.jobQueue != null)
             {
                 int before = pawn.jobs.jobQueue.Count;
                 pawn.jobs.jobQueue.RemoveAll(pawn, job => job != null && state.Jobs.Contains(job));
                 removed += before - pawn.jobs.jobQueue.Count;
+            }
+            if (pawn.jobs.curJob != null && state.Jobs.Contains(pawn.jobs.curJob))
+            {
+                pawn.jobs.EndCurrentJob(JobCondition.InterruptForced);
+                removed++;
             }
             states.Remove(pawn);
             return removed;

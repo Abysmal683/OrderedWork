@@ -71,6 +71,7 @@ namespace OrderedWork.Services
                 isApparelAvailable,
                 (left, right) => CanWearTogether(left, right, catalog.Body));
             EquipmentPlan plan = EquipmentResolver.Resolve(context);
+            PopulateInventoryAvailability(pawn, plan);
             EquipmentInventoryPruner.Normalize(entry, plan);
             ApplyInventoryOrder(entry, plan, active);
             HashSet<string> orderKeys = new HashSet<string>(StringComparer.Ordinal);

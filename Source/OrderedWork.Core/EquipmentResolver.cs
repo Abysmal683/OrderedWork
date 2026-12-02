@@ -599,8 +599,20 @@ namespace OrderedWork.Core
         {
             if (!string.IsNullOrWhiteSpace(context.Overrides.PrimaryEquipmentDefName))
             {
-                plan.PrimaryEquipmentDefName = context.Overrides.PrimaryEquipmentDefName;
-                plan.PrimaryEquipmentAlternatives.Add(context.Overrides.PrimaryEquipmentDefName);
+                string forcedDef = context.Overrides.PrimaryEquipmentDefName;
+                plan.PrimaryEquipmentDefName = forcedDef;
+                plan.PrimaryEquipmentAlternatives.Add(forcedDef);
+                // The forced Def may be a lower alternative of a tag. Keep the
+                // owning tag complete even though the normal owner pass is skipped.
+                foreach (EquipmentSet set in OrderedSets(context))
+                {
+                    if (set.PrimaryEquipmentAlternatives != null
+                        && set.PrimaryEquipmentAlternatives.Contains(forcedDef))
+                    {
+                        plan.PrimaryOwnerSetId = set.Id;
+                        break;
+                    }
+                }
                 return;
             }
 

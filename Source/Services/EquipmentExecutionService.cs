@@ -111,6 +111,7 @@ namespace OrderedWork.Services
 
             try
             {
+                EquipmentDressTracker.CancelAll(pawn);
                 Job job = JobMaker.MakeJob(EquipmentJobDefs.GroundStore, apparel);
                 EquipmentDressTracker.Register(pawn, new[] { job });
                 pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
@@ -135,6 +136,10 @@ namespace OrderedWork.Services
 
             try
             {
+                if (!queue)
+                {
+                    EquipmentDressTracker.CancelAll(pawn);
+                }
                 Job job = JobMaker.MakeJob(JobDefOf.Equip, equipment);
                 EquipmentDressTracker.Register(pawn, new[] { job });
                 pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc, queue);
@@ -308,6 +313,10 @@ namespace OrderedWork.Services
             }
             try
             {
+                if (!queue)
+                {
+                    EquipmentDressTracker.CancelAll(pawn);
+                }
                 Job job = JobMaker.MakeJob(
                     EquipmentJobDefs.EquipFromInventory, weapon);
                 EquipmentDressTracker.Register(pawn, new[] { job });
@@ -331,6 +340,10 @@ namespace OrderedWork.Services
             }
             try
             {
+                if (!queue)
+                {
+                    EquipmentDressTracker.CancelAll(pawn);
+                }
                 Job job = JobMaker.MakeJob(JobDefOf.TakeCountToInventory, thing);
                 job.count = Mathf.Max(1, Mathf.Min(count, thing.stackCount));
                 EquipmentDressTracker.Register(pawn, new[] { job });
@@ -386,6 +399,10 @@ namespace OrderedWork.Services
             }
             try
             {
+                if (!queue)
+                {
+                    EquipmentDressTracker.CancelAll(pawn);
+                }
                 Job job = JobMaker.MakeJob(collectReplaced
                     ? EquipmentJobDefs.InventoryStore
                     : EquipmentJobDefs.InventoryDrop, apparel);
