@@ -99,7 +99,7 @@ namespace OrderedWork.Services
             try
             {
                 pawn.jobs.TryTakeOrderedJob(JobMaker.MakeJob(
-                    EquipmentJobDefs.WearStore, apparel), JobTag.Misc);
+                    EquipmentJobDefs.GroundStore, apparel), JobTag.Misc);
                 return true;
             }
             catch (Exception exception)
@@ -257,8 +257,8 @@ namespace OrderedWork.Services
             try
             {
                 Job job = JobMaker.MakeJob(collectReplaced
-                    ? EquipmentJobDefs.WearStore
-                    : EquipmentJobDefs.WearDrop, apparel);
+                    ? EquipmentJobDefs.InventoryStore
+                    : EquipmentJobDefs.InventoryDrop, apparel);
                 job.playerForced = true;
                 EquipmentDressTracker.Register(pawn, new[] { job });
                 pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
@@ -393,7 +393,8 @@ namespace OrderedWork.Services
                 OrderedWorkMod.DebugLog("Equip now " + pawn.LabelShort + ": selected "
                     + selection.DefName + " from " + (fromInventory ? "inventory" : "ground") + ".",
                     OrderedWorkLogCategory.Equipment);
-                jobs.Add(JobMaker.MakeJob(EquipmentJobDefs.WearStore, apparel));
+                jobs.Add(JobMaker.MakeJob(
+                    EquipmentJobDefs.ForSource(fromInventory, store: true), apparel));
             }
         }
 

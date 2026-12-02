@@ -17,11 +17,11 @@ namespace OrderedWork.Jobs
 
         private int duration;
         private int unequipBuffer;
-        private bool startedInInventory;
 
         private Apparel Apparel => (Apparel)job.GetTarget(ApparelInd).Thing;
 
         private bool StoreReplaced => EquipmentJobDefs.StoresReplaced(job);
+        private bool StartedInInventory => EquipmentJobDefs.IsInventoryWear(job);
 
         public override void ExposeData()
         {
@@ -37,8 +37,7 @@ namespace OrderedWork.Jobs
             {
                 return false;
             }
-            startedInInventory = pawn.inventory?.innerContainer?.Contains(target) == true;
-            if (startedInInventory)
+            if (StartedInInventory)
             {
                 return true;
             }
@@ -48,9 +47,8 @@ namespace OrderedWork.Jobs
         public override void Notify_Starting()
         {
             base.Notify_Starting();
-            startedInInventory = pawn.inventory?.innerContainer?.Contains(Apparel) == true;
             Log.Message("[OrderedWork][WearJob] start " + pawn.LabelShort
-                + " source=" + (startedInInventory ? "inventory" : "ground")
+                + " source=" + (StartedInInventory ? "inventory" : "ground")
                 + " target=" + (Apparel == null ? "null" : Apparel.LabelShort)
                 + " id=" + (Apparel == null ? -1 : Apparel.thingIDNumber)
                 + " forced=" + job.playerForced
@@ -77,13 +75,7 @@ namespace OrderedWork.Jobs
         {
             this.FailOnDestroyedOrNull(ApparelInd);
             this.FailOn(() => !IsTargetAvailable());
-            if (!startedInInventory && Apparel != null && !Apparel.Spawned
-                && pawn.inventory?.innerContainer?.Contains(Apparel) == true)
-            {
-                startedInInventory = true;
-            }
-
-            if (!startedInInventory)
+            if (!StartedInInventory)
             {
                 yield return Toils_Goto.GotoThing(ApparelInd, PathEndMode.ClosestTouch)
                     .FailOnDespawnedNullOrForbidden(ApparelInd);
@@ -117,7 +109,7 @@ namespace OrderedWork.Jobs
             {
                 return false;
             }
-            if (startedInInventory)
+            if (StartedInInventory)
             {
                 return pawn?.inventory?.innerContainer?.Contains(target) == true;
             }

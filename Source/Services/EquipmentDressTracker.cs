@@ -105,16 +105,18 @@ namespace OrderedWork.Services
             bool removeAllWhenEmpty)
         {
             int removed = 0;
-            if (pawn.jobs.curJob != null && jobs.Contains(pawn.jobs.curJob))
-            {
-                pawn.jobs.EndCurrentJob(JobCondition.InterruptForced);
-                removed++;
-            }
+            // Remove queued jobs first. Ending the current job can immediately
+            // start the next queued job, which would then escape cancellation.
             if (pawn.jobs.jobQueue != null)
             {
                 int before = pawn.jobs.jobQueue.Count;
                 pawn.jobs.jobQueue.RemoveAll(pawn, job => job != null && jobs.Contains(job));
                 removed += before - pawn.jobs.jobQueue.Count;
+            }
+            if (pawn.jobs.curJob != null && jobs.Contains(pawn.jobs.curJob))
+            {
+                pawn.jobs.EndCurrentJob(JobCondition.InterruptForced);
+                removed++;
             }
             foreach (Job job in jobs)
             {

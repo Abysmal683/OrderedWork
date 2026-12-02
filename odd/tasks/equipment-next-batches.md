@@ -762,3 +762,5 @@ biocoded/body/age rejection before B2.5 visual work.
 - L71: Added a player-only Cancel equipment gizmo backed by EquipmentDressTracker.HasManual/CancelManual. Automatic pre-work jobs are registered non-manual and cannot be cancelled by this gizmo. Installed E10A7C09 plus texture.
 
 - L72: Drop-all now cancels manual equipment jobs before dropping; per-item drop cancels only the matching manual target. Installed 8423D4B7 plus texture.
+
+- L73: Separate source-aware JobDefs (inventory/ground × drop/store). A job created from inventory now fails if its target leaves inventory instead of reclassifying as ground and walking. CancelSet removes queued jobs before ending current to avoid starting the next cancelled job. Installed D5846C78.
