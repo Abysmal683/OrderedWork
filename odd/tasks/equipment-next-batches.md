@@ -614,3 +614,42 @@ blocked still stops safely without restoring old pieces.
 On cancellation, destruction or unavailability, the job ends without setting
 the new target forced. Vanilla `JobDriver_Wear` already sets forced only when
 `job.playerForced` succeeds; copy that rule.
+
+## Wear eligibility and forced matrix
+
+Keep eligibility outside the JobDriver:
+
+```text
+BuildApparelJobs / WearEligibility.CanWear(pawn, apparel, context)
+  body parts        -> ApparelUtility.HasPartsToWear
+  age stage         -> apparel.developmentalStageFilter
+  gender            -> apparel.gender
+  biocoded          -> CompBiocodable.CodedPawn
+  current conflicts -> ApparelUtility.CanWearTogether
+  forbidden target  -> inventory ignores map flag; ground respects faction
+```
+
+JobStart and completion revalidate; invalid -> `EndJobWith(Incompletable)`. Do not
+queue an auto job that is already blocked.
+
+Automatic tag / Equip now:
+
+```text
+forced old conflict -> do not create job
+new target remains unforced after success
+```
+
+Manual force-wear from inventory:
+
+```text
+job.playerForced = true
+forced old conflict -> allowed to replace old forced piece
+new target becomes forced after success
+```
+
+Manual force still cannot bypass body, age, gender or biocoded checks. On cancel,
+failure or target loss the new piece is not forced. A normal auto job must never
+remove a forced old piece; a manual forced job may explicitly replace it.
+
+Only one eligibility helper and two JobDefs (drop/store) should exist; do not
+add a class per incompatibility.
