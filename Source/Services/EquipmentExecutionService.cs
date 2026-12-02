@@ -412,7 +412,8 @@ namespace OrderedWork.Services
             }
         }
 
-        public static bool RemoveWornApparel(Pawn pawn, Apparel apparel, bool toInventory, bool prioritize = true)
+        public static bool RemoveWornApparel(Pawn pawn, Apparel apparel, bool toInventory,
+            bool prioritize = true, bool enqueueFirst = false)
         {
             if (pawn?.apparel == null || apparel == null || apparel.Destroyed
                 || !pawn.apparel.WornApparel.Contains(apparel))
@@ -426,6 +427,10 @@ namespace OrderedWork.Services
                 if (prioritize)
                 {
                     pawn.jobs.StartJob(remove, JobCondition.InterruptForced);
+                }
+                else if (enqueueFirst)
+                {
+                    pawn.jobs.jobQueue.EnqueueFirst(remove, JobTag.Misc);
                 }
                 else
                 {

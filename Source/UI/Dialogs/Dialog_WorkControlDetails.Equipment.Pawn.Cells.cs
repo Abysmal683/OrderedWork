@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using OrderedWork.Core;
+using OrderedWork.Jobs;
 using OrderedWork.Data;
 using OrderedWork.Localization;
 using OrderedWork.Services;
@@ -259,11 +260,20 @@ namespace OrderedWork.UI
 
         private void ApplyToAllWorn(bool toInventory, bool queueOnly = false)
         {
+            if (queueOnly)
+            {
+                Job intent = JobMaker.MakeJob(toInventory
+                    ? EquipmentJobDefs.RemoveAllWornStore
+                    : EquipmentJobDefs.RemoveAllWornDrop);
+                EquipmentDressTracker.Register(pawn, new[] { intent });
+                pawn.jobs.jobQueue.EnqueueLast(intent, JobTag.Misc);
+                return;
+            }
+
             List<Apparel> worn = pawn.apparel.WornApparel.ToList();
             for (int i = 0; i < worn.Count; i++)
             {
-                bool prioritize = i == 0 && (!queueOnly || pawn.jobs.curJob == null);
-                RemoveWorn(worn[i], toInventory, prioritize);
+                RemoveWorn(worn[i], toInventory, i == 0);
             }
         }
 

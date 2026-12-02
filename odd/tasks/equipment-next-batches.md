@@ -887,3 +887,5 @@ whether pending rows belong in the same list.
 - L81: Inventory More is always openable with disabled entries for impossible actions; Fill enables only when Missing>0; Drop non-required enables only for non-required Defs; Drop all enables only with inventory. Added Wear planned apparel to cells menu using EquipApparelOnlyNow. Installed 0A81838E.
 
 - L82: Shift-click Equip now now queues a deferred EquipmentIntent JobDef; at execution it rebuilds the plan against current state, registers concrete jobs, and inserts them before later queued work. Installed 0702A533 plus JobDef.
+
+- L83: Deferred RemoveAllWorn intent for shift-click Drop all equipped/Store all: it snapshots worn pieces only when the intent starts, so newly worn vanilla helmets are included. Installed E0908956 plus two JobDefs.
