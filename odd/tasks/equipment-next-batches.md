@@ -950,3 +950,29 @@ modes are enough.
 - L95: Weapon ranking restored to score first, quality tie, then durability/distance; quality is not an absolute winner. Installed 2B3B1A7D.
 
 - L96: Weapons no longer use durability as a ranking or replacement criterion; score then quality only. A 1-point durability difference can no longer cause weapon churn. Installed 82C1B7A4.
+
+## B2.5 prerequisites (investigation)
+
+The dual-lamp/pending-preview UI cannot be built from `EquipmentTagState` yet.
+
+Missing model:
+
+- `PrimaryOwnerSetId` / per-tag primary status. The resolver only keeps one
+  global `PrimaryEquipmentDefName`; lower-tag primaries are inventory counts
+  without their source tag.
+- Per-tag inventory provenance. `InventoryPlanEntry` knows target/carried/
+  equipped but not which tag contributed the target.
+- `EquipmentTagState` only measures apparel; primary and inventory coverage
+  need their own status fields.
+- Pending preview needs a deduplicated list of pending DefNames per tag,
+  excluding body parts and capped for tooltip display.
+
+Define status separately for:
+
+```text
+Apparel
+Primary
+Inventory
+```
+
+Then aggregate the two lamps. Do not overload the existing apparel status enum.
