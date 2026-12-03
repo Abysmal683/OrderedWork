@@ -83,7 +83,7 @@ namespace OrderedWork.Harmony
         internal static IntVec3 PreviewCenter;
         internal static float PreviewRadius = -1f;
 
-        private static int DefaultRadius()
+        internal static int DefaultRadius()
         {
             return Mathf.Max(1, OrderedWorkMod.Settings?.equipmentSearchRadius ?? 30);
         }
@@ -124,7 +124,6 @@ namespace OrderedWork.Harmony
         {
             option.mouseoverGuiAction = _ =>
             {
-                PreviewCenter = source.Position;
                 PreviewRadius = radius;
             };
             return option;

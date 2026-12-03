@@ -12,13 +12,30 @@ namespace OrderedWork.Harmony
 
         public override void MapComponentDraw()
         {
-            if (Find.CurrentMap != map
-                || EquipmentGizmoPatch.PreviewRadius <= 0f)
+            if (Find.CurrentMap != map)
             {
                 return;
             }
-            GenDraw.DrawRadiusRing(EquipmentGizmoPatch.PreviewCenter,
-                EquipmentGizmoPatch.PreviewRadius);
+            float radius = EquipmentGizmoPatch.PreviewRadius;
+            if (radius < 0f)
+            {
+                if (OrderedWorkMod.Settings?.equipmentSearchAreaEnabled != true)
+                {
+                    return;
+                }
+                radius = EquipmentGizmoPatch.DefaultRadius();
+            }
+            if (radius <= 0f || Find.Selector == null)
+            {
+                return;
+            }
+            foreach (Pawn pawn in Find.Selector.SelectedPawns)
+            {
+                if (pawn != null && pawn.IsColonistPlayerControlled)
+                {
+                    GenDraw.DrawRadiusRing(pawn.Position, radius);
+                }
+            }
         }
     }
 

@@ -1878,3 +1878,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L173: Gizmo preview moved from MapInterface GUI to a dedicated `MapComponentOnGUI`; the map component is attached on `Map.FinalizeInit`, draws while preview is active, and `FloatMenu.PostClose` clears it. This should survive the map GUI clear instead of flashing. Build 0/0, tests 89/89, localization 0/0.
 
 - L174: Whole-map preview no longer draws a huge radius ring (it caused `Cannot draw radius ring of radius 500`); map radius options use normal/+50/+100 only. Preview drawing moved to `MapComponentDraw` for stable world-layer persistence. Added `StaticConstructorOnStartup` to `EquipmentMannequinPreview` to fix the Graphic warning. Build 0/0, tests 89/89, localization 0/0.
+
+- L175: Gizmo preview now draws a default radius ring for every selected player colonist when area search is enabled; hovering menu options applies the chosen radius to all selected pawns, and whole-map hover draws no ring. MapComponentDraw remains the stable draw path. Build 0/0, tests 89/89, localization 0/0.
