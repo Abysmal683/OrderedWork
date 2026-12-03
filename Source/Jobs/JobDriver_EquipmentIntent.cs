@@ -38,7 +38,7 @@ namespace OrderedWork.Jobs
             {
                 pawn.jobs.jobQueue.EnqueueFirst(jobs[i], JobTag.Misc);
             }
-            Log.Message("[OrderedWork][EquipIntent] " + pawn.LabelShort
+            EquipmentDiagnostics.Log("[OrderedWork][EquipIntent] " + pawn.LabelShort
                 + " replanned " + jobs.Count + " job(s) at execution.");
             EndJobWith(JobCondition.Succeeded);
         }

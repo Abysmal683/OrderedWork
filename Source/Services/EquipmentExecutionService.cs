@@ -46,7 +46,7 @@ namespace OrderedWork.Services
                 OrderedWorkMod.DebugLog("Equip now " + pawn.LabelShort + ": cancelled "
                     + cancelled + " previous ordered job(s).",
                     OrderedWorkLogCategory.Equipment);
-                Log.Message("[OrderedWork][EquipProbe] " + pawn.LabelShort
+                EquipmentDiagnostics.Log("[OrderedWork][EquipProbe] " + pawn.LabelShort
                     + " cancelled=" + cancelled
                     + " worn=" + (pawn.apparel?.WornApparel?.Count ?? 0)
                     + " inventory=" + (pawn.inventory?.innerContainer?.Count ?? 0));

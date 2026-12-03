@@ -36,7 +36,7 @@ namespace OrderedWork.Jobs
                 EquipmentExecutionService.RemoveWornApparel(
                     pawn, apparel, Store, prioritize: false, enqueueFirst: true);
             }
-            Log.Message("[OrderedWork][RemoveAllWorn] " + pawn.LabelShort
+            EquipmentDiagnostics.Log("[OrderedWork][RemoveAllWorn] " + pawn.LabelShort
                 + " replanned " + worn.Count + " removal(s).");
             EndJobWith(JobCondition.Succeeded);
         }

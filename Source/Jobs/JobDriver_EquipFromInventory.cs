@@ -81,7 +81,7 @@ namespace OrderedWork.Jobs
                 return;
             }
             pawn.equipment!.AddEquipment(target);
-            Log.Message("[OrderedWork][EquipWeapon] " + pawn.LabelShort
+            EquipmentDiagnostics.Log("[OrderedWork][EquipWeapon] " + pawn.LabelShort
                 + " equipped " + target.LabelShort);
         }
     }
