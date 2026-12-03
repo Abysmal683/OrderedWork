@@ -1356,3 +1356,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L150: Log diagnosis: the tested DLL was old (`A41FA579`) while source had the broad WorkType change (`0BA4307C`). The observed `work=PlantsCut job=HarvestDesignated` was skipped by the old allowlist; `PlantsCut` (not `ChopTree`) is the relevant WorkGiver. Install the new DLL after closing RimWorld before judging pre-work.
 
 - L151: Deep pre-work diagnosis: `PlantsCut` is the real WorkGiver for `HarvestDesignated`, not `ChopTree`; the running install was still old (`A41FA579`) while source was broad. Added `allowed` and `no jobs` pre-work logs plus a PlantsCut unit assertion. Installed the new DLL (`D242F42A`). Build 0/0, tests 90/90, localization 0/0.
+
+- L152: Pre-work log diagnosis: `allowed` reached, but `no jobs selections=2` means plan selections existed while all candidates were skipped. Switched apparel probes to direct logs and added selected Def names to the no-jobs line; next run will identify forced/worn/eligibility or missing-stock cause. Build 0/0, tests 89/89, localization 0/0.

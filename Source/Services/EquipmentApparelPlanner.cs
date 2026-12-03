@@ -192,7 +192,7 @@ namespace OrderedWork.Services
             {
                 if (ConflictsWithForced(pawn, selection, catalog))
                 {
-                    EquipmentDiagnostics.Log("[OrderedWork][ApparelProbe] blockedByForced "
+                    Log.Message("[OrderedWork][ApparelProbe] blockedByForced "
                         + selection.DefName);
                     continue;
                 }
@@ -202,7 +202,7 @@ namespace OrderedWork.Services
                     pawn, selection.DefName, searchRadiusOverride, wholeMap, pathCosts);
                 Apparel? apparel = EquipmentCandidateSelector.Best(inventory, ground);
                 bool fromInventory = apparel != null && ReferenceEquals(apparel, inventory);
-                EquipmentDiagnostics.Log("[OrderedWork][EquipProbe] selection=" + selection.DefName
+                Log.Message("[OrderedWork][EquipProbe] selection=" + selection.DefName
                     + " source=" + (fromInventory ? "inventory" : "ground")
                     + " inventoryQ=" + ApparelComparer.Quality(inventory)
                     + " groundQ=" + ApparelComparer.Quality(ground));
@@ -213,13 +213,13 @@ namespace OrderedWork.Services
                 if (WornBlocksSelection(
                     pawn, selection, apparel, activeSets, catalog))
                 {
-                    EquipmentDiagnostics.Log("[OrderedWork][ApparelProbe] blockedByWorn "
+                    Log.Message("[OrderedWork][ApparelProbe] blockedByWorn "
                         + selection.DefName + " worn=" + apparel.LabelShort);
                     continue;
                 }
                 if (!WearEligibility.CanWear(pawn, apparel, playerForced: false))
                 {
-                    EquipmentDiagnostics.Log("[OrderedWork][ApparelProbe] eligibilityRejected "
+                    Log.Message("[OrderedWork][ApparelProbe] eligibilityRejected "
                         + selection.DefName);
                     continue;
                 }

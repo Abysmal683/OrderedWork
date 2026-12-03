@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using OrderedWork.Core;
 using OrderedWork.Config;
 using OrderedWork.Data;
@@ -76,7 +77,8 @@ namespace OrderedWork.Services
                     Log.Message("[OrderedWork][PreWork] no jobs pawn="
                         + pawn.LabelShort + " work=" + newJob.workGiverDef.defName
                         + " workType=" + (newJob.workGiverDef.workType?.defName ?? "-")
-                        + " selections=" + plan.Selections.Count);
+                        + " selections=" + plan.Selections.Count
+                        + " defs=" + string.Join(",", plan.Selections.Select(value => value.DefName)));
                     return false;
                 }
 
