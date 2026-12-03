@@ -507,7 +507,7 @@ namespace OrderedWork.Services
             {
                 jobs.Add(vanillaApparel);
             }
-            BuildPrimaryJobs(pawn, entry!, plan, build.ActiveSets, searchRadiusOverride, wholeMap, jobs);
+            BuildPrimaryJobs(pawn, entry!, plan, build.ActiveSets, searchRadiusOverride, wholeMap, pathCosts, jobs);
             AddInventoryJobs(pawn, plan, searchRadiusOverride, wholeMap, pathCosts, jobs);
             return OrderGroundByDistance(pawn, OrderJobs(plan, jobs), pathCosts);
         }
@@ -610,7 +610,8 @@ namespace OrderedWork.Services
 
         private static void BuildPrimaryJobs(Pawn pawn, PawnWorkOrder entry,
             EquipmentPlan plan, IReadOnlyList<EquipmentSet> activeSets,
-            int? searchRadiusOverride, bool wholeMap, List<Job> jobs)
+            int? searchRadiusOverride, bool wholeMap, PathCostCache pathCosts,
+            List<Job> jobs)
         {
             List<string> primaryAlternatives = plan.PrimaryEquipmentAlternatives.Count > 0
                 ? plan.PrimaryEquipmentAlternatives
@@ -631,13 +632,13 @@ namespace OrderedWork.Services
                     ThingWithComps? currentWeapon = pawn.equipment?.Primary;
                     if (currentWeapon != null
                         && TryBuildPrimaryUpgrade(pawn, currentWeapon,
-                            searchRadiusOverride, wholeMap, jobs))
+                            searchRadiusOverride, wholeMap, pathCosts, jobs))
                     {
                         return;
                     }
                     return;
                 }
-                if (TryBuildPrimaryJob(pawn, defName, searchRadiusOverride, wholeMap, jobs))
+                if (TryBuildPrimaryJob(pawn, defName, searchRadiusOverride, wholeMap, pathCosts, jobs))
                 {
                     return;
                 }
@@ -665,7 +666,7 @@ namespace OrderedWork.Services
                     {
                         return;
                     }
-                    if (TryBuildPrimaryJob(pawn, defName, searchRadiusOverride, wholeMap, jobs))
+                    if (TryBuildPrimaryJob(pawn, defName, searchRadiusOverride, wholeMap, pathCosts, jobs))
                     {
                         return;
                     }
@@ -674,12 +675,13 @@ namespace OrderedWork.Services
         }
 
         private static bool TryBuildPrimaryUpgrade(Pawn pawn, ThingWithComps current,
-            int? searchRadiusOverride, bool wholeMap, List<Job> jobs)
+            int? searchRadiusOverride, bool wholeMap, PathCostCache pathCosts,
+            List<Job> jobs)
         {
             ThingWithComps? candidate = EquipmentStockService.FindInventoryEquipment(
                 pawn, current.def.defName);
             ThingWithComps? ground = EquipmentStockService.FindAvailableEquipment(
-                pawn, current.def.defName, searchRadiusOverride, wholeMap);
+                pawn, current.def.defName, searchRadiusOverride, wholeMap, pathCosts);
             Log.Message("[OrderedWork][WeaponProbe] " + pawn.LabelShort
                 + " current=" + DescribeWeapon(current)
                 + " inventory=" + DescribeWeapon(candidate)
@@ -719,7 +721,8 @@ namespace OrderedWork.Services
         }
 
         private static bool TryBuildPrimaryJob(Pawn pawn, string defName,
-            int? searchRadiusOverride, bool wholeMap, List<Job> jobs)
+            int? searchRadiusOverride, bool wholeMap, PathCostCache pathCosts,
+            List<Job> jobs)
         {
             ThingWithComps? equipment = EquipmentStockService.FindInventoryEquipment(
                 pawn, defName);
@@ -731,7 +734,7 @@ namespace OrderedWork.Services
             }
 
             equipment = EquipmentStockService.FindAvailableEquipment(
-                pawn, defName, searchRadiusOverride, wholeMap);
+                pawn, defName, searchRadiusOverride, wholeMap, pathCosts);
             if (equipment != null)
             {
                 jobs.Add(JobMaker.MakeJob(JobDefOf.Equip, equipment));

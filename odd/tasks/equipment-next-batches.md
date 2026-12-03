@@ -210,7 +210,7 @@ EquipmentDiagnostics        probes and logs behind one flag
 3. **B5.3 Candidate selector**: `EquipmentCandidateSelector` owns best
    inventory/ground choice; `PathCostCache` is passed through apparel search,
    inventory search and the ground route. Primary source uses the same cache
-   overload; wiring it into the primary planner is the remaining follow-up.
+   overload, including primary upgrades and fallback jobs.
 4. **B5.4 Job planner/factory**: split `BuildDressJobs` into intent planning and
    `Job` creation; keep observable order identical.
 5. **B5.5 Scheduler**: centralize `CancelAll`, `CancelFor`, `CancelSet`,
@@ -1118,4 +1118,4 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 
 - L125: B5.2 started: `EquipmentComparers.cs` now owns apparel armor/comfort/durability/quality and weapon DPS/accuracy/penetration/range/quality ordering; stock service keeps compatibility wrappers. Build 0/0, tests 89/89, localization 0/0.
 
-- L126: B5.3 started: `EquipmentCandidateSelector` owns apparel source precedence; `PathCostCache` is shared by apparel/ground/inventory searches and the ground route, preventing repeated pathfinding for the same target/cell. Build 0/0, tests 89/89, localization 0/0.
+- L126: B5.3 complete: `EquipmentCandidateSelector` owns apparel source precedence; `PathCostCache` is shared by apparel/ground/inventory searches and the ground route, preventing repeated pathfinding for the same target/cell. Build 0/0, tests 89/89, localization 0/0.
