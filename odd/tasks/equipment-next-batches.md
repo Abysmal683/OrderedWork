@@ -477,21 +477,40 @@ WorkSession
 
 ### Anchors
 
-Supported anchor categories, in priority order:
+Priority is destination-aware, not object-type-only:
 
 ```text
-1. explicit mannequin / outfit stand
-2. work table targeted by the current job
-3. bed when the job targets a bed
+1. work table targeted by the current job
+2. bed targeted by the current job
+3. mannequin / outfit stand
 4. building/container with storage capacity
 5. stockpile zone
 6. no anchor -> whole-map search for dress sources
 ```
 
-All anchor searches use the configured search radius around the anchor. A
-stockpile/zone can accept stackable apparel; a mannequin/container uses its
-`ThingOwner`/`IThingHolder` capacity. Multiple anchors may be considered; pick
-the nearest that can accept the item, not one fixed site.
+A work table or bed outranks a mannequin because it is already the final
+destination of the work. A mannequin at the far edge of the target is a time
+cost, not an automatic win.
+
+For mannequin/container/zone candidates, score by **walking route**, not
+Euclidean distance:
+
+```text
+route cost = pawn -> anchor -> work target
+or, when the target is unknown, pawn -> anchor
+```
+
+Use the existing `PathCostCache`. Keep the work-table/bed destination anchor
+fixed; only movable storage anchors compete by route cost. Apply a margin so a
+tiny improvement does not cause churn:
+
+```text
+only replace the current anchor when the route improvement exceeds a small
+margin (for example >= 5% or a few path cells)
+```
+
+All anchor searches still respect the configured radius around the chosen
+anchor, except the explicit no-anchor fallback (whole map).
 
 ### Civilian clothes
 
@@ -520,8 +539,18 @@ next WorkType (if already known)
 forced
 ```
 
-Otherwise remove it and store/drop it at an anchor. If no anchor/capacity
-exists, drop it near the station, unlocked.
+Otherwise remove it and return it to its **origin**:
+
+```text
+1. the same anchor/container/zone it came from
+2. the nearest origin-side storage with capacity
+3. the nearest walkable point to the origin
+4. only then a safe drop near the station
+```
+
+Personal clothes follow the same rule: inventory first, then the origin
+storage, then unlocked ground near the origin. Never leave clothes in the
+middle of nowhere just because the pawn passed there.
 
 ### Ritual rules
 
@@ -1558,3 +1587,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L158: B4 considered complete after user testing. Next batch is B6 outfit stands/tables, design-gated: anchor model, fallback, capacity, restore transaction and safety tests. No B6 code until B6.1 rules are agreed.
 
 - L159: B6 detailed contract drafted (anchor priority, worktype-session unit, civilian inventory/ground fallback, work-clothes retention by required tags, multi-anchor storage, automatic ritual and tool assessment). No B6 code until B6.B1 decisions are accepted.
+
+- L160: B6 anchor rules adjusted: worktable/bed outrank a mannequin because they are the final destination; movable anchors are scored by walking route with a churn margin, not Euclidean distance. Clothing returns to its origin/nearest origin-side storage before any ground drop. Build 0/0, tests 89/89, localization 0/0.
