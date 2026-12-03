@@ -154,16 +154,14 @@ namespace OrderedWork.UI
             EquipmentJobScheduler.CancelAllAndForced(pawn);
             foreach (InventoryEntry entry in entries.ToList())
             {
-                DropEntry(entry, entry.Count, interrupt: false);
+                DropEntry(entry, entry.Count);
             }
         }
 
-        private void DropEntry(InventoryEntry entry, int count,
-            bool interrupt = true)
+        private void DropEntry(InventoryEntry entry, int count)
         {
             EquipmentJobScheduler.CancelTarget(pawn, entry.Thing);
-            if (!EquipmentExecutionService.DropInventory(pawn, entry.Thing, count,
-                interrupt))
+            if (!EquipmentExecutionService.DropInventory(pawn, entry.Thing, count))
             {
                 Messages.Message(T("OrderedWork.Equipment.DropFailed",
                     "Could not drop the item."), MessageTypeDefOf.RejectInput, false);

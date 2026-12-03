@@ -2122,3 +2122,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L186: Emergency correction: removed pre-dress `TrimFixedInventory`; it was dropping excess before clothing jobs and could consume inventory meant for dressing. Fixed trim remains deferred to B6.C3. Kept Fixed target defaults but no pre-dress mutation. Build 0/0, tests 89/89, localization 0/0.
 
 - L187: Fixed drop-loop regression: bulk inventory cleanup stops once and then drops with `interrupt:false`; individual drops still interrupt. Civilian storage now removes a worn piece only when its footprint overlaps a planned cell, so an untagged helmet stays on. Installed source DLL 9518D622. Build 0/0, tests 89/89, localization 0/0.
+
+- L188: Vanilla drop semantics corrected: inventory drops are immediate and no longer call StopCurrentWork; bulk drop also stops once only when needed. This removes the 10-Wear-jobs cascade. Source/installed DLL verified. Build 0/0, tests 89/89, localization 0/0.
