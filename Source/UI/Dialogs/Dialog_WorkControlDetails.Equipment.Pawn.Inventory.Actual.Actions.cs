@@ -151,7 +151,7 @@ namespace OrderedWork.UI
 
         private void DropAllInventory(List<InventoryEntry> entries)
         {
-            EquipmentDressTracker.CancelAllAndForced(pawn);
+            EquipmentJobScheduler.CancelAllAndForced(pawn);
             foreach (InventoryEntry entry in entries.ToList())
             {
                 DropEntry(entry, entry.Count);
@@ -160,7 +160,7 @@ namespace OrderedWork.UI
 
         private void DropEntry(InventoryEntry entry, int count)
         {
-            EquipmentDressTracker.CancelTarget(pawn, entry.Thing);
+            EquipmentJobScheduler.CancelTarget(pawn, entry.Thing);
             if (!EquipmentExecutionService.DropInventory(pawn, entry.Thing, count))
             {
                 Messages.Message(T("OrderedWork.Equipment.DropFailed",

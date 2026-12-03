@@ -41,7 +41,7 @@ namespace OrderedWork.Services
 
             try
             {
-                int cancelled = EquipmentDressTracker.CancelAll(pawn);
+                int cancelled = EquipmentJobScheduler.CancelAll(pawn);
                 EquipmentJobScheduler.StopCurrentWork(pawn);
                 OrderedWorkMod.DebugLog("Equip now " + pawn.LabelShort + ": cancelled "
                     + cancelled + " previous ordered job(s).",
@@ -177,7 +177,7 @@ namespace OrderedWork.Services
                 int count = 0;
                 foreach (Thing thing in drop)
                 {
-                    EquipmentDressTracker.CancelTarget(pawn, thing);
+                    EquipmentJobScheduler.CancelTarget(pawn, thing);
                     if (DropInventory(pawn, thing, thing.stackCount))
                     {
                         count++;
@@ -217,7 +217,7 @@ namespace OrderedWork.Services
             {
                 if (!queue)
                 {
-                    EquipmentDressTracker.CancelAll(pawn);
+                    EquipmentJobScheduler.CancelAll(pawn);
                 }
                 Func<string, bool> available = defName =>
                     EquipmentStockService.IsApparelAvailable(pawn, defName,

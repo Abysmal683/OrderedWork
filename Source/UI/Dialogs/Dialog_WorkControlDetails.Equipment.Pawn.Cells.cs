@@ -290,7 +290,7 @@ namespace OrderedWork.UI
 
         private void RemoveWorn(Apparel apparel, bool toInventory, bool prioritize = true)
         {
-            EquipmentDressTracker.CancelFor(pawn, apparel);
+            EquipmentJobScheduler.CancelFor(pawn, apparel);
             if (IsVanillaForced(apparel))
             {
                 pawn.outfits?.forcedHandler?.SetForced(apparel, false);

@@ -11,6 +11,23 @@ namespace OrderedWork.Services
     /// </summary>
     internal static class EquipmentJobScheduler
     {
+        internal static int CancelAll(Pawn pawn) =>
+            EquipmentDressTracker.CancelAll(pawn);
+
+        internal static int CancelFor(Pawn pawn, Thing target) =>
+            EquipmentDressTracker.CancelFor(pawn, target);
+
+        internal static int CancelTarget(Pawn pawn, Thing target) =>
+            EquipmentDressTracker.CancelTarget(pawn, target);
+
+        internal static int CancelAllAndForced(Pawn pawn) =>
+            EquipmentDressTracker.CancelAllAndForced(pawn);
+
+        internal static int CancelManualAndForced(Pawn pawn) =>
+            EquipmentDressTracker.CancelManualAndForced(pawn);
+
+        internal static int CancelQueued(Pawn pawn) =>
+            EquipmentDressTracker.CancelQueued(pawn);
         internal static void StopCurrentWork(Pawn pawn)
         {
             EquipmentDressTracker.CancelAll(pawn);

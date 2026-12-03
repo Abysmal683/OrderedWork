@@ -48,7 +48,7 @@ namespace OrderedWork.Harmony
                     defaultDesc = OrderedWorkText.T("OrderedWork.Equipment.CancelGizmoTip",
                         "Cancel equipment jobs and player-forced jobs."),
                     icon = TexButton.CloseXSmall,
-                    action = delegate { EquipmentDressTracker.CancelManualAndForced(__instance); }
+                    action = delegate { EquipmentJobScheduler.CancelManualAndForced(__instance); }
                 });
             }
 

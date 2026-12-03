@@ -48,7 +48,7 @@ namespace OrderedWork.Harmony
                 || condition == JobCondition.InterruptOptional;
             if (interrupted && EquipmentDressTracker.IsTracked(pawn, __state))
             {
-                int removed = EquipmentDressTracker.CancelQueued(pawn);
+                int removed = EquipmentJobScheduler.CancelQueued(pawn);
                 OrderedWorkMod.DebugLog("Dress process cancelled for " + pawn.LabelShort
                     + ": removed " + removed + " queued dress job(s); original work remains queued.",
                     OrderedWorkLogCategory.Equipment);

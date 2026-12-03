@@ -181,7 +181,7 @@ namespace OrderedWork.UI
                 OrderedWorkText.T("OrderedWork.Equipment.CancelGizmoTip",
                     "Cancel equipment jobs and player-forced jobs.")))
             {
-                EquipmentDressTracker.CancelManualAndForced(pawn);
+                EquipmentJobScheduler.CancelManualAndForced(pawn);
             }
         }
 

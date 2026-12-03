@@ -74,7 +74,7 @@ namespace OrderedWork.Services
             }
             catch (Exception exception)
             {
-                EquipmentDressTracker.CancelQueued(pawn);
+                EquipmentJobScheduler.CancelQueued(pawn);
                 pawn.jobs?.jobQueue?.RemoveAll(pawn, job => ReferenceEquals(job, newJob));
                 Log.ErrorOnce("[Ordered Work] Pre-work dressing failed: " + exception, 817239);
                 return false;
