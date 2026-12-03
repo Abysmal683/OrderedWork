@@ -2118,3 +2118,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L184: Travel ordering generalized: ground clothing, ground primary, and inventory pickup jobs now share one nearest-neighbour path route; inventory wear remains first. Fixed a potential pre-work NRE by validating null storage settings and wrapping civilian-storage lookup. A visual duplicate-icon editor bug is noted for later UI cleanup. Build 0/0, tests 89/89, localization 0/0.
 
 - L185: Inventory default changed to Fixed: resolver defaults and new UI targets use Fixed; `TrimFixedInventory` now trims every inventory entry to its target rather than checking legacy modes. Dynamic overrides no longer bypass trimming. Travel routing now includes ground primary and TakeInventory jobs. Build 0/0, tests 89/89, localization 0/0.
+
+- L186: Emergency correction: removed pre-dress `TrimFixedInventory`; it was dropping excess before clothing jobs and could consume inventory meant for dressing. Fixed trim remains deferred to B6.C3. Kept Fixed target defaults but no pre-dress mutation. Build 0/0, tests 89/89, localization 0/0.

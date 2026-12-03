@@ -40,10 +40,6 @@ namespace OrderedWork.Services
             EquipmentPlanBuild build = EquipmentPlanBuilder.Build(
                 pawn, entry!, catalog, sets, available, activeWorkOverride);
             plan = build.Plan;
-            if (!pawn.Drafted)
-            {
-                EquipmentExecutionService.TrimFixedInventory(pawn, plan);
-            }
             if (plan.Selections.Count == 0
                 && string.IsNullOrWhiteSpace(plan.PrimaryEquipmentDefName)
                 && plan.Inventory.Count == 0)

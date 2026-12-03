@@ -480,41 +480,5 @@ namespace OrderedWork.Services
             return pawn != null && entry != null && pawn.Map != null && pawn.jobs != null
                 && OrderedWorkMod.Settings != null && OrderedWorkMod.Settings.equipmentEnabled;
         }
-
-        internal static void TrimFixedInventory(Pawn pawn, EquipmentPlan plan)
-        {
-            if (pawn.inventory?.innerContainer == null)
-            {
-                return;
-            }
-
-            foreach (InventoryPlanEntry entry in plan.InventoryEntries)
-            {
-                ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail(entry.DefName);
-                if (def == null)
-                {
-                    continue;
-                }
-                int target = entry.Target;
-                int excess = pawn.inventory.innerContainer.TotalStackCountOfDef(def) - target;
-                if (excess <= 0)
-                {
-                    continue;
-                }
-                foreach (Thing thing in pawn.inventory.innerContainer
-                    .Where(value => value.def == def).ToList())
-                {
-                    if (excess <= 0)
-                    {
-                        break;
-                    }
-                    int count = Math.Min(excess, thing.stackCount);
-                    if (DropInventory(pawn, thing, count))
-                    {
-                        excess -= count;
-                    }
-                }
-            }
-        }
     }
 }
