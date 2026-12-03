@@ -652,6 +652,66 @@ not replace their utility jobs.
    keep work clothes until the next WorkType? (Recommended: yes, bounded by a
    short cooldown.)
 ```
+### B6 inventory cap and end-of-work cleanup
+
+The current `Dynamic` default can let a pawn fill the entire inventory with a
+single requested material. Proposed rule:
+
+```text
+set-provided inventory target -> default Fixed
+explicit override may opt into Dynamic
+Fixed keeps target, releases surplus
+required item is still filled to target first
+```
+
+This prevents medicine/steel from becoming an accidental permanent stockpile.
+`TrimFixedInventory` must run both before work and at work-session end; never
+delete below the target.
+
+At work-session end, the ritual also releases work-only inventory:
+
+```text
+inventory entries sourced only from the ending WorkType
+tools that belong only to the ending WorkType
+carried resources explicitly acquired for that WorkType
+```
+
+Items still selected by mandatory/emergency/default/next WorkType/forced are
+kept. Release order is the same as clothing: origin anchor -> origin-side
+storage -> unlocked ground near origin.
+
+### B6 primary weapon policy
+
+```text
+new primary from inventory
+-> store old primary in inventory first
+
+new primary from ground
+-> add StorePrimary pre-step or custom EquipFromGround
+-> old primary inventory first
+-> if inventory full: anchor/container
+-> if no capacity: keep old equipped or drop at origin, never middle of nowhere
+```
+
+Do not drop a usable old weapon because the new weapon came from the ground.
+A required/forced weapon is never sacrificed to make room silently.
+
+### Mod compatibility
+
+Common Sense (`avilmask.CommonSense`) and Pick Up and Haul
+(`Mehni.PickUpAndHaul`) are installed. No need to enable them to design/read
+their APIs, but final acceptance should run once with both enabled in a test
+save.
+
+Compatibility stance:
+
+```text
+do not patch their work drivers
+keep EquipmentPreWorkPatch at HarmonyPriority.Last
+ignore their utility haul/deliver jobs
+mark our own pre-worked jobs so fromQueue can be allowed for other mods
+never remove/overwrite their queued work
+```
 ## B6.B implementation slices
 
 1. `B6.B1` Session contract and anchor resolver.
@@ -1660,3 +1720,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L160: B6 anchor rules adjusted: worktable/bed outrank a mannequin because they are the final destination; movable anchors are scored by walking route with a churn margin, not Euclidean distance. Clothing returns to its origin/nearest origin-side storage before any ground drop. Build 0/0, tests 89/89, localization 0/0.
 
 - L161: B6 enter/exit plan expanded with primary storage for ground equips, required-inventory (medicine) diagnostics, and mod compatibility. Current gap: ground Equip can drop old primary; WorkType inventory targets need explicit missing/present/excess logging. StartJob stays last; fromQueue work jobs need a prework marker rather than blanket skip. Build 0/0, tests 89/89, localization 0/0.
+
+- L162: B6 policy refined: set inventory targets should default Fixed to cap runaway Dynamic stock; weapons always storage-first and never dropped mid-map by default; end-of-work ritual releases work-only inventory/tools while keeping still-required tags; Common Sense/PUAH compatibility is API inspection now, runtime test later. Build 0/0, tests 89/89, localization 0/0.
