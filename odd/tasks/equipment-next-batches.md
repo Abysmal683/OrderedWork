@@ -974,6 +974,51 @@ anchor-aware civilian transfer
 
 B6 stands/tables remain a future design-gated batch. The next implementation is
 a focused inventory-release pass, not another outfit lifecycle.
+### B6 minimal anchor assignment (next UI slice)
+
+After the rollback, no B6 anchor runtime remains. The API research and design
+notes remain, but these were deleted from execution:
+
+```text
+EquipmentAnchorResolver
+EquipmentWorkSessionTracker
+anchor-aware civilian transfer
+snapshot/store/restore
+```
+
+The useful Loadout idea is worth borrowing: an equipment set/WorkType can bind
+to a physical destination.
+
+Minimal safe UI:
+
+```text
+select/right-click a worktable, outfit stand, shelf or stockpile
+→ Assign storage anchor
+→ choose the equipment set / WorkType
+→ store anchor type + target/zone id + priority
+```
+
+Display:
+
+```text
+anchor icon on the set row
+anchor name / type
+capacity status
+clear assignment
+```
+
+Rules:
+
+```text
+worktable/bed may be a search destination, not necessarily a storage target
+outfit stand/shelf/stockpile are storage destinations
+valid rules and capacity still decide whether an item can be stored
+no anchor assignment means existing inventory/ground fallback
+no session/restore is introduced by this UI
+```
+
+This is the way to make storage assignment usable without reviving the
+overengineered B6 outfit transaction.
 ## B7 — primary inventory and require ghosts
 
 This is separate from B6 stands. It covers how a primary slot participates in
@@ -2161,3 +2206,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L191: B6 session/UI stability: `Wait*` jobs are short activities, restore is blocked while drafted, and `Pawn_ApparelTracker.Notify_ApparelChanged` bumps the tracker version so the pawn equipment plan cache rebuilds during undress. ApparelCompare logs directly for glove diagnosis. Build 0/0, tests 89/89, localization 0/0.
 
 - L192: Rolled back B6.B2/B3/B5 and anchor-aware civilian transfer after overengineering review. Kept useful patches: non-colonist guards, gizmo preview, immediate drops, travel routing, UI cache refresh, apparel comparison logging, all-worktype pre-work. B6 stands/tables remain design-gated; next is focused inventory release. Build 0/0, tests 89/89, localization 0/0.
+
+- L193: B6 status after rollback: no anchor runtime exists, only API research/design notes. Next minimal work is quick anchor assignment (table/stand/shelf/zone → set/WorkType), with no session/store/restore lifecycle. This borrows the useful Loadout binding idea without reviving overengineering.
