@@ -174,11 +174,13 @@ namespace OrderedWork.Services
                 List<Thing> drop = pawn.inventory.innerContainer
                     .Where(value => value != null && !required.Contains(value.def.defName))
                     .ToList();
+                EquipmentJobScheduler.StopCurrentWork(pawn);
                 int count = 0;
                 foreach (Thing thing in drop)
                 {
                     EquipmentJobScheduler.CancelTarget(pawn, thing);
-                    if (DropInventory(pawn, thing, thing.stackCount))
+                    if (DropInventory(pawn, thing, thing.stackCount,
+                        interrupt: false))
                     {
                         count++;
                     }
@@ -360,7 +362,8 @@ namespace OrderedWork.Services
             }
         }
 
-        public static bool DropInventory(Pawn pawn, Thing thing, int count)
+        public static bool DropInventory(Pawn pawn, Thing thing, int count,
+            bool interrupt = true)
         {
             if (pawn?.inventory?.innerContainer == null || thing == null || thing.Destroyed
                 || count <= 0)
@@ -369,7 +372,10 @@ namespace OrderedWork.Services
             }
             try
             {
-                EquipmentJobScheduler.StopCurrentWork(pawn);
+                if (interrupt)
+                {
+                    EquipmentJobScheduler.StopCurrentWork(pawn);
+                }
                 if (pawn.inventory.innerContainer.Contains(thing))
                 {
                     return pawn.inventory.innerContainer.TryDrop(thing, ThingPlaceMode.Near,

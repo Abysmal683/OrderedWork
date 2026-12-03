@@ -89,7 +89,8 @@ namespace OrderedWork.Services
                 + " jobs=" + restore.Count + " next=" + newJob.def.defName);
         }
         private static List<Job> BuildCivilianStoreJobs(Pawn pawn, Job newJob,
-            EquipmentWorkSession session, EquipmentPlan plan)
+            EquipmentWorkSession session, EquipmentPlan plan,
+            EquipmentCatalogSnapshot catalog)
         {
             List<Job> jobs = new List<Job>();
             PathCostCache pathCosts = new PathCostCache();
@@ -100,6 +101,8 @@ namespace OrderedWork.Services
             HashSet<string> selectedDefs = new HashSet<string>(
                 plan.Selections.Select(value => value.DefName),
                 StringComparer.Ordinal);
+            HashSet<ApparelSlotKey> plannedCells = new HashSet<ApparelSlotKey>(
+                plan.Selections.SelectMany(value => value.Cells));
             foreach (Apparel apparel in session.CivilianApparel)
             {
                 if (apparel == null || apparel.Destroyed || apparel.Wearer != pawn
@@ -107,6 +110,16 @@ namespace OrderedWork.Services
                     || selectedDefs.Contains(apparel.def.defName)
                     || pawn.outfits?.forcedHandler?.IsForced(apparel) == true)
                 {
+                    continue;
+                }
+                if (!catalog.Footprints.TryGetValue(apparel.def.defName,
+                        out ApparelFootprint? footprint)
+                    || footprint == null
+                    || !footprint.AllCells.Any(plannedCells.Contains))
+                {
+                    // Only remove a civilian piece when a planned selection
+                    // actually occupies its slot. A helmet with no helmet tag
+                    // must stay on.
                     continue;
                 }
                 EquipmentAnchor anchor = EquipmentAnchorResolver.FindStorageForItem(
@@ -201,7 +214,8 @@ namespace OrderedWork.Services
                     List<Job> storeJobs;
                     try
                     {
-                        storeJobs = BuildCivilianStoreJobs(pawn, newJob, session, plan);
+                        storeJobs = BuildCivilianStoreJobs(pawn, newJob, session,
+                            plan, catalog);
                     }
                     catch (Exception exception)
                     {
