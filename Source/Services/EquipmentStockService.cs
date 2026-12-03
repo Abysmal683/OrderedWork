@@ -19,7 +19,8 @@ namespace OrderedWork.Services
             Pawn pawn,
             string defName,
             int? searchRadiusOverride,
-            bool wholeMap)
+            bool wholeMap,
+            PathCostCache? cache = null)
         {
             ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail(defName);
             if (def == null || pawn.Map == null)
@@ -35,7 +36,7 @@ namespace OrderedWork.Services
                 .OrderByDescending(ApparelArmor)
                 .ThenByDescending(ApparelComfort)
                 .ThenByDescending(ThingQuality)
-                .ThenBy(value => PathCost(pawn, value));
+                .ThenBy(value => cache?.Cost(pawn, value) ?? PathCost(pawn, value));
             return FirstReachable(pawn, candidates);
         }
 
@@ -100,7 +101,8 @@ namespace OrderedWork.Services
             Pawn pawn,
             string defName,
             int? searchRadiusOverride,
-            bool wholeMap)
+            bool wholeMap,
+            PathCostCache? cache = null)
         {
             ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail(defName);
             if (def == null || pawn.Map == null)
@@ -117,7 +119,7 @@ namespace OrderedWork.Services
                 .ThenByDescending(WeaponPenetration)
                 .ThenByDescending(WeaponRange)
                 .ThenByDescending(ThingQuality)
-                .ThenBy(value => PathCost(pawn, value));
+                .ThenBy(value => cache?.Cost(pawn, value) ?? PathCost(pawn, value));
             return FirstReachable(pawn, candidates);
         }
 
@@ -125,7 +127,8 @@ namespace OrderedWork.Services
             Pawn pawn,
             ThingDef def,
             int? searchRadiusOverride,
-            bool wholeMap)
+            bool wholeMap,
+            PathCostCache? cache = null)
         {
             if (pawn.Map == null || pawn.inventory?.innerContainer == null)
             {
@@ -141,7 +144,7 @@ namespace OrderedWork.Services
                 .ThenByDescending(ThingQuality)
                 .ThenByDescending(InventoryDurability)
                 .ThenByDescending(value => value.MarketValue)
-                .ThenBy(value => PathCost(pawn, value))
+                .ThenBy(value => cache?.Cost(pawn, value) ?? PathCost(pawn, value))
                 .ToList();
         }
 

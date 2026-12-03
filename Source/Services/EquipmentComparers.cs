@@ -61,7 +61,7 @@ namespace OrderedWork.Services
             return thing is Apparel apparel ? Comfort(apparel) : 0f;
         }
 
-        internal static int Quality(Thing thing)
+        internal static int Quality(Thing? thing)
         {
             return thing != null && thing.TryGetQuality(out QualityCategory quality)
                 ? (int)quality : 0;

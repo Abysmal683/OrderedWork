@@ -226,7 +226,7 @@ namespace OrderedWork.Services
                     pawn, entry!, catalog, sets, available, null);
                 List<Job> jobs = new List<Job>();
                 BuildApparelJobs(pawn, build.Plan, build.ActiveSets, catalog,
-                    searchRadiusOverride, wholeMap, jobs);
+                    searchRadiusOverride, wholeMap, new PathCostCache(), jobs);
                 if (jobs.Count == 0)
                 {
                     return 0;
@@ -259,7 +259,8 @@ namespace OrderedWork.Services
                 EquipmentPlanBuild build = EquipmentPlanBuilder.Build(
                     pawn, entry!, catalog, sets, available, null);
                 List<Job> jobs = new List<Job>();
-                AddInventoryJobs(pawn, build.Plan, null, false, jobs);
+                AddInventoryJobs(pawn, build.Plan, null, false, new PathCostCache(),
+                    jobs);
                 if (jobs.Count == 0)
                 {
                     return 0;
@@ -499,20 +500,22 @@ namespace OrderedWork.Services
                 return jobs;
             }
 
-            BuildApparelJobs(pawn, plan, build.ActiveSets, catalog, searchRadiusOverride, wholeMap, jobs);
+            PathCostCache pathCosts = new PathCostCache();
+            BuildApparelJobs(pawn, plan, build.ActiveSets, catalog, searchRadiusOverride, wholeMap, pathCosts, jobs);
             Job? vanillaApparel = TryBuildVanillaApparelJob(pawn, plan, catalog);
             if (vanillaApparel != null)
             {
                 jobs.Add(vanillaApparel);
             }
             BuildPrimaryJobs(pawn, entry!, plan, build.ActiveSets, searchRadiusOverride, wholeMap, jobs);
-            AddInventoryJobs(pawn, plan, searchRadiusOverride, wholeMap, jobs);
-            return OrderGroundByDistance(pawn, OrderJobs(plan, jobs));
+            AddInventoryJobs(pawn, plan, searchRadiusOverride, wholeMap, pathCosts, jobs);
+            return OrderGroundByDistance(pawn, OrderJobs(plan, jobs), pathCosts);
         }
 
         private static void BuildApparelJobs(Pawn pawn, EquipmentPlan plan,
             IReadOnlyList<EquipmentSet> activeSets, EquipmentCatalogSnapshot catalog,
-            int? searchRadiusOverride, bool wholeMap, List<Job> jobs)
+            int? searchRadiusOverride, bool wholeMap, PathCostCache pathCosts,
+            List<Job> jobs)
         {
             HashSet<int> usedTargets = new HashSet<int>();
             foreach (EquipmentSelection selection in plan.Selections)
@@ -529,13 +532,14 @@ namespace OrderedWork.Services
                     pawn,
                     selection.DefName,
                     searchRadiusOverride,
-                    wholeMap);
-                Apparel? apparel = BestApparelSource(inventory, ground);
+                    wholeMap,
+                    pathCosts);
+                Apparel? apparel = EquipmentCandidateSelector.Best(inventory, ground);
                 bool fromInventory = apparel != null && ReferenceEquals(apparel, inventory);
                 Log.Message("[OrderedWork][EquipProbe] selection=" + selection.DefName
                     + " source=" + (fromInventory ? "inventory" : "ground")
-                    + " inventoryQ=" + ApparelQuality(inventory)
-                    + " groundQ=" + ApparelQuality(ground));
+                    + " inventoryQ=" + ApparelComparer.Quality(inventory)
+                    + " groundQ=" + ApparelComparer.Quality(ground));
                 if (apparel == null || usedTargets.Contains(apparel.thingIDNumber))
                 {
                     continue;
@@ -743,27 +747,6 @@ namespace OrderedWork.Services
                 && !string.IsNullOrWhiteSpace(value.defName))?.defName;
         }
 
-        private static Apparel? BestApparelSource(Apparel? inventory, Apparel? ground)
-        {
-            if (inventory == null)
-            {
-                return ground;
-            }
-            if (ground == null)
-            {
-                return inventory;
-            }
-            return EquipmentStockService.CompareApparel(ground, inventory) > 0
-                ? ground
-                : inventory;
-        }
-
-        private static int ApparelQuality(Apparel? apparel)
-        {
-            return apparel != null && apparel.TryGetQuality(out QualityCategory quality)
-                ? (int)quality : 0;
-        }
-
         private static bool WornBlocksSelection(Pawn pawn, EquipmentSelection selection,
             Apparel candidate, IReadOnlyList<EquipmentSet> activeSets,
             EquipmentCatalogSnapshot catalog)
@@ -904,7 +887,8 @@ namespace OrderedWork.Services
                 || pawn.outfits?.forcedHandler?.IsForced(apparel) == true;
         }
 
-        private static List<Job> OrderGroundByDistance(Pawn pawn, List<Job> jobs)
+        private static List<Job> OrderGroundByDistance(Pawn pawn, List<Job> jobs,
+            PathCostCache pathCosts)
         {
             List<Job> remaining = jobs.Where(job => job != null
                     && EquipmentJobDefs.IsGroundWear(job)
@@ -923,12 +907,10 @@ namespace OrderedWork.Services
             while (remaining.Count > 0)
             {
                 Job best = remaining[0];
-                float bestCost = EquipmentStockService.PathCost(
-                    pawn, best.targetA.Thing, current);
+                float bestCost = pathCosts.Cost(pawn, best.targetA.Thing, current);
                 for (int i = 1; i < remaining.Count; i++)
                 {
-                    float cost = EquipmentStockService.PathCost(
-                        pawn, remaining[i].targetA.Thing, current);
+                    float cost = pathCosts.Cost(pawn, remaining[i].targetA.Thing, current);
                     if (cost < bestCost)
                     {
                         best = remaining[i];
@@ -1056,6 +1038,7 @@ namespace OrderedWork.Services
             EquipmentPlan plan,
             int? searchRadiusOverride,
             bool wholeMap,
+            PathCostCache pathCosts,
             List<Job> jobs)
         {
             if (pawn.Drafted || pawn.inventory?.innerContainer == null
