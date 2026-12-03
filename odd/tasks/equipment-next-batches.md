@@ -2,7 +2,7 @@
 
 Last updated: **2026-12-02**
 Branch: `feat/equipment-drag-reset`
-Status: **B2 complete**; B3/B4 paused; B5 refactor planned.
+Status: **B2 and B5 complete**; B3 next; B4 deferred until B3 is stable.
 
 This is the current plan. Earlier batch details and task logs are preserved in
 `archive/equipment-next-batches-pre-b2.md`. The drag design that used
@@ -172,7 +172,7 @@ inventory or worn is not blocked by the map-forbidden flag. A forbidden
 worn/hand item is player-owned; automatic equipping must not remove it. Only an
 explicit player action may move it.
 
-## B5 refactor plan (planned)
+## B5 refactor plan (completed / reference)
 
 Reason: `EquipmentExecutionService` is 1109 lines and mixes stock selection,
 comparison, job creation, ordering, cancellation, transfer and diagnostics.
@@ -300,6 +300,28 @@ no per-frame plan/catalog/path scan
 
 The remaining B5 slices are the shared apparel policy/helpers, scheduler,
 JobDriver thinning, UI action availability and path/stat diagnostics.
+## Next active batch: B3
+
+B3 is now the next functional batch. It is mostly gizmo/action semantics, not a
+new resolver.
+
+Test focus before touching it:
+
+```text
+single pawn Equip now
+multi-pawn selection Equip now
+radius 30 / 100 / 200 / whole map
+no assigned set -> no action
+draft -> no autonomous work, manual action respected
+right-click menu opens
+cancel gizmo clears current + queued equipment jobs
+inventory wear remains stationary
+ground wear follows inventory-first + nearest path
+vanilla fills only unmanaged cells
+```
+
+B4 remains deferred until B3 is stable. B5 is reference-only now; do not reopen
+its slices unless a regression is proven.
 ## Open decisions
 
 | Decision | Options | Recommendation |
@@ -316,11 +338,10 @@ JobDriver thinning, UI action availability and path/stat diagnostics.
 ## Roadmap after B2
 
 - **B3** gizmo: existing Equip now/radius actions; emergency gizmo and thin action
-  facade remain.
+  facade remain. **Next active batch.**
 - **B4** autonomy: idle auto-dress, cooldown/hysteresis, range, draft/mental/forced
-  job gates, no per-frame map scan. Deferred until B5 is stable.
-- **B5** refactor: split orchestration, comparers, candidate selection, job
-  scheduling and transfer safety as described above.
+  job gates, no per-frame map scan. Deferred until B3 is stable.
+- **B5** refactor: completed; see the audit and split above.
 
 ## Superseded with context
 
@@ -1208,3 +1229,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L136: B5 audit cleanup: removed unused wrappers/helpers (`CompareApparel`, `ApparelUsable`, `FindBestApparel`, `HasWornApparel`). Installed DLL, Core and all language files verified identical to source. Build 0/0, tests 89/89, localization 0/0.
 
 - L137: B5.4 planner split completed into EquipmentApparelPlanner, EquipmentPrimaryPlanner, EquipmentInventoryPlanner and EquipmentJobOrderer; EquipmentJobPlanner is orchestration-only at ~71 lines. B5 audit verified source/installed DLL, Core and languages; removed dead helpers. Build 0/0, tests 89/89, localization 0/0.
+
+- L138: Batch status refreshed: B5 marked complete/reference, B3 is the next active functional batch, B4 deferred until B3 is stable. B3 test focus documented. No code change in this step.
