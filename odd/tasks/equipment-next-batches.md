@@ -681,6 +681,64 @@ Items still selected by mandatory/emergency/default/next WorkType/forced are
 kept. Release order is the same as clothing: origin anchor -> origin-side
 storage -> unlocked ground near origin.
 
+### B6.B6 anchor storage (research)
+
+Vanilla storage surfaces verified from the API:
+
+```text
+Building_OutfitStand
+  StorageSettings
+  HeldItems
+  AddApparel(Apparel)
+  RemoveApparel(Apparel)
+  Accepts / CanEverStoreThing
+  -> direct fast path for apparel
+
+Building_Storage (shelves, normal storage)
+  GetStoreSettings()
+  Accepts(Thing)
+  IThingHolder / ThingOwner
+  -> owner add, otherwise place at cell
+
+Zone_Stockpile
+  StorageSettings
+  Accepts(Thing)
+  Cells
+  -> place at a valid cell
+
+Building_Bookcase
+  only books by definition
+  -> not an apparel target unless a mod changes acceptance
+```
+
+Storage rules to honor:
+
+```text
+StorageSettings.AllowedToAccept(thing)
+StorageSettings.Priority
+ThingOwner.CanAcceptAnyOf
+Zone_Stockpile.Accepts
+path cost to the storage
+```
+
+Proposed simple behavior:
+
+```text
+1. inventory
+2. nearest/highest-priority valid anchor storage
+3. direct add to outfit stand/shelf/stockpile
+4. unlocked drop next to the anchor
+5. never delete the item
+```
+
+The initial B6.B6 does **not** force the pawn to walk to storage before
+dressing. The current Wear job can remove/replace in place; removed clothing is
+routed to the selected storage. Walking to a stand first is a later optimization
+if it proves worth the extra travel time.
+
+Outfit stands are the preferred fast path because `AddApparel` stores directly.
+Modded shelves/containers are supported when they expose `StorageSettings`,
+`Accepts`/`AllowedToAccept` and a valid `ThingOwner` or stockpile cell.
 ### B6 primary weapon policy
 
 ```text
@@ -1884,3 +1942,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L176: Preview no longer shows by default on selection. Hovering the equipment gizmo shows the default radius for all selected colonists for a couple frames; hovering a menu option makes that radius sticky until menu close. Whole map still draws no ring. Build 0/0, tests 89/89, localization 0/0.
 
 - L177: Preview final review: whole-map ring removed after the `Cannot draw radius ring of radius 500` error; `MapComponentDraw` is the stable draw path; default ring only while hovering the equipment gizmo. Next pending B6 slice is anchor-aware storage (B6.B6). Build 0/0, tests 89/89, localization 0/0.
+
+- L178: B6.B6 storage research completed: outfit stand direct AddApparel path; shelves/stockpiles via StorageSettings/Accepts/ThingOwner; bookcases excluded unless modded acceptance. Priority/distance/capacity rules must be honored. Initial implementation routes removed clothing to storage without forcing a pre-dress walk; anchor drop is the overflow.
