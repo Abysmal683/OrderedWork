@@ -681,6 +681,56 @@ Items still selected by mandatory/emergency/default/next WorkType/forced are
 kept. Release order is the same as clothing: origin anchor -> origin-side
 storage -> unlocked ground near origin.
 
+### Outfit Stands Plus reference (source verified)
+
+The workshop mod `3545172389` was inspected directly.
+
+Its return-to-stand job is one job targeted at the stand:
+
+```text
+Notify_Starting:
+  collect worn apparel accepted by stand settings
+  ignore apparel locked by pawn apparel rules
+  collect stand apparel that cannot be worn together with the pawn's set
+  duration = sum of EquipDelay * 60
+  mechanized stand applies an equip-speed factor
+
+MakeNewToils:
+  Goto interaction cell
+  progress delay
+  DoTransfer:
+    remove accepted worn apparel
+    RemoveApparel from stand and Wear civilian
+    AddApparel transferred apparel to stand
+    transfer weapon if stand accepts it
+```
+
+This confirms the one-job stand swap is the right model and avoids a separate
+haul job. The mod respects `StoreSettings.AllowedToAccept`,
+`ApparelUtility.CanWearTogether`, `pawn.apparel.IsLocked`, and its own
+`AllowAddingItems` switch.
+
+Manual `AddApparel` can accept before the normal storage system later moves the
+item; autonomous B6 should validate first instead of copying that shortcut.
+
+### Temporary inventory policy
+
+Do not let work clothing accumulate indefinitely in the pawn inventory:
+
+```text
+session end:
+  if work piece belongs to required tags/next WorkType/forced -> keep
+  otherwise transfer to anchor/stand
+  if anchor rejects/full -> unlock-drop near the work origin
+
+fixed inventory target:
+  keep exact minimum
+  release surplus at session end
+```
+
+The pawn must not keep an unneeded work outfit merely because PUAH could later
+move it. PUAH handles distribution after items are dropped/stored; B6 should
+not leave the inventory silently saturated.
 ### Temporary clothing basket — keep it as an anchor fallback
 
 Do not add a new clothing-basket entity in the first implementation.
@@ -2034,3 +2084,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L179: Odyssey outfit stand API reviewed: direct AddApparel/RemoveApparel, HeldItems, allowRemovingItems, ApparelSourceEnabled/SetAllowHauling, GetFloatMenuOptionToWear/ForceWear, HaulToContainerDuration. Revised B6 order: anchor model/search (C1), deposit (C2), pickup/drop/restore decisions (C3). Automatic transfer validates storage; manual may intentionally use the stand direct path.
 
 - L180: Temporary clothing basket decision: no new entity in first B6 pass. Inventory → anchor/origin storage → unlocked drop near origin; work clothes kept only if required by tags/next WorkType/forced. Existing Wear/transfer jobs are reused to avoid extra haul loops.
+
+- L181: Outfit Stands Plus source inspected. Its return-to-stand job is one stand-targeted job with summed EquipDelay, direct Remove/AddApparel, storage acceptance, locked-apparel checks, and weapon transfer. B6 will mimic the single-job model without depending on the mod; work clothing must be transferred/dropped at session end rather than accumulating in pawn inventory.
