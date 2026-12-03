@@ -1358,3 +1358,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L151: Deep pre-work diagnosis: `PlantsCut` is the real WorkGiver for `HarvestDesignated`, not `ChopTree`; the running install was still old (`A41FA579`) while source was broad. Added `allowed` and `no jobs` pre-work logs plus a PlantsCut unit assertion. Installed the new DLL (`D242F42A`). Build 0/0, tests 90/90, localization 0/0.
 
 - L152: Pre-work log diagnosis: `allowed` reached, but `no jobs selections=2` means plan selections existed while all candidates were skipped. Switched apparel probes to direct logs and added selected Def names to the no-jobs line; next run will identify forced/worn/eligibility or missing-stock cause. Build 0/0, tests 89/89, localization 0/0.
+
+- L153: Found the third-time bug: `WornBlocksSelection` still had inverted priority polarity in the moved apparel planner. WorkType rank 3 against a lower-priority worn item was being blocked. Fixed candidate-higher => allow, candidate-lower => block; different Def same priority allowed. Build 0/0, tests 89/89, localization 0/0.

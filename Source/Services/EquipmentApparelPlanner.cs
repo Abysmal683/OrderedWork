@@ -76,15 +76,15 @@ namespace OrderedWork.Services
                     return !EquipmentStockService.ShouldReplaceApparel(
                         pawn, worn, candidate);
                 }
-                if (candidatePriority.Rank < wornPriority.Rank
+                if (candidatePriority.Rank > wornPriority.Rank
                     || (candidatePriority.Rank == wornPriority.Rank
-                        && candidatePriority.Order < wornPriority.Order))
+                        && candidatePriority.Order > wornPriority.Order))
                 {
                     return true;
                 }
-                // Different Defs are resolved by the plan and tag priority. The
-                // selected alternative may replace a lower/equal-priority worn
-                // alternative; stats are not comparable across different Defs.
+                // Different Defs are resolved by the plan and tag priority. A
+                // higher or equal candidate may replace the worn alternative;
+                // stats are not comparable across different Defs.
                 return false;
             }
             return false;
