@@ -460,6 +460,114 @@ does draft/mental/cancel use the same restore path?
 
 No B6 code starts until B6.1 is agreed. This keeps stands and tables out of the
 already-stable autonomy path.
+### B6 detailed contract (B6.B)
+
+The working name is **work-dress ritual**, but the unit of state is a
+**worktype session**, not a single job.
+
+```text
+WorkSession
+  pawn
+  workType
+  anchor
+  civilian apparel snapshot
+  work apparel snapshot
+  pending restore/cleanup
+```
+
+### Anchors
+
+Supported anchor categories, in priority order:
+
+```text
+1. explicit mannequin / outfit stand
+2. work table targeted by the current job
+3. bed when the job targets a bed
+4. building/container with storage capacity
+5. stockpile zone
+6. no anchor -> whole-map search for dress sources
+```
+
+All anchor searches use the configured search radius around the anchor. A
+stockpile/zone can accept stackable apparel; a mannequin/container uses its
+`ThingOwner`/`IThingHolder` capacity. Multiple anchors may be considered; pick
+the nearest that can accept the item, not one fixed site.
+
+### Civilian clothes
+
+```text
+1. try pawn inventory
+2. if full, drop unlocked near the anchor
+3. never delete or forbid-lock the pawn's personal piece
+```
+
+### Work clothes at the end
+
+Restore civilian apparel when the worktype session ends:
+
+```text
+same worktype continues -> keep work clothes
+different worktype / idle / needs break -> restore
+```
+
+A work piece is kept when it still belongs to:
+
+```text
+mandatory
+emergency
+default
+next WorkType (if already known)
+forced
+```
+
+Otherwise remove it and store/drop it at an anchor. If no anchor/capacity
+exists, drop it near the station, unlocked.
+
+### Ritual rules
+
+The ritual is automatic, not a manual button in the first implementation.
+
+```text
+not after every job
+only when the worktype session ends or the next activity makes a swap useful
+skip if the next job is the same worktype
+defer/skip for very short needs breaks where swapping costs more than keeping
+```
+
+A manual “dress and work” action can be evaluated later, but is not part of
+B6.B's first acceptance.
+
+### Tool assessment
+
+```text
+Custom JobDriver/JobDef       yes, required for clean store/restore jobs
+EquipmentTransferService      reusable for safe item movement
+Existing planner/factory      reusable for the apparel selection
+StartJob/EndCurrentJob hooks  needed to detect worktype session boundaries
+Vanilla work drivers          do not patch
+Anchor/storage discovery      new service; no vanilla patch required
+Next-job prediction           best-effort from current queue; ritual must be safe
+                              when prediction is unavailable
+```
+
+So the answer is: current tools cover selection, transfer and job creation, but
+B6 needs a session tracker plus at least one custom job path. Patching vanilla
+work drivers is not the plan.
+
+### B6.B implementation slices
+
+1. `B6.B1` Session contract and anchor resolver.
+2. `B6.B2` Snapshot civilian apparel at worktype start.
+3. `B6.B3` Store civilian clothes: inventory -> anchor -> unlocked ground.
+4. `B6.B4` Wear WorkType set through existing planner.
+5. `B6.B5` Detect worktype end and restore.
+6. `B6.B6` Multi-anchor storage and capacity fallback.
+7. `B6.B7` Ritual/prediction rules and quick-need hysteresis.
+8. `B6.B8` UI: anchor assignment, capacity and blocked reasons.
+9. `B6.B9` Safety tests: full inventory, caravan, forced, mental, cancel,
+   occupied/full anchor, no anchor, multiple anchors.
+
+No code starts before B6.B1 decisions are accepted.
 ## B3 (completed / reference)
 
 B3 is now the next functional batch. It is gizmo/action semantics only.
@@ -1448,3 +1556,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L157: Pre-work log review: `allowed` is reached; `no jobs` is now explained by `blockedByWorn` for same-Def copies. Example: legendary lab coat / normal hoodie already worn vs ground copies of the same Def; quality/stats correctly keep the worn copies. No allowlist skip remains. Source and installed DLL both A31A68C5. Need test a work set with a different Def to confirm replacement.
 
 - L158: B4 considered complete after user testing. Next batch is B6 outfit stands/tables, design-gated: anchor model, fallback, capacity, restore transaction and safety tests. No B6 code until B6.1 rules are agreed.
+
+- L159: B6 detailed contract drafted (anchor priority, worktype-session unit, civilian inventory/ground fallback, work-clothes retention by required tags, multi-anchor storage, automatic ritual and tool assessment). No B6 code until B6.B1 decisions are accepted.
