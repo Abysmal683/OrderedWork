@@ -500,6 +500,11 @@ namespace OrderedWork.Services
             }
 
             BuildApparelJobs(pawn, plan, build.ActiveSets, catalog, searchRadiusOverride, wholeMap, jobs);
+            Job? vanillaApparel = TryBuildVanillaApparelJob(pawn, plan, catalog);
+            if (vanillaApparel != null)
+            {
+                jobs.Add(vanillaApparel);
+            }
             BuildPrimaryJobs(pawn, entry!, plan, build.ActiveSets, searchRadiusOverride, wholeMap, jobs);
             AddInventoryJobs(pawn, plan, searchRadiusOverride, wholeMap, jobs);
             return OrderGroundByDistance(pawn, OrderJobs(plan, jobs));
@@ -565,6 +570,38 @@ namespace OrderedWork.Services
                     + " target=" + selection.DefName);
                 jobs.Add(wear);
             }
+        }
+
+        private static Job? TryBuildVanillaApparelJob(Pawn pawn, EquipmentPlan plan,
+            EquipmentCatalogSnapshot catalog)
+        {
+            if (plan.Selections.Count == 0)
+            {
+                return null;
+            }
+            ThinkResult result = new JobGiver_OptimizeApparel().TryIssueJobPackage(
+                pawn, new JobIssueParams());
+            Job? job = result.Job;
+            if (job == null || job.def != JobDefOf.Wear
+                || !(job.targetA.Thing is Apparel apparel)
+                || !catalog.Footprints.TryGetValue(apparel.def.defName,
+                    out ApparelFootprint? footprint)
+                || footprint == null)
+            {
+                return null;
+            }
+            foreach (ApparelSlotKey cell in footprint.AllCells)
+            {
+                if (plan.ByCell.ContainsKey(cell))
+                {
+                    // Vanilla may only fill cells we did not claim. Never let its
+                    // optimizer replace a tag-selected piece.
+                    return null;
+                }
+            }
+            Log.Message("[OrderedWork][VanillaWear] queued " + apparel.LabelShort
+                + " for " + pawn.LabelShort);
+            return job;
         }
 
         private static void BuildPrimaryJobs(Pawn pawn, PawnWorkOrder entry,

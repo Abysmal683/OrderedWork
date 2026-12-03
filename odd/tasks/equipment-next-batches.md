@@ -1,8 +1,8 @@
 # Equipment next batches
 
-Last updated: **2026-12-01**
+Last updated: **2026-12-02**
 Branch: `feat/equipment-drag-reset`
-Status: **B2 active**; B3/B4 paused.
+Status: **B2 complete**; B3/B4 paused; B5 refactor planned.
 
 This is the current plan. Earlier batch details and task logs are preserved in
 `archive/equipment-next-batches-pre-b2.md`. The drag design that used
@@ -49,6 +49,22 @@ and is not an equip state.
 - **DR0/DR1** current drag consolidation: `UiDragState`, `UiDragTarget`,
   `UiDragResult`/`TryComplete`, `UiDragAxis`, floating ghost and insertion
   visual. Legacy `UiDragSession` is deleted.
+- **B2.1** inventory read model: `InventoryPlanEntry` carries tags, override,
+  target, carried, equipped and missing; `Missing` is the shared execution/UI
+  value.
+- **B2.2** stock query: one source pipeline for inventory, worn, hand and ground;
+  ground search respects area, policy, reservation, forbidden and path cost.
+- **B2.3** execution split: planning, apparel jobs, primary jobs and inventory
+  jobs live in dedicated methods; B5 will split them into separate files.
+- **B2.4** force/primary/inventory behavior: player force is the fixed top
+  priority; forced primary fallback is temporary; secondary primaries reserve
+  only their first alternative.
+- **B2.5** copy selection: the tag/alternative chooses the Def. Apparel copies
+  compare armor, comfort, usable durability floor and quality. Weapon copies
+  compare DPS, accuracy, penetration, range and quality. Durability is not a
+  weapon replacement criterion.
+- **B2.6** forbidden: forbidden is a ground-search gate; an item already held in
+  inventory or worn is not blocked by the map-forbidden flag.
 
 ## Paused
 
@@ -57,9 +73,9 @@ and is not an equip state.
 - **B1.10** naming normalization. UI `Principal` is labeled Default; code and
   save keys remain compatible until a dedicated rename.
 
-These are separate from B2. Do not mix them into the E/C or reserve slices.
+These are separate from B2. Do not mix them into the E/C or reserve slices. B2 is closed; use this section as behavior reference, not as a TODO list.
 
-## Active B2 slices
+## B2 slices (completed / reference)
 
 ### B2.1 Inventory read model
 
@@ -132,24 +148,86 @@ Do not change action order in the split commit.
   current weapon. If no copy exists, the tag may fill the hand temporarily
   (force fallback B); the force remains pending.
 
-### B2.5 Weapon scoring
+### B2.5 Copy selection
 
-The tag/alternative list chooses the weapon Def. Stats compare only copies of
-that same Def.
+The tag/alternative list chooses the Def; stats compare only copies of that same
+Def.
 
 ```text
-ranged: burst count × damage / cycle × accuracy × AP × range
-melee:  MeleeWeapon_AverageDPS
+apparel: armor → comfort → usable-durability floor → quality → path distance
+weapon:  DPS → accuracy → penetration → range → quality
+melee:   DPS → quality
 ```
 
-Quality/material feed `GetStatValue`; do not double-weight them. Tie-break by
-quality, durability, source (hand/worn > inventory > ground), then distance.
+Quality and material feed `GetStatValue`; they are not a separate gate that can
+hide a better material. For apparel, durability matters only while the piece is
+still usable; inventory reserves additionally prefer the most durable copy.
+Inventory apparel/weapons ignore the map-forbidden flag and use path cost for
+ground candidates.
 
 ### B2.6 Forbidden
 
-Forbidden is a hard gate for automatic equipping, including inventory and worn
-items. A forbidden worn/hand item is player-owned; automatic equipping must not
-remove it. Only an explicit player action may move it.
+Forbidden is a hard gate for automatic ground searches. An item already held in
+inventory or worn is not blocked by the map-forbidden flag. A forbidden
+worn/hand item is player-owned; automatic equipping must not remove it. Only an
+explicit player action may move it.
+
+## B5 refactor plan (planned)
+
+Reason: `EquipmentExecutionService` is 1109 lines and mixes stock selection,
+comparison, job creation, ordering, cancellation, transfer and diagnostics.
+Further behavior changes should follow this split instead of adding another
+branch to the same method.
+
+Behavior preservation is mandatory. Each slice gets characterization tests and
+one work-unit commit before the next slice.
+
+### Target responsibilities
+
+```text
+EquipmentPlanService        plan + catalog cache composition
+EquipmentCandidateSelector  inventory/worn/ground candidate choice
+ApparelComparer             armor, comfort, durability floor, quality
+WeaponComparer              DPS, accuracy, penetration, range, quality
+InventoryComparer           target copy choice, reserve durability
+EquipmentJobPlanner         plan -> job intents, no RimWorld Job creation
+EquipmentJobFactory         intent -> concrete Job
+EquipmentJobScheduler       cancel queue-first, stop current, register, enqueue
+EquipmentJobOrderer         inventory first, nearest ground route, path cost
+EquipmentTransferService    safe store/drop/re-equip fallbacks
+EquipmentDiagnostics        probes and logs behind one flag
+```
+
+### Slices
+
+1. **B5.1 Characterization**: lock the cases already found: same-Def quality,
+   different-Def list order, force, worn fallback, inventory full, caravan,
+   remove-all with an active job, inventory wear stationary, wall path.
+2. **B5.2 Comparers**: extract apparel/weapon/inventory comparison as pure
+   functions. No job or UI changes.
+3. **B5.3 Candidate selector**: extract best inventory/ground/worn source.
+   Cache `PathCost` per operation instead of recomputing it in every sort.
+4. **B5.4 Job planner/factory**: split `BuildDressJobs` into intent planning and
+   `Job` creation; keep observable order identical.
+5. **B5.5 Scheduler**: centralize `CancelAll`, `CancelFor`, `CancelSet`,
+   `CancelAllAndForced`, `StopCurrentWork`, `Queue`; queue removal always
+   precedes ending the current job.
+6. **B5.6 Thin JobDrivers**: transfer safety moves into
+   `EquipmentTransferService`; drivers only reserve, move, delay and complete.
+7. **B5.7 UI actions**: menu availability is computed once from plan/state; no
+   plan rebuild per button.
+8. **B5.8 Optimization**: path cache, stat snapshots, diagnostics gate. No
+   per-frame catalog, plan, disk or map scan.
+
+### Acceptance
+
+```text
+EquipNow orchestration under ~150 lines
+no job driver mutates inventory without transfer fallback
+one cancellation implementation
+one candidate-source implementation
+comparers unit-tested without RimWorld Pawn objects where possible
+```
 
 ## Open decisions
 
@@ -160,8 +238,8 @@ remove it. Only an explicit player action may move it.
 | E placement in actual inventory | pinned top / normal card | Pinned read-only row. |
 | Force without copy | warn only / tag fills temporarily | B: tag fills; force remains pending. |
 | Carry interruption | queue / interrupt / refresh | Use vanilla carry/job API; explicit action may interrupt safely. |
-| Weapon weights | DPS / DPS+accuracy / +AP+range | Start DPS+accuracy; AP/range as secondary. |
-| Hand secondary alternative | allow / never | Keep as an explicit decision; reserves never use secondaries. |
+| Weapon weights | DPS / DPS+accuracy / +AP+range | Resolved: DPS > accuracy > penetration > range > quality. |
+| Hand secondary alternative | allow / never | Resolved: reserves never use secondaries. |
 | E actual-view menu | primary / inventory | Primary only. |
 
 ## Roadmap after B2
@@ -169,7 +247,9 @@ remove it. Only an explicit player action may move it.
 - **B3** gizmo: existing Equip now/radius actions; emergency gizmo and thin action
   facade remain.
 - **B4** autonomy: idle auto-dress, cooldown/hysteresis, range, draft/mental/forced
-  job gates, no per-frame map scan.
+  job gates, no per-frame map scan. Deferred until B5 is stable.
+- **B5** refactor: split orchestration, comparers, candidate selection, job
+  scheduling and transfer safety as described above.
 
 ## Superseded with context
 
@@ -1028,3 +1108,6 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L121: Apparel More menu now disables lock/drop/store actions when no worn apparel. Job audit fixes: forced old cleared during manual replacement, old weapon re-equipped if inventory+map storage fail, old apparel re-worn if inventory+map fallback fails. Build 0/0, tests 89/89, localization 0/0.
 
 - L122: Apparel More menu disables lock/drop/store without worn apparel. Job audit: CancelFor/CancelAllAndForced/CancelManualAndForced remove queue before ending current; forced old cleared on manual replacement; fallbacks avoid losing swapped apparel/weapons in full inventory/caravan. Build 0/0, tests 89/89, localization 0/0.
+
+- L123: B2 closed as completed and refreshed against current behavior: copy comparison, force/primary fallback, inventory reserve durability, forbidden semantics and path-based ground search. B5 refactor plan added with behavior-preserving slices and acceptance criteria.
+- L124: Equip now now asks vanilla `JobGiver_OptimizeApparel` for one free-cell Wear job and rejects any target whose apparel footprint overlaps a tag-managed cell. Build 0/0, tests 89/89, localization 0/0.
