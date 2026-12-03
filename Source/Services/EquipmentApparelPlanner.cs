@@ -10,7 +10,8 @@ using Verse.AI;
 namespace OrderedWork.Services
 {
     internal static class EquipmentApparelPlanner
-    {        internal static Job? TryBuildVanillaApparelJob(Pawn pawn, EquipmentPlan plan,
+    {
+        internal static Job? TryBuildVanillaApparelJob(Pawn pawn, EquipmentPlan plan,
             EquipmentCatalogSnapshot catalog)
         {
             if (plan.Selections.Count == 0)
@@ -37,7 +38,7 @@ namespace OrderedWork.Services
                     return null;
                 }
             }
-            EquipmentDiagnostics.Log("[OrderedWork][VanillaWear] queued " + apparel.LabelShort
+            Log.Message("[OrderedWork][VanillaWear] queued " + apparel.LabelShort
                 + " for " + pawn.LabelShort);
             return job;
         }

@@ -10,18 +10,14 @@ namespace OrderedWork.Services
 {
     /// <summary>Orders concrete jobs without mutating them.</summary>
     internal static class EquipmentJobOrderer
-    {        internal static List<Job> OrderGroundByDistance(Pawn pawn, List<Job> jobs,
+    {
+        internal static List<Job> OrderGroundByDistance(Pawn pawn, List<Job> jobs,
             PathCostCache pathCosts)
         {
             List<Job> remaining = jobs.Where(job => job != null
                     && EquipmentJobDefs.IsGroundWear(job)
                     && job.targetA.Thing?.Spawned == true)
                 .ToList();
-            if (remaining.Count < 2)
-            {
-                return jobs;
-            }
-
             // Greedy nearest-neighbour route: after each ground item is worn,
             // the next target is measured from that item, not from the original
             // pawn position. Path cost includes walls and reachability.
@@ -50,9 +46,14 @@ namespace OrderedWork.Services
             List<Job> result = new List<Job>(jobs.Count);
             result.AddRange(jobs.Where(job => job != null
                 && EquipmentJobDefs.IsInventoryWear(job)));
+            // Vanilla free-cell wear is a real parallel optimizer, but it is
+            // cheaper to place it before the walking route.
+            result.AddRange(jobs.Where(job => job != null
+                && job.def == JobDefOf.Wear));
             result.AddRange(route);
             result.AddRange(jobs.Where(job => job != null
                 && !EquipmentJobDefs.IsInventoryWear(job)
+                && job.def != JobDefOf.Wear
                 && !(EquipmentJobDefs.IsGroundWear(job)
                     && job.targetA.Thing?.Spawned == true)));
             return result;

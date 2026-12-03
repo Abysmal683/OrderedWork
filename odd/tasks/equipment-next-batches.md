@@ -1360,3 +1360,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L152: Pre-work log diagnosis: `allowed` reached, but `no jobs selections=2` means plan selections existed while all candidates were skipped. Switched apparel probes to direct logs and added selected Def names to the no-jobs line; next run will identify forced/worn/eligibility or missing-stock cause. Build 0/0, tests 89/89, localization 0/0.
 
 - L153: Found the third-time bug: `WornBlocksSelection` still had inverted priority polarity in the moved apparel planner. WorkType rank 3 against a lower-priority worn item was being blocked. Fixed candidate-higher => allow, candidate-lower => block; different Def same priority allowed. Build 0/0, tests 89/89, localization 0/0.
+
+- L154: Vanilla free-cell wear is now ordered after inventory wear and before the ground route instead of being delayed; removed the early return that skipped inventory/vanilla ordering when fewer than two ground jobs existed. VanillaWear logs unconditionally. Build 0/0, tests 89/89, localization 0/0.
