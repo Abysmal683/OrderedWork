@@ -4,6 +4,7 @@ using System.Linq;
 using OrderedWork.Core;
 using OrderedWork.Config;
 using OrderedWork.Data;
+using OrderedWork.Jobs;
 using RimWorld;
 using Verse;
 using Verse.AI;
@@ -12,6 +13,81 @@ namespace OrderedWork.Services
 {
     internal static class EquipmentPreWorkService
     {
+        public static List<Job> BuildRestoreBefore(Pawn pawn, Job newJob)
+        {
+            if (pawn == null || newJob == null
+                || !EquipmentWorkSessionTracker.TryGet(pawn, out EquipmentWorkSession? session)
+                || session == null)
+            {
+                return new List<Job>();
+            }
+            WorkTypeDef? nextWorkType = newJob.workGiverDef?.workType;
+            if (nextWorkType != null
+                && string.Equals(nextWorkType.defName, session.WorkTypeDefName,
+                    StringComparison.Ordinal))
+            {
+                return new List<Job>();
+            }
+            if (EquipmentJobDefs.IsWearJob(newJob)
+                || EquipmentJobDefs.IsEquipJob(newJob)
+                || newJob.def == JobDefOf.RemoveApparel
+                || newJob.def == JobDefOf.DropEquipment
+                || IsShortActivity(newJob))
+            {
+                return new List<Job>();
+            }
+
+            List<Job> restore = new List<Job>();
+            foreach (Apparel apparel in session.CivilianApparel)
+            {
+                if (apparel == null || apparel.Destroyed || apparel.Wearer == pawn)
+                {
+                    continue;
+                }
+                bool fromInventory = apparel.ParentHolder is Pawn_InventoryTracker;
+                if (!fromInventory && !apparel.Spawned)
+                {
+                    continue;
+                }
+                restore.Add(EquipmentJobFactory.Wear(apparel, fromInventory, true));
+            }
+            EquipmentWorkSessionTracker.Clear(pawn);
+            return restore;
+        }
+        private static bool IsShortActivity(Job job)
+        {
+            if (job?.def == null) return true;
+            switch (job.def.defName)
+            {
+                case "Ingest":
+                case "LayDown":
+                case "Wait":
+                case "Goto":
+                case "Idle":
+                case "Wander":
+                case "Meditate":
+                case "Joy":
+                case "StandAndBeSociallyActive":
+                    return true;
+                default:
+                    return false;
+            }
+        }
+        public static void EnqueueRestore(Pawn pawn, Job newJob, List<Job> restore)
+        {
+            if (pawn?.jobs?.jobQueue == null || newJob == null || restore == null)
+            {
+                return;
+            }
+            EquipmentDressTracker.Register(pawn, restore, manual: false);
+            pawn.jobs.jobQueue.EnqueueLast(newJob, null);
+            for (int index = restore.Count - 1; index >= 0; index--)
+            {
+                pawn.jobs.jobQueue.EnqueueFirst(restore[index], JobTag.Misc);
+            }
+            Log.Message("[OrderedWork][B6] restore citizen pawn=" + pawn.LabelShort
+                + " jobs=" + restore.Count + " next=" + newJob.def.defName);
+        }
         private static List<Job> BuildCivilianStoreJobs(Pawn pawn,
             EquipmentWorkSession session, EquipmentPlan plan)
         {
@@ -35,7 +111,8 @@ namespace OrderedWork.Services
             return jobs;
         }
 
-        public static bool TryPrepare(Pawn? pawn, Job? newJob)
+        public static bool TryPrepare(Pawn? pawn, Job? newJob,
+            List<Job>? leadingJobs = null)
         {
             if (pawn != null && newJob?.workGiverDef != null)
             {
@@ -101,6 +178,10 @@ namespace OrderedWork.Services
                     null,
                     false,
                     out plan);
+                if (leadingJobs != null && leadingJobs.Count > 0)
+                {
+                    jobs.InsertRange(0, leadingJobs);
+                }
                 if (jobs.Count == 0)
                 {
                     Log.Message("[OrderedWork][PreWork] no jobs pawn="

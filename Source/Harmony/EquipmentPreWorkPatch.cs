@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using HarmonyLib;
 using OrderedWork.Services;
 using RimWorld;
@@ -21,7 +22,20 @@ namespace OrderedWork.Harmony
                 return true;
             }
 
-            return !EquipmentPreWorkService.TryPrepare(PawnRef(__instance), newJob);
+            List<Job> restore = EquipmentPreWorkService.BuildRestoreBefore(
+                PawnRef(__instance), newJob);
+            if (EquipmentPreWorkService.TryPrepare(
+                PawnRef(__instance), newJob, restore))
+            {
+                return false;
+            }
+            if (restore.Count > 0)
+            {
+                EquipmentPreWorkService.EnqueueRestore(
+                    PawnRef(__instance), newJob, restore);
+                return false;
+            }
+            return true;
         }
     }
 

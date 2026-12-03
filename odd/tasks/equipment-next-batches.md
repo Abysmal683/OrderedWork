@@ -1868,3 +1868,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L168: B6.B3 base storage: pre-work now prepends RemoveApparel jobs for civilian pieces not selected by the current plan and not forced; EquipmentTransferTracker sends them to inventory and falls back near the pawn. Anchor-aware storage remains B6.B6. Build 0/0, tests 89/89, localization 0/0.
 
 - L169: Work Control copy/paste requested and queued as B8: row right-click Copy/Paste of compatible WorkTypes, temporary clipboard, add/remove semantics, no schedule-profile mutation. B6.B2/B3 session snapshot and civilian store are installed; B6.B5 restore remains next.
+
+- L170: B6.B5 base restore: StartJob compares the next WorkType with the session; same WorkType continues, different/non-work activity builds Wear jobs for civilian apparel, queues restore first and the next job after. Short activities (Ingest/LayDown/Wait/Goto/Idle/Joy/Meditate) defer restore and keep the session. Build 0/0, tests 89/89, localization 0/0.
