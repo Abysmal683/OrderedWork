@@ -339,18 +339,19 @@ explicit failure messaging. Do not copy its Harmony scope or map-wide scan.
 
 1. **B4.1 Contract and gates**: idle, spawned, colonist, undrafted, no mental
    break, no active equipment job, no pending equipment job, assigned set
-   exists, map exists.
-2. **B4.2 Trigger**: `Pawn.Tick` postfix on a fixed hash interval (start around
-   180 ticks), never per frame. Do not scan the map in the gate.
-3. **B4.3 Plan reuse**: call the existing plan/job planner with the configured
-   radius or whole-map when area search is disabled. No second resolver.
-4. **B4.4 Autonomous queue**: enqueue jobs last; never interrupt the current
-   work, never call `StopCurrentWork`, never clear unrelated jobs.
+   exists, map exists. Implemented.
+2. **B4.2 Trigger**: `Pawn.Tick` postfix on a fixed 180-tick hash interval,
+   never per frame. Implemented.
+3. **B4.3 Plan reuse**: normal autonomy uses **whole map**; the future
+   Work-triggered path must limit range so it does not fetch gear far from the
+   final work target. The existing planner is reused.
+4. **B4.4 Autonomous queue**: enqueue jobs last; never interrupt current work,
+   never call `StopCurrentWork`, never clear unrelated jobs. Implemented.
 5. **B4.5 Hysteresis**: per-pawn last-evaluation/result state; skip repeated
-   identical failures and back off when no stock is reachable.
+   identical failures and back off when no stock is reachable. Pending.
 6. **B4.6 Tests/diagnostics**: idle success, working pawn not interrupted,
    draft/mental/forced skips, pending dedupe, range disabled, no assignment,
-   lock respected, no per-frame allocation/scan.
+   lock respected, no per-frame allocation/scan. In progress.
 
 B4 stops before stands, tables, anchors, cross-map relocation, and emergency
 combat behavior.
@@ -1314,3 +1315,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L143: Manual equipment actions now start immediately with `StartOrQueue`; only shift enqueues. Autonomous callers still preserve unrelated queued work via `StopCurrentWork`. Build 0/0, tests 89/89, localization 0/0.
 
 - L144: B4 autonomy plan recorded. Adopted only the safe interval/dedupe/queue patterns from the PA Compact Reload backup; no code will be copied from that mod. Order: gates, interval trigger, plan reuse, non-interrupting queue, hysteresis, tests. B6 stands/tables remain separate.
+
+- L145: B4.1/B4.2 started: autonomous idle dressing evaluates every 180 ticks, gates non-colonist/dead/downed/drafted/mental/no-map/player-forced/equipment-pending, uses the existing planner with whole-map search, and only enqueues jobs (no interruption). Work-triggered range limiting and hysteresis remain next. Build 0/0, tests 89/89, localization 0/0.

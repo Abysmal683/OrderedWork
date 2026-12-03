@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using RimWorld;
 using Verse;
 using Verse.AI;
@@ -40,6 +41,17 @@ namespace OrderedWork.Services
             }
         }
 
+        internal static void EnqueueAutonomous(Pawn pawn, IEnumerable<Job> jobs)
+        {
+            if (pawn?.jobs?.jobQueue == null || jobs == null) return;
+            foreach (Job job in jobs)
+            {
+                if (job != null)
+                {
+                    pawn.jobs.jobQueue.EnqueueLast(job, JobTag.Misc);
+                }
+            }
+        }
         internal static void StartOrQueue(Pawn pawn, Job job, bool queue)
         {
             if (queue)
