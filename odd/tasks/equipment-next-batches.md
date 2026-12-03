@@ -377,9 +377,10 @@ B6 stands/tables
 ```
 
 B6 is the transaction layer. B4.3 must not grow apparel stashing logic; that
-would leave a half-built bridge between the two. The basic B4.3 range behavior is
-already present in `EquipmentPreWorkService`. `ChopTree` is now in the
-pre-work allowlist; pre-work logs `begin` and `skip` decisions with work, job
+would leave a half-built bridge between the two. Pre-work now runs for every
+WorkType job, not a hard-coded allowlist; `ChopTree`, hauling and emergency work
+jobs are included. It still uses the config radius for now; B6 will own
+rule-based per-worktype range. Pre-work logs `begin` and `skip` with work, job
 and forced flags.
 ## B3 (completed / reference)
 
@@ -1349,3 +1350,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L147: B4.3 clarified and logged: WorkType pre-work remains bounded by config radius and logs trigger=work-type/radius/wholeMap=false. Civilian/work clothing storage, restore and stand/zone placement are explicitly B6, not B4.3. Build 0/0, tests 89/89, localization 0/0.
 
 - L148: B4.3 fix: `ChopTree` added to the pre-work allowlist, so assigned Plant Cutting equipment runs before chopping. Added unconditional pre-work begin/skip logs (work, job, forced) for direct test visibility; Build 0/0, tests 89/89, localization 0/0.
+
+- L149: B4.3 broadened: pre-work is no longer a hard-coded work-giver allowlist; every WorkType job can trigger dressing (Haul, firefighting/emergency, ChopTree and mod worktypes included), still using config radius. B6 will replace the single radius with per-worktype rules. Build 0/0, tests 89/89, localization 0/0.

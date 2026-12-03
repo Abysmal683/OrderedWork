@@ -9,42 +9,6 @@ namespace OrderedWork.Core
     /// </summary>
     public static class EquipmentPreWorkRules
     {
-        private static readonly HashSet<string> allowedWorkGivers = new HashSet<string>(
-            new[]
-            {
-                "DoBill",
-                "Research",
-                "Mine",
-                "ConstructFinishFrames",
-                "Deconstruct",
-                "Repair",
-                "SmoothFloor",
-                "SmoothWall",
-                "ChopTree",
-                "Hunt",
-                "Fish",
-                "FishAnimal",
-                "Train",
-                "Tame"
-            },
-            StringComparer.Ordinal);
-
-        private static readonly HashSet<string> excludedWorkGivers = new HashSet<string>(
-            new[]
-            {
-                "CleanFilth",
-                "Haul",
-                "Flick",
-                "Refuel",
-                "Ingest",
-                "Rescue",
-                "FeedPatient",
-                "TendPatient",
-                "TendEntity",
-                "PrisonerBloodfeed"
-            },
-            StringComparer.Ordinal);
-
         private static readonly HashSet<string> excludedJobDefs = new HashSet<string>(
             new[]
             {
@@ -71,8 +35,6 @@ namespace OrderedWork.Core
 
             if (string.IsNullOrWhiteSpace(workGiverDefName)
                 || string.IsNullOrWhiteSpace(jobDefName)
-                || !allowedWorkGivers.Contains(workGiverDefName)
-                || excludedWorkGivers.Contains(workGiverDefName)
                 || excludedJobDefs.Contains(jobDefName))
             {
                 return false;
