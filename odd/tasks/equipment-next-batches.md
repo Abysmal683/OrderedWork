@@ -2,7 +2,7 @@
 
 Last updated: **2026-12-02**
 Branch: `feat/equipment-drag-reset`
-Status: **B2, B3, B4 and B5 complete**; B6 stands/tables design-gated.
+Status: **B2, B3, B4 and B5 complete**; B6 stands/tables in progress; B8 Work Control copy/paste queued.
 
 This is the current plan. Earlier batch details and task logs are preserved in
 `archive/equipment-next-batches-pre-b2.md`. The drag design that used
@@ -837,6 +837,27 @@ real items and never create jobs alone.
 
 Legacy `Dynamic` inventory mode must be removed in the same cleanup pass; all
 inventory targets become Fixed.
+## B8 — Work Control copy/paste (queued)
+
+Requested UI batch:
+
+```text
+right-click a pawn row in Work Control
+→ Copy work assignments
+→ if clipboard exists, Paste to another pawn
+```
+
+Rules:
+
+```text
+copy only compatible WorkTypes
+paste adds/removes according to the copied set
+clipboard is temporary (session-only)
+do not copy/overwrite unrelated schedule data
+```
+
+This is a smaller equivalent of the schedule copy workflow, not a profile
+editor. It belongs to UI/action work and is queued after B6/B7.
 ## B3 (completed / reference)
 
 B3 is now the next functional batch. It is gizmo/action semantics only.
@@ -1845,3 +1866,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L167: B6.B2 snapshot started: `EquipmentWorkSessionTracker` records civilian apparel at WorkType start without moving items; pre-work calls BeginOrContinue and logs session begin. Restore/mutation remains B6.B5. Build 0/0, tests 89/89, localization 0/0.
 
 - L168: B6.B3 base storage: pre-work now prepends RemoveApparel jobs for civilian pieces not selected by the current plan and not forced; EquipmentTransferTracker sends them to inventory and falls back near the pawn. Anchor-aware storage remains B6.B6. Build 0/0, tests 89/89, localization 0/0.
+
+- L169: Work Control copy/paste requested and queued as B8: row right-click Copy/Paste of compatible WorkTypes, temporary clipboard, add/remove semantics, no schedule-profile mutation. B6.B2/B3 session snapshot and civilian store are installed; B6.B5 restore remains next.
