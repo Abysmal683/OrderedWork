@@ -42,7 +42,7 @@ namespace OrderedWork.Services
             try
             {
                 int cancelled = EquipmentDressTracker.CancelAll(pawn);
-                StopCurrentWork(pawn);
+                EquipmentJobScheduler.StopCurrentWork(pawn);
                 OrderedWorkMod.DebugLog("Equip now " + pawn.LabelShort + ": cancelled "
                     + cancelled + " previous ordered job(s).",
                     OrderedWorkLogCategory.Equipment);
@@ -75,7 +75,7 @@ namespace OrderedWork.Services
                 bool first = true;
                 foreach (Job job in jobs)
                 {
-                    Queue(pawn, job, ref first, true);
+                    EquipmentJobScheduler.Queue(pawn, job, ref first, true);
                 }
                 EquipmentDressTracker.Register(pawn, jobs);
 
@@ -112,7 +112,7 @@ namespace OrderedWork.Services
 
             try
             {
-                StopCurrentWork(pawn);
+                EquipmentJobScheduler.StopCurrentWork(pawn);
                 Job job = EquipmentJobFactory.Wear(apparel, false, true);
                 EquipmentDressTracker.Register(pawn, new[] { job });
                 pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
@@ -139,7 +139,7 @@ namespace OrderedWork.Services
             {
                 if (!queue)
                 {
-                    StopCurrentWork(pawn);
+                    EquipmentJobScheduler.StopCurrentWork(pawn);
                 }
                 Job job = EquipmentJobFactory.Equip(equipment, false);
                 EquipmentDressTracker.Register(pawn, new[] { job });
@@ -234,7 +234,7 @@ namespace OrderedWork.Services
                 bool first = true;
                 foreach (Job job in jobs)
                 {
-                    Queue(pawn, job, ref first, true);
+                    EquipmentJobScheduler.Queue(pawn, job, ref first, true);
                 }
                 EquipmentDressTracker.Register(pawn, jobs);
                 return jobs.Count;
@@ -268,7 +268,7 @@ namespace OrderedWork.Services
                 bool first = true;
                 foreach (Job job in jobs)
                 {
-                    Queue(pawn, job, ref first, force: !queue, queue: queue);
+                    EquipmentJobScheduler.Queue(pawn, job, ref first, force: !queue, queue: queue);
                 }
                 EquipmentDressTracker.Register(pawn, jobs);
                 return jobs.Count;
@@ -288,7 +288,7 @@ namespace OrderedWork.Services
             }
             try
             {
-                StopCurrentWork(pawn);
+                EquipmentJobScheduler.StopCurrentWork(pawn);
                 Job drop = EquipmentJobFactory.DropPrimary(primary);
                 EquipmentDressTracker.Register(pawn, new[] { drop });
                 pawn.jobs.TryTakeOrderedJob(drop, JobTag.Misc);
@@ -318,7 +318,7 @@ namespace OrderedWork.Services
             {
                 if (!queue)
                 {
-                    StopCurrentWork(pawn);
+                    EquipmentJobScheduler.StopCurrentWork(pawn);
                 }
                 Job job = EquipmentJobFactory.Equip(weapon, true);
                 EquipmentDressTracker.Register(pawn, new[] { job });
@@ -344,7 +344,7 @@ namespace OrderedWork.Services
             {
                 if (!queue)
                 {
-                    StopCurrentWork(pawn);
+                    EquipmentJobScheduler.StopCurrentWork(pawn);
                 }
                 int actualCount = Mathf.Max(1, Mathf.Min(count, thing.stackCount));
                 Job job = EquipmentJobFactory.TakeInventory(thing, actualCount);
@@ -368,7 +368,7 @@ namespace OrderedWork.Services
             }
             try
             {
-                StopCurrentWork(pawn);
+                EquipmentJobScheduler.StopCurrentWork(pawn);
                 if (pawn.inventory.innerContainer.Contains(thing))
                 {
                     return pawn.inventory.innerContainer.TryDrop(thing, ThingPlaceMode.Near,
@@ -404,7 +404,7 @@ namespace OrderedWork.Services
             {
                 if (!queue)
                 {
-                    StopCurrentWork(pawn);
+                    EquipmentJobScheduler.StopCurrentWork(pawn);
                 }
                 Job job = EquipmentJobFactory.Wear(apparel, true, collectReplaced);
                 job.playerForced = true;
@@ -431,7 +431,7 @@ namespace OrderedWork.Services
             {
                 if (prioritize)
                 {
-                    StopCurrentWork(pawn);
+                    EquipmentJobScheduler.StopCurrentWork(pawn);
                 }
                 Job remove = EquipmentJobFactory.RemoveWorn(apparel);
                 EquipmentDressTracker.Register(pawn, new[] { remove });
@@ -481,156 +481,6 @@ namespace OrderedWork.Services
         {
             EquipmentJobPlanner.BuildApparelJobs(pawn, plan, activeSets, catalog,
                 searchRadiusOverride, wholeMap, pathCosts, jobs);
-        }
-
-        internal static bool WornBlocksSelection(Pawn pawn, EquipmentSelection selection,
-            Apparel candidate, IReadOnlyList<EquipmentSet> activeSets,
-            EquipmentCatalogSnapshot catalog)
-        {
-            if (pawn?.apparel?.WornApparel == null)
-            {
-                return false;
-            }
-            (int Rank, int Order) candidatePriority = SelectionPriority(selection, activeSets);
-            foreach (Apparel worn in pawn.apparel.WornApparel)
-            {
-                if (worn?.def == null || !Overlaps(worn, selection, catalog))
-                {
-                    continue;
-                }
-                if (IsForced(pawn, worn))
-                {
-                    return true;
-                }
-                (int Rank, int Order) wornPriority = WornPriority(worn, activeSets, catalog);
-                Log.Message("[OrderedWork][ApparelProbe] priority candidate="
-                    + candidatePriority.Rank + ":" + candidatePriority.Order
-                    + " worn=" + wornPriority.Rank + ":" + wornPriority.Order
-                    + " candidateDef=" + selection.DefName
-                    + " wornDef=" + worn.def.defName
-                    + " forced=" + IsForced(pawn, worn));
-                // Copies of the same Def are a quality/material choice; tag
-                // priority must not override that comparison.
-                if (string.Equals(candidate.def.defName, worn.def.defName,
-                    StringComparison.Ordinal))
-                {
-                    return !EquipmentStockService.ShouldReplaceApparel(
-                        pawn, worn, candidate);
-                }
-                if (candidatePriority.Rank < wornPriority.Rank
-                    || (candidatePriority.Rank == wornPriority.Rank
-                        && candidatePriority.Order < wornPriority.Order))
-                {
-                    return true;
-                }
-                // Different Defs are resolved by the plan and tag priority. The
-                // selected alternative may replace a lower/equal-priority worn
-                // alternative; stats are not comparable across different Defs.
-                return false;
-            }
-            return false;
-        }
-
-        private static (int Rank, int Order) SelectionPriority(EquipmentSelection selection,
-            IReadOnlyList<EquipmentSet> activeSets)
-        {
-            EquipmentSet? set = activeSets.FirstOrDefault(value =>
-                string.Equals(value.Id, selection.SetId, StringComparison.Ordinal));
-            return (EquipmentPriority.Rank(selection.Source), set?.Order ?? 0);
-        }
-
-        private static (int Rank, int Order) WornPriority(Apparel worn,
-            IReadOnlyList<EquipmentSet> activeSets, EquipmentCatalogSnapshot catalog)
-        {
-            (int Rank, int Order) best = (int.MinValue, 0);
-            if (!catalog.Footprints.TryGetValue(worn.def.defName, out ApparelFootprint? footprint)
-                || footprint == null)
-            {
-                return best;
-            }
-            foreach (EquipmentSet set in activeSets)
-            {
-                if (set?.Cells == null)
-                {
-                    continue;
-                }
-                foreach (CellRule rule in set.Cells)
-                {
-                    if (rule == null || !footprint.AllCells.Contains(rule.Cell)
-                        || rule.Alternatives == null
-                        || !rule.Alternatives.Any(value => value != null
-                            && string.Equals(value.DefName, worn.def.defName,
-                                StringComparison.Ordinal)))
-                    {
-                        continue;
-                    }
-                    (int Rank, int Order) candidate =
-                        (EquipmentPriority.Rank(set.Role), set.Order);
-                    if (candidate.Rank < best.Rank
-                        || (candidate.Rank == best.Rank && candidate.Order < best.Order))
-                    {
-                        best = candidate;
-                    }
-                }
-            }
-            return best;
-        }
-
-        private static bool Overlaps(Apparel worn, EquipmentSelection selection,
-            EquipmentCatalogSnapshot catalog)
-        {
-            if (string.Equals(worn.def.defName, selection.DefName, StringComparison.Ordinal))
-            {
-                return true;
-            }
-            return catalog.Footprints.TryGetValue(worn.def.defName, out ApparelFootprint? footprint)
-                && footprint != null
-                && footprint.AllCells.Any(cell => selection.Cells.Contains(cell));
-        }
-
-        internal static bool ConflictsWithForced(Pawn pawn, EquipmentSelection selection,
-            EquipmentCatalogSnapshot catalog)
-        {
-            if (pawn == null)
-            {
-                return false;
-            }
-            IEnumerable<Apparel> forced = pawn.outfits?.forcedHandler?.ForcedApparel
-                ?? Enumerable.Empty<Apparel>();
-            foreach (Apparel item in forced.Concat(pawn.apparel?.WornApparel ?? new List<Apparel>()))
-            {
-                if (item?.def == null || !IsForced(pawn, item))
-                {
-                    continue;
-                }
-                if (string.Equals(item.def.defName, selection.DefName, StringComparison.Ordinal))
-                {
-                    return true;
-                }
-                if (catalog.Footprints.TryGetValue(item.def.defName, out ApparelFootprint? footprint)
-                    && footprint != null
-                    && footprint.AllCells.Any(cell => selection.Cells.Contains(cell)))
-                {
-                    return true;
-                }
-            }
-            return false;
-        }
-
-        private static bool IsForced(Pawn pawn, Apparel apparel)
-        {
-            return pawn.outfits?.forcedHandler?.ForcedApparel?.Contains(apparel) == true
-                || pawn.outfits?.forcedHandler?.IsForced(apparel) == true;
-        }
-
-        private static void StopCurrentWork(Pawn pawn)
-        {
-            EquipmentDressTracker.CancelAll(pawn);
-            // CancelAll only knows jobs registered by this layer. A manual order
-            // must also stop an unrelated current job so the pawn cannot keep
-            // walking while starting the new wear/equip job.
-            pawn.jobs?.ClearQueuedJobs(false);
-            pawn.jobs?.StopAll(false, false);
         }
 
         internal static bool CanExecute(Pawn? pawn, PawnWorkOrder? entry)
@@ -691,41 +541,5 @@ namespace OrderedWork.Services
                 wholeMap, pathCosts, jobs);
         }
 
-        private static void Queue(Pawn pawn, Job job, ref bool first, bool force = false,
-            bool queue = false)
-        {
-            if (queue)
-            {
-                pawn.jobs.jobQueue.EnqueueLast(job, JobTag.Misc);
-                first = false;
-                return;
-            }
-            // Automatic pre-work dressing waits for the current job. Equip now and
-            // the gizmo intentionally interrupt so the result is visible immediately.
-            if (force && first)
-            {
-                pawn.jobs.StartJob(job, JobCondition.InterruptForced);
-                first = false;
-                return;
-            }
-
-            bool working = pawn.jobs.curJob != null && !(pawn.jobs.curDriver is JobDriver_Wait);
-            if (working)
-            {
-                pawn.jobs.jobQueue.EnqueueLast(job, JobTag.Misc);
-                first = false;
-                return;
-            }
-
-            if (first)
-            {
-                pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
-                first = false;
-            }
-            else
-            {
-                pawn.jobs.jobQueue.EnqueueLast(job, JobTag.Misc);
-            }
-        }
     }
 }

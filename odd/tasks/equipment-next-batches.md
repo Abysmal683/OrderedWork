@@ -215,9 +215,9 @@ EquipmentDiagnostics        probes and logs behind one flag
    Job creation point. `EquipmentJobPlanner` owns `BuildDressJobs`, apparel
    selection and inventory jobs; primary job planning and the shared helpers
    remain in ExecutionService for the next split.
-5. **B5.5 Scheduler**: centralize `CancelAll`, `CancelFor`, `CancelSet`,
-   `CancelAllAndForced`, `StopCurrentWork`, `Queue`; queue removal always
-   precedes ending the current job.
+5. **B5.5 Scheduler**: `EquipmentJobScheduler` now owns `StopCurrentWork` and
+   `Queue`; queue removal still precedes ending the current job. Cancellation
+   helpers in `EquipmentDressTracker` are the remaining scheduler slice.
 6. **B5.6 Thin JobDrivers**: transfer safety moves into
    `EquipmentTransferService`; drivers only reserve, move, delay and complete.
 7. **B5.7 UI actions**: menu availability is computed once from plan/state; no
@@ -250,8 +250,8 @@ no EquipmentCandidateSelector
 Current state after B5.2-B5.4 slices:
 
 ```text
-EquipmentExecutionService   ~731 lines
-EquipmentJobPlanner         ~411 lines
+EquipmentExecutionService   ~545 lines
+EquipmentJobPlanner         ~551 lines
 EquipmentStockService       ~300 lines
 EquipmentComparers          separate
 EquipmentCandidateSelector  separate
@@ -1166,3 +1166,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L129: B5.4 planner slice 2: `EquipmentJobPlanner` now owns apparel job planning and inventory job planning; ExecutionService keeps thin delegates. Inventory search now receives the shared PathCostCache. Build 0/0, tests 89/89, localization 0/0.
 
 - L130: B5.4 planner completed for apparel, inventory, primary, vanilla, and job ordering. ExecutionService now delegates; line count dropped from 1109 to ~731. Worn/forced apparel policy helpers remain for the next slice. Build 0/0, tests 89/89, localization 0/0.
+
+- L131: B5.4 completed and B5.5 started: shared apparel policy helpers moved to `EquipmentJobPlanner`; `EquipmentJobScheduler` now owns current-work stop and queue handoff. ExecutionService is ~545 lines. Build 0/0, tests 89/89, localization 0/0.

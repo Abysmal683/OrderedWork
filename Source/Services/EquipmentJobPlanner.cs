@@ -49,6 +49,146 @@ namespace OrderedWork.Services
             return job;
         }
 
+        internal static bool WornBlocksSelection(Pawn pawn, EquipmentSelection selection,
+            Apparel candidate, IReadOnlyList<EquipmentSet> activeSets,
+            EquipmentCatalogSnapshot catalog)
+        {
+            if (pawn?.apparel?.WornApparel == null)
+            {
+                return false;
+            }
+            (int Rank, int Order) candidatePriority = SelectionPriority(selection, activeSets);
+            foreach (Apparel worn in pawn.apparel.WornApparel)
+            {
+                if (worn?.def == null || !Overlaps(worn, selection, catalog))
+                {
+                    continue;
+                }
+                if (IsForced(pawn, worn))
+                {
+                    return true;
+                }
+                (int Rank, int Order) wornPriority = WornPriority(worn, activeSets, catalog);
+                Log.Message("[OrderedWork][ApparelProbe] priority candidate="
+                    + candidatePriority.Rank + ":" + candidatePriority.Order
+                    + " worn=" + wornPriority.Rank + ":" + wornPriority.Order
+                    + " candidateDef=" + selection.DefName
+                    + " wornDef=" + worn.def.defName
+                    + " forced=" + IsForced(pawn, worn));
+                // Copies of the same Def are a quality/material choice; tag
+                // priority must not override that comparison.
+                if (string.Equals(candidate.def.defName, worn.def.defName,
+                    StringComparison.Ordinal))
+                {
+                    return !EquipmentStockService.ShouldReplaceApparel(
+                        pawn, worn, candidate);
+                }
+                if (candidatePriority.Rank < wornPriority.Rank
+                    || (candidatePriority.Rank == wornPriority.Rank
+                        && candidatePriority.Order < wornPriority.Order))
+                {
+                    return true;
+                }
+                // Different Defs are resolved by the plan and tag priority. The
+                // selected alternative may replace a lower/equal-priority worn
+                // alternative; stats are not comparable across different Defs.
+                return false;
+            }
+            return false;
+        }
+
+        private static (int Rank, int Order) SelectionPriority(EquipmentSelection selection,
+            IReadOnlyList<EquipmentSet> activeSets)
+        {
+            EquipmentSet? set = activeSets.FirstOrDefault(value =>
+                string.Equals(value.Id, selection.SetId, StringComparison.Ordinal));
+            return (EquipmentPriority.Rank(selection.Source), set?.Order ?? 0);
+        }
+
+        private static (int Rank, int Order) WornPriority(Apparel worn,
+            IReadOnlyList<EquipmentSet> activeSets, EquipmentCatalogSnapshot catalog)
+        {
+            (int Rank, int Order) best = (int.MinValue, 0);
+            if (!catalog.Footprints.TryGetValue(worn.def.defName, out ApparelFootprint? footprint)
+                || footprint == null)
+            {
+                return best;
+            }
+            foreach (EquipmentSet set in activeSets)
+            {
+                if (set?.Cells == null)
+                {
+                    continue;
+                }
+                foreach (CellRule rule in set.Cells)
+                {
+                    if (rule == null || !footprint.AllCells.Contains(rule.Cell)
+                        || rule.Alternatives == null
+                        || !rule.Alternatives.Any(value => value != null
+                            && string.Equals(value.DefName, worn.def.defName,
+                                StringComparison.Ordinal)))
+                    {
+                        continue;
+                    }
+                    (int Rank, int Order) candidate =
+                        (EquipmentPriority.Rank(set.Role), set.Order);
+                    if (candidate.Rank < best.Rank
+                        || (candidate.Rank == best.Rank && candidate.Order < best.Order))
+                    {
+                        best = candidate;
+                    }
+                }
+            }
+            return best;
+        }
+
+        private static bool Overlaps(Apparel worn, EquipmentSelection selection,
+            EquipmentCatalogSnapshot catalog)
+        {
+            if (string.Equals(worn.def.defName, selection.DefName, StringComparison.Ordinal))
+            {
+                return true;
+            }
+            return catalog.Footprints.TryGetValue(worn.def.defName, out ApparelFootprint? footprint)
+                && footprint != null
+                && footprint.AllCells.Any(cell => selection.Cells.Contains(cell));
+        }
+
+        internal static bool ConflictsWithForced(Pawn pawn, EquipmentSelection selection,
+            EquipmentCatalogSnapshot catalog)
+        {
+            if (pawn == null)
+            {
+                return false;
+            }
+            IEnumerable<Apparel> forced = pawn.outfits?.forcedHandler?.ForcedApparel
+                ?? Enumerable.Empty<Apparel>();
+            foreach (Apparel item in forced.Concat(pawn.apparel?.WornApparel ?? new List<Apparel>()))
+            {
+                if (item?.def == null || !IsForced(pawn, item))
+                {
+                    continue;
+                }
+                if (string.Equals(item.def.defName, selection.DefName, StringComparison.Ordinal))
+                {
+                    return true;
+                }
+                if (catalog.Footprints.TryGetValue(item.def.defName, out ApparelFootprint? footprint)
+                    && footprint != null
+                    && footprint.AllCells.Any(cell => selection.Cells.Contains(cell)))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static bool IsForced(Pawn pawn, Apparel apparel)
+        {
+            return pawn.outfits?.forcedHandler?.ForcedApparel?.Contains(apparel) == true
+                || pawn.outfits?.forcedHandler?.IsForced(apparel) == true;
+        }
+
         internal static void BuildApparelJobs(Pawn pawn, EquipmentPlan plan,
             IReadOnlyList<EquipmentSet> activeSets, EquipmentCatalogSnapshot catalog,
             int? searchRadiusOverride, bool wholeMap, PathCostCache pathCosts,
@@ -57,7 +197,7 @@ namespace OrderedWork.Services
             HashSet<int> usedTargets = new HashSet<int>();
             foreach (EquipmentSelection selection in plan.Selections)
             {
-                if (EquipmentExecutionService.ConflictsWithForced(pawn, selection, catalog))
+                if (ConflictsWithForced(pawn, selection, catalog))
                 {
                     Log.Message("[OrderedWork][ApparelProbe] blockedByForced "
                         + selection.DefName);
@@ -77,7 +217,7 @@ namespace OrderedWork.Services
                 {
                     continue;
                 }
-                if (EquipmentExecutionService.WornBlocksSelection(
+                if (WornBlocksSelection(
                     pawn, selection, apparel, activeSets, catalog))
                 {
                     Log.Message("[OrderedWork][ApparelProbe] blockedByWorn "
