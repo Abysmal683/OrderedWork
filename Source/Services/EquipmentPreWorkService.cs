@@ -88,10 +88,15 @@ namespace OrderedWork.Services
             Log.Message("[OrderedWork][B6] restore citizen pawn=" + pawn.LabelShort
                 + " jobs=" + restore.Count + " next=" + newJob.def.defName);
         }
-        private static List<Job> BuildCivilianStoreJobs(Pawn pawn,
+        private static List<Job> BuildCivilianStoreJobs(Pawn pawn, Job newJob,
             EquipmentWorkSession session, EquipmentPlan plan)
         {
             List<Job> jobs = new List<Job>();
+            PathCostCache pathCosts = new PathCostCache();
+            Thing? target = newJob.targetA.Thing ?? newJob.targetB.Thing;
+            IntVec3 origin = target != null
+                && (target is Building_WorkTable || target is Building_Bed)
+                ? target.Position : pawn.Position;
             HashSet<string> selectedDefs = new HashSet<string>(
                 plan.Selections.Select(value => value.DefName),
                 StringComparer.Ordinal);
@@ -104,8 +109,10 @@ namespace OrderedWork.Services
                 {
                     continue;
                 }
+                EquipmentAnchor anchor = EquipmentAnchorResolver.FindStorageForItem(
+                    pawn, apparel, pathCosts, origin);
                 Job remove = EquipmentJobFactory.RemoveWorn(apparel);
-                EquipmentTransferTracker.Register(pawn, apparel, true);
+                EquipmentTransferTracker.Register(pawn, apparel, true, anchor);
                 jobs.Add(remove);
             }
             return jobs;
@@ -194,7 +201,8 @@ namespace OrderedWork.Services
 
                 if (session != null)
                 {
-                    List<Job> storeJobs = BuildCivilianStoreJobs(pawn, session, plan);
+                    List<Job> storeJobs = BuildCivilianStoreJobs(pawn, newJob,
+                        session, plan);
                     if (storeJobs.Count > 0)
                     {
                         Log.Message("[OrderedWork][B6] store civilian pawn="

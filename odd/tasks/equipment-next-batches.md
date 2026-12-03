@@ -2112,3 +2112,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L181: Outfit Stands Plus source inspected. Its return-to-stand job is one stand-targeted job with summed EquipDelay, direct Remove/AddApparel, storage acceptance, locked-apparel checks, and weapon transfer. B6 will mimic the single-job model without depending on the mod; work clothing must be transferred/dropped at session end rather than accumulating in pawn inventory.
 
 - L182: PUAH inspected: no stable public inventory API; it is patch-driven and uses forced-job/reservation/forbidden helpers. B6 will not depend on it or call internals; it will leave normal spawned/stored items and let PUAH haul normally. The temporary basket concept is removed; the anchor is the basket.
+
+- L183: B6.C2 anchor storage implemented: civilian removal now resolves a valid outfit stand/shelf/container/stockpile by storage priority and path; transfer tracker tries inventory, then anchor (AddApparel/ThingOwner/zone), then unlocked drop near anchor. Build 0/0, tests 89/89, localization 0/0.
