@@ -115,7 +115,7 @@ namespace OrderedWork.Services
                 EquipmentJobScheduler.StopCurrentWork(pawn);
                 Job job = EquipmentJobFactory.Wear(apparel, false, true);
                 EquipmentDressTracker.Register(pawn, new[] { job });
-                pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
+                EquipmentJobScheduler.StartOrQueue(pawn, job, false);
                 return true;
             }
             catch (Exception exception)
@@ -143,7 +143,7 @@ namespace OrderedWork.Services
                 }
                 Job job = EquipmentJobFactory.Equip(equipment, false);
                 EquipmentDressTracker.Register(pawn, new[] { job });
-                pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc, queue);
+                EquipmentJobScheduler.StartOrQueue(pawn, job, queue);
                 return true;
             }
             catch (Exception exception)
@@ -292,7 +292,7 @@ namespace OrderedWork.Services
                 EquipmentJobScheduler.StopCurrentWork(pawn);
                 Job drop = EquipmentJobFactory.DropPrimary(primary);
                 EquipmentDressTracker.Register(pawn, new[] { drop });
-                pawn.jobs.TryTakeOrderedJob(drop, JobTag.Misc);
+                EquipmentJobScheduler.StartOrQueue(pawn, drop, false);
                 if (toInventory)
                 {
                     EquipmentTransferTracker.Register(pawn, primary, true);
@@ -323,7 +323,7 @@ namespace OrderedWork.Services
                 }
                 Job job = EquipmentJobFactory.Equip(weapon, true);
                 EquipmentDressTracker.Register(pawn, new[] { job });
-                pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc, queue);
+                EquipmentJobScheduler.StartOrQueue(pawn, job, queue);
                 return true;
             }
             catch (Exception exception)
@@ -350,7 +350,7 @@ namespace OrderedWork.Services
                 int actualCount = Mathf.Max(1, Mathf.Min(count, thing.stackCount));
                 Job job = EquipmentJobFactory.TakeInventory(thing, actualCount);
                 EquipmentDressTracker.Register(pawn, new[] { job });
-                pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc, queue);
+                EquipmentJobScheduler.StartOrQueue(pawn, job, queue);
                 return true;
             }
             catch (Exception exception)
@@ -410,7 +410,7 @@ namespace OrderedWork.Services
                 Job job = EquipmentJobFactory.Wear(apparel, true, collectReplaced);
                 job.playerForced = true;
                 EquipmentDressTracker.Register(pawn, new[] { job });
-                pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc, queue);
+                EquipmentJobScheduler.StartOrQueue(pawn, job, queue);
                 return true;
             }
             catch (Exception exception)

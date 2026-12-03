@@ -40,6 +40,18 @@ namespace OrderedWork.Services
             }
         }
 
+        internal static void StartOrQueue(Pawn pawn, Job job, bool queue)
+        {
+            if (queue)
+            {
+                pawn.jobs.jobQueue.EnqueueLast(job, JobTag.Misc);
+            }
+            else
+            {
+                // Manual actions are explicit priority; only shift queues.
+                pawn.jobs.StartJob(job, JobCondition.InterruptForced);
+            }
+        }
         internal static void Queue(Pawn pawn, Job job, ref bool first,
             bool force = false, bool queue = false)
         {

@@ -1286,3 +1286,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L141: B3 validated. Gizmo behavior matches the approved list: selected-pawn click, config/50%/100%/whole-map float, area-disabled whole-map click, first-selected tab. B4 basic autonomy is next; B6 stands/tables remains design-gated with no code.
 
 - L142: B3 code review: no security/crash issue found. Hardened `EquipmentJobScheduler.StopCurrentWork`: it now ends only the original current job and preserves unrelated queued work, while still removing tracked equipment jobs queue-first. Build 0/0, tests 89/89, localization 0/0.
+
+- L143: Manual equipment actions now start immediately with `StartOrQueue`; only shift enqueues. Autonomous callers still preserve unrelated queued work via `StopCurrentWork`. Build 0/0, tests 89/89, localization 0/0.
