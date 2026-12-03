@@ -235,7 +235,7 @@ namespace OrderedWork.Services
             if (currentAllowed != candidateAllowed) return !currentAllowed;
             if (!candidateAllowed) return false;
             int result = ApparelComparer.Compare(candidate, current);
-            EquipmentDiagnostics.Log("[OrderedWork][ApparelCompare] current="
+            Log.Message("[OrderedWork][ApparelCompare] current="
                 + current.def.defName + " q=" + ApparelComparer.Quality(current)
                 + " armor=" + ApparelComparer.Armor(current).ToString("0.###")
                 + " comfort=" + ApparelComparer.Comfort(current).ToString("0.###")

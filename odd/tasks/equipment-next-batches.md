@@ -2126,3 +2126,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L188: Vanilla drop semantics corrected: inventory drops are immediate and no longer call StopCurrentWork; bulk drop also stops once only when needed. This removes the 10-Wear-jobs cascade. Source/installed DLL verified. Build 0/0, tests 89/89, localization 0/0.
 
 - L189: B6 UI staleness fixed: `EquipmentDressTracker.Version` increments on register/unregister/clear; the pawn plan cache invalidates on tracker changes, not only order edits/60 ticks. Added `Wait*` jobs to short activities and blocked B6 restore while drafted to reduce session churn. Source DLL 188DDE4A; install pending/running check. Build 0/0, tests 89/89, localization 0/0.
+
+- L190: Apparel comparison now logs directly to Player.log for glove/scoring diagnosis (current/candidate Def, quality, armor, comfort, result). Build 0/0, tests 89/89, localization 0/0.
