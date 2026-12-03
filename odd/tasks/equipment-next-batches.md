@@ -1396,3 +1396,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L155: B4.5 hysteresis: autonomy now backs off 1200 ticks after a no-job/failure result and 600 ticks after queueing, in addition to the forced-work cooldown. Avoids repeated plan builds and duplicate dress attempts. Build 0/0, tests 89/89, localization 0/0.
 
 - L156: Interruption safety documented. Pre-work runs before the new job starts, autonomy only enqueues, and only explicit manual actions may interrupt. Loss-sensitive jobs (tend/feed, surgery, training, haul/refuel/take) are identified for manual caution; target-stored work is resumable.
+
+- L157: Pre-work log review: `allowed` is reached; `no jobs` is now explained by `blockedByWorn` for same-Def copies. Example: legendary lab coat / normal hoodie already worn vs ground copies of the same Def; quality/stats correctly keep the worn copies. No allowlist skip remains. Source and installed DLL both A31A68C5. Need test a work set with a different Def to confirm replacement.
