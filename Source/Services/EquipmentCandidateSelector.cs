@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using RimWorld;
 using Verse;
+using Verse.AI;
 
 namespace OrderedWork.Services
 {
@@ -14,6 +15,22 @@ namespace OrderedWork.Services
         private readonly Dictionary<(int, int, int, int), float> costs =
             new Dictionary<(int, int, int, int), float>();
 
+        internal float Cost(Pawn pawn, IntVec3 cell)
+        {
+            if (pawn?.Map == null || !cell.IsValid) return float.MaxValue;
+            if (pawn.Position == cell) return 0f;
+            PawnPath path = pawn.Map.pathFinder.FindPathNow(
+                pawn.Position, new LocalTargetInfo(cell), pawn, null,
+                PathEndMode.ClosestTouch);
+            try
+            {
+                return path.Found ? path.TotalCost : float.MaxValue;
+            }
+            finally
+            {
+                path.ReleaseToPool();
+            }
+        }
         internal float Cost(Pawn pawn, Thing thing)
         {
             return Cost(pawn, thing, pawn?.Position ?? IntVec3.Invalid);

@@ -45,6 +45,10 @@ namespace OrderedWork.Services
             Log.Message("[OrderedWork][PreWork] allowed pawn=" + pawn.LabelShort
                 + " work=" + newJob.workGiverDef.defName
                 + " workType=" + (newJob.workGiverDef.workType?.defName ?? "-"));
+            EquipmentAnchor anchor = EquipmentAnchorResolver.FindForJob(pawn,
+                newJob, null, new PathCostCache());
+            Log.Message("[OrderedWork][PreWork] anchor pawn=" + pawn.LabelShort
+                + " kind=" + anchor.Kind);
             if (EquipmentDressTracker.HasQueued(pawn))
             {
                 Log.Message("[OrderedWork][PreWork] skip pawn=" + pawn.LabelShort

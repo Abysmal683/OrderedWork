@@ -1839,3 +1839,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L164: B7 spec added for primary inventory/require: first primary only is natural stock; secondaries explicit; equipped primary counts toward require; zero-demand primary rows remain as ghosts while a source exists; equipped primary is drop-protected until it enters inventory without demand. Dynamic mode cleanup belongs here. No code yet.
 
 - L165: B7 UI spec added: normal inventory shows primary ghost with its float and carry ghost with a dedicated carry float for living/held/consumable/uncarryable edge cases. Both ghosts are zero-visible while sourced and never create jobs alone. B7 details to be discussed before code.
+
+- L166: B6.B1 anchor foundation implemented: `EquipmentAnchorResolver` resolves only the current job worktable/bed, scores mannequin/container/stockpile by path cost, and pre-work logs anchor kind. Stable checkpoint tagged `v0.3.0-alpha.100-b5-stable`. Build 0/0, tests 89/89, localization 0/0.
