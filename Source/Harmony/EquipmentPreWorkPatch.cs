@@ -39,6 +39,16 @@ namespace OrderedWork.Harmony
         }
     }
 
+    [HarmonyPatch(typeof(Pawn_ApparelTracker), nameof(Pawn_ApparelTracker.Notify_ApparelChanged))]
+    internal static class EquipmentApparelChangedPatch
+    {
+        [HarmonyPostfix]
+        private static void Postfix()
+        {
+            EquipmentDressTracker.NotifyApparelChanged();
+        }
+    }
+
     [HarmonyPatch(typeof(Pawn_JobTracker), nameof(Pawn_JobTracker.EndCurrentJob))]
     internal static class EquipmentDressCancellationPatch
     {

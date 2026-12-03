@@ -23,6 +23,11 @@ namespace OrderedWork.Services
 
         internal static int Version { get; private set; }
 
+        internal static void NotifyApparelChanged()
+        {
+            Version++;
+        }
+
         private static readonly ConditionalWeakTable<Pawn, State> states =
             new ConditionalWeakTable<Pawn, State>();
 
