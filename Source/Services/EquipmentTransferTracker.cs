@@ -16,14 +16,12 @@ namespace OrderedWork.Services
             public System.WeakReference<Pawn> Pawn = null!;
             public System.WeakReference<Thing> Thing = null!;
             public bool ToInventory;
-            public EquipmentAnchor? Anchor;
             public int ExpireTick;
         }
 
         private static readonly List<Transfer> transfers = new List<Transfer>();
 
-        public static void Register(Pawn? pawn, Thing? thing, bool toInventory,
-            EquipmentAnchor? anchor = null)
+        public static void Register(Pawn? pawn, Thing? thing, bool toInventory)
         {
             if (pawn == null || thing == null || pawn.Map == null || Find.TickManager == null)
             {
@@ -34,7 +32,6 @@ namespace OrderedWork.Services
                 Pawn = new System.WeakReference<Pawn>(pawn),
                 Thing = new System.WeakReference<Thing>(thing),
                 ToInventory = toInventory,
-                Anchor = anchor,
                 ExpireTick = Find.TickManager.TicksGame + 1800
             });
         }
@@ -84,54 +81,23 @@ namespace OrderedWork.Services
                     continue;
                 }
 
-                if (!thing.Spawned)
+                if (thing.Spawned)
                 {
-                    transfers.RemoveAt(i);
-                    continue;
+                    thing.DeSpawn();
+                    if (pawn.inventory.innerContainer.TryAdd(thing))
+                    {
+                        transfers.RemoveAt(i);
+                    }
+                    else
+                    {
+                        GenPlace.TryPlaceThing(thing, pawn.PositionHeld, pawn.MapHeld,
+                            ThingPlaceMode.Near);
+                        transfers.RemoveAt(i);
+                    }
                 }
-
-                thing.DeSpawn();
-                if (pawn.inventory.innerContainer.TryAdd(thing))
-                {
-                    transfers.RemoveAt(i);
-                    continue;
-                }
-
-                if (transfer.Anchor != null
-                    && TryStoreInAnchor(transfer.Anchor, thing))
-                {
-                    transfers.RemoveAt(i);
-                    continue;
-                }
-
-                IntVec3 dropCell = transfer.Anchor?.Position ?? pawn.PositionHeld;
-                GenPlace.TryPlaceThing(thing, dropCell, pawn.MapHeld,
-                    ThingPlaceMode.Near);
-                transfers.RemoveAt(i);
             }
         }
 
-        private static bool TryStoreInAnchor(EquipmentAnchor anchor, Thing thing)
-        {
-            if (anchor == null || thing == null) return false;
-            if (anchor.Thing is Building_OutfitStand stand
-                && thing is Apparel apparel)
-            {
-                return stand.AddApparel(apparel);
-            }
-            if (anchor.Thing is IThingHolder holder
-                && holder.GetDirectlyHeldThings()?.TryAdd(thing, false) == true)
-            {
-                return true;
-            }
-            if (anchor.Zone is Zone_Stockpile stockpile
-                && stockpile.Accepts(thing))
-            {
-                return GenPlace.TryPlaceThing(thing, anchor.Position,
-                    thing.MapHeld, ThingPlaceMode.Near);
-            }
-            return false;
-        }
         public static void Clear()
         {
             transfers.Clear();

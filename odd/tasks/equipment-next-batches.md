@@ -945,6 +945,35 @@ never remove/overwrite their queued work
    occupied/full anchor, no anchor, multiple anchors.
 
 No code starts before B6.B1 decisions are accepted.
+## B6 rollback decision
+
+B6.B2/B3/B5 (civilian snapshot, store, restore) are rolled back as
+overengineering. The stable B2/pre-work behavior already replaced only the
+planned cells; the reported problem was inventory release, not outfit restore.
+
+Kept from the later work:
+
+```text
+non-colonist work-tab guards
+gizmo radius preview
+immediate vanilla inventory drops
+travel-route ordering for ground primary/inventory jobs
+tracker/UI cache invalidation
+direct ApparelCompare diagnostics
+all-worktype pre-work rule
+```
+
+Removed from active runtime:
+
+```text
+EquipmentWorkSessionTracker
+EquipmentAnchorResolver
+pre-work restore/store path
+anchor-aware civilian transfer
+```
+
+B6 stands/tables remain a future design-gated batch. The next implementation is
+a focused inventory-release pass, not another outfit lifecycle.
 ## B7 — primary inventory and require ghosts
 
 This is separate from B6 stands. It covers how a primary slot participates in
@@ -2130,3 +2159,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L190: Apparel comparison now logs directly to Player.log for glove/scoring diagnosis (current/candidate Def, quality, armor, comfort, result). Build 0/0, tests 89/89, localization 0/0.
 
 - L191: B6 session/UI stability: `Wait*` jobs are short activities, restore is blocked while drafted, and `Pawn_ApparelTracker.Notify_ApparelChanged` bumps the tracker version so the pawn equipment plan cache rebuilds during undress. ApparelCompare logs directly for glove diagnosis. Build 0/0, tests 89/89, localization 0/0.
+
+- L192: Rolled back B6.B2/B3/B5 and anchor-aware civilian transfer after overengineering review. Kept useful patches: non-colonist guards, gizmo preview, immediate drops, travel routing, UI cache refresh, apparel comparison logging, all-worktype pre-work. B6 stands/tables remain design-gated; next is focused inventory release. Build 0/0, tests 89/89, localization 0/0.
