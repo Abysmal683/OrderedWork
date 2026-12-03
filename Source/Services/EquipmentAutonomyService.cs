@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using OrderedWork.Config;
 using OrderedWork.Core;
 using OrderedWork.Data;
@@ -17,6 +18,15 @@ namespace OrderedWork.Services
     internal static class EquipmentAutonomyService
     {
         private const int TickInterval = 180;
+        private const int ForcedCooldownTicks = 600;
+
+        private sealed class AutonomyState
+        {
+            public int NextAllowedTick;
+        }
+
+        private static readonly ConditionalWeakTable<Pawn, AutonomyState> states =
+            new ConditionalWeakTable<Pawn, AutonomyState>();
 
         internal static void Tick(Pawn pawn)
         {
@@ -27,6 +37,23 @@ namespace OrderedWork.Services
             }
             if (OrderedWorkMod.Settings == null
                 || !OrderedWorkMod.Settings.equipmentEnabled)
+            {
+                return;
+            }
+
+            AutonomyState state = states.GetOrCreateValue(pawn);
+            int now = Find.TickManager.TicksGame;
+            bool forced = (pawn.jobs?.curJob?.playerForced == true)
+                || (pawn.jobs?.jobQueue != null
+                    && pawn.jobs.jobQueue.AnyPlayerForced);
+            if (forced)
+            {
+                state.NextAllowedTick = now + ForcedCooldownTicks;
+                EquipmentDiagnostics.Log("[OrderedWork][Autonomy] wait "
+                    + pawn.LabelShort + ": player-forced work active");
+                return;
+            }
+            if (state.NextAllowedTick > now)
             {
                 return;
             }
@@ -87,7 +114,6 @@ namespace OrderedWork.Services
             {
                 return "equipment-current";
             }
-            if (pawn.jobs.jobQueue.AnyPlayerForced) return "player-forced-queue";
             return null;
         }
     }

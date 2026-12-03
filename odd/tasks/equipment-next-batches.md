@@ -347,8 +347,9 @@ explicit failure messaging. Do not copy its Harmony scope or map-wide scan.
    final work target. The existing planner is reused.
 4. **B4.4 Autonomous queue**: enqueue jobs last; never interrupt current work,
    never call `StopCurrentWork`, never clear unrelated jobs. Implemented.
-5. **B4.5 Hysteresis**: per-pawn last-evaluation/result state; skip repeated
-   identical failures and back off when no stock is reachable. Pending.
+5. **B4.5 Hysteresis**: per-pawn cooldown state; a player-forced job resets a
+   600-tick autonomy timer so the force can finish before another dress attempt.
+   Repeated failure backoff remains pending.
 6. **B4.6 Tests/diagnostics**: idle success, working pawn not interrupted,
    draft/mental/forced skips, pending dedupe, range disabled, no assignment,
    lock respected, no per-frame allocation/scan. In progress.
@@ -1317,3 +1318,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L144: B4 autonomy plan recorded. Adopted only the safe interval/dedupe/queue patterns from the PA Compact Reload backup; no code will be copied from that mod. Order: gates, interval trigger, plan reuse, non-interrupting queue, hysteresis, tests. B6 stands/tables remain separate.
 
 - L145: B4.1/B4.2 started: autonomous idle dressing evaluates every 180 ticks, gates non-colonist/dead/downed/drafted/mental/no-map/player-forced/equipment-pending, uses the existing planner with whole-map search, and only enqueues jobs (no interruption). Work-triggered range limiting and hysteresis remain next. Build 0/0, tests 89/89, localization 0/0.
+
+- L146: B4 forced-work cooldown added: active/queued player-forced jobs keep resetting a 600-tick autonomy timer, so an autonomous dress cannot double-trigger immediately after a forced dress. B4.3 work-range path already uses `wholeMap:false` + config radius; idle autonomy uses whole map. Build 0/0, tests 89/89, localization 0/0.
