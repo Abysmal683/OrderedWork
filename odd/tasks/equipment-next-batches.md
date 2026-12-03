@@ -382,6 +382,36 @@ WorkType job, not a hard-coded allowlist; `ChopTree`, hauling and emergency work
 jobs are included. It still uses the config radius for now; B6 will own
 rule-based per-worktype range. Pre-work logs `begin` and `skip` with work, job
 and forced flags.
+### Interruption safety
+
+Autonomy and pre-work must never interrupt an in-progress job:
+
+```text
+pre-work: runs in StartJob prefix before the new job begins
+autonomy: EnqueueLast only
+manual: StartJob / StopCurrentWork may interrupt by explicit player action
+B6 restore: waits for the work job to end; no mid-job restore
+```
+
+Treat these as loss-sensitive if manually interrupted:
+
+```text
+TendPatient / FeedPatient
+surgery or medical operations
+taming / training steps
+Haul / Refuel / TakeInventory / deliver jobs (carried state)
+```
+
+Progress stored on the target/building is generally resumable:
+
+```text
+Mine, Construct, Deconstruct, Repair, Smooth
+DoBill, Cook, Butcher, Craft, Art
+Harvest / PlantCut
+```
+
+This distinction is informational for manual actions; no automatic path may
+interrupt these jobs just to change clothes.
 ## B3 (completed / reference)
 
 B3 is now the next functional batch. It is gizmo/action semantics only.
@@ -1364,3 +1394,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L154: Vanilla free-cell wear is now ordered after inventory wear and before the ground route instead of being delayed; removed the early return that skipped inventory/vanilla ordering when fewer than two ground jobs existed. VanillaWear logs unconditionally. Build 0/0, tests 89/89, localization 0/0.
 
 - L155: B4.5 hysteresis: autonomy now backs off 1200 ticks after a no-job/failure result and 600 ticks after queueing, in addition to the forced-work cooldown. Avoids repeated plan builds and duplicate dress attempts. Build 0/0, tests 89/89, localization 0/0.
+
+- L156: Interruption safety documented. Pre-work runs before the new job starts, autonomy only enqueues, and only explicit manual actions may interrupt. Loss-sensitive jobs (tend/feed, surgery, training, haul/refuel/take) are identified for manual caution; target-stored work is resumable.
