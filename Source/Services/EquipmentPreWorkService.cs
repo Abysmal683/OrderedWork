@@ -41,8 +41,13 @@ namespace OrderedWork.Services
                 return false;
             }
 
+            Log.Message("[OrderedWork][PreWork] allowed pawn=" + pawn.LabelShort
+                + " work=" + newJob.workGiverDef.defName
+                + " workType=" + (newJob.workGiverDef.workType?.defName ?? "-"));
             if (EquipmentDressTracker.HasQueued(pawn))
             {
+                Log.Message("[OrderedWork][PreWork] skip pawn=" + pawn.LabelShort
+                    + " equipment already queued");
                 return false;
             }
 
@@ -68,6 +73,10 @@ namespace OrderedWork.Services
                     out plan);
                 if (jobs.Count == 0)
                 {
+                    Log.Message("[OrderedWork][PreWork] no jobs pawn="
+                        + pawn.LabelShort + " work=" + newJob.workGiverDef.defName
+                        + " workType=" + (newJob.workGiverDef.workType?.defName ?? "-")
+                        + " selections=" + plan.Selections.Count);
                     return false;
                 }
 
