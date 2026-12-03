@@ -225,8 +225,9 @@ namespace OrderedWork.Services
                 EquipmentPlanBuild build = EquipmentPlanBuilder.Build(
                     pawn, entry!, catalog, sets, available, null);
                 List<Job> jobs = new List<Job>();
-                BuildApparelJobs(pawn, build.Plan, build.ActiveSets, catalog,
-                    searchRadiusOverride, wholeMap, new PathCostCache(), jobs);
+                EquipmentApparelPlanner.BuildApparelJobs(pawn, build.Plan,
+                    build.ActiveSets, catalog, searchRadiusOverride, wholeMap,
+                    new PathCostCache(), jobs);
                 if (jobs.Count == 0)
                 {
                     return 0;
@@ -259,8 +260,8 @@ namespace OrderedWork.Services
                 EquipmentPlanBuild build = EquipmentPlanBuilder.Build(
                     pawn, entry!, catalog, sets, available, null);
                 List<Job> jobs = new List<Job>();
-                AddInventoryJobs(pawn, build.Plan, null, false, new PathCostCache(),
-                    jobs);
+                EquipmentInventoryPlanner.AddInventoryJobs(pawn, build.Plan,
+                    null, false, new PathCostCache(), jobs);
                 if (jobs.Count == 0)
                 {
                     return 0;
@@ -474,15 +475,6 @@ namespace OrderedWork.Services
                 activeWorkOverride, searchRadiusOverride, wholeMap, out plan);
         }
 
-        internal static void BuildApparelJobs(Pawn pawn, EquipmentPlan plan,
-            IReadOnlyList<EquipmentSet> activeSets, EquipmentCatalogSnapshot catalog,
-            int? searchRadiusOverride, bool wholeMap, PathCostCache pathCosts,
-            List<Job> jobs)
-        {
-            EquipmentJobPlanner.BuildApparelJobs(pawn, plan, activeSets, catalog,
-                searchRadiusOverride, wholeMap, pathCosts, jobs);
-        }
-
         internal static bool CanExecute(Pawn? pawn, PawnWorkOrder? entry)
         {
             return pawn != null && entry != null && pawn.Map != null && pawn.jobs != null
@@ -528,18 +520,5 @@ namespace OrderedWork.Services
                 }
             }
         }
-
-        internal static void AddInventoryJobs(
-            Pawn pawn,
-            EquipmentPlan plan,
-            int? searchRadiusOverride,
-            bool wholeMap,
-            PathCostCache pathCosts,
-            List<Job> jobs)
-        {
-            EquipmentJobPlanner.AddInventoryJobs(pawn, plan, searchRadiusOverride,
-                wholeMap, pathCosts, jobs);
-        }
-
     }
 }

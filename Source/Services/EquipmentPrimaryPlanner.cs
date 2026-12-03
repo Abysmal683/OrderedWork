@@ -1,0 +1,154 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using OrderedWork.Core;
+using OrderedWork.Data;
+using RimWorld;
+using Verse;
+using Verse.AI;
+
+namespace OrderedWork.Services
+{
+    internal static class EquipmentPrimaryPlanner
+    {
+        internal static void BuildPrimaryJobs(Pawn pawn, PawnWorkOrder entry,
+            EquipmentPlan plan, IReadOnlyList<EquipmentSet> activeSets,
+            int? searchRadiusOverride, bool wholeMap, PathCostCache pathCosts,
+            List<Job> jobs)
+        {
+            List<string> primaryAlternatives = plan.PrimaryEquipmentAlternatives.Count > 0
+                ? plan.PrimaryEquipmentAlternatives
+                : (string.IsNullOrWhiteSpace(plan.PrimaryEquipmentDefName)
+                    ? new List<string>()
+                    : new List<string> { plan.PrimaryEquipmentDefName });
+            string? currentPrimary = pawn.equipment?.Primary?.def.defName;
+            string? forcedDef = ForcedPrimaryDefName(entry);
+            EquipmentDiagnostics.Log("[OrderedWork][PrimaryProbe] " + pawn.LabelShort
+                + " current=" + (currentPrimary ?? "none")
+                + " alternatives=" + string.Join(",", primaryAlternatives)
+                + " forced=" + (forcedDef ?? "none"));
+
+            foreach (string defName in primaryAlternatives)
+            {
+                if (string.Equals(currentPrimary, defName, StringComparison.Ordinal))
+                {
+                    ThingWithComps? currentWeapon = pawn.equipment?.Primary;
+                    if (currentWeapon != null
+                        && TryBuildPrimaryUpgrade(pawn, currentWeapon,
+                            searchRadiusOverride, wholeMap, pathCosts, jobs))
+                    {
+                        return;
+                    }
+                    return;
+                }
+                if (TryBuildPrimaryJob(pawn, defName, searchRadiusOverride, wholeMap, pathCosts, jobs))
+                {
+                    return;
+                }
+            }
+
+            if (forcedDef == null)
+            {
+                return;
+            }
+
+            // Force fallback B: while the forced weapon is unavailable, let the
+            // highest tag primary fill the hand without cancelling the force.
+            foreach (EquipmentSet set in activeSets
+                .OrderBy(value => EquipmentPriority.Rank(value.Role))
+                .ThenBy(value => value.Order))
+            {
+                foreach (string defName in set.PrimaryEquipmentAlternatives
+                    ?? new List<string>())
+                {
+                    if (string.Equals(defName, forcedDef, StringComparison.Ordinal))
+                    {
+                        continue;
+                    }
+                    if (string.Equals(currentPrimary, defName, StringComparison.Ordinal))
+                    {
+                        return;
+                    }
+                    if (TryBuildPrimaryJob(pawn, defName, searchRadiusOverride, wholeMap, pathCosts, jobs))
+                    {
+                        return;
+                    }
+                }
+            }
+        }
+
+        private static bool TryBuildPrimaryUpgrade(Pawn pawn, ThingWithComps current,
+            int? searchRadiusOverride, bool wholeMap, PathCostCache pathCosts,
+            List<Job> jobs)
+        {
+            ThingWithComps? candidate = EquipmentStockService.FindInventoryEquipment(
+                pawn, current.def.defName);
+            ThingWithComps? ground = EquipmentStockService.FindAvailableEquipment(
+                pawn, current.def.defName, searchRadiusOverride, wholeMap, pathCosts);
+            EquipmentDiagnostics.Log("[OrderedWork][WeaponProbe] " + pawn.LabelShort
+                + " current=" + DescribeWeapon(current)
+                + " inventory=" + DescribeWeapon(candidate)
+                + " ground=" + DescribeWeapon(ground));
+            if (candidate == null || !EquipmentStockService.IsBetterWeapon(candidate, current))
+            {
+                candidate = ground;
+            }
+            bool better = candidate != null
+                && EquipmentStockService.IsBetterWeapon(candidate, current);
+            EquipmentDiagnostics.Log("[OrderedWork][WeaponProbe] better=" + better
+                + " candidate=" + DescribeWeapon(candidate));
+            if (!better)
+            {
+                return false;
+            }
+            Job job = EquipmentJobFactory.Equip(candidate!, !candidate!.Spawned);
+            jobs.Add(job);
+            return true;
+        }
+
+        private static string DescribeWeapon(ThingWithComps? weapon)
+        {
+            if (weapon?.def == null)
+            {
+                return "none";
+            }
+            return weapon.def.defName
+                + "(quality=" + (weapon.TryGetQuality(out QualityCategory quality)
+                    ? quality.ToString() : "none")
+                + ",stuff=" + (weapon.Stuff?.defName ?? "none")
+                + ",hp=" + weapon.HitPoints + "/" + weapon.MaxHitPoints
+                + ",score=" + EquipmentStockService.WeaponScore(weapon).ToString("0.###")
+                + ")";
+        }
+
+        private static bool TryBuildPrimaryJob(Pawn pawn, string defName,
+            int? searchRadiusOverride, bool wholeMap, PathCostCache pathCosts,
+            List<Job> jobs)
+        {
+            ThingWithComps? equipment = EquipmentStockService.FindInventoryEquipment(
+                pawn, defName);
+            if (equipment != null)
+            {
+                jobs.Add(EquipmentJobFactory.Equip(equipment, true));
+                return true;
+            }
+
+            equipment = EquipmentStockService.FindAvailableEquipment(
+                pawn, defName, searchRadiusOverride, wholeMap, pathCosts);
+            if (equipment != null)
+            {
+                jobs.Add(EquipmentJobFactory.Equip(equipment, false));
+                return true;
+            }
+            return false;
+        }
+
+        private static string? ForcedPrimaryDefName(PawnWorkOrder? entry)
+        {
+            return entry?.equipmentOverrides?.FirstOrDefault(value => value != null
+                && string.Equals(value.kind, "primary_equipment", StringComparison.Ordinal)
+                && !string.IsNullOrWhiteSpace(value.defName))?.defName;
+        }
+
+    }
+}

@@ -211,10 +211,10 @@ EquipmentDiagnostics        probes and logs behind one flag
    inventory/ground choice; `PathCostCache` is passed through apparel search,
    inventory search and the ground route. Primary source uses the same cache
    overload, including primary upgrades and fallback jobs.
-4. **B5.4 Job planner/factory**: `EquipmentJobFactory` is the single concrete
-   Job creation point. `EquipmentJobPlanner` owns `BuildDressJobs`, apparel
-   selection and inventory jobs; primary job planning and the shared helpers
-   remain in ExecutionService for the next split.
+4. **B5.4 Job planner/factory**: `EquipmentJobFactory` creates jobs;
+   `EquipmentJobPlanner` orchestrates; apparel, primary, inventory and ordering
+   are separate planners. `EquipmentApparelPlanner` owns apparel policy and
+   vanilla fallback.
 5. **B5.5 Scheduler**: `EquipmentJobScheduler` owns `StopCurrentWork`, `Queue`
    and the public cancellation facade. `EquipmentDressTracker` remains the
    state store; its internal helpers can be collapsed later without changing
@@ -240,6 +240,25 @@ one candidate-source implementation
 comparers unit-tested without RimWorld Pawn objects where possible
 ```
 
+### B5 audit (2026-12-02)
+
+```text
+DLL source == installed
+Core source == installed
+Language files source == installed
+Build 0/0
+Tests 89/89
+Localization 0/0
+```
+
+Removed unused B5 helpers: `CompareApparel` wrapper, `ApparelUsable`,
+`FindBestApparel`, `HasWornApparel`.
+
+Remaining boundary: `EquipmentExecutionService` is still the public action
+facade (equip/drop/take/inventory actions) at ~524 lines, but job planning is no
+longer inside it. `B5.8` stat snapshots remain a micro-optimization, not a
+correctness requirement.
+
 ### B5 baseline and destination
 
 Started after B2 closed at commit `95a2926`:
@@ -255,8 +274,12 @@ no EquipmentCandidateSelector
 Current state after B5.2-B5.4 slices:
 
 ```text
-EquipmentExecutionService   ~545 lines
-EquipmentJobPlanner         ~551 lines
+EquipmentExecutionService   ~524 lines
+EquipmentJobPlanner          ~71 lines
+EquipmentApparelPlanner     ~231 lines
+EquipmentPrimaryPlanner     ~154 lines
+EquipmentInventoryPlanner    ~48 lines
+EquipmentJobOrderer         ~104 lines
 EquipmentStockService       ~300 lines
 EquipmentComparers          separate
 EquipmentCandidateSelector  separate
@@ -1183,3 +1206,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L135: B5.8 optimization: equipment probes route through `EquipmentDiagnostics` and are off unless the Equipment log category is enabled; PathCostCache is shared across all equipment searches and route ordering. Build 0/0, tests 89/89, localization 0/0.
 
 - L136: B5 audit cleanup: removed unused wrappers/helpers (`CompareApparel`, `ApparelUsable`, `FindBestApparel`, `HasWornApparel`). Installed DLL, Core and all language files verified identical to source. Build 0/0, tests 89/89, localization 0/0.
+
+- L137: B5.4 planner split completed into EquipmentApparelPlanner, EquipmentPrimaryPlanner, EquipmentInventoryPlanner and EquipmentJobOrderer; EquipmentJobPlanner is orchestration-only at ~71 lines. B5 audit verified source/installed DLL, Core and languages; removed dead helpers. Build 0/0, tests 89/89, localization 0/0.
