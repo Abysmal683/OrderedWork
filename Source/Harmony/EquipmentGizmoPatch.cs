@@ -58,7 +58,11 @@ namespace OrderedWork.Harmony
                 defaultDesc = OrderedWorkText.T("OrderedWork.Equipment.GizmoTip",
                     "Equip now; right-click for radius/whole map or open the pawn equipment tab."),
                 icon = EquipmentGizmoIcon(),
-                action = delegate { Run(__instance, null, false, Event.current.shift); },
+                action = delegate
+                {
+                    bool area = OrderedWorkMod.Settings?.equipmentSearchAreaEnabled ?? true;
+                    Run(__instance, area ? DefaultRadius() : null, !area, Event.current.shift);
+                },
                 MenuFactory = delegate { return BuildMenu(__instance); }
             });
             return result;
@@ -76,29 +80,40 @@ namespace OrderedWork.Harmony
             return equipmentGizmoIcon;
         }
 
+        private static int DefaultRadius()
+        {
+            return Mathf.Max(1, OrderedWorkMod.Settings?.equipmentSearchRadius ?? 30);
+        }
+
         private static List<FloatMenuOption> BuildMenu(Pawn source)
         {
-            int radius = OrderedWorkMod.Settings?.equipmentSearchRadius ?? 30;
+            int radius = DefaultRadius();
+            int plus50 = Mathf.CeilToInt(radius * 1.5f);
+            int plus100 = radius * 2;
             return new List<FloatMenuOption>
             {
                 new FloatMenuOption(
-                    string.Format(OrderedWorkText.T("OrderedWork.Equipment.GizmoCurrent", "Equip now · radius {0}"), radius),
-                    delegate { Run(source, null, false); }),
+                    string.Format(OrderedWorkText.T("OrderedWork.Equipment.GizmoCurrent",
+                        "Equip now · radius {0}"), radius),
+                    delegate { Run(source, radius, false); }),
                 new FloatMenuOption(
-                    string.Format(OrderedWorkText.T("OrderedWork.Equipment.GizmoRadius", "Equip now · radius {0}"), 100),
-                    delegate { Run(source, 100, false); }),
+                    string.Format(OrderedWorkText.T("OrderedWork.Equipment.GizmoRadius50",
+                        "Equip now · radius +50% ({0})"), plus50),
+                    delegate { Run(source, plus50, false); }),
                 new FloatMenuOption(
-                    string.Format(OrderedWorkText.T("OrderedWork.Equipment.GizmoRadius", "Equip now · radius {0}"), 200),
-                    delegate { Run(source, 200, false); }),
+                    string.Format(OrderedWorkText.T("OrderedWork.Equipment.GizmoRadius100",
+                        "Equip now · radius +100% ({0})"), plus100),
+                    delegate { Run(source, plus100, false); }),
                 new FloatMenuOption(
-                    OrderedWorkText.T("OrderedWork.Equipment.GizmoWholeMap", "Equip now · whole map"),
+                    OrderedWorkText.T("OrderedWork.Equipment.GizmoWholeMap",
+                        "Equip now · whole map"),
                     delegate { Run(source, null, true); }),
                 new FloatMenuOption(
-                    OrderedWorkText.T("OrderedWork.Equipment.GizmoOpen", "Open equipment tab"),
+                    OrderedWorkText.T("OrderedWork.Equipment.GizmoOpen",
+                        "Open equipment tab"),
                     delegate { Dialog_WorkControlDetails.OpenEquipment(source); })
             };
         }
-
         private static void Run(Pawn source, int? radius, bool wholeMap, bool queue = false)
         {
             List<Pawn> pawns = Find.Selector.SelectedPawns

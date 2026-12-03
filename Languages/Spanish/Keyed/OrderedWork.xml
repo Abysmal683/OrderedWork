@@ -442,7 +442,8 @@
   <OrderedWork.Equipment.Gizmo>Equipo</OrderedWork.Equipment.Gizmo>
   <OrderedWork.Equipment.GizmoTip>Equipar ahora; clic derecho para radio/mapa completo o abrir la pestaña de equipo del colono.</OrderedWork.Equipment.GizmoTip>
   <OrderedWork.Equipment.GizmoCurrent>Equipar ahora · radio {0}</OrderedWork.Equipment.GizmoCurrent>
-  <OrderedWork.Equipment.GizmoRadius>Equipar ahora · radio {0}</OrderedWork.Equipment.GizmoRadius>
+  <OrderedWork.Equipment.GizmoRadius50>Equipar ahora · radio +50% ({0})</OrderedWork.Equipment.GizmoRadius50>
+  <OrderedWork.Equipment.GizmoRadius100>Equipar ahora · radio +100% ({0})</OrderedWork.Equipment.GizmoRadius100>
   <OrderedWork.Equipment.GizmoWholeMap>Equipar ahora · mapa completo</OrderedWork.Equipment.GizmoWholeMap>
   <OrderedWork.Equipment.GizmoOpen>Abrir pestaña de equipo</OrderedWork.Equipment.GizmoOpen>
   <OrderedWork.Palette.EquipmentLabel>Equipo:</OrderedWork.Palette.EquipmentLabel>

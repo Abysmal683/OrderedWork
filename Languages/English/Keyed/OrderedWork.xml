@@ -442,7 +442,8 @@
   <OrderedWork.Equipment.Gizmo>Equipment</OrderedWork.Equipment.Gizmo>
   <OrderedWork.Equipment.GizmoTip>Equip now; right-click for radius/whole map or open the pawn equipment tab.</OrderedWork.Equipment.GizmoTip>
   <OrderedWork.Equipment.GizmoCurrent>Equip now · radius {0}</OrderedWork.Equipment.GizmoCurrent>
-  <OrderedWork.Equipment.GizmoRadius>Equip now · radius {0}</OrderedWork.Equipment.GizmoRadius>
+  <OrderedWork.Equipment.GizmoRadius50>Equip now · radius +50% ({0})</OrderedWork.Equipment.GizmoRadius50>
+  <OrderedWork.Equipment.GizmoRadius100>Equip now · radius +100% ({0})</OrderedWork.Equipment.GizmoRadius100>
   <OrderedWork.Equipment.GizmoWholeMap>Equip now · whole map</OrderedWork.Equipment.GizmoWholeMap>
   <OrderedWork.Equipment.GizmoOpen>Open equipment tab</OrderedWork.Equipment.GizmoOpen>
   <OrderedWork.Palette.EquipmentLabel>Equipment:</OrderedWork.Palette.EquipmentLabel>

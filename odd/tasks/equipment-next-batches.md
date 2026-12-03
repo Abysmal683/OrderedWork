@@ -318,15 +318,30 @@ This keeps a player-locked primary fixed while still allowing the pawn to use
 the intended tag loadout when the locked weapon is physically unavailable.
 ## Next active batch: B3
 
-B3 is now the next functional batch. It is mostly gizmo/action semantics, not a
-new resolver.
+B3 is now the next functional batch. It is gizmo/action semantics only.
 
-Test focus before touching it:
+Approved gizmo behavior:
+
+```text
+left click       -> equip every selected pawn
+right click      -> float menu
+normal search    -> config radius
++50%             -> dynamic config radius × 1.5
++100%            -> dynamic config radius × 2
+whole map        -> entire map
+open tab         -> first selected pawn
+area disabled    -> left click uses whole map, menu still shows config radii
+```
+
+No emergency gizmo is part of B3; that remains a separate decision.
+
+Test focus:
 
 ```text
 single pawn Equip now
 multi-pawn selection Equip now
-radius 30 / 100 / 200 / whole map
+config radius / +50% / +100% / whole map
+area disabled: left click whole map, menu normal
 no assigned set -> no action
 draft -> no autonomous work, manual action respected
 right-click menu opens
@@ -353,8 +368,8 @@ its slices unless a regression is proven.
 
 ## Roadmap after B2
 
-- **B3** gizmo: existing Equip now/radius actions; emergency gizmo and thin action
-  facade remain. **Next active batch.**
+- **B3** gizmo: left click, right-click float, config radius, +50%, +100%,
+  whole map, first-selected tab. **Next active batch.**
 - **B4** autonomy: idle auto-dress, cooldown/hysteresis, range, draft/mental/forced
   job gates, no per-frame map scan. Deferred until B3 is stable.
 - **B5** refactor: completed; see the audit and split above.
@@ -1249,3 +1264,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L138: Batch status refreshed: B5 marked complete/reference, B3 is the next active functional batch, B4 deferred until B3 is stable. B3 test focus documented. No code change in this step.
 
 - L139: Lock semantics reviewed and encoded: apparel auto-planning respects the vanilla forced lock; primary keeps a locked in-hand Def without upgrading copies, searches the best-quality copy when absent, and only then falls back to tag primaries. Build 0/0, tests 89/89, localization 0/0.
+
+- L140: B3 gizmo actions implemented: left click equips selected pawns; right-click menu uses config radius, +50%, +100% and whole map; area-disabled left click uses whole map; open tab targets the first selected pawn. Added localized +50/+100 labels. Build 0/0, tests 89/89, localization 0/0.
