@@ -2,7 +2,7 @@
 
 Last updated: **2026-12-02**
 Branch: `feat/equipment-drag-reset`
-Status: **B2 and B5 complete**; B3 next; B4 deferred until B3 is stable.
+Status: **B2, B3 and B5 complete**; B4 basic autonomy next; B6 stands/tables design-gated.
 
 This is the current plan. Earlier batch details and task logs are preserved in
 `archive/equipment-next-batches-pre-b2.md`. The drag design that used
@@ -316,7 +316,21 @@ Primary forced lock
 
 This keeps a player-locked primary fixed while still allowing the pawn to use
 the intended tag loadout when the locked weapon is physically unavailable.
-## Next active batch: B3
+## B4 scope (basic autonomy)
+
+B4 is deliberately small:
+
+```text
+idle auto-dress
+short cooldown/hysteresis
+search range reuse
+draft / mental / forced gates
+no per-frame map scan
+```
+
+No stands, tables, outfit anchors or autonomous cross-map relocation in B4.
+Those belong to B6 only after a real interaction model is designed.
+## B3 (completed / reference)
 
 B3 is now the next functional batch. It is gizmo/action semantics only.
 
@@ -370,9 +384,11 @@ its slices unless a regression is proven.
 
 - **B3** gizmo: left click, right-click float, config radius, +50%, +100%,
   whole map, first-selected tab. **Next active batch.**
-- **B4** autonomy: idle auto-dress, cooldown/hysteresis, range, draft/mental/forced
-  job gates, no per-frame map scan. Deferred until B3 is stable.
+- **B4** autonomy (basic): idle auto-dress, cooldown/hysteresis, range,
+  draft/mental/forced job gates, no per-frame map scan. **Next active batch.**
 - **B5** refactor: completed; see the audit and split above.
+- **B6** stands/tables: future design-gated batch; not started and no code until
+  the interaction model is specced.
 
 ## Superseded with context
 
@@ -1266,3 +1282,7 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L139: Lock semantics reviewed and encoded: apparel auto-planning respects the vanilla forced lock; primary keeps a locked in-hand Def without upgrading copies, searches the best-quality copy when absent, and only then falls back to tag primaries. Build 0/0, tests 89/89, localization 0/0.
 
 - L140: B3 gizmo actions implemented: left click equips selected pawns; right-click menu uses config radius, +50%, +100% and whole map; area-disabled left click uses whole map; open tab targets the first selected pawn. Added localized +50/+100 labels. Build 0/0, tests 89/89, localization 0/0.
+
+- L141: B3 validated. Gizmo behavior matches the approved list: selected-pawn click, config/50%/100%/whole-map float, area-disabled whole-map click, first-selected tab. B4 basic autonomy is next; B6 stands/tables remains design-gated with no code.
+
+- L142: B3 code review: no security/crash issue found. Hardened `EquipmentJobScheduler.StopCurrentWork`: it now ends only the original current job and preserves unrelated queued work, while still removing tracked equipment jobs queue-first. Build 0/0, tests 89/89, localization 0/0.

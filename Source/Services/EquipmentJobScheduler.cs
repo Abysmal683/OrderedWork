@@ -30,9 +30,14 @@ namespace OrderedWork.Services
             EquipmentDressTracker.CancelQueued(pawn);
         internal static void StopCurrentWork(Pawn pawn)
         {
+            Job? current = pawn.jobs?.curJob;
             EquipmentDressTracker.CancelAll(pawn);
-            pawn.jobs?.ClearQueuedJobs(false);
-            pawn.jobs?.StopAll(false, false);
+            // CancelAll may already have ended the tracked current job and
+            // started an unrelated queued one. Only end the original job.
+            if (current != null && ReferenceEquals(pawn.jobs?.curJob, current))
+            {
+                pawn.jobs.EndCurrentJob(JobCondition.InterruptForced);
+            }
         }
 
         internal static void Queue(Pawn pawn, Job job, ref bool first,
