@@ -67,9 +67,11 @@ namespace OrderedWork.Services
                     pawn.jobs.jobQueue.EnqueueFirst(jobs[index], JobTag.Misc);
                 }
 
-                OrderedWorkMod.DebugLog("Pre-work dressing for " + pawn.LabelShort + " before "
-                    + newJob.workGiverDef.defName + ": " + jobs.Count + " dress job(s), "
-                    + pawn.jobs.jobQueue.Count + " queued total.", OrderedWorkLogCategory.Equipment);
+                EquipmentDiagnostics.Log("[OrderedWork][Autonomy] trigger=work-type "
+                    + newJob.workGiverDef.defName + " pawn=" + pawn.LabelShort
+                    + " radius=" + (OrderedWorkMod.Settings?.equipmentSearchRadius ?? -1)
+                    + " wholeMap=false jobs=" + jobs.Count
+                    + " queued=" + pawn.jobs.jobQueue.Count);
                 return true;
             }
             catch (Exception exception)

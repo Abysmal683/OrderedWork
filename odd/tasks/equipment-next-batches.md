@@ -356,6 +356,29 @@ explicit failure messaging. Do not copy its Harmony scope or map-wide scan.
 
 B4 stops before stands, tables, anchors, cross-map relocation, and emergency
 combat behavior.
+### B4.3 WorkType vs B6 stands
+
+These are deliberately separate.
+
+```text
+B4.3 WorkType autonomy
+→ decides WHEN a work-triggered dress runs
+→ uses the active WorkType set
+→ limits search to the configured radius
+→ logs trigger=work-type, radius, wholeMap=false
+→ does not own storage or restore after the job
+
+B6 stands/tables
+→ physical anchor and storage
+→ saves civilian clothing
+→ equips work clothing
+→ restores civilian clothing after the job
+→ stores/drops work clothing in the stand or table zone
+```
+
+B6 is the transaction layer. B4.3 must not grow apparel stashing logic; that
+would leave a half-built bridge between the two. The basic B4.3 range behavior is
+already present in `EquipmentPreWorkService`.
 ## B3 (completed / reference)
 
 B3 is now the next functional batch. It is gizmo/action semantics only.
@@ -1320,3 +1343,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L145: B4.1/B4.2 started: autonomous idle dressing evaluates every 180 ticks, gates non-colonist/dead/downed/drafted/mental/no-map/player-forced/equipment-pending, uses the existing planner with whole-map search, and only enqueues jobs (no interruption). Work-triggered range limiting and hysteresis remain next. Build 0/0, tests 89/89, localization 0/0.
 
 - L146: B4 forced-work cooldown added: active/queued player-forced jobs keep resetting a 600-tick autonomy timer, so an autonomous dress cannot double-trigger immediately after a forced dress. B4.3 work-range path already uses `wholeMap:false` + config radius; idle autonomy uses whole map. Build 0/0, tests 89/89, localization 0/0.
+
+- L147: B4.3 clarified and logged: WorkType pre-work remains bounded by config radius and logs trigger=work-type/radius/wholeMap=false. Civilian/work clothing storage, restore and stand/zone placement are explicitly B6, not B4.3. Build 0/0, tests 89/89, localization 0/0.
