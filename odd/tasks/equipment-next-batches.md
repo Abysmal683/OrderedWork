@@ -1872,3 +1872,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L170: B6.B5 base restore: StartJob compares the next WorkType with the session; same WorkType continues, different/non-work activity builds Wear jobs for civilian apparel, queues restore first and the next job after. Short activities (Ingest/LayDown/Wait/Goto/Idle/Joy/Meditate) defer restore and keep the session. Build 0/0, tests 89/89, localization 0/0.
 
 - L171: Non-colonist safety: work-tab/cached WorkGiver/Hidden/max-priority paths now require `IsManagedFreeColonist` before altering priority or reordering. Added gizmo radius preview via `FloatMenuOption.mouseoverGuiAction` + map overlay radius ring for normal/+50/+100 and whole map. Build 0/0, tests 89/89, localization 0/0.
+
+- L172: Gizmo preview flash fixed: radius is now drawn every frame while `PreviewRadius` is active, instead of requiring the FloatMenu window lookup; `FloatMenu.PostClose` clears it. Hover should persist until the menu closes or another option changes it. Build 0/0, tests 89/89, localization 0/0.

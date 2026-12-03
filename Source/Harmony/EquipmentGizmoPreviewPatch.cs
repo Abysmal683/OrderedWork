@@ -12,14 +12,22 @@ namespace OrderedWork.Harmony
         private static void Postfix()
         {
             if (EquipmentGizmoPatch.PreviewRadius <= 0f
-                || Find.CurrentMap == null
-                || Find.WindowStack == null
-                || !Find.WindowStack.Windows.OfType<FloatMenu>().Any())
+                || Find.CurrentMap == null)
             {
                 return;
             }
             GenDraw.DrawRadiusRing(EquipmentGizmoPatch.PreviewCenter,
                 EquipmentGizmoPatch.PreviewRadius);
+        }
+    }
+
+    [HarmonyLib.HarmonyPatch(typeof(FloatMenu), "PostClose")]
+    internal static class EquipmentGizmoPreviewClosePatch
+    {
+        [HarmonyLib.HarmonyPostfix]
+        private static void Postfix()
+        {
+            EquipmentGizmoPatch.PreviewRadius = -1f;
         }
     }
 }
