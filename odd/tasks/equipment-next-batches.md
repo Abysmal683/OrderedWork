@@ -713,6 +713,30 @@ haul job. The mod respects `StoreSettings.AllowedToAccept`,
 Manual `AddApparel` can accept before the normal storage system later moves the
 item; autonomous B6 should validate first instead of copying that shortcut.
 
+### PUAH API finding
+
+Pick Up and Haul is patch-driven. Its assembly exposes internal job/giver
+classes and is not a stable public inventory API. Strings/types inspected
+include `HaulToInventoryJob`, `TryMakeUnloadJob`, `JobDriver_UnloadYourHauledInventory`,
+`StoreInInventory`, `FindStoreLocal`, `IsForbidden`, `CanReserve`, reservation
+helpers and `cachedHasForcedJob`.
+
+Conclusion:
+
+```text
+do not call PUAH internals
+do not add a hard dependency
+produce normal spawned/inventory/storage items
+respect vanilla forbidden/reservation/storage rules
+let PUAH consume them as normal haulables
+```
+
+If our transfer leaves a real spawned item in a valid storage cell, PUAH can
+pick it up normally. If it is stored in inventory or an anchor, it is already
+where it belongs.
+
+The “temporary clothing basket” is dropped as a concept: the anchor itself is
+the basket. No new building/container is needed.
 ### Temporary inventory policy
 
 Do not let work clothing accumulate indefinitely in the pawn inventory:
@@ -2086,3 +2110,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L180: Temporary clothing basket decision: no new entity in first B6 pass. Inventory → anchor/origin storage → unlocked drop near origin; work clothes kept only if required by tags/next WorkType/forced. Existing Wear/transfer jobs are reused to avoid extra haul loops.
 
 - L181: Outfit Stands Plus source inspected. Its return-to-stand job is one stand-targeted job with summed EquipDelay, direct Remove/AddApparel, storage acceptance, locked-apparel checks, and weapon transfer. B6 will mimic the single-job model without depending on the mod; work clothing must be transferred/dropped at session end rather than accumulating in pawn inventory.
+
+- L182: PUAH inspected: no stable public inventory API; it is patch-driven and uses forced-job/reservation/forbidden helpers. B6 will not depend on it or call internals; it will leave normal spawned/stored items and let PUAH haul normally. The temporary basket concept is removed; the anchor is the basket.
