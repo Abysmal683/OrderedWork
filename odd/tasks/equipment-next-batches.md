@@ -792,6 +792,39 @@ source: tag / override / force
 Primary alternatives are not automatically converted into inventory targets.
 Secondaries become inventory only when explicit.
 
+### B7 normal inventory ghosts and carry float
+
+The normal inventory view must show two distinct ghost rows in addition to real
+stock:
+
+```text
+primary ghost
+  symbol: primary/weapon
+  float: primary assignment / require / override
+  source: tag / override / force
+
+carry ghost
+  symbol: carry/hand
+  float: carry-specific actions
+  source: inventory target or held-item requirement
+```
+
+For the carry ghost, the float is deliberately separate because it handles
+cases that must not be treated like a normal stack:
+
+```text
+living being cannot be inserted into inventory
+item currently held in the primary hand wants to move to inventory
+partial consumption / eating
+items that cannot be carried at all
+```
+
+The normal inventory float must not silently offer an invalid
+“take/drop into inventory” action for those cases. The carry float is where
+those special cases and their explanations live.
+
+The ghost rows remain visible at zero while their source exists; they are not
+real items and never create jobs alone.
 ### Implementation slices
 
 1. `B7.1` Add inventory-row provenance: primary/ghost/tag/override/force.
@@ -1804,3 +1837,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L163: B6 decisions closed: only the worktable/bed targeted by the pawn are anchors; mannequin/storage route margin defaults 5% with config up to 100%; Dynamic inventory mode removed in favor of Fixed; old primary goes inventory then unlocked ground at origin; short needs/cooldown do not trigger clothing swaps. Build 0/0, tests 89/89, localization 0/0.
 
 - L164: B7 spec added for primary inventory/require: first primary only is natural stock; secondaries explicit; equipped primary counts toward require; zero-demand primary rows remain as ghosts while a source exists; equipped primary is drop-protected until it enters inventory without demand. Dynamic mode cleanup belongs here. No code yet.
+
+- L165: B7 UI spec added: normal inventory shows primary ghost with its float and carry ghost with a dedicated carry float for living/held/consumable/uncarryable edge cases. Both ghosts are zero-visible while sourced and never create jobs alone. B7 details to be discussed before code.
