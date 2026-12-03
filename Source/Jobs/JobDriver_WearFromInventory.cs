@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using RimWorld;
 using Verse;
 using Verse.AI;
+using OrderedWork.Services;
 
 namespace OrderedWork.Jobs
 {
@@ -163,42 +164,13 @@ namespace OrderedWork.Jobs
                 + " store=" + StoreReplaced);
             if (job.playerForced && pawn.outfits?.forcedHandler?.IsForced(old) == true)
             {
-                // A manual wear may replace a forced item; clear the stale force
-                // together with the item, or it will block the new piece later.
                 pawn.outfits.forcedHandler.SetForced(old, false);
             }
-            if (StoreReplaced)
+            if (!EquipmentTransferService.StoreOldApparel(pawn, old, StoreReplaced))
             {
-                pawn.apparel.Remove(old);
-                if (pawn.inventory.innerContainer.TryAdd(old))
-                {
-                    return;
-                }
-                if (pawn.MapHeld != null
-                    && GenPlace.TryPlaceThing(old, pawn.PositionHeld, pawn.MapHeld,
-                        ThingPlaceMode.Near))
-                {
-                    ForbidUtility.SetForbidden(old, true, false);
-                    return;
-                }
-                if (pawn.inventory.innerContainer.TryAdd(old))
-                {
-                    return;
-                }
-                // Last resort: keep the old piece on the pawn rather than
-                // deleting it when inventory and map placement both fail.
-                pawn.apparel.Wear(old, dropReplacedApparel: false);
                 EndJobWith(JobCondition.Incompletable);
-                return;
-            }
-
-            bool forbid = pawn.Faction != null && pawn.Faction.HostileTo(Faction.OfPlayer);
-            if (!pawn.apparel.TryDrop(old, out _, pawn.PositionHeld, forbid))
-            {
-                Log.Error("[Ordered Work] Could not drop replaced apparel " + old);
             }
         }
-
         private void FinishWear()
         {
             Apparel target = Apparel;
@@ -226,13 +198,7 @@ namespace OrderedWork.Jobs
             pawn.apparel.Wear(target, dropReplacedApparel: !StoreReplaced);
             if (target.Wearer != pawn)
             {
-                if (!target.Spawned
-                    && pawn.inventory?.innerContainer?.TryAdd(target) != true
-                    && pawn.MapHeld != null)
-                {
-                    GenPlace.TryPlaceThing(target, pawn.PositionHeld, pawn.MapHeld,
-                        ThingPlaceMode.Near);
-                }
+                EquipmentTransferService.ReturnApparel(pawn, target);
                 Log.Message("[OrderedWork][WearJob] wear failed " + pawn.LabelShort
                     + " target=" + target.LabelShort);
                 EndJobWith(JobCondition.Incompletable);

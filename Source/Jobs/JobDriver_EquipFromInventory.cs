@@ -4,6 +4,7 @@ using OrderedWork.Services;
 using RimWorld;
 using Verse;
 using Verse.AI;
+using OrderedWork.Services;
 
 namespace OrderedWork.Jobs
 {
@@ -66,27 +67,12 @@ namespace OrderedWork.Jobs
                 return;
             }
 
-            ThingWithComps? current = pawn.equipment?.Primary;
-            if (current != null)
+            if (pawn.equipment?.Primary != null
+                && !EquipmentTransferService.StoreCurrentPrimary(
+                    pawn, pawn.equipment.Primary))
             {
-                pawn.equipment!.Remove(current);
-                if (current.Spawned)
-                {
-                    current.DeSpawn();
-                }
-                bool stored = pawn.inventory!.innerContainer.TryAdd(current);
-                if (!stored && pawn.MapHeld != null)
-                {
-                    stored = GenPlace.TryPlaceThing(current, pawn.PositionHeld,
-                        pawn.MapHeld, ThingPlaceMode.Near);
-                }
-                if (!stored)
-                {
-                    // Never lose the old weapon in a full caravan inventory.
-                    pawn.equipment.AddEquipment(current);
-                    EndJobWith(JobCondition.Incompletable);
-                    return;
-                }
+                EndJobWith(JobCondition.Incompletable);
+                return;
             }
 
             if (!pawn.inventory!.innerContainer.Remove(target))
