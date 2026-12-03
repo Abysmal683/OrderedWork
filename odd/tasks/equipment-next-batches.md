@@ -681,6 +681,61 @@ Items still selected by mandatory/emergency/default/next WorkType/forced are
 kept. Release order is the same as clothing: origin anchor -> origin-side
 storage -> unlocked ground near origin.
 
+### B6 outfit stand findings (RimWorld Odyssey)
+
+Verified API on `Building_OutfitStand`:
+
+```text
+innerContainer / settings / HeldItems
+AddApparel(Apparel)
+RemoveApparel(Apparel)
+TryAddHeldWeapon / RemoveHeldWeapon
+CanEverStoreThing / HasRoomForApparelOfDef
+GetFloatMenuOptionToWear / GetFloatMenuOptionForForceWear
+GetGizmos
+allowRemovingItems
+IApparelSource.ApparelSourceEnabled
+SetAllowHauling(bool)
+HaulToContainerDuration(Thing)
+```
+
+Useful conclusions:
+
+```text
+outfit stand can accept apparel directly (fast path)
+its gizmo switch controls whether autonomous use may take from it
+manual outfit wear can force/lock the items it just placed
+manual AddApparel appears to accept before later storage validation
+```
+
+Do not assume the manual behavior is safe for autonomous transfer. Automatic
+B6 should validate `settings.AllowedToAccept`/`CanEverStoreThing` and capacity;
+manual player actions may intentionally bypass that and let the stand's normal
+hauler fix placement later.
+
+### Revised B6 order
+
+```text
+B6.C1 Anchor model and search
+  exact worktable/bed
+  outfit stand / shelf / stockpile
+  player reference / no-anchor fallback
+  range and path scoring
+
+B6.C2 Deposit equipment into the anchor
+  outfit stand AddApparel
+  shelf/container ThingOwner.TryAdd
+  stockpile Accepts + place
+  inventory -> anchor -> unlocked ground
+
+B6.C3 Pickup / drop / restore decisions
+  respect ApparelSourceEnabled / allowRemovingItems
+  respect storage settings and capacity
+  do not take locked/forced pieces
+  restore civilian when the WorkType session ends
+```
+
+This order keeps “where does it go?” before “how do I choose what to pick up?”.
 ### B6.B6 anchor storage (research)
 
 Vanilla storage surfaces verified from the API:
@@ -1944,3 +1999,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L177: Preview final review: whole-map ring removed after the `Cannot draw radius ring of radius 500` error; `MapComponentDraw` is the stable draw path; default ring only while hovering the equipment gizmo. Next pending B6 slice is anchor-aware storage (B6.B6). Build 0/0, tests 89/89, localization 0/0.
 
 - L178: B6.B6 storage research completed: outfit stand direct AddApparel path; shelves/stockpiles via StorageSettings/Accepts/ThingOwner; bookcases excluded unless modded acceptance. Priority/distance/capacity rules must be honored. Initial implementation routes removed clothing to storage without forcing a pre-dress walk; anchor drop is the overflow.
+
+- L179: Odyssey outfit stand API reviewed: direct AddApparel/RemoveApparel, HeldItems, allowRemovingItems, ApparelSourceEnabled/SetAllowHauling, GetFloatMenuOptionToWear/ForceWear, HaulToContainerDuration. Revised B6 order: anchor model/search (C1), deposit (C2), pickup/drop/restore decisions (C3). Automatic transfer validates storage; manual may intentionally use the stand direct path.
