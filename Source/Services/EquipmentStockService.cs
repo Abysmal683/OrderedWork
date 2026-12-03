@@ -225,14 +225,9 @@ namespace OrderedWork.Services
             return result > 0;
         }
 
-        internal static int CompareApparel(Apparel left, Apparel right) =>
-            ApparelComparer.Compare(left, right);
-
         private static float InventoryArmor(Thing thing) => ApparelComparer.InventoryArmor(thing);
 
         private static float InventoryComfort(Thing thing) => ApparelComparer.InventoryComfort(thing);
-
-        private static bool ApparelUsable(Apparel apparel) => ApparelComparer.Usable(apparel);
 
         private static float ApparelArmor(Apparel apparel) => ApparelComparer.Armor(apparel);
 

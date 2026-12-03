@@ -27,10 +27,5 @@ namespace OrderedWork.Services
                 && config != null
                 && !string.IsNullOrWhiteSpace(config.EquipmentSetId);
         }
-
-        internal static bool HasWornApparel(Pawn pawn)
-        {
-            return pawn?.apparel?.WornApparel?.Count > 0;
-        }
     }
 }

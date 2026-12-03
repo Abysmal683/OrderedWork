@@ -1181,3 +1181,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L134: B5.7 UI availability extracted: `EquipmentActionAvailability` owns assigned-set and worn-apparel checks; gizmo uses it without building a plan/catalog. Build 0/0, tests 89/89, localization 0/0.
 
 - L135: B5.8 optimization: equipment probes route through `EquipmentDiagnostics` and are off unless the Equipment log category is enabled; PathCostCache is shared across all equipment searches and route ordering. Build 0/0, tests 89/89, localization 0/0.
+
+- L136: B5 audit cleanup: removed unused wrappers/helpers (`CompareApparel`, `ApparelUsable`, `FindBestApparel`, `HasWornApparel`). Installed DLL, Core and all language files verified identical to source. Build 0/0, tests 89/89, localization 0/0.

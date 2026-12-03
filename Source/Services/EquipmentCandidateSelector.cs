@@ -43,16 +43,5 @@ namespace OrderedWork.Services
             if (ground == null) return inventory;
             return ApparelComparer.Compare(ground, inventory) > 0 ? ground : inventory;
         }
-
-        internal static Apparel? FindBestApparel(Pawn pawn, string defName,
-            ISet<int>? excluded, int? searchRadiusOverride, bool wholeMap,
-            PathCostCache cache)
-        {
-            Apparel? inventory = EquipmentStockService.FindInventoryApparel(
-                pawn, defName, excluded);
-            Apparel? ground = EquipmentStockService.FindAvailableApparel(
-                pawn, defName, searchRadiusOverride, wholeMap, cache);
-            return Best(inventory, ground);
-        }
     }
 }
