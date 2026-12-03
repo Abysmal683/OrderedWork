@@ -583,7 +583,76 @@ So the answer is: current tools cover selection, transfer and job creation, but
 B6 needs a session tracker plus at least one custom job path. Patching vanilla
 work drivers is not the plan.
 
-### B6.B implementation slices
+#### B6.B weapons and required inventory
+
+The current job layer covers only part of this:
+
+```text
+EquipFromInventory
+→ stores the current primary in inventory first
+→ then equips the inventory weapon
+
+Equip from ground
+→ vanilla Equip can drop the old primary on the ground
+→ B6 needs a StorePrimary pre-step or a custom EquipFromGround driver
+```
+
+Required inventory such as medicine must be checked before the work job:
+
+```text
+WorkType set Inventory entry
+→ InventoryPlanEntry.Target
+→ AddInventoryJobs before the work job
+→ source: inventory first, then map
+```
+
+`InventoryRetentionMode.Fixed` trims surplus; `Dynamic` keeps surplus. B6 must
+show whether a required item is:
+
+```text
+missing -> fetch
+present -> proceed
+excess + Fixed -> trim
+excess + Dynamic -> keep
+```
+
+Diagnostics need to log inventory targets, carried/equipped counts and missing
+counts on the pre-work path.
+
+### B6.B mod compatibility
+
+`EquipmentPreWorkPatch` already runs at `HarmonyPriority.Last` and
+`EquipmentPreWorkService` treats `fromQueue` work jobs as a loop guard. That
+avoids recursion, but it also means a work job queued by another mod does not
+get pre-work.
+
+Do not patch vanilla work drivers. The safe path is:
+
+```text
+keep StartJob prefix last
+do not touch other mods' jobs
+mark work jobs we already pre-worked instead of skipping every fromQueue job
+skip only our own dress/equip jobs and jobs already marked
+```
+
+Common Sense / PUAH can insert haul/deliver jobs before a worktype. Those jobs
+must remain theirs; our pre-work should only react to the final WorkType job,
+not replace their utility jobs.
+
+### Remaining B6 questions
+
+```text
+1. Origin of return: worktable/bed position first, otherwise the anchor or
+   session-start position. (Current recommendation.)
+2. Route margin for mannequin/storage selection: 5% or a few cells, then
+   prefer the destination-bearing table/bed.
+3. If a work table exists but is full/unreachable, fall back to the next
+   storage or to inventory?
+4. For a very short next activity, is it acceptable to skip the restore and
+   keep work clothes until the next WorkType? (Recommended: yes, bounded by a
+   short cooldown.)
+```
+## B6.B implementation slices
 
 1. `B6.B1` Session contract and anchor resolver.
 2. `B6.B2` Snapshot civilian apparel at worktype start.
@@ -1589,3 +1658,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L159: B6 detailed contract drafted (anchor priority, worktype-session unit, civilian inventory/ground fallback, work-clothes retention by required tags, multi-anchor storage, automatic ritual and tool assessment). No B6 code until B6.B1 decisions are accepted.
 
 - L160: B6 anchor rules adjusted: worktable/bed outrank a mannequin because they are the final destination; movable anchors are scored by walking route with a churn margin, not Euclidean distance. Clothing returns to its origin/nearest origin-side storage before any ground drop. Build 0/0, tests 89/89, localization 0/0.
+
+- L161: B6 enter/exit plan expanded with primary storage for ground equips, required-inventory (medicine) diagnostics, and mod compatibility. Current gap: ground Equip can drop old primary; WorkType inventory targets need explicit missing/present/excess logging. StartJob stays last; fromQueue work jobs need a prework marker rather than blanket skip. Build 0/0, tests 89/89, localization 0/0.
