@@ -204,7 +204,9 @@ EquipmentDiagnostics        probes and logs behind one flag
    different-Def list order, force, worn fallback, inventory full, caravan,
    remove-all with an active job, inventory wear stationary, wall path.
 2. **B5.2 Comparers**: extract apparel/weapon/inventory comparison as pure
-   functions. No job or UI changes.
+   functions. No job or UI changes. `EquipmentComparers.cs` now owns the
+   purpose-aware apparel and weapon comparisons; `EquipmentStockService` keeps
+   thin wrappers while the remaining stock search is split.
 3. **B5.3 Candidate selector**: extract best inventory/ground/worn source.
    Cache `PathCost` per operation instead of recomputing it in every sort.
 4. **B5.4 Job planner/factory**: split `BuildDressJobs` into intent planning and
@@ -1111,3 +1113,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 
 - L123: B2 closed as completed and refreshed against current behavior: copy comparison, force/primary fallback, inventory reserve durability, forbidden semantics and path-based ground search. B5 refactor plan added with behavior-preserving slices and acceptance criteria.
 - L124: Equip now now asks vanilla `JobGiver_OptimizeApparel` for one free-cell Wear job and rejects any target whose apparel footprint overlaps a tag-managed cell. Build 0/0, tests 89/89, localization 0/0.
+
+- L125: B5.2 started: `EquipmentComparers.cs` now owns apparel armor/comfort/durability/quality and weapon DPS/accuracy/penetration/range/quality ordering; stock service keeps compatibility wrappers. Build 0/0, tests 89/89, localization 0/0.

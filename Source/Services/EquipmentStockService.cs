@@ -188,234 +188,52 @@ namespace OrderedWork.Services
 
         internal static bool IsBetterWeapon(ThingWithComps candidate, ThingWithComps current)
         {
-            int dps = WeaponDps(candidate).CompareTo(WeaponDps(current));
-            if (dps != 0)
-            {
-                return dps > 0;
-            }
-            int accuracy = WeaponAccuracy(candidate).CompareTo(WeaponAccuracy(current));
-            if (accuracy != 0)
-            {
-                return accuracy > 0;
-            }
-            int penetration = WeaponPenetration(candidate).CompareTo(
-                WeaponPenetration(current));
-            if (penetration != 0)
-            {
-                return penetration > 0;
-            }
-            int range = WeaponRange(candidate).CompareTo(WeaponRange(current));
-            if (range != 0)
-            {
-                return range > 0;
-            }
-            return ThingQuality(candidate) > ThingQuality(current);
+            return WeaponComparer.IsBetter(candidate, current);
         }
 
-        private static float WeaponDps(ThingWithComps weapon)
-        {
-            if (weapon?.def == null)
-            {
-                return 0f;
-            }
-            if (weapon.def.IsMeleeWeapon)
-            {
-                return WeaponScore(weapon);
-            }
-            if (!weapon.def.IsRangedWeapon || weapon.def.Verbs == null
-                || weapon.def.Verbs.Count == 0)
-            {
-                return 0f;
-            }
-            VerbProperties verb = weapon.def.Verbs[0];
-            float damage = weapon.GetStatValue(
-                StatDefOf.RangedWeapon_DamageMultiplier, true)
-                * Mathf.Max(1, verb.burstShotCount);
-            float warmup = Mathf.Max(0.01f, verb.warmupTime
-                * weapon.GetStatValue(StatDefOf.RangedWeapon_WarmupMultiplier, true));
-            float cooldown = Mathf.Max(0.01f,
-                weapon.GetStatValue(StatDefOf.RangedWeapon_Cooldown, true));
-            return damage / (warmup + cooldown);
-        }
+        private static float WeaponDps(ThingWithComps weapon) => WeaponComparer.Dps(weapon);
 
-        private static float WeaponAccuracy(ThingWithComps weapon)
-        {
-            if (weapon?.def == null || weapon.def.IsMeleeWeapon)
-            {
-                return 1f;
-            }
-            return (weapon.GetStatValue(StatDefOf.AccuracyTouch, true)
-                + weapon.GetStatValue(StatDefOf.AccuracyShort, true)
-                + weapon.GetStatValue(StatDefOf.AccuracyMedium, true)
-                + weapon.GetStatValue(StatDefOf.AccuracyLong, true)) / 4f;
-        }
+        private static float WeaponAccuracy(ThingWithComps weapon) => WeaponComparer.Accuracy(weapon);
 
-        private static float WeaponPenetration(ThingWithComps weapon)
-        {
-            return weapon?.def == null || weapon.def.IsMeleeWeapon ? 0f
-                : Mathf.Max(0.01f,
-                    weapon.GetStatValue(
-                        StatDefOf.RangedWeapon_ArmorPenetrationMultiplier, true));
-        }
+        private static float WeaponPenetration(ThingWithComps weapon) => WeaponComparer.Penetration(weapon);
 
-        private static float WeaponRange(ThingWithComps weapon)
-        {
-            return weapon?.def == null || weapon.def.IsMeleeWeapon ? 0f
-                : Mathf.Max(0.01f,
-                    weapon.GetStatValue(StatDefOf.RangedWeapon_RangeMultiplier, true));
-        }
+        private static float WeaponRange(ThingWithComps weapon) => WeaponComparer.Range(weapon);
 
-        internal static float WeaponScore(ThingWithComps weapon)
-        {
-            if (weapon?.def == null)
-            {
-                return 0f;
-            }
-            if (weapon.def.IsMeleeWeapon)
-            {
-                // MeleeWeapon_AverageDPS changes with the current holder context;
-                // copies must be compared from the weapon's own Def/stuff/quality.
-                float quality = weapon.GetStatValue(
-                    StatDefOf.MeleeWeapon_DamageMultiplier, true);
-                float sharp = weapon.GetStatValue(StatDefOf.SharpDamageMultiplier, true);
-                float blunt = weapon.GetStatValue(StatDefOf.BluntDamageMultiplier, true);
-                float cooldownMultiplier = weapon.GetStatValue(
-                    StatDefOf.MeleeWeapon_CooldownMultiplier, true);
-                float total = 0f;
-                int count = 0;
-                foreach (Tool tool in weapon.def.tools ?? new List<Tool>())
-                {
-                    if (tool == null || tool.cooldownTime <= 0f)
-                    {
-                        continue;
-                    }
-                    bool isBlunt = tool.capacities != null
-                        && tool.capacities.Any(capacity => capacity != null
-                            && string.Equals(capacity.defName, "Blunt",
-                                StringComparison.Ordinal));
-                    float toolDamage = tool.power * quality * (isBlunt ? blunt : sharp);
-                    total += toolDamage / (tool.cooldownTime * cooldownMultiplier);
-                    count++;
-                }
-                return count > 0 ? total / count : 0f;
-            }
-            if (!weapon.def.IsRangedWeapon || weapon.def.Verbs == null
-                || weapon.def.Verbs.Count == 0)
-            {
-                return 0f;
-            }
-
-            VerbProperties verb = weapon.def.Verbs[0];
-            // Base damage and burst count are constants for the same weapon Def;
-            // quality/material change the multiplier, accuracy and timing.
-            float damage = weapon.GetStatValue(
-                StatDefOf.RangedWeapon_DamageMultiplier, true)
-                * Mathf.Max(1, verb.burstShotCount);
-            float warmup = Mathf.Max(0.01f, verb.warmupTime
-                * weapon.GetStatValue(StatDefOf.RangedWeapon_WarmupMultiplier, true));
-            float cooldown = Mathf.Max(0.01f,
-                weapon.GetStatValue(StatDefOf.RangedWeapon_Cooldown, true));
-            float accuracy = (weapon.GetStatValue(StatDefOf.AccuracyTouch, true)
-                + weapon.GetStatValue(StatDefOf.AccuracyShort, true)
-                + weapon.GetStatValue(StatDefOf.AccuracyMedium, true)
-                + weapon.GetStatValue(StatDefOf.AccuracyLong, true)) / 4f;
-            float penetration = Mathf.Max(0.01f,
-                weapon.GetStatValue(StatDefOf.RangedWeapon_ArmorPenetrationMultiplier, true));
-            float range = Mathf.Max(0.01f,
-                weapon.GetStatValue(StatDefOf.RangedWeapon_RangeMultiplier, true));
-            return damage * Mathf.Clamp01(accuracy) * penetration * range
-                / (warmup + cooldown);
-        }
+        internal static float WeaponScore(ThingWithComps weapon) => WeaponComparer.Score(weapon);
 
         internal static bool ShouldReplaceApparel(Pawn pawn, Apparel current, Apparel candidate)
         {
-            if (candidate == null)
-            {
-                return false;
-            }
-            if (current == null)
-            {
-                return true;
-            }
+            if (candidate == null) return false;
+            if (current == null) return true;
             bool currentAllowed = PolicyAllows(pawn, current);
             bool candidateAllowed = PolicyAllows(pawn, candidate);
-            if (currentAllowed != candidateAllowed)
-            {
-                return !currentAllowed;
-            }
-            if (!candidateAllowed)
-            {
-                return false;
-            }
-            int result = CompareApparel(candidate, current);
+            if (currentAllowed != candidateAllowed) return !currentAllowed;
+            if (!candidateAllowed) return false;
+            int result = ApparelComparer.Compare(candidate, current);
             Log.Message("[OrderedWork][ApparelCompare] current="
-                + current.def.defName + " q=" + ThingQuality(current)
-                + " armor=" + ApparelArmor(current).ToString("0.###")
-                + " comfort=" + ApparelComfort(current).ToString("0.###")
+                + current.def.defName + " q=" + ApparelComparer.Quality(current)
+                + " armor=" + ApparelComparer.Armor(current).ToString("0.###")
+                + " comfort=" + ApparelComparer.Comfort(current).ToString("0.###")
                 + " candidate=" + candidate.def.defName
-                + " q=" + ThingQuality(candidate)
-                + " armor=" + ApparelArmor(candidate).ToString("0.###")
-                + " comfort=" + ApparelComfort(candidate).ToString("0.###")
+                + " q=" + ApparelComparer.Quality(candidate)
+                + " armor=" + ApparelComparer.Armor(candidate).ToString("0.###")
+                + " comfort=" + ApparelComparer.Comfort(candidate).ToString("0.###")
                 + " result=" + result);
             return result > 0;
         }
 
-        internal static int CompareApparel(Apparel left, Apparel right)
-        {
-            // Purpose order: protection first, then comfort/insulation. These
-            // are separate purposes; a large insulation value must not compensate
-            // for weaker armor.
-            int armor = ApparelArmor(left).CompareTo(ApparelArmor(right));
-            if (armor != 0)
-            {
-                return armor;
-            }
-            int comfort = ApparelComfort(left).CompareTo(ApparelComfort(right));
-            if (comfort != 0)
-            {
-                return comfort;
-            }
-            // Durability is a hard floor, not a quality ladder: a wearable piece
-            // is not better merely because it has more unused hit points.
-            int usable = (ApparelUsable(left) ? 1 : 0).CompareTo(
-                ApparelUsable(right) ? 1 : 0);
-            if (usable != 0)
-            {
-                return usable;
-            }
-            return ThingQuality(left).CompareTo(ThingQuality(right));
-        }
+        internal static int CompareApparel(Apparel left, Apparel right) =>
+            ApparelComparer.Compare(left, right);
 
-        private static float InventoryArmor(Thing thing)
-        {
-            return thing is Apparel apparel ? ApparelArmor(apparel) : 0f;
-        }
+        private static float InventoryArmor(Thing thing) => ApparelComparer.InventoryArmor(thing);
 
-        private static float InventoryComfort(Thing thing)
-        {
-            return thing is Apparel apparel ? ApparelComfort(apparel) : 0f;
-        }
+        private static float InventoryComfort(Thing thing) => ApparelComparer.InventoryComfort(thing);
 
-        private static bool ApparelUsable(Apparel apparel)
-        {
-            return apparel != null && !apparel.Destroyed && apparel.HitPoints > 0;
-        }
+        private static bool ApparelUsable(Apparel apparel) => ApparelComparer.Usable(apparel);
 
-        private static float ApparelArmor(Apparel apparel)
-        {
-            return apparel?.def == null ? 0f
-                : apparel.GetStatValue(StatDefOf.ArmorRating_Sharp)
-                + apparel.GetStatValue(StatDefOf.ArmorRating_Blunt)
-                + apparel.GetStatValue(StatDefOf.ArmorRating_Heat);
-        }
+        private static float ApparelArmor(Apparel apparel) => ApparelComparer.Armor(apparel);
 
-        private static float ApparelComfort(Apparel apparel)
-        {
-            return apparel?.def == null ? 0f
-                : apparel.GetStatValue(StatDefOf.Insulation_Cold)
-                + apparel.GetStatValue(StatDefOf.Insulation_Heat);
-        }
-
+        private static float ApparelComfort(Apparel apparel) => ApparelComparer.Comfort(apparel);
         internal static float PathCost(Pawn pawn, Thing thing)
         {
             return pawn == null ? float.MaxValue : PathCost(pawn, thing, pawn.Position);
