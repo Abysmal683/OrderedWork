@@ -681,6 +681,37 @@ Items still selected by mandatory/emergency/default/next WorkType/forced are
 kept. Release order is the same as clothing: origin anchor -> origin-side
 storage -> unlocked ground near origin.
 
+### Temporary clothing basket — keep it as an anchor fallback
+
+Do not add a new clothing-basket entity in the first implementation.
+
+```text
+civilian clothes
+→ inventory first (no walking)
+→ anchor/origin storage if inventory is full
+→ unlocked drop near the origin
+
+work clothes at session end
+→ keep if mandatory/emergency/default/next WorkType/forced
+→ otherwise inventory
+→ anchor/origin storage
+→ unlocked drop near the origin
+```
+
+A “clothing basket” is just a player-designated stockpile/outfit stand and it can
+reuse the same anchor rules. A custom `Building_EquipmentBasket` is only
+justified if the stockpile/stand fallback proves insufficient.
+
+The priority is time:
+
+```text
+inventory first
+do not force a walk to storage just to save an item
+drop near the origin when storage is far/full
+restore using the existing Wear job
+```
+
+No extra entity, haul loop or basket UI until the simple path is measured.
 ### B6 outfit stand findings (RimWorld Odyssey)
 
 Verified API on `Building_OutfitStand`:
@@ -2001,3 +2032,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L178: B6.B6 storage research completed: outfit stand direct AddApparel path; shelves/stockpiles via StorageSettings/Accepts/ThingOwner; bookcases excluded unless modded acceptance. Priority/distance/capacity rules must be honored. Initial implementation routes removed clothing to storage without forcing a pre-dress walk; anchor drop is the overflow.
 
 - L179: Odyssey outfit stand API reviewed: direct AddApparel/RemoveApparel, HeldItems, allowRemovingItems, ApparelSourceEnabled/SetAllowHauling, GetFloatMenuOptionToWear/ForceWear, HaulToContainerDuration. Revised B6 order: anchor model/search (C1), deposit (C2), pickup/drop/restore decisions (C3). Automatic transfer validates storage; manual may intentionally use the stand direct path.
+
+- L180: Temporary clothing basket decision: no new entity in first B6 pass. Inventory → anchor/origin storage → unlocked drop near origin; work clothes kept only if required by tags/next WorkType/forced. Existing Wear/transfer jobs are reused to avoid extra haul loops.
