@@ -222,8 +222,9 @@ EquipmentDiagnostics        probes and logs behind one flag
 6. **B5.6 Thin JobDrivers**: `EquipmentTransferService` owns safe weapon/apparel
    handoff; `WearFromInventory` and `EquipFromInventory` now call it instead of
    mutating inventory directly.
-7. **B5.7 UI actions**: menu availability is computed once from plan/state; no
-   plan rebuild per button.
+7. **B5.7 UI actions**: `EquipmentActionAvailability` owns cheap assigned-set
+   and worn-apparel checks; the gizmo no longer carries its own duplicate
+   availability logic.
 8. **B5.8 Optimization**: path cache, stat snapshots, diagnostics gate. No
    per-frame catalog, plan, disk or map scan.
 
@@ -1174,3 +1175,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L132: B5.5 scheduler facade complete: all public cancellation callers use `EquipmentJobScheduler`; queue removal still precedes ending the current job. Build 0/0, tests 89/89, localization 0/0.
 
 - L133: B5.6 transfer service extracted: current weapon storage, old apparel store/drop and failed-wear return now live in `EquipmentTransferService`; both inventory job drivers call it. Build 0/0, tests 89/89, localization 0/0.
+
+- L134: B5.7 UI availability extracted: `EquipmentActionAvailability` owns assigned-set and worn-apparel checks; gizmo uses it without building a plan/catalog. Build 0/0, tests 89/89, localization 0/0.

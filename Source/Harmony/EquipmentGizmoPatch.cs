@@ -114,7 +114,7 @@ namespace OrderedWork.Harmony
             foreach (Pawn pawn in pawns)
             {
                 PawnWorkOrder? entry = OrderedWorkGameComponent.GetOrCreate()?.GetEntry(pawn);
-                if (!HasAssignedSet(pawn, entry))
+                if (!EquipmentActionAvailability.HasAssignedSet(pawn, entry))
                 {
                     // No assignment: leave vanilla outfit/equipment behavior untouched.
                     continue;
@@ -135,25 +135,6 @@ namespace OrderedWork.Harmony
                     MessageTypeDefOf.RejectInput,
                     false);
             }
-        }
-
-        private static bool HasAssignedSet(Pawn pawn, PawnWorkOrder? entry)
-        {
-            if (entry != null
-                && (entry.mandatoryEquipmentSetIds.Count > 0
-                    || entry.emergencyEquipmentSetIds.Count > 0
-                    || entry.principalEquipmentSetIds.Count > 0))
-            {
-                return true;
-            }
-
-            WorkTypeDef? activeWork = ActiveWorkService.GetActiveWorkType(pawn);
-            WorkConfigProfile? profile = WorkConfigStore.LoadCachedActive().Profile;
-            return activeWork != null
-                && profile != null
-                && profile.WorkTypes.TryGetValue(activeWork.defName, out WorkTypeConfig? config)
-                && config != null
-                && !string.IsNullOrWhiteSpace(config.EquipmentSetId);
         }
     }
 }
