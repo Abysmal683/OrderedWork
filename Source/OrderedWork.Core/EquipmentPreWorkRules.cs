@@ -20,6 +20,7 @@ namespace OrderedWork.Core
                 "Repair",
                 "SmoothFloor",
                 "SmoothWall",
+                "ChopTree",
                 "Hunt",
                 "Fish",
                 "FishAnimal",

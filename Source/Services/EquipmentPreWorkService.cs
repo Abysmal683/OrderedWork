@@ -13,6 +13,13 @@ namespace OrderedWork.Services
     {
         public static bool TryPrepare(Pawn? pawn, Job? newJob)
         {
+            if (pawn != null && newJob?.workGiverDef != null)
+            {
+                Log.Message("[OrderedWork][PreWork] begin pawn=" + pawn.LabelShort
+                    + " work=" + newJob.workGiverDef.defName
+                    + " job=" + newJob.def.defName
+                    + " forced=" + newJob.playerForced);
+            }
             if (pawn == null || newJob?.def == null || newJob.workGiverDef == null
                 || OrderedWorkMod.Settings == null || !OrderedWorkMod.Settings.equipmentEnabled
                 || !pawn.IsColonistPlayerControlled || pawn.Downed || pawn.Drafted || pawn.InMentalState
@@ -27,6 +34,10 @@ namespace OrderedWork.Services
                 newJob.playerForced,
                 fromQueue: false))
             {
+                Log.Message("[OrderedWork][PreWork] skip pawn=" + pawn.LabelShort
+                    + " work=" + newJob.workGiverDef.defName
+                    + " job=" + newJob.def.defName
+                    + " forced=" + newJob.playerForced);
                 return false;
             }
 

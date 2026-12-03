@@ -1817,6 +1817,7 @@ namespace OrderedWork.Tests
         {
             Assert(EquipmentPreWorkRules.ShouldPrepare("DoBill", "DoBill", false, false), "bill is dressable");
             Assert(EquipmentPreWorkRules.ShouldPrepare("Mine", "Mine", false, false), "mine is dressable");
+            Assert(EquipmentPreWorkRules.ShouldPrepare("ChopTree", "ChopTree", false, false), "chop tree is dressable");
             Assert(!EquipmentPreWorkRules.ShouldPrepare("Haul", "Haul", false, false), "haul is excluded");
             Assert(!EquipmentPreWorkRules.ShouldPrepare("Mine", "Mine", true, false), "player forced is excluded");
             Assert(!EquipmentPreWorkRules.ShouldPrepare("Mine", "Mine", false, true), "queue replay is excluded");
