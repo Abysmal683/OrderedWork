@@ -30,7 +30,7 @@ namespace OrderedWork.Services
 
             if (queue)
             {
-                Job intent = JobMaker.MakeJob(EquipmentJobDefs.Intent);
+                Job intent = EquipmentJobFactory.Intent();
                 intent.count = searchRadiusOverride.HasValue
                     ? searchRadiusOverride.Value + 1 : 0;
                 intent.playerForced = wholeMap;
@@ -113,7 +113,7 @@ namespace OrderedWork.Services
             try
             {
                 StopCurrentWork(pawn);
-                Job job = JobMaker.MakeJob(EquipmentJobDefs.GroundStore, apparel);
+                Job job = EquipmentJobFactory.Wear(apparel, false, true);
                 EquipmentDressTracker.Register(pawn, new[] { job });
                 pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
                 return true;
@@ -141,7 +141,7 @@ namespace OrderedWork.Services
                 {
                     StopCurrentWork(pawn);
                 }
-                Job job = JobMaker.MakeJob(JobDefOf.Equip, equipment);
+                Job job = EquipmentJobFactory.Equip(equipment, false);
                 EquipmentDressTracker.Register(pawn, new[] { job });
                 pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc, queue);
                 return true;
@@ -289,7 +289,7 @@ namespace OrderedWork.Services
             try
             {
                 StopCurrentWork(pawn);
-                Job drop = JobMaker.MakeJob(JobDefOf.DropEquipment, primary);
+                Job drop = EquipmentJobFactory.DropPrimary(primary);
                 EquipmentDressTracker.Register(pawn, new[] { drop });
                 pawn.jobs.TryTakeOrderedJob(drop, JobTag.Misc);
                 if (toInventory)
@@ -320,8 +320,7 @@ namespace OrderedWork.Services
                 {
                     StopCurrentWork(pawn);
                 }
-                Job job = JobMaker.MakeJob(
-                    EquipmentJobDefs.EquipFromInventory, weapon);
+                Job job = EquipmentJobFactory.Equip(weapon, true);
                 EquipmentDressTracker.Register(pawn, new[] { job });
                 pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc, queue);
                 return true;
@@ -347,8 +346,8 @@ namespace OrderedWork.Services
                 {
                     StopCurrentWork(pawn);
                 }
-                Job job = JobMaker.MakeJob(JobDefOf.TakeCountToInventory, thing);
-                job.count = Mathf.Max(1, Mathf.Min(count, thing.stackCount));
+                int actualCount = Mathf.Max(1, Mathf.Min(count, thing.stackCount));
+                Job job = EquipmentJobFactory.TakeInventory(thing, actualCount);
                 EquipmentDressTracker.Register(pawn, new[] { job });
                 pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc, queue);
                 return true;
@@ -407,9 +406,7 @@ namespace OrderedWork.Services
                 {
                     StopCurrentWork(pawn);
                 }
-                Job job = JobMaker.MakeJob(collectReplaced
-                    ? EquipmentJobDefs.InventoryStore
-                    : EquipmentJobDefs.InventoryDrop, apparel);
+                Job job = EquipmentJobFactory.Wear(apparel, true, collectReplaced);
                 job.playerForced = true;
                 EquipmentDressTracker.Register(pawn, new[] { job });
                 pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc, queue);
@@ -436,7 +433,7 @@ namespace OrderedWork.Services
                 {
                     StopCurrentWork(pawn);
                 }
-                Job remove = JobMaker.MakeJob(JobDefOf.RemoveApparel, apparel);
+                Job remove = EquipmentJobFactory.RemoveWorn(apparel);
                 EquipmentDressTracker.Register(pawn, new[] { remove });
                 if (prioritize)
                 {
@@ -568,8 +565,7 @@ namespace OrderedWork.Services
                 OrderedWorkMod.DebugLog("Equip now " + pawn.LabelShort + ": selected "
                     + selection.DefName + " from " + (fromInventory ? "inventory" : "ground") + ".",
                     OrderedWorkLogCategory.Equipment);
-                Job wear = JobMaker.MakeJob(
-                    EquipmentJobDefs.ForSource(fromInventory, store: true), apparel);
+                Job wear = EquipmentJobFactory.Wear(apparel, fromInventory, true);
                 Log.Message("[OrderedWork][ApparelProbe] job=" + wear.def.defName
                     + " target=" + selection.DefName);
                 jobs.Add(wear);
@@ -698,9 +694,7 @@ namespace OrderedWork.Services
             {
                 return false;
             }
-            Job job = candidate!.Spawned
-                ? JobMaker.MakeJob(JobDefOf.Equip, candidate)
-                : JobMaker.MakeJob(EquipmentJobDefs.EquipFromInventory, candidate);
+            Job job = EquipmentJobFactory.Equip(candidate!, !candidate!.Spawned);
             jobs.Add(job);
             return true;
         }
@@ -728,8 +722,7 @@ namespace OrderedWork.Services
                 pawn, defName);
             if (equipment != null)
             {
-                jobs.Add(JobMaker.MakeJob(
-                    EquipmentJobDefs.EquipFromInventory, equipment));
+                jobs.Add(EquipmentJobFactory.Equip(equipment, true));
                 return true;
             }
 
@@ -737,7 +730,7 @@ namespace OrderedWork.Services
                 pawn, defName, searchRadiusOverride, wholeMap, pathCosts);
             if (equipment != null)
             {
-                jobs.Add(JobMaker.MakeJob(JobDefOf.Equip, equipment));
+                jobs.Add(EquipmentJobFactory.Equip(equipment, false));
                 return true;
             }
             return false;
@@ -1084,8 +1077,7 @@ namespace OrderedWork.Services
                         continue;
                     }
 
-                    Job job = JobMaker.MakeJob(JobDefOf.TakeInventory, thing);
-                    job.count = count;
+                    Job job = EquipmentJobFactory.TakeStack(thing, count);
                     jobs.Add(job);
                     remaining -= count;
                 }

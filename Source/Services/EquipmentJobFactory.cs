@@ -1,0 +1,57 @@
+using OrderedWork.Jobs;
+using RimWorld;
+using Verse;
+using Verse.AI;
+
+namespace OrderedWork.Services
+{
+    /// <summary>
+    /// Creates concrete RimWorld jobs from a single place. Planning and scheduling
+    /// stay outside so the same intent cannot acquire a different JobDef in two
+    /// code paths.
+    /// </summary>
+    internal static class EquipmentJobFactory
+    {
+        internal static Job Intent()
+        {
+            return JobMaker.MakeJob(EquipmentJobDefs.Intent);
+        }
+
+        internal static Job Wear(Apparel apparel, bool fromInventory, bool store)
+        {
+            return JobMaker.MakeJob(
+                EquipmentJobDefs.ForSource(fromInventory, store), apparel);
+        }
+
+        internal static Job Equip(ThingWithComps weapon, bool fromInventory)
+        {
+            return JobMaker.MakeJob(
+                fromInventory ? EquipmentJobDefs.EquipFromInventory : JobDefOf.Equip,
+                weapon);
+        }
+
+        internal static Job TakeInventory(Thing thing, int count)
+        {
+            Job job = JobMaker.MakeJob(JobDefOf.TakeCountToInventory, thing);
+            job.count = count;
+            return job;
+        }
+
+        internal static Job TakeStack(Thing thing, int count)
+        {
+            Job job = JobMaker.MakeJob(JobDefOf.TakeInventory, thing);
+            job.count = count;
+            return job;
+        }
+
+        internal static Job RemoveWorn(Apparel apparel)
+        {
+            return JobMaker.MakeJob(JobDefOf.RemoveApparel, apparel);
+        }
+
+        internal static Job DropPrimary(ThingWithComps primary)
+        {
+            return JobMaker.MakeJob(JobDefOf.DropEquipment, primary);
+        }
+    }
+}
