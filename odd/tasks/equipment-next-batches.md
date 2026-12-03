@@ -2,7 +2,7 @@
 
 Last updated: **2026-12-02**
 Branch: `feat/equipment-drag-reset`
-Status: **B2, B3 and B5 complete**; B4 basic autonomy next; B6 stands/tables design-gated.
+Status: **B2, B3, B4 and B5 complete**; B6 stands/tables design-gated.
 
 This is the current plan. Earlier batch details and task logs are preserved in
 `archive/equipment-next-batches-pre-b2.md`. The drag design that used
@@ -412,6 +412,54 @@ Harvest / PlantCut
 
 This distinction is informational for manual actions; no automatic path may
 interrupt these jobs just to change clothes.
+## B6 — outfit stands/tables (design-gated)
+
+B6 is not another idle-autonomy patch. It is the physical work-clothing
+transaction.
+
+### What it offers
+
+```text
+work table / outfit stand as a physical anchor
+save civilian clothes before work
+wear the WorkType set
+restore civilian clothes after the job
+store or drop the work clothes at the anchor
+fallback when there is no table:
+  player reference, stand, or unlimited search (to decide)
+```
+
+### Anchor rules to decide first
+
+```text
+what object is an anchor?
+  vanilla work table
+  modded outfit stand
+  a player-designated cell/zone
+  a combination
+
+how far can the pawn search from the anchor?
+what happens if the anchor is occupied?
+what happens if the anchor is full?
+what happens if no anchor is assigned?
+does draft/mental/cancel use the same restore path?
+```
+
+### Transaction slices
+
+1. **B6.1 Contract**: anchor types, fallback, capacity, range and cancel rules.
+2. **B6.2 Snapshot**: remember civilian apparel before swapping.
+3. **B6.3 Store**: inventory first, then anchor, then safe ground drop.
+4. **B6.4 Wear**: reuse planner/job factory; no duplicate drift logic.
+5. **B6.5 Restore**: after the work job ends; restore civilian outfit and
+   store/drop work clothes. Never restore mid-job.
+6. **B6.6 Anchor UI**: select/clear anchor, show capacity and missing item
+   reasons.
+7. **B6.7 Safety tests**: full inventory, caravan/no map, forced/locked pieces,
+   mental break, cancellation, anchor occupied/full, no anchor.
+
+No B6 code starts until B6.1 is agreed. This keeps stands and tables out of the
+already-stable autonomy path.
 ## B3 (completed / reference)
 
 B3 is now the next functional batch. It is gizmo/action semantics only.
@@ -1398,3 +1446,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L156: Interruption safety documented. Pre-work runs before the new job starts, autonomy only enqueues, and only explicit manual actions may interrupt. Loss-sensitive jobs (tend/feed, surgery, training, haul/refuel/take) are identified for manual caution; target-stored work is resumable.
 
 - L157: Pre-work log review: `allowed` is reached; `no jobs` is now explained by `blockedByWorn` for same-Def copies. Example: legendary lab coat / normal hoodie already worn vs ground copies of the same Def; quality/stats correctly keep the worn copies. No allowlist skip remains. Source and installed DLL both A31A68C5. Need test a work set with a different Def to confirm replacement.
+
+- L158: B4 considered complete after user testing. Next batch is B6 outfit stands/tables, design-gated: anchor model, fallback, capacity, restore transaction and safety tests. No B6 code until B6.1 rules are agreed.
