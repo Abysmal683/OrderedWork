@@ -212,9 +212,9 @@ EquipmentDiagnostics        probes and logs behind one flag
    inventory search and the ground route. Primary source uses the same cache
    overload, including primary upgrades and fallback jobs.
 4. **B5.4 Job planner/factory**: `EquipmentJobFactory` is the single concrete
-   Job creation point. `EquipmentJobPlanner` owns the `BuildDressJobs`
-   orchestration; the builder methods stay in ExecutionService until the next
-   planner split.
+   Job creation point. `EquipmentJobPlanner` owns `BuildDressJobs`, apparel
+   selection and inventory jobs; primary job planning and the shared helpers
+   remain in ExecutionService for the next split.
 5. **B5.5 Scheduler**: centralize `CancelAll`, `CancelFor`, `CancelSet`,
    `CancelAllAndForced`, `StopCurrentWork`, `Queue`; queue removal always
    precedes ending the current job.
@@ -1125,3 +1125,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L127: B5.4 started: `EquipmentJobFactory` owns intent/wear/equip/take/remove/drop Job construction; execution paths no longer call JobMaker directly except through the factory. Build 0/0, tests 89/89, localization 0/0.
 
 - L128: B5.4 planner initial slice: `EquipmentJobPlanner.BuildDressJobs` now owns plan/selection orchestration; `EquipmentExecutionService.BuildDressJobs` delegates to it. Job-building helpers remain in place for the next split. Build 0/0, tests 89/89, localization 0/0.
+
+- L129: B5.4 planner slice 2: `EquipmentJobPlanner` now owns apparel job planning and inventory job planning; ExecutionService keeps thin delegates. Inventory search now receives the shared PathCostCache. Build 0/0, tests 89/89, localization 0/0.
