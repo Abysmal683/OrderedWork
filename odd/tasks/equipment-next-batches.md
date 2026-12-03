@@ -1843,3 +1843,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L166: B6.B1 anchor foundation implemented: `EquipmentAnchorResolver` resolves only the current job worktable/bed, scores mannequin/container/stockpile by path cost, and pre-work logs anchor kind. Stable checkpoint tagged `v0.3.0-alpha.100-b5-stable`. Build 0/0, tests 89/89, localization 0/0.
 
 - L167: B6.B2 snapshot started: `EquipmentWorkSessionTracker` records civilian apparel at WorkType start without moving items; pre-work calls BeginOrContinue and logs session begin. Restore/mutation remains B6.B5. Build 0/0, tests 89/89, localization 0/0.
+
+- L168: B6.B3 base storage: pre-work now prepends RemoveApparel jobs for civilian pieces not selected by the current plan and not forced; EquipmentTransferTracker sends them to inventory and falls back near the pawn. Anchor-aware storage remains B6.B6. Build 0/0, tests 89/89, localization 0/0.

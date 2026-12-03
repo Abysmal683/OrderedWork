@@ -12,6 +12,29 @@ namespace OrderedWork.Services
 {
     internal static class EquipmentPreWorkService
     {
+        private static List<Job> BuildCivilianStoreJobs(Pawn pawn,
+            EquipmentWorkSession session, EquipmentPlan plan)
+        {
+            List<Job> jobs = new List<Job>();
+            HashSet<string> selectedDefs = new HashSet<string>(
+                plan.Selections.Select(value => value.DefName),
+                StringComparer.Ordinal);
+            foreach (Apparel apparel in session.CivilianApparel)
+            {
+                if (apparel == null || apparel.Destroyed || apparel.Wearer != pawn
+                    || apparel.def == null
+                    || selectedDefs.Contains(apparel.def.defName)
+                    || pawn.outfits?.forcedHandler?.IsForced(apparel) == true)
+                {
+                    continue;
+                }
+                Job remove = EquipmentJobFactory.RemoveWorn(apparel);
+                EquipmentTransferTracker.Register(pawn, apparel, true);
+                jobs.Add(remove);
+            }
+            return jobs;
+        }
+
         public static bool TryPrepare(Pawn? pawn, Job? newJob)
         {
             if (pawn != null && newJob?.workGiverDef != null)
@@ -45,7 +68,7 @@ namespace OrderedWork.Services
             Log.Message("[OrderedWork][PreWork] allowed pawn=" + pawn.LabelShort
                 + " work=" + newJob.workGiverDef.defName
                 + " workType=" + (newJob.workGiverDef.workType?.defName ?? "-"));
-            EquipmentWorkSessionTracker.BeginOrContinue(
+            EquipmentWorkSession? session = EquipmentWorkSessionTracker.BeginOrContinue(
                 pawn, newJob.workGiverDef.workType);
             EquipmentAnchor anchor = EquipmentAnchorResolver.FindForJob(pawn,
                 newJob, null, new PathCostCache());
@@ -86,6 +109,17 @@ namespace OrderedWork.Services
                         + " selections=" + plan.Selections.Count
                         + " defs=" + string.Join(",", plan.Selections.Select(value => value.DefName)));
                     return false;
+                }
+
+                if (session != null)
+                {
+                    List<Job> storeJobs = BuildCivilianStoreJobs(pawn, session, plan);
+                    if (storeJobs.Count > 0)
+                    {
+                        Log.Message("[OrderedWork][B6] store civilian pawn="
+                            + pawn.LabelShort + " count=" + storeJobs.Count);
+                        jobs.InsertRange(0, storeJobs);
+                    }
                 }
 
                 EquipmentDressTracker.Register(pawn, jobs, manual: false);
