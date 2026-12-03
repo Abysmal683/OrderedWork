@@ -1352,3 +1352,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L148: B4.3 fix: `ChopTree` added to the pre-work allowlist, so assigned Plant Cutting equipment runs before chopping. Added unconditional pre-work begin/skip logs (work, job, forced) for direct test visibility; Build 0/0, tests 89/89, localization 0/0.
 
 - L149: B4.3 broadened: pre-work is no longer a hard-coded work-giver allowlist; every WorkType job can trigger dressing (Haul, firefighting/emergency, ChopTree and mod worktypes included), still using config radius. B6 will replace the single radius with per-worktype rules. Build 0/0, tests 89/89, localization 0/0.
+
+- L150: Log diagnosis: the tested DLL was old (`A41FA579`) while source had the broad WorkType change (`0BA4307C`). The observed `work=PlantsCut job=HarvestDesignated` was skipped by the old allowlist; `PlantsCut` (not `ChopTree`) is the relevant WorkGiver. Install the new DLL after closing RimWorld before judging pre-work.
