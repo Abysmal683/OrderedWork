@@ -1880,3 +1880,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L174: Whole-map preview no longer draws a huge radius ring (it caused `Cannot draw radius ring of radius 500`); map radius options use normal/+50/+100 only. Preview drawing moved to `MapComponentDraw` for stable world-layer persistence. Added `StaticConstructorOnStartup` to `EquipmentMannequinPreview` to fix the Graphic warning. Build 0/0, tests 89/89, localization 0/0.
 
 - L175: Gizmo preview now draws a default radius ring for every selected player colonist when area search is enabled; hovering menu options applies the chosen radius to all selected pawns, and whole-map hover draws no ring. MapComponentDraw remains the stable draw path. Build 0/0, tests 89/89, localization 0/0.
+
+- L176: Preview no longer shows by default on selection. Hovering the equipment gizmo shows the default radius for all selected colonists for a couple frames; hovering a menu option makes that radius sticky until menu close. Whole map still draws no ring. Build 0/0, tests 89/89, localization 0/0.

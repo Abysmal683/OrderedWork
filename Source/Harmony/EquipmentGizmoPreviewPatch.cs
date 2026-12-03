@@ -1,6 +1,7 @@
 using System.Linq;
 using RimWorld;
 using Verse;
+using UnityEngine;
 
 namespace OrderedWork.Harmony
 {
@@ -17,15 +18,9 @@ namespace OrderedWork.Harmony
                 return;
             }
             float radius = EquipmentGizmoPatch.PreviewRadius;
-            if (radius < 0f)
-            {
-                if (OrderedWorkMod.Settings?.equipmentSearchAreaEnabled != true)
-                {
-                    return;
-                }
-                radius = EquipmentGizmoPatch.DefaultRadius();
-            }
-            if (radius <= 0f || Find.Selector == null)
+            if (radius <= 0f || Find.Selector == null
+                || (!EquipmentGizmoPatch.PreviewSticky
+                    && EquipmentGizmoPatch.PreviewExpireFrame < Time.frameCount))
             {
                 return;
             }
@@ -60,6 +55,8 @@ namespace OrderedWork.Harmony
         private static void Postfix()
         {
             EquipmentGizmoPatch.PreviewRadius = -1f;
+            EquipmentGizmoPatch.PreviewSticky = false;
+            EquipmentGizmoPatch.PreviewExpireFrame = 0;
         }
     }
 }

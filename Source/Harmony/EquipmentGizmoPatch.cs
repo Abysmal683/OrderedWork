@@ -58,6 +58,13 @@ namespace OrderedWork.Harmony
                 defaultDesc = OrderedWorkText.T("OrderedWork.Equipment.GizmoTip",
                     "Equip now; right-click for radius/whole map or open the pawn equipment tab."),
                 icon = EquipmentGizmoIcon(),
+                onHover = delegate
+                {
+                    bool area = OrderedWorkMod.Settings?.equipmentSearchAreaEnabled ?? true;
+                    PreviewSticky = false;
+                    PreviewRadius = area ? DefaultRadius() : 0f;
+                    PreviewExpireFrame = Time.frameCount + 2;
+                },
                 action = delegate
                 {
                     bool area = OrderedWorkMod.Settings?.equipmentSearchAreaEnabled ?? true;
@@ -82,6 +89,8 @@ namespace OrderedWork.Harmony
 
         internal static IntVec3 PreviewCenter;
         internal static float PreviewRadius = -1f;
+        internal static bool PreviewSticky;
+        internal static int PreviewExpireFrame;
 
         internal static int DefaultRadius()
         {
@@ -124,6 +133,7 @@ namespace OrderedWork.Harmony
         {
             option.mouseoverGuiAction = _ =>
             {
+                PreviewSticky = true;
                 PreviewRadius = radius;
             };
             return option;
