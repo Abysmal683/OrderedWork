@@ -727,6 +727,83 @@ never remove/overwrite their queued work
    occupied/full anchor, no anchor, multiple anchors.
 
 No code starts before B6.B1 decisions are accepted.
+## B7 — primary inventory and require ghosts
+
+This is separate from B6 stands. It covers how a primary slot participates in
+inventory demand and how the editor exposes it.
+
+### Model
+
+```text
+primary owner slot
+→ first eligible primary is equipped, never a secondary by default
+
+secondary primary alternative
+→ only explicit inventory entry / override, never implicit stock
+```
+
+`InventoryPlanEntry.Equipped` already counts the current primary as available:
+
+```text
+require target 1 + primary in hand  -> satisfied
+require target 2 + primary in hand  -> one missing
+```
+
+That behavior must remain.
+
+### Require ghost
+
+A required primary row may stay visible with zero stock:
+
+```text
+tag/require primary demand exists
+→ row is visible at 0 as a ghost
+→ it is assignable/draggable in inventory editor
+→ override 0 is preserved while a primary source exists
+→ do not prune it as legacy
+```
+
+If the primary source disappears and there is no tag/require/force demand, the
+ghost is removed. A ghost is not a real item and must never create a take/drop
+job by itself.
+
+### Drop protection
+
+```text
+primary equipped in hand
+→ never auto-drop just because inventory target is 0
+
+primary moved into inventory
+→ drop protection ends
+→ if no require/tag/force keeps it, normal release may drop/store it
+```
+
+### Editor
+
+The inventory editor should show:
+
+```text
+primary-capable Defs / alternatives
+current primary in hand
+ghost require at 0
+source: tag / override / force
+```
+
+Primary alternatives are not automatically converted into inventory targets.
+Secondaries become inventory only when explicit.
+
+### Implementation slices
+
+1. `B7.1` Add inventory-row provenance: primary/ghost/tag/override/force.
+2. `B7.2` Preserve zero-source primary ghosts; prune only legacy orphans.
+3. `B7.3` Add editor rows for primary-capable alternatives and counts.
+4. `B7.4` Enforce equipped-primary drop protection; release after it enters
+   inventory without demand.
+5. `B7.5` Tests: primary in hand satisfies require 1, require 2 shows missing
+   one, ghost remains, removal clears ghost, no ghost creates jobs.
+
+Legacy `Dynamic` inventory mode must be removed in the same cleanup pass; all
+inventory targets become Fixed.
 ## B3 (completed / reference)
 
 B3 is now the next functional batch. It is gizmo/action semantics only.
@@ -1725,3 +1802,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L162: B6 policy refined: set inventory targets should default Fixed to cap runaway Dynamic stock; weapons always storage-first and never dropped mid-map by default; end-of-work ritual releases work-only inventory/tools while keeping still-required tags; Common Sense/PUAH compatibility is API inspection now, runtime test later. Build 0/0, tests 89/89, localization 0/0.
 
 - L163: B6 decisions closed: only the worktable/bed targeted by the pawn are anchors; mannequin/storage route margin defaults 5% with config up to 100%; Dynamic inventory mode removed in favor of Fixed; old primary goes inventory then unlocked ground at origin; short needs/cooldown do not trigger clothing swaps. Build 0/0, tests 89/89, localization 0/0.
+
+- L164: B7 spec added for primary inventory/require: first primary only is natural stock; secondaries explicit; equipped primary counts toward require; zero-demand primary rows remain as ghosts while a source exists; equipped primary is drop-protected until it enters inventory without demand. Dynamic mode cleanup belongs here. No code yet.
