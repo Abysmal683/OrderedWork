@@ -157,8 +157,10 @@ namespace OrderedWork.Services
                 StoragePriority priority;
                 if (thing is Building_OutfitStand outfitStand)
                 {
-                    if (!outfitStand.CanEverStoreThing(item)
-                        || !outfitStand.StoreSettings.AllowedToAccept(item)
+                    StorageSettings? outfitSettings = outfitStand.StoreSettings;
+                    if (outfitSettings == null
+                        || !outfitStand.CanEverStoreThing(item)
+                        || !outfitSettings.AllowedToAccept(item)
                         || !((IHaulDestination)outfitStand).Accepts(item)
                         || (item is Apparel apparel
                             && !outfitStand.HasRoomForApparelOfDef(apparel.def)))
@@ -166,13 +168,14 @@ namespace OrderedWork.Services
                         continue;
                     }
                     kind = EquipmentAnchorKind.OutfitStand;
-                    priority = outfitStand.StoreSettings.Priority;
+                    priority = outfitSettings.Priority;
                 }
                 else if (thing is Building_Storage storage)
                 {
-                    if (!storage.Accepts(item)) continue;
+                    StorageSettings? storageSettings = storage.GetStoreSettings();
+                    if (storageSettings == null || !storage.Accepts(item)) continue;
                     kind = EquipmentAnchorKind.Container;
-                    priority = storage.GetStoreSettings()?.Priority ?? StoragePriority.Normal;
+                    priority = storageSettings.Priority;
                 }
                 else if (thing is IThingHolder holder)
                 {
@@ -210,7 +213,9 @@ namespace OrderedWork.Services
                 IntVec3 cell = stockpile.Cells.FirstOrDefault(value =>
                     pawn.CanReach(value, PathEndMode.ClosestTouch, Danger.Deadly));
                 if (!cell.IsValid) continue;
-                int priority = (int)stockpile.GetStoreSettings().Priority;
+                StorageSettings? zoneSettings = stockpile.GetStoreSettings();
+                if (zoneSettings == null) continue;
+                int priority = (int)zoneSettings.Priority;
                 float cost = pathCosts.Cost(pawn, cell);
                 if (priority > bestPriority
                     || (priority == bestPriority && cost < bestCost))
@@ -220,7 +225,7 @@ namespace OrderedWork.Services
                         Kind = EquipmentAnchorKind.Stockpile,
                         Zone = stockpile,
                         Position = cell,
-                        Priority = stockpile.GetStoreSettings().Priority
+                        Priority = zoneSettings.Priority
                     };
                     bestCost = cost;
                     bestPriority = priority;

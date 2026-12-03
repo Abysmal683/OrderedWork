@@ -14,10 +14,7 @@ namespace OrderedWork.Services
         internal static List<Job> OrderGroundByDistance(Pawn pawn, List<Job> jobs,
             PathCostCache pathCosts)
         {
-            List<Job> remaining = jobs.Where(job => job != null
-                    && EquipmentJobDefs.IsGroundWear(job)
-                    && job.targetA.Thing?.Spawned == true)
-                .ToList();
+            List<Job> remaining = jobs.Where(IsTravelJob).ToList();
             // Greedy nearest-neighbour route: after each ground item is worn,
             // the next target is measured from that item, not from the original
             // pawn position. Path cost includes walls and reachability.
@@ -49,16 +46,27 @@ namespace OrderedWork.Services
             // Vanilla free-cell wear is a real parallel optimizer, but it is
             // cheaper to place it before the walking route.
             result.AddRange(jobs.Where(job => job != null
-                && job.def == JobDefOf.Wear));
+                && job.def == JobDefOf.Wear && !IsTravelJob(job)));
             result.AddRange(route);
             result.AddRange(jobs.Where(job => job != null
                 && !EquipmentJobDefs.IsInventoryWear(job)
                 && job.def != JobDefOf.Wear
-                && !(EquipmentJobDefs.IsGroundWear(job)
-                    && job.targetA.Thing?.Spawned == true)));
+                && !IsTravelJob(job)));
             return result;
         }
 
+        private static bool IsTravelJob(Job? job)
+        {
+            if (job?.targetA.Thing?.Spawned != true)
+            {
+                return false;
+            }
+            return EquipmentJobDefs.IsGroundWear(job)
+                || job.def == JobDefOf.Wear
+                || job.def == JobDefOf.Equip
+                || job.def == JobDefOf.TakeInventory
+                || job.def == JobDefOf.TakeCountToInventory;
+        }
         internal static List<Job> OrderJobs(EquipmentPlan plan, List<Job> jobs)
         {
             if (plan.ExecutionOrder.Count == 0 || jobs.Count < 2)

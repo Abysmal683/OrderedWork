@@ -2114,3 +2114,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L182: PUAH inspected: no stable public inventory API; it is patch-driven and uses forced-job/reservation/forbidden helpers. B6 will not depend on it or call internals; it will leave normal spawned/stored items and let PUAH haul normally. The temporary basket concept is removed; the anchor is the basket.
 
 - L183: B6.C2 anchor storage implemented: civilian removal now resolves a valid outfit stand/shelf/container/stockpile by storage priority and path; transfer tracker tries inventory, then anchor (AddApparel/ThingOwner/zone), then unlocked drop near anchor. Build 0/0, tests 89/89, localization 0/0.
+
+- L184: Travel ordering generalized: ground clothing, ground primary, and inventory pickup jobs now share one nearest-neighbour path route; inventory wear remains first. Fixed a potential pre-work NRE by validating null storage settings and wrapping civilian-storage lookup. A visual duplicate-icon editor bug is noted for later UI cleanup. Build 0/0, tests 89/89, localization 0/0.

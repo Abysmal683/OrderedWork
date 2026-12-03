@@ -154,10 +154,7 @@ namespace OrderedWork.Services
                 + " workType=" + (newJob.workGiverDef.workType?.defName ?? "-"));
             EquipmentWorkSession? session = EquipmentWorkSessionTracker.BeginOrContinue(
                 pawn, newJob.workGiverDef.workType);
-            EquipmentAnchor anchor = EquipmentAnchorResolver.FindForJob(pawn,
-                newJob, null, new PathCostCache());
-            Log.Message("[OrderedWork][PreWork] anchor pawn=" + pawn.LabelShort
-                + " kind=" + anchor.Kind);
+
             if (EquipmentDressTracker.HasQueued(pawn))
             {
                 Log.Message("[OrderedWork][PreWork] skip pawn=" + pawn.LabelShort
@@ -201,8 +198,17 @@ namespace OrderedWork.Services
 
                 if (session != null)
                 {
-                    List<Job> storeJobs = BuildCivilianStoreJobs(pawn, newJob,
-                        session, plan);
+                    List<Job> storeJobs;
+                    try
+                    {
+                        storeJobs = BuildCivilianStoreJobs(pawn, newJob, session, plan);
+                    }
+                    catch (Exception exception)
+                    {
+                        Log.ErrorOnce("[Ordered Work] Civilian storage failed: "
+                            + exception, 817251);
+                        storeJobs = new List<Job>();
+                    }
                     if (storeJobs.Count > 0)
                     {
                         Log.Message("[OrderedWork][B6] store civilian pawn="
