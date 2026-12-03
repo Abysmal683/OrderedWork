@@ -32,6 +32,7 @@ namespace OrderedWork.UI
         private EquipmentEffectivePlan? equipmentPawnPlanCache;
         private int equipmentPawnPlanTick = -1;
         private int equipmentPawnPlanOrderVersion = -1;
+        private int equipmentPawnPlanTrackerVersion = -1;
         private Pawn? equipmentPawnPlanPawn;
 
         private void ResetEquipmentViewState()
@@ -50,6 +51,7 @@ namespace OrderedWork.UI
             equipmentPawnPlanCache = null;
             equipmentPawnPlanTick = -1;
             equipmentPawnPlanOrderVersion = -1;
+            equipmentPawnPlanTrackerVersion = -1;
             equipmentPawnPlanPawn = null;
             ResetPawnWorkspaceState();
         }
@@ -441,6 +443,7 @@ namespace OrderedWork.UI
             if (equipmentPawnPlanCache != null &&
                 equipmentPawnPlanPawn == pawn &&
                 equipmentPawnPlanOrderVersion == entry.orderVersion &&
+                equipmentPawnPlanTrackerVersion == EquipmentDressTracker.Version &&
                 tick - equipmentPawnPlanTick < 60)
             {
                 return equipmentPawnPlanCache;
@@ -456,6 +459,7 @@ namespace OrderedWork.UI
                     build.Plan, build.ActiveSets, catalog, build.TagStates);
                 equipmentPawnPlanPawn = pawn;
                 equipmentPawnPlanOrderVersion = entry.orderVersion;
+                equipmentPawnPlanTrackerVersion = EquipmentDressTracker.Version;
                 equipmentPawnPlanTick = tick;
                 return equipmentPawnPlanCache;
             }

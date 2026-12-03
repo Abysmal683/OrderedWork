@@ -21,6 +21,8 @@ namespace OrderedWork.Services
             public readonly HashSet<Job> ManualJobs = new HashSet<Job>();
         }
 
+        internal static int Version { get; private set; }
+
         private static readonly ConditionalWeakTable<Pawn, State> states =
             new ConditionalWeakTable<Pawn, State>();
 
@@ -44,6 +46,7 @@ namespace OrderedWork.Services
                     state.ManualJobs.Add(job);
                 }
             }
+            Version++;
         }
 
         public static bool HasCancelable(Pawn? pawn)
@@ -339,6 +342,7 @@ namespace OrderedWork.Services
             {
                 states.Remove(pawn);
             }
+            Version++;
         }
 
         public static int CancelFor(Pawn? pawn, Thing? target)
@@ -417,6 +421,7 @@ namespace OrderedWork.Services
             if (pawn != null)
             {
                 states.Remove(pawn);
+                Version++;
             }
         }
     }

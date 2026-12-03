@@ -21,7 +21,15 @@ namespace OrderedWork.Services
             {
                 return new List<Job>();
             }
+            if (pawn.Drafted)
+            {
+                return new List<Job>();
+            }
             WorkTypeDef? nextWorkType = newJob.workGiverDef?.workType;
+            Log.Message("[OrderedWork][B6] restore check pawn=" + pawn.LabelShort
+                + " session=" + session.WorkTypeDefName
+                + " next=" + (nextWorkType?.defName ?? "-")
+                + " job=" + newJob.def.defName);
             if (nextWorkType != null
                 && string.Equals(nextWorkType.defName, session.WorkTypeDefName,
                     StringComparison.Ordinal))
@@ -57,6 +65,10 @@ namespace OrderedWork.Services
         private static bool IsShortActivity(Job job)
         {
             if (job?.def == null) return true;
+            if (job.def.defName.StartsWith("Wait", StringComparison.Ordinal))
+            {
+                return true;
+            }
             switch (job.def.defName)
             {
                 case "Ingest":
