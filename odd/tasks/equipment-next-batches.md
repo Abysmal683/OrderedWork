@@ -1362,3 +1362,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L153: Found the third-time bug: `WornBlocksSelection` still had inverted priority polarity in the moved apparel planner. WorkType rank 3 against a lower-priority worn item was being blocked. Fixed candidate-higher => allow, candidate-lower => block; different Def same priority allowed. Build 0/0, tests 89/89, localization 0/0.
 
 - L154: Vanilla free-cell wear is now ordered after inventory wear and before the ground route instead of being delayed; removed the early return that skipped inventory/vanilla ordering when fewer than two ground jobs existed. VanillaWear logs unconditionally. Build 0/0, tests 89/89, localization 0/0.
+
+- L155: B4.5 hysteresis: autonomy now backs off 1200 ticks after a no-job/failure result and 600 ticks after queueing, in addition to the forced-work cooldown. Avoids repeated plan builds and duplicate dress attempts. Build 0/0, tests 89/89, localization 0/0.

@@ -19,6 +19,8 @@ namespace OrderedWork.Services
     {
         private const int TickInterval = 180;
         private const int ForcedCooldownTicks = 600;
+        private const int SuccessCooldownTicks = 600;
+        private const int FailureCooldownTicks = 1200;
 
         private sealed class AutonomyState
         {
@@ -82,19 +84,23 @@ namespace OrderedWork.Services
                     pawn, entry, catalog, sets, null, null, wholeMap: true, out plan);
                 if (jobs.Count == 0)
                 {
+                    state.NextAllowedTick = now + FailureCooldownTicks;
                     EquipmentDiagnostics.Log("[OrderedWork][Autonomy] idle "
-                        + pawn.LabelShort + ": no jobs");
+                        + pawn.LabelShort + ": no jobs, retry in "
+                        + FailureCooldownTicks + " ticks");
                     return;
                 }
 
                 EquipmentDressTracker.Register(pawn, jobs, manual: false);
                 EquipmentJobScheduler.EnqueueAutonomous(pawn, jobs);
+                state.NextAllowedTick = now + SuccessCooldownTicks;
                 EquipmentDiagnostics.Log("[OrderedWork][Autonomy] queued "
                     + jobs.Count + " job(s) for " + pawn.LabelShort
                     + ", plan selections=" + plan.Selections.Count);
             }
             catch (Exception exception)
             {
+                state.NextAllowedTick = now + FailureCooldownTicks;
                 Log.ErrorOnce("[Ordered Work] Autonomous equipment failed: "
                     + exception, 817250);
             }
