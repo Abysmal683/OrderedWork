@@ -40,7 +40,7 @@ namespace OrderedWork.UI
             if (value == null)
             {
                 value = GetOrCreateInventoryOverride(
-                    entry, defName, 1, InventoryRetentionMode.Dynamic);
+                    entry, defName, 1, InventoryRetentionMode.Fixed);
             }
             else
             {
@@ -56,7 +56,7 @@ namespace OrderedWork.UI
             if (value == null)
             {
                 value = GetOrCreateInventoryOverride(
-                    entry, defName, delta, InventoryRetentionMode.Dynamic);
+                    entry, defName, delta, InventoryRetentionMode.Fixed);
             }
             else
             {

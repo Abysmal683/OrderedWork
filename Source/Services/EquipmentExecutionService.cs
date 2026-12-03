@@ -488,18 +488,14 @@ namespace OrderedWork.Services
                 return;
             }
 
-            foreach (KeyValuePair<string, InventoryRetentionMode> entry in plan.InventoryModes)
+            foreach (InventoryPlanEntry entry in plan.InventoryEntries)
             {
-                if (entry.Value != InventoryRetentionMode.Fixed)
-                {
-                    continue;
-                }
-                ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail(entry.Key);
+                ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail(entry.DefName);
                 if (def == null)
                 {
                     continue;
                 }
-                plan.Inventory.TryGetValue(entry.Key, out int target);
+                int target = entry.Target;
                 int excess = pawn.inventory.innerContainer.TotalStackCountOfDef(def) - target;
                 if (excess <= 0)
                 {

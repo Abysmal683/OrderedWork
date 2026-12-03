@@ -671,7 +671,7 @@ namespace OrderedWork.Core
                     context.Overrides.InventoryModes.TryGetValue(entry.Key,
                         out InventoryRetentionMode mode)
                         ? mode
-                        : InventoryRetentionMode.Dynamic;
+                        : InventoryRetentionMode.Fixed;
             }
             foreach (string defName in context.Overrides.ForbiddenInventory)
             {
@@ -699,7 +699,7 @@ namespace OrderedWork.Core
                     Mode = plan.InventoryModes.TryGetValue(defName,
                         out InventoryRetentionMode mode)
                         ? mode
-                        : InventoryRetentionMode.Dynamic,
+                        : InventoryRetentionMode.Fixed,
                     Forbidden = context.Overrides.ForbiddenInventory.Contains(defName),
                     SourceSetIds = plan.InventorySourceSets.TryGetValue(defName,
                         out List<string>? sourceSetIds)
