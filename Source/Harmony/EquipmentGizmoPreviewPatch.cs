@@ -4,20 +4,35 @@ using Verse;
 
 namespace OrderedWork.Harmony
 {
-    [HarmonyLib.HarmonyPatch(typeof(MapInterface),
-        "MapInterfaceOnGUI_AfterMainTabs")]
-    internal static class EquipmentGizmoPreviewPatch
+    internal sealed class EquipmentPreviewMapComponent : MapComponent
     {
-        [HarmonyLib.HarmonyPostfix]
-        private static void Postfix()
+        public EquipmentPreviewMapComponent(Map map) : base(map)
         {
-            if (EquipmentGizmoPatch.PreviewRadius <= 0f
-                || Find.CurrentMap == null)
+        }
+
+        public override void MapComponentOnGUI()
+        {
+            if (Find.CurrentMap != map
+                || EquipmentGizmoPatch.PreviewRadius <= 0f)
             {
                 return;
             }
             GenDraw.DrawRadiusRing(EquipmentGizmoPatch.PreviewCenter,
                 EquipmentGizmoPatch.PreviewRadius);
+        }
+    }
+
+    [HarmonyLib.HarmonyPatch(typeof(Map), nameof(Map.FinalizeInit))]
+    internal static class EquipmentPreviewMapComponentPatch
+    {
+        [HarmonyLib.HarmonyPostfix]
+        private static void Postfix(Map __instance)
+        {
+            if (__instance != null
+                && !__instance.components.OfType<EquipmentPreviewMapComponent>().Any())
+            {
+                __instance.components.Add(new EquipmentPreviewMapComponent(__instance));
+            }
         }
     }
 

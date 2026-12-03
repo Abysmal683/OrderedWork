@@ -1874,3 +1874,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L171: Non-colonist safety: work-tab/cached WorkGiver/Hidden/max-priority paths now require `IsManagedFreeColonist` before altering priority or reordering. Added gizmo radius preview via `FloatMenuOption.mouseoverGuiAction` + map overlay radius ring for normal/+50/+100 and whole map. Build 0/0, tests 89/89, localization 0/0.
 
 - L172: Gizmo preview flash fixed: radius is now drawn every frame while `PreviewRadius` is active, instead of requiring the FloatMenu window lookup; `FloatMenu.PostClose` clears it. Hover should persist until the menu closes or another option changes it. Build 0/0, tests 89/89, localization 0/0.
+
+- L173: Gizmo preview moved from MapInterface GUI to a dedicated `MapComponentOnGUI`; the map component is attached on `Map.FinalizeInit`, draws while preview is active, and `FloatMenu.PostClose` clears it. This should survive the map GUI clear instead of flashing. Build 0/0, tests 89/89, localization 0/0.
