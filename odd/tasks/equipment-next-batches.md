@@ -477,20 +477,20 @@ WorkSession
 
 ### Anchors
 
-Priority is destination-aware, not object-type-only:
+Priority is destination-aware and scoped to the exact job:
 
 ```text
-1. work table targeted by the current job
-2. bed targeted by the current job
+1. the work table targeted by this pawn/current job only
+2. the bed targeted by this pawn/current job only
 3. mannequin / outfit stand
 4. building/container with storage capacity
 5. stockpile zone
 6. no anchor -> whole-map search for dress sources
 ```
 
-A work table or bed outranks a mannequin because it is already the final
-destination of the work. A mannequin at the far edge of the target is a time
-cost, not an automatic win.
+Do not score unrelated work tables or beds. A work table or bed outranks a
+mannequin because it is already the final destination of the work. A mannequin
+at the far edge of the target is a time cost, not an automatic win.
 
 For mannequin/container/zone candidates, score by **walking route**, not
 Euclidean distance:
@@ -506,7 +506,8 @@ tiny improvement does not cause churn:
 
 ```text
 only replace the current anchor when the route improvement exceeds a small
-margin (for example >= 5% or a few path cells)
+margin. Default 5%; add a mod setting from 5% to 100% for players who want
+separate mannequin/worktable choices to persist.
 ```
 
 All anchor searches still respect the configured radius around the chosen
@@ -648,9 +649,9 @@ not replace their utility jobs.
    prefer the destination-bearing table/bed.
 3. If a work table exists but is full/unreachable, fall back to the next
    storage or to inventory?
-4. For a very short next activity, is it acceptable to skip the restore and
-   keep work clothes until the next WorkType? (Recommended: yes, bounded by a
-   short cooldown.)
+4. For a very short next activity, skip the restore and keep work clothes until
+   the next WorkType. Use a low cooldown so eating/rest/needs do not trigger a
+   costume change.
 ```
 ### B6 inventory cap and end-of-work cleanup
 
@@ -658,8 +659,8 @@ The current `Dynamic` default can let a pawn fill the entire inventory with a
 single requested material. Proposed rule:
 
 ```text
-set-provided inventory target -> default Fixed
-explicit override may opt into Dynamic
+all set and override inventory targets -> Fixed
+Dynamic is removed from the execution model
 Fixed keeps target, releases surplus
 required item is still filled to target first
 ```
@@ -689,8 +690,8 @@ new primary from inventory
 new primary from ground
 -> add StorePrimary pre-step or custom EquipFromGround
 -> old primary inventory first
--> if inventory full: anchor/container
--> if no capacity: keep old equipped or drop at origin, never middle of nowhere
+-> if inventory full: unlocked ground at the origin/worktable area
+-> required/forced pieces are never deleted
 ```
 
 Do not drop a usable old weapon because the new weapon came from the ground.
@@ -1722,3 +1723,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L161: B6 enter/exit plan expanded with primary storage for ground equips, required-inventory (medicine) diagnostics, and mod compatibility. Current gap: ground Equip can drop old primary; WorkType inventory targets need explicit missing/present/excess logging. StartJob stays last; fromQueue work jobs need a prework marker rather than blanket skip. Build 0/0, tests 89/89, localization 0/0.
 
 - L162: B6 policy refined: set inventory targets should default Fixed to cap runaway Dynamic stock; weapons always storage-first and never dropped mid-map by default; end-of-work ritual releases work-only inventory/tools while keeping still-required tags; Common Sense/PUAH compatibility is API inspection now, runtime test later. Build 0/0, tests 89/89, localization 0/0.
+
+- L163: B6 decisions closed: only the worktable/bed targeted by the pawn are anchors; mannequin/storage route margin defaults 5% with config up to 100%; Dynamic inventory mode removed in favor of Fixed; old primary goes inventory then unlocked ground at origin; short needs/cooldown do not trigger clothing swaps. Build 0/0, tests 89/89, localization 0/0.
