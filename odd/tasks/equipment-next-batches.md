@@ -235,6 +235,43 @@ one candidate-source implementation
 comparers unit-tested without RimWorld Pawn objects where possible
 ```
 
+### B5 baseline and destination
+
+Started after B2 closed at commit `95a2926`:
+
+```text
+EquipmentExecutionService  1109 lines
+EquipmentStockService       479 lines
+no EquipmentJobPlanner
+no EquipmentJobFactory
+no EquipmentCandidateSelector
+```
+
+Current state after B5.2-B5.4 slices:
+
+```text
+EquipmentExecutionService   ~731 lines
+EquipmentJobPlanner         ~411 lines
+EquipmentStockService       ~300 lines
+EquipmentComparers          separate
+EquipmentCandidateSelector  separate
+EquipmentJobFactory         separate
+PathCostCache               separate
+```
+
+Destination is the B5.8 acceptance:
+
+```text
+EquipNow orchestration under ~150 lines
+one candidate-source implementation
+one cancellation implementation
+job drivers use transfer fallbacks
+comparers testable outside RimWorld
+no per-frame plan/catalog/path scan
+```
+
+The remaining B5 slices are the shared apparel policy/helpers, scheduler,
+JobDriver thinning, UI action availability and path/stat diagnostics.
 ## Open decisions
 
 | Decision | Options | Recommendation |
@@ -1127,3 +1164,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L128: B5.4 planner initial slice: `EquipmentJobPlanner.BuildDressJobs` now owns plan/selection orchestration; `EquipmentExecutionService.BuildDressJobs` delegates to it. Job-building helpers remain in place for the next split. Build 0/0, tests 89/89, localization 0/0.
 
 - L129: B5.4 planner slice 2: `EquipmentJobPlanner` now owns apparel job planning and inventory job planning; ExecutionService keeps thin delegates. Inventory search now receives the shared PathCostCache. Build 0/0, tests 89/89, localization 0/0.
+
+- L130: B5.4 planner completed for apparel, inventory, primary, vanilla, and job ordering. ExecutionService now delegates; line count dropped from 1109 to ~731. Worn/forced apparel policy helpers remain for the next slice. Build 0/0, tests 89/89, localization 0/0.
