@@ -166,7 +166,8 @@ namespace OrderedWork.Services
         public static bool TryReorder(Pawn pawn, List<WorkGiver> source, out List<WorkGiver> result)
         {
             result = source;
-            if (pawn == null || source == null || source.Count < 2)
+            if (!WorkOrderService.IsManagedFreeColonist(pawn)
+                || source == null || source.Count < 2)
             {
                 return false;
             }

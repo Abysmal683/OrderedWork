@@ -235,7 +235,7 @@ namespace OrderedWork.Services
             }
         }
 
-        private static bool IsManagedFreeColonist(Pawn? pawn)
+        internal static bool IsManagedFreeColonist(Pawn? pawn)
         {
             return pawn != null && !pawn.Dead && !pawn.Destroyed && pawn.IsFreeColonist;
         }

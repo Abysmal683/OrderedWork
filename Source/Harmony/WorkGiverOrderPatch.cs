@@ -36,6 +36,10 @@ namespace OrderedWork.Patches
             try
             {
                 Pawn pawn = PawnField(instance);
+                if (!WorkOrderService.IsManagedFreeColonist(pawn))
+                {
+                    return;
+                }
                 List<WorkGiver> reordered;
                 if (WorkGiverOrderService.TryReorder(pawn, result, out reordered))
                 {

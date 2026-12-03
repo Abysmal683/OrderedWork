@@ -129,6 +129,11 @@ namespace OrderedWork.Patches
         // map directly and skip the original. The postfix below still notifies and captures.
         private static bool Prefix(Pawn_WorkSettings __instance, WorkTypeDef w, ref int priority)
         {
+            Pawn? pawn = WorkOrderService.GetOwningPawn(__instance);
+            if (!WorkOrderService.IsManagedFreeColonist(pawn))
+            {
+                return true; // never alter non-player-controlled pawns
+            }
             int max = WorkOrderService.GetManualMaxPriority();
             if (priority < 0)
             {

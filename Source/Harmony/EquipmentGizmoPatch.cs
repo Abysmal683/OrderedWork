@@ -80,6 +80,9 @@ namespace OrderedWork.Harmony
             return equipmentGizmoIcon;
         }
 
+        internal static IntVec3 PreviewCenter;
+        internal static float PreviewRadius = -1f;
+
         private static int DefaultRadius()
         {
             return Mathf.Max(1, OrderedWorkMod.Settings?.equipmentSearchRadius ?? 30);
@@ -90,29 +93,42 @@ namespace OrderedWork.Harmony
             int radius = DefaultRadius();
             int plus50 = Mathf.CeilToInt(radius * 1.5f);
             int plus100 = radius * 2;
-            return new List<FloatMenuOption>
+            List<FloatMenuOption> options = new List<FloatMenuOption>
             {
-                new FloatMenuOption(
+                WithPreview(new FloatMenuOption(
                     string.Format(OrderedWorkText.T("OrderedWork.Equipment.GizmoCurrent",
                         "Equip now · radius {0}"), radius),
-                    delegate { Run(source, radius, false); }),
-                new FloatMenuOption(
+                    delegate { Run(source, radius, false); }), source, radius),
+                WithPreview(new FloatMenuOption(
                     string.Format(OrderedWorkText.T("OrderedWork.Equipment.GizmoRadius50",
                         "Equip now · radius +50% ({0})"), plus50),
-                    delegate { Run(source, plus50, false); }),
-                new FloatMenuOption(
+                    delegate { Run(source, plus50, false); }), source, plus50),
+                WithPreview(new FloatMenuOption(
                     string.Format(OrderedWorkText.T("OrderedWork.Equipment.GizmoRadius100",
                         "Equip now · radius +100% ({0})"), plus100),
-                    delegate { Run(source, plus100, false); }),
-                new FloatMenuOption(
+                    delegate { Run(source, plus100, false); }), source, plus100),
+                WithPreview(new FloatMenuOption(
                     OrderedWorkText.T("OrderedWork.Equipment.GizmoWholeMap",
                         "Equip now · whole map"),
-                    delegate { Run(source, null, true); }),
+                    delegate { Run(source, null, true); }), source,
+                    source.Map != null ? Mathf.Max(source.Map.Size.x, source.Map.Size.z) * 2f : 0f)
+                ,
                 new FloatMenuOption(
                     OrderedWorkText.T("OrderedWork.Equipment.GizmoOpen",
                         "Open equipment tab"),
                     delegate { Dialog_WorkControlDetails.OpenEquipment(source); })
             };
+            return options;
+        }
+        private static FloatMenuOption WithPreview(FloatMenuOption option,
+            Pawn source, float radius)
+        {
+            option.mouseoverGuiAction = _ =>
+            {
+                PreviewCenter = source.Position;
+                PreviewRadius = radius;
+            };
+            return option;
         }
         private static void Run(Pawn source, int? radius, bool wholeMap, bool queue = false)
         {
