@@ -60,23 +60,32 @@ namespace OrderedWork.Services
                 .FirstOrDefault(value => value.def == def);
         }
 
-        public static ThingWithComps? FindInventoryEquipment(Pawn pawn, string defName)
+        public static ThingWithComps? FindInventoryEquipment(Pawn pawn, string defName,
+            bool qualityFirst = false)
         {
             ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail(defName);
             if (def == null || pawn?.inventory?.innerContainer == null)
             {
                 return null;
             }
-            return pawn.inventory.innerContainer.OfType<ThingWithComps>()
+            IEnumerable<ThingWithComps> candidates = pawn.inventory.innerContainer
+                .OfType<ThingWithComps>()
                 .Where(value => value.def == def && !value.Destroyed)
-                .Where(value => CanEquipByBiocode(pawn, value))
-                .OrderByDescending(WeaponDps)
-                .ThenByDescending(WeaponAccuracy)
-                .ThenByDescending(WeaponPenetration)
-                .ThenByDescending(WeaponRange)
-                .ThenByDescending(ThingQuality)
-                .ThenByDescending(ThingDurability)
-                .FirstOrDefault();
+                .Where(value => CanEquipByBiocode(pawn, value));
+            return qualityFirst
+                ? candidates.OrderByDescending(ThingQuality)
+                    .ThenByDescending(WeaponDps)
+                    .ThenByDescending(WeaponAccuracy)
+                    .ThenByDescending(WeaponPenetration)
+                    .ThenByDescending(WeaponRange)
+                    .FirstOrDefault()
+                : candidates.OrderByDescending(WeaponDps)
+                    .ThenByDescending(WeaponAccuracy)
+                    .ThenByDescending(WeaponPenetration)
+                    .ThenByDescending(WeaponRange)
+                    .ThenByDescending(ThingQuality)
+                    .ThenByDescending(ThingDurability)
+                    .FirstOrDefault();
         }
 
         public static bool IsApparelAvailable(Pawn pawn, string defName,
@@ -102,7 +111,8 @@ namespace OrderedWork.Services
             string defName,
             int? searchRadiusOverride,
             bool wholeMap,
-            PathCostCache? cache = null)
+            PathCostCache? cache = null,
+            bool qualityFirst = false)
         {
             ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail(defName);
             if (def == null || pawn.Map == null)
@@ -113,14 +123,26 @@ namespace OrderedWork.Services
             IEnumerable<ThingWithComps> candidates = GroundThings(pawn, def,
                     searchRadiusOverride, wholeMap)
                 .OfType<ThingWithComps>()
-                .Where(value => CanEquipByBiocode(pawn, value))
-                .OrderByDescending(WeaponDps)
+                .Where(value => CanEquipByBiocode(pawn, value));
+            if (qualityFirst)
+            {
+                return candidates.OrderByDescending(ThingQuality)
+                    .ThenByDescending(WeaponDps)
+                    .ThenByDescending(WeaponAccuracy)
+                    .ThenByDescending(WeaponPenetration)
+                    .ThenByDescending(WeaponRange)
+                    .ThenBy(value => cache?.Cost(pawn, value) ?? PathCost(pawn, value))
+                    .FirstOrDefault(value => pawn.CanReach(value,
+                        PathEndMode.ClosestTouch, Danger.Deadly));
+            }
+            return candidates.OrderByDescending(WeaponDps)
                 .ThenByDescending(WeaponAccuracy)
                 .ThenByDescending(WeaponPenetration)
                 .ThenByDescending(WeaponRange)
                 .ThenByDescending(ThingQuality)
-                .ThenBy(value => cache?.Cost(pawn, value) ?? PathCost(pawn, value));
-            return FirstReachable(pawn, candidates);
+                .ThenBy(value => cache?.Cost(pawn, value) ?? PathCost(pawn, value))
+                .FirstOrDefault(value => pawn.CanReach(value,
+                    PathEndMode.ClosestTouch, Danger.Deadly));
         }
 
         public static List<Thing> FindMapItemsForInventory(

@@ -300,6 +300,22 @@ no per-frame plan/catalog/path scan
 
 The remaining B5 slices are the shared apparel policy/helpers, scheduler,
 JobDriver thinning, UI action availability and path/stat diagnostics.
+### Lock semantics (approved)
+
+```text
+Apparel forced lock
+→ automatic planning never replaces it
+→ manual equipment action is the explicit escape hatch
+
+Primary forced lock
+→ if the locked Def is already in hand, keep it and do not upgrade copies
+→ if it is not in hand, search the best-quality available copy of that Def
+→ if none is available, temporarily fall back to tag primaries without
+   clearing the force
+```
+
+This keeps a player-locked primary fixed while still allowing the pawn to use
+the intended tag loadout when the locked weapon is physically unavailable.
 ## Next active batch: B3
 
 B3 is now the next functional batch. It is mostly gizmo/action semantics, not a
@@ -1231,3 +1247,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L137: B5.4 planner split completed into EquipmentApparelPlanner, EquipmentPrimaryPlanner, EquipmentInventoryPlanner and EquipmentJobOrderer; EquipmentJobPlanner is orchestration-only at ~71 lines. B5 audit verified source/installed DLL, Core and languages; removed dead helpers. Build 0/0, tests 89/89, localization 0/0.
 
 - L138: Batch status refreshed: B5 marked complete/reference, B3 is the next active functional batch, B4 deferred until B3 is stable. B3 test focus documented. No code change in this step.
+
+- L139: Lock semantics reviewed and encoded: apparel auto-planning respects the vanilla forced lock; primary keeps a locked in-hand Def without upgrading copies, searches the best-quality copy when absent, and only then falls back to tag primaries. Build 0/0, tests 89/89, localization 0/0.

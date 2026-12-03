@@ -30,8 +30,16 @@ namespace OrderedWork.Services
 
             foreach (string defName in primaryAlternatives)
             {
+                bool lockedDef = forcedDef != null
+                    && string.Equals(forcedDef, defName, StringComparison.Ordinal);
                 if (string.Equals(currentPrimary, defName, StringComparison.Ordinal))
                 {
+                    if (lockedDef)
+                    {
+                        // A locked primary is fixed in hand; do not replace it
+                        // with another copy.
+                        return;
+                    }
                     ThingWithComps? currentWeapon = pawn.equipment?.Primary;
                     if (currentWeapon != null
                         && TryBuildPrimaryUpgrade(pawn, currentWeapon,
@@ -41,7 +49,8 @@ namespace OrderedWork.Services
                     }
                     return;
                 }
-                if (TryBuildPrimaryJob(pawn, defName, searchRadiusOverride, wholeMap, pathCosts, jobs))
+                if (TryBuildPrimaryJob(pawn, defName, searchRadiusOverride, wholeMap,
+                    pathCosts, jobs, qualityFirst: lockedDef))
                 {
                     return;
                 }
@@ -69,7 +78,8 @@ namespace OrderedWork.Services
                     {
                         return;
                     }
-                    if (TryBuildPrimaryJob(pawn, defName, searchRadiusOverride, wholeMap, pathCosts, jobs))
+                    if (TryBuildPrimaryJob(pawn, defName, searchRadiusOverride, wholeMap,
+                        pathCosts, jobs))
                     {
                         return;
                     }
@@ -123,10 +133,10 @@ namespace OrderedWork.Services
 
         private static bool TryBuildPrimaryJob(Pawn pawn, string defName,
             int? searchRadiusOverride, bool wholeMap, PathCostCache pathCosts,
-            List<Job> jobs)
+            List<Job> jobs, bool qualityFirst = false)
         {
             ThingWithComps? equipment = EquipmentStockService.FindInventoryEquipment(
-                pawn, defName);
+                pawn, defName, qualityFirst);
             if (equipment != null)
             {
                 jobs.Add(EquipmentJobFactory.Equip(equipment, true));
@@ -134,7 +144,7 @@ namespace OrderedWork.Services
             }
 
             equipment = EquipmentStockService.FindAvailableEquipment(
-                pawn, defName, searchRadiusOverride, wholeMap, pathCosts);
+                pawn, defName, searchRadiusOverride, wholeMap, pathCosts, qualityFirst);
             if (equipment != null)
             {
                 jobs.Add(EquipmentJobFactory.Equip(equipment, false));
