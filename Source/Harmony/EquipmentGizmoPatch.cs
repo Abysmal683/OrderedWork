@@ -110,8 +110,7 @@ namespace OrderedWork.Harmony
                 WithPreview(new FloatMenuOption(
                     OrderedWorkText.T("OrderedWork.Equipment.GizmoWholeMap",
                         "Equip now · whole map"),
-                    delegate { Run(source, null, true); }), source,
-                    source.Map != null ? Mathf.Max(source.Map.Size.x, source.Map.Size.z) * 2f : 0f)
+                    delegate { Run(source, null, true); }), source, 0f)
                 ,
                 new FloatMenuOption(
                     OrderedWorkText.T("OrderedWork.Equipment.GizmoOpen",

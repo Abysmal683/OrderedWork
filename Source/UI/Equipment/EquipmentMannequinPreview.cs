@@ -16,6 +16,7 @@ namespace OrderedWork.UI
     /// ApparelGraphicRecordGetter with a static Apparel (no Pawn); Plan A falls
     /// back to the worn texture via GraphicDatabase; the last fallback is the icon.
     /// </summary>
+    [StaticConstructorOnStartup]
     internal static class EquipmentMannequinPreview
     {
         private static Graphic? bodyGraphic;

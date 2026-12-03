@@ -10,7 +10,7 @@ namespace OrderedWork.Harmony
         {
         }
 
-        public override void MapComponentOnGUI()
+        public override void MapComponentDraw()
         {
             if (Find.CurrentMap != map
                 || EquipmentGizmoPatch.PreviewRadius <= 0f)

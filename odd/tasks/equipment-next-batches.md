@@ -1876,3 +1876,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L172: Gizmo preview flash fixed: radius is now drawn every frame while `PreviewRadius` is active, instead of requiring the FloatMenu window lookup; `FloatMenu.PostClose` clears it. Hover should persist until the menu closes or another option changes it. Build 0/0, tests 89/89, localization 0/0.
 
 - L173: Gizmo preview moved from MapInterface GUI to a dedicated `MapComponentOnGUI`; the map component is attached on `Map.FinalizeInit`, draws while preview is active, and `FloatMenu.PostClose` clears it. This should survive the map GUI clear instead of flashing. Build 0/0, tests 89/89, localization 0/0.
+
+- L174: Whole-map preview no longer draws a huge radius ring (it caused `Cannot draw radius ring of radius 500`); map radius options use normal/+50/+100 only. Preview drawing moved to `MapComponentDraw` for stable world-layer persistence. Added `StaticConstructorOnStartup` to `EquipmentMannequinPreview` to fix the Graphic warning. Build 0/0, tests 89/89, localization 0/0.
