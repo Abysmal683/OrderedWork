@@ -470,46 +470,11 @@ namespace OrderedWork.Services
             bool wholeMap,
             out EquipmentPlan plan)
         {
-            List<Job> jobs = new List<Job>();
-            plan = new EquipmentPlan();
-            if (!CanExecute(pawn, entry))
-            {
-                return jobs;
-            }
-
-            Func<string, bool> available = defName =>
-                EquipmentStockService.IsApparelAvailable(pawn, defName, searchRadiusOverride, wholeMap);
-            EquipmentPlanBuild build = EquipmentPlanBuilder.Build(
-                pawn,
-                entry!,
-                catalog,
-                sets,
-                available,
-                activeWorkOverride);
-            plan = build.Plan;
-            if (!pawn.Drafted)
-            {
-                TrimFixedInventory(pawn, plan);
-            }
-            if (plan.Selections.Count == 0 && string.IsNullOrWhiteSpace(plan.PrimaryEquipmentDefName)
-                && plan.Inventory.Count == 0)
-            {
-                return jobs;
-            }
-
-            PathCostCache pathCosts = new PathCostCache();
-            BuildApparelJobs(pawn, plan, build.ActiveSets, catalog, searchRadiusOverride, wholeMap, pathCosts, jobs);
-            Job? vanillaApparel = TryBuildVanillaApparelJob(pawn, plan, catalog);
-            if (vanillaApparel != null)
-            {
-                jobs.Add(vanillaApparel);
-            }
-            BuildPrimaryJobs(pawn, entry!, plan, build.ActiveSets, searchRadiusOverride, wholeMap, pathCosts, jobs);
-            AddInventoryJobs(pawn, plan, searchRadiusOverride, wholeMap, pathCosts, jobs);
-            return OrderGroundByDistance(pawn, OrderJobs(plan, jobs), pathCosts);
+            return EquipmentJobPlanner.BuildDressJobs(pawn, entry, catalog, sets,
+                activeWorkOverride, searchRadiusOverride, wholeMap, out plan);
         }
 
-        private static void BuildApparelJobs(Pawn pawn, EquipmentPlan plan,
+        internal static void BuildApparelJobs(Pawn pawn, EquipmentPlan plan,
             IReadOnlyList<EquipmentSet> activeSets, EquipmentCatalogSnapshot catalog,
             int? searchRadiusOverride, bool wholeMap, PathCostCache pathCosts,
             List<Job> jobs)
@@ -526,11 +491,7 @@ namespace OrderedWork.Services
                 Apparel? inventory = EquipmentStockService.FindInventoryApparel(
                     pawn, selection.DefName, usedTargets);
                 Apparel? ground = EquipmentStockService.FindAvailableApparel(
-                    pawn,
-                    selection.DefName,
-                    searchRadiusOverride,
-                    wholeMap,
-                    pathCosts);
+                    pawn, selection.DefName, searchRadiusOverride, wholeMap, pathCosts);
                 Apparel? apparel = EquipmentCandidateSelector.Best(inventory, ground);
                 bool fromInventory = apparel != null && ReferenceEquals(apparel, inventory);
                 Log.Message("[OrderedWork][EquipProbe] selection=" + selection.DefName
@@ -545,34 +506,19 @@ namespace OrderedWork.Services
                 {
                     Log.Message("[OrderedWork][ApparelProbe] blockedByWorn "
                         + selection.DefName + " worn=" + apparel.LabelShort);
-                    OrderedWorkMod.DebugLog("Equip now " + pawn.LabelShort
-                        + ": skipped " + selection.DefName
-                        + " because worn gear has priority or better stats.",
-                        OrderedWorkLogCategory.Equipment);
                     continue;
                 }
                 if (!WearEligibility.CanWear(pawn, apparel, playerForced: false))
                 {
                     Log.Message("[OrderedWork][ApparelProbe] eligibilityRejected "
                         + selection.DefName);
-                    OrderedWorkMod.DebugLog("Equip now " + pawn.LabelShort
-                        + ": skipped " + selection.DefName
-                        + " because wear eligibility rejected it.",
-                        OrderedWorkLogCategory.Equipment);
                     continue;
                 }
                 usedTargets.Add(apparel.thingIDNumber);
-                OrderedWorkMod.DebugLog("Equip now " + pawn.LabelShort + ": selected "
-                    + selection.DefName + " from " + (fromInventory ? "inventory" : "ground") + ".",
-                    OrderedWorkLogCategory.Equipment);
-                Job wear = EquipmentJobFactory.Wear(apparel, fromInventory, true);
-                Log.Message("[OrderedWork][ApparelProbe] job=" + wear.def.defName
-                    + " target=" + selection.DefName);
-                jobs.Add(wear);
+                jobs.Add(EquipmentJobFactory.Wear(apparel, fromInventory, true));
             }
         }
-
-        private static Job? TryBuildVanillaApparelJob(Pawn pawn, EquipmentPlan plan,
+        internal static Job? TryBuildVanillaApparelJob(Pawn pawn, EquipmentPlan plan,
             EquipmentCatalogSnapshot catalog)
         {
             if (plan.Selections.Count == 0)
@@ -604,7 +550,7 @@ namespace OrderedWork.Services
             return job;
         }
 
-        private static void BuildPrimaryJobs(Pawn pawn, PawnWorkOrder entry,
+        internal static void BuildPrimaryJobs(Pawn pawn, PawnWorkOrder entry,
             EquipmentPlan plan, IReadOnlyList<EquipmentSet> activeSets,
             int? searchRadiusOverride, bool wholeMap, PathCostCache pathCosts,
             List<Job> jobs)
@@ -883,7 +829,7 @@ namespace OrderedWork.Services
                 || pawn.outfits?.forcedHandler?.IsForced(apparel) == true;
         }
 
-        private static List<Job> OrderGroundByDistance(Pawn pawn, List<Job> jobs,
+        internal static List<Job> OrderGroundByDistance(Pawn pawn, List<Job> jobs,
             PathCostCache pathCosts)
         {
             List<Job> remaining = jobs.Where(job => job != null
@@ -931,7 +877,7 @@ namespace OrderedWork.Services
             return result;
         }
 
-        private static List<Job> OrderJobs(EquipmentPlan plan, List<Job> jobs)
+        internal static List<Job> OrderJobs(EquipmentPlan plan, List<Job> jobs)
         {
             if (plan.ExecutionOrder.Count == 0 || jobs.Count < 2)
             {
@@ -983,13 +929,13 @@ namespace OrderedWork.Services
             pawn.jobs?.StopAll(false, false);
         }
 
-        private static bool CanExecute(Pawn? pawn, PawnWorkOrder? entry)
+        internal static bool CanExecute(Pawn? pawn, PawnWorkOrder? entry)
         {
             return pawn != null && entry != null && pawn.Map != null && pawn.jobs != null
                 && OrderedWorkMod.Settings != null && OrderedWorkMod.Settings.equipmentEnabled;
         }
 
-        private static void TrimFixedInventory(Pawn pawn, EquipmentPlan plan)
+        internal static void TrimFixedInventory(Pawn pawn, EquipmentPlan plan)
         {
             if (pawn.inventory?.innerContainer == null)
             {
@@ -1029,7 +975,7 @@ namespace OrderedWork.Services
             }
         }
 
-        private static void AddInventoryJobs(
+        internal static void AddInventoryJobs(
             Pawn pawn,
             EquipmentPlan plan,
             int? searchRadiusOverride,
