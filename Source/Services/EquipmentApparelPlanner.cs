@@ -18,9 +18,10 @@ namespace OrderedWork.Services
             {
                 return null;
             }
-            // Vanilla optimizer can throw when a carried Book is present through
-            // a loadout transpiler. It is only an optional free-cell helper.
-            if (pawn.inventory?.innerContainer?.Any(value => value is Book) == true)
+            // The vanilla optimizer can throw when non-apparel inventory is
+            // present through a loadout transpiler. It is only an optional
+            // free-cell helper, so skip it rather than risk a cast failure.
+            if (pawn.inventory?.innerContainer?.Any(value => !(value is Apparel)) == true)
             {
                 return null;
             }
