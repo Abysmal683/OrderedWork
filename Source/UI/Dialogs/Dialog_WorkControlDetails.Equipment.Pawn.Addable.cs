@@ -154,12 +154,6 @@ namespace OrderedWork.UI
             {
                 return false;
             }
-            if (stored && thing.ParentHolder is ThingOwner owner
-                && owner.Owner is Building_OutfitStand stand
-                && !((IApparelSource)stand).ApparelSourceEnabled)
-            {
-                return false;
-            }
             if (stored && thing.ParentHolder is ThingOwner storedOwner
                 && storedOwner.Owner is Thing container
                 && !pawn.CanReach(container, PathEndMode.ClosestTouch, Danger.Deadly))
@@ -361,12 +355,6 @@ namespace OrderedWork.UI
                 || thing.ParentHolder is Pawn_ApparelTracker
                 || pawn.inventory.innerContainer.Contains(thing)
                 || (thing is Apparel worn && worn.Wearer != null))
-            {
-                return;
-            }
-            if (stored && thing.ParentHolder is ThingOwner owner
-                && owner.Owner is Building_OutfitStand stand
-                && !((IApparelSource)stand).ApparelSourceEnabled)
             {
                 return;
             }
