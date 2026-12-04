@@ -413,7 +413,7 @@ namespace OrderedWork.UI
                     Label = string.IsNullOrWhiteSpace(bookTitle)
                         ? thing.LabelCap.ToString() : bookTitle,
                     Details = ThingDetails(thing),
-                    Tooltip = thing.LabelCap + "\n" + ThingDetails(thing),
+                    Tooltip = AddableTooltip(thing),
                     Thing = thing,
                     IsWeapon = isWeapon,
                     IsForbidden = thing.IsForbidden(pawn),

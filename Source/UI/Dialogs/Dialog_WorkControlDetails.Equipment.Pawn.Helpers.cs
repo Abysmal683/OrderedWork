@@ -34,15 +34,62 @@ namespace OrderedWork.UI
             {
                 parts.Add(QualityUtility.GetLabel(quality).CapitalizeFirst());
             }
+            if (thing is Book book && !string.IsNullOrWhiteSpace(book.Title))
+            {
+                parts.Add(book.Title);
+            }
             if (thing.Stuff != null)
             {
                 parts.Add(thing.Stuff.LabelCap.ToString());
+            }
+            if (thing is Apparel apparel)
+            {
+                parts.Add("Armor S " + apparel.GetStatValue(StatDefOf.ArmorRating_Sharp)
+                    .ToString("0.###"));
+                parts.Add("B " + apparel.GetStatValue(StatDefOf.ArmorRating_Blunt)
+                    .ToString("0.###"));
+                parts.Add("H " + apparel.GetStatValue(StatDefOf.ArmorRating_Heat)
+                    .ToString("0.###"));
+                parts.Add("Comfort " + ApparelComparer.Comfort(apparel).ToString("0.0"));
+            }
+            if (thing is ThingWithComps weapon && weapon.def.IsRangedWeapon)
+            {
+                parts.Add("DPS " + WeaponComparer.Dps(weapon).ToString("0.0"));
+                parts.Add("Acc " + WeaponComparer.Accuracy(weapon).ToString("0.00"));
+                parts.Add("AP " + WeaponComparer.Penetration(weapon).ToString("0.00"));
+                parts.Add("Range " + WeaponComparer.Range(weapon).ToString("0.00"));
+            }
+            else if (thing is ThingWithComps melee && melee.def.IsMeleeWeapon)
+            {
+                parts.Add("DPS " + WeaponComparer.Dps(melee).ToString("0.0"));
             }
             if (thing.def.useHitPoints && thing.MaxHitPoints > 0)
             {
                 parts.Add(thing.HitPoints + "/" + thing.MaxHitPoints);
             }
             return string.Join(" · ", parts);
+        }
+
+        private static string AddableTooltip(Thing thing)
+        {
+            string text = thing.LabelCap.ToString();
+            if (thing is Book book)
+            {
+                if (!string.IsNullOrWhiteSpace(book.Title))
+                {
+                    text += "\n" + book.Title;
+                }
+                if (!string.IsNullOrWhiteSpace(book.DescriptionDetailed))
+                {
+                    text += "\n" + book.DescriptionDetailed;
+                }
+                string inspect = book.GetInspectString();
+                if (!string.IsNullOrWhiteSpace(inspect))
+                {
+                    text += "\n" + inspect;
+                }
+            }
+            return text + "\n" + ThingDetails(thing);
         }
 
         private static string SummarySectionLabel(string section)

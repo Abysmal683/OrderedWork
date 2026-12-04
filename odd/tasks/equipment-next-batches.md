@@ -2333,3 +2333,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L209: Addable now scans every Building implementing IThingHolder (Building_Bookcase included, not only Building_Storage/OutfitStand). Contents are deduped by thingID; manual stored copy uses the generic container wear path. Build 0/0, tests 89/89, localization 0/0.
 
 - L210: Addable book identity now includes Book.Title so differently titled books do not collapse into one row; style/graphic already distinguishes appearance-only variants. UI key audit complete: no hardcoded KeyCode/WASD/shift/control paths outside UiKeyBindings. Build 0/0, tests 89/89, localization 0/0.
+
+- L211: Addable tooltip enrichment: book title/detailed description/inspect string; apparel armor sharp/blunt/heat and comfort; ranged weapon DPS/accuracy/AP/range; melee DPS. Book identity includes title. Build 0/0, tests 89/89, localization 0/0.
