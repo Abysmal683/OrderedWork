@@ -51,6 +51,11 @@ namespace OrderedWork.Services
             WorkTypeDef? activeWork = activeWorkOverride ?? ActiveWorkService.GetActiveWorkType(pawn);
             string? workTypeDefName = activeWork?.defName;
             WorkConfigProfile? profile = WorkConfigStore.LoadCachedActive().Profile;
+            Log.Message("[OrderedWork][Plan] override="
+                + (activeWorkOverride?.defName ?? "-")
+                + " resolved=" + (workTypeDefName ?? "-")
+                + " hasConfig=" + (profile != null && workTypeDefName != null
+                    && profile.WorkTypes.ContainsKey(workTypeDefName)));
             if (workTypeDefName != null && profile != null
                 && profile.WorkTypes.TryGetValue(workTypeDefName, out WorkTypeConfig? config)
                 && config != null && !string.IsNullOrWhiteSpace(config.EquipmentSetId)
