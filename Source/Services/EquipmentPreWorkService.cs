@@ -78,7 +78,9 @@ namespace OrderedWork.Services
                         + pawn.LabelShort + " work=" + newJob.workGiverDef.defName
                         + " workType=" + (newJob.workGiverDef.workType?.defName ?? "-")
                         + " selections=" + plan.Selections.Count
-                        + " defs=" + string.Join(",", plan.Selections.Select(value => value.DefName)));
+                        + " defs=" + string.Join(",", plan.Selections.Select(value => value.DefName))
+                        + " inventory=" + string.Join(",", plan.InventoryEntries.Select(value =>
+                            value.DefName + ":" + value.Missing + "/" + value.Target)));
                     return false;
                 }
 
