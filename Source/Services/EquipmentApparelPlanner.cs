@@ -109,11 +109,6 @@ namespace OrderedWork.Services
             IReadOnlyList<EquipmentSet> activeSets, EquipmentCatalogSnapshot catalog)
         {
             (int Rank, int Order) best = (int.MaxValue, 0);
-            if (!catalog.Footprints.TryGetValue(worn.def.defName, out ApparelFootprint? footprint)
-                || footprint == null)
-            {
-                return best;
-            }
             foreach (EquipmentSet set in activeSets)
             {
                 if (set?.Cells == null)
@@ -122,8 +117,7 @@ namespace OrderedWork.Services
                 }
                 foreach (CellRule rule in set.Cells)
                 {
-                    if (rule == null || !footprint.AllCells.Contains(rule.Cell)
-                        || rule.Alternatives == null
+                    if (rule?.Alternatives == null
                         || !rule.Alternatives.Any(value => value != null
                             && string.Equals(value.DefName, worn.def.defName,
                                 StringComparison.Ordinal)))
