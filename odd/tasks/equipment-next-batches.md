@@ -1026,9 +1026,15 @@ Version 1 is a binding UI, not an outfit transaction.
 ```text
 select a storage target
 → click the equipment-storage gizmo
-→ choose an equipment set
-→ save (storage target, set id, type)
+→ open the saved equipment sets
+→ click one set
+→ apply the binding
 ```
+
+There is no per-item storage editor in v1. The saved set is the assignment.
+The storage still decides acceptance by its normal rules. Nothing else is
+changed.
+
 
 No snapshot, no restore, no session, no automatic walk.
 
@@ -2256,3 +2262,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L193: B6 status after rollback: no anchor runtime exists, only API research/design notes. Next minimal work is quick anchor assignment (table/stand/shelf/zone → set/WorkType), with no session/store/restore lifecycle. This borrows the useful Loadout binding idea without reviving overengineering.
 
 - L194: B6 v1 simplified to a storage-assignment gizmo: bind a selected outfit stand/shelf/stockpile to an equipment set; stands expose apparel+primary Defs, general storage exposes all set Defs; no quality/durability/storage-rule overrides, no session/restore. All local set options remain visible.
+
+- L195: B6 v1 UI simplified further: the storage gizmo only opens the saved equipment sets, the player picks one, and it is applied to the selected storage. No per-item editor, no quality/durability override, no storage settings mutation.
