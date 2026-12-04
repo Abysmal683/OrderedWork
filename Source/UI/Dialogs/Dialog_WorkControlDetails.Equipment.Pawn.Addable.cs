@@ -196,9 +196,16 @@ namespace OrderedWork.UI
             {
                 queued = EquipmentExecutionService.EquipPrimaryNow(pawn, equipment, UiKeyBindings.QueueOrder);
             }
+            else if (addableMode == AddableMode.Inventory && copy.stackCount > 1)
+            {
+                Find.WindowStack.Add(new Dialog_InventoryQuantity(copy.stackCount,
+                    amount => CompleteInventoryTake(copy, candidate, amount)));
+                return;
+            }
             else if (addableMode == AddableMode.Inventory)
             {
-                queued = EquipmentExecutionService.TakeInventoryNow(pawn, copy, copy.stackCount, UiKeyBindings.QueueOrder);
+                queued = EquipmentExecutionService.TakeInventoryNow(pawn, copy, 1,
+                    UiKeyBindings.QueueOrder);
             }
             else if (copy is Apparel apparel)
             {
@@ -209,6 +216,19 @@ namespace OrderedWork.UI
                 queued = false;
             }
 
+            FinishAdd(candidate, queued);
+        }
+
+        private void CompleteInventoryTake(Thing copy, AddableCandidate candidate,
+            int amount)
+        {
+            bool queued = EquipmentExecutionService.TakeInventoryNow(pawn, copy,
+                amount, UiKeyBindings.QueueOrder);
+            FinishAdd(candidate, queued);
+        }
+
+        private void FinishAdd(AddableCandidate candidate, bool queued)
+        {
             if (!queued)
             {
                 Messages.Message(T("OrderedWork.Equipment.EquipDirectFailed",
@@ -314,7 +334,11 @@ namespace OrderedWork.UI
             addableScanGroups = new Dictionary<string, AddableCandidate>(StringComparer.Ordinal);
             addableScanPlan = plan;
             addableScanCatalog = catalog;
-            equipmentAddCandidates = new List<AddableCandidate>();
+            if (equipmentAddCacheKey != cacheKey)
+            {
+                equipmentAddCandidates = new List<AddableCandidate>();
+            }
+            equipmentAddCandidates ??= new List<AddableCandidate>();
         }
 
         private void ProcessAddableScan()
@@ -331,7 +355,8 @@ namespace OrderedWork.UI
             }
             if (addableScanIndex < addableScanThings.Count)
             {
-                equipmentAddCandidates = addableScanGroups.Values.ToList();
+                // Keep the last completed list visible while the next batch
+                // scans; replacing it with a partial list causes flicker.
                 return;
             }
             foreach (AddableCandidate candidate in addableScanGroups.Values)

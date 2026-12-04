@@ -31,10 +31,8 @@ namespace OrderedWork.Services
                 result = new JobGiver_OptimizeApparel().TryIssueJobPackage(
                     pawn, new JobIssueParams());
             }
-            catch (Exception exception)
+            catch (Exception)
             {
-                Log.ErrorOnce("[Ordered Work] Vanilla apparel optimizer skipped: "
-                    + exception.GetType().Name, 817252);
                 return null;
             }
             Job? job = result.Job;
