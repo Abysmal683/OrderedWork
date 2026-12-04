@@ -144,7 +144,8 @@ namespace OrderedWork.UI
 
         private bool IsAddableThingAvailable(Thing thing)
         {
-            bool stored = thing?.ParentHolder is ThingOwner;
+            bool stored = thing?.ParentHolder is ThingOwner
+                || thing?.ParentHolder is Building;
             if (thing == null || thing.Destroyed
                 || (!stored && (!thing.Spawned || thing.Map != pawn.Map))
                 || thing.ParentHolder is Pawn_InventoryTracker
@@ -347,7 +348,8 @@ namespace OrderedWork.UI
 
         private void ScanAddableThing(Thing? thing)
         {
-            bool stored = thing?.ParentHolder is ThingOwner;
+            bool stored = thing?.ParentHolder is ThingOwner
+                || thing?.ParentHolder is Building;
             if (thing == null || thing.Destroyed
                 || (!stored && (!thing.Spawned || thing.Map != pawn.Map))
                 || thing.ParentHolder is Pawn_InventoryTracker

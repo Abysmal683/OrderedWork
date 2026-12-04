@@ -114,9 +114,14 @@ namespace OrderedWork.Services
             {
                 EquipmentJobScheduler.StopCurrentWork(pawn);
                 Job job;
-                if (apparel.ParentHolder is ThingOwner owner
-                    && owner.Owner is Thing container
-                    && container is Building)
+                Thing? container = apparel.ParentHolder as Thing;
+                if (container == null
+                    && apparel.ParentHolder is ThingOwner owner
+                    && owner.Owner is Thing ownerThing)
+                {
+                    container = ownerThing;
+                }
+                if (container != null && container is Building)
                 {
                     job = EquipmentJobFactory.WearFromOutfitStand(apparel, container, true);
                     job.playerForced = true;
