@@ -66,25 +66,6 @@ namespace OrderedWork.UI
             return string.Join(" · ", parts);
         }
 
-        private static string AddableTooltip(Thing thing)
-        {
-            string text = thing.LabelCap.ToString();
-            if (thing is Book book)
-            {
-                if (!string.IsNullOrWhiteSpace(book.DescriptionDetailed))
-                {
-                    text += "\n\n" + book.DescriptionDetailed;
-                }
-                string inspect = book.GetInspectString();
-                if (!string.IsNullOrWhiteSpace(inspect))
-                {
-                    text += "\n\n" + inspect;
-                }
-                return text;
-            }
-            return text + "\n" + ThingDetails(thing);
-        }
-
         private static string SummarySectionLabel(string section)
         {
             return section switch
@@ -94,23 +75,6 @@ namespace OrderedWork.UI
                 "Body" => T("OrderedWork.Equipment.Metadata.Section.Body", "Body parts"),
                 _ => section
             };
-        }
-
-        private string AddableContextLabel()
-        {
-            if (addableMode == AddableMode.Primary)
-            {
-                return T("OrderedWork.Equipment.Weapons", "Weapons");
-            }
-            if (addableMode == AddableMode.Inventory)
-            {
-                return T("OrderedWork.Equipment.Inventory", "Inventory");
-            }
-            if (addableMode == AddableMode.CellFilter)
-            {
-                return SelectedCellsLabel();
-            }
-            return T("OrderedWork.Equipment.Apparel", "Apparel");
         }
 
         private string SelectedCellsLabel()
