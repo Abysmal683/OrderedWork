@@ -1019,6 +1019,52 @@ no session/restore is introduced by this UI
 
 This is the way to make storage assignment usable without reviving the
 overengineered B6 outfit transaction.
+### B6 v1 — storage assignment gizmo (simplified)
+
+Version 1 is a binding UI, not an outfit transaction.
+
+```text
+select a storage target
+→ click the equipment-storage gizmo
+→ choose an equipment set
+→ save (storage target, set id, type)
+```
+
+No snapshot, no restore, no session, no automatic walk.
+
+Storage classes:
+
+```text
+outfit stand
+→ offer apparel Defs and primary weapon/tool Defs
+→ block unrelated item types
+
+general storage
+→ bookshelf / shelf / ground / stockpile
+→ offer all set Defs
+```
+
+The assignment only chooses which set elements may be stored. It does not
+override:
+
+```text
+StorageSettings.AllowedToAccept
+storage priority
+capacity
+quality restrictions
+durability rules
+```
+
+In both cases, every option in the local set list is visible; the storage class
+only filters the **type** of allowed set elements.
+
+Fallback remains:
+
+```text
+no matching storage anchor
+→ inventory
+→ unlocked ground near origin
+```
 ## B7 — primary inventory and require ghosts
 
 This is separate from B6 stands. It covers how a primary slot participates in
@@ -2208,3 +2254,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L192: Rolled back B6.B2/B3/B5 and anchor-aware civilian transfer after overengineering review. Kept useful patches: non-colonist guards, gizmo preview, immediate drops, travel routing, UI cache refresh, apparel comparison logging, all-worktype pre-work. B6 stands/tables remain design-gated; next is focused inventory release. Build 0/0, tests 89/89, localization 0/0.
 
 - L193: B6 status after rollback: no anchor runtime exists, only API research/design notes. Next minimal work is quick anchor assignment (table/stand/shelf/zone → set/WorkType), with no session/store/restore lifecycle. This borrows the useful Loadout binding idea without reviving overengineering.
+
+- L194: B6 v1 simplified to a storage-assignment gizmo: bind a selected outfit stand/shelf/stockpile to an equipment set; stands expose apparel+primary Defs, general storage exposes all set Defs; no quality/durability/storage-rule overrides, no session/restore. All local set options remain visible.
