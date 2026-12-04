@@ -2364,3 +2364,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L214: Addable performance fix: availability is computed once per scan, not twice per frame with pathfinding; scan batch reduced to 32 and cache extended to 300 ticks; tooltip details are lazy/visible-row only; book identity includes title. Build 0/0, tests 89/89, localization 0/0.
 
 - L215: Wear-from-stand now removes conflicting old apparel before inserting the target into inventory, so the target no longer consumes the slot and forces the old piece to the ground. Vanilla optimizer is skipped whenever non-Apparel inventory exists, eliminating Book/Corpse cast errors. Build 0/0, tests 89/89, localization 0/0.
+
+- L216: Addable/TakeInventory reject Corpse/Pawn/Building and require `CanAcceptAnyOf`; this prevents the Compositable Loadouts Corpse→Apparel crash path from being fed by our inventory actions. The vanilla optimizer is guarded against any non-Apparel inventory. Build 0/0, tests 89/89, localization 0/0.

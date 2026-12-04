@@ -361,8 +361,10 @@ namespace OrderedWork.Services
                 container = owner.Owner as Thing;
             }
             if (pawn?.jobs == null || pawn.inventory?.innerContainer == null
-                || thing == null || thing.Destroyed || count <= 0
-                || (!stored && (!thing.Spawned || thing.Map != pawn.Map)))
+                || thing == null || thing.Destroyed || thing is Corpse
+                || thing is Pawn || count <= 0
+                || (!stored && (!thing.Spawned || thing.Map != pawn.Map))
+                || !pawn.inventory.innerContainer.CanAcceptAnyOf(thing, true))
             {
                 return false;
             }

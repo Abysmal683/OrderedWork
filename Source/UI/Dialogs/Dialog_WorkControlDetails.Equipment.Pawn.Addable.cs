@@ -147,7 +147,8 @@ namespace OrderedWork.UI
         {
             bool stored = thing?.ParentHolder is ThingOwner
                 || thing?.ParentHolder is Building;
-            if (thing == null || thing.Destroyed
+            if (thing == null || thing.Destroyed || thing is Corpse
+                || thing is Pawn || thing is Building
                 || (!stored && (!thing.Spawned || thing.Map != pawn.Map))
                 || thing.ParentHolder is Pawn_InventoryTracker
                 || thing.ParentHolder is Pawn_EquipmentTracker
@@ -370,7 +371,8 @@ namespace OrderedWork.UI
         {
             bool stored = thing?.ParentHolder is ThingOwner
                 || thing?.ParentHolder is Building;
-            if (thing == null || thing.Destroyed
+            if (thing == null || thing.Destroyed || thing is Corpse
+                || thing is Pawn || thing is Building
                 || (!stored && (!thing.Spawned || thing.Map != pawn.Map))
                 || thing.ParentHolder is Pawn_InventoryTracker
                 || thing.ParentHolder is Pawn_EquipmentTracker
