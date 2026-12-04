@@ -36,10 +36,18 @@ namespace OrderedWork.Services
             {
                 return;
             }
-            if (forcedDef != null
-                && TryBuildPrimaryJob(pawn, forcedDef, searchRadiusOverride, wholeMap,
-                    pathCosts, jobs, qualityFirst: true))
+            if (forcedDef != null)
             {
+                // A lock means OrderedWork must not replace the current
+                // primary. Only restore it when the pawn has no primary at
+                // all; if another system (for example sidearms) changed it,
+                // do not fight that system with a second equip cycle.
+                if (!string.IsNullOrWhiteSpace(currentPrimary))
+                {
+                    return;
+                }
+                TryBuildPrimaryJob(pawn, forcedDef, searchRadiusOverride, wholeMap,
+                    pathCosts, jobs, qualityFirst: true);
                 return;
             }
 

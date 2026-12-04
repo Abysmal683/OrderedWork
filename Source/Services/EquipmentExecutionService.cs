@@ -356,8 +356,6 @@ namespace OrderedWork.Services
             }
             try
             {
-                bool locked = lockAfterEquip
-                    && PrimaryEquipmentPolicy.TryLockManualEquip(pawn, weapon);
                 if (!queue)
                 {
                     EquipmentJobScheduler.StopCurrentWork(pawn);
@@ -367,9 +365,7 @@ namespace OrderedWork.Services
                 EquipmentDressTracker.Register(pawn, new[] { job });
                 EquipmentJobScheduler.StartOrQueue(pawn, job, queue);
                 Log.Message("[OrderedWork][ManualEquip] inventory queued pawn="
-                    + pawn.LabelShort + " locked=" + locked
-                    + " lockedDef=" + (PrimaryEquipmentPolicy.LockedDefName(
-                        OrderedWorkGameComponent.GetOrCreate()?.GetEntry(pawn)) ?? "-"));
+                    + pawn.LabelShort + " manual=" + lockAfterEquip);
                 return true;
             }
             catch (Exception exception)

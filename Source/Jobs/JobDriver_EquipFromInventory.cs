@@ -86,6 +86,7 @@ namespace OrderedWork.Jobs
             if (job.playerForced)
             {
                 PrimaryEquipmentPolicy.TryLockManualEquip(pawn, target);
+                PrimaryEquipmentPolicy.ShowManualLockMessage(pawn, target);
             }
             EquipmentDiagnostics.Log("[OrderedWork][EquipWeapon] " + pawn.LabelShort
                 + " equipped " + target.LabelShort);

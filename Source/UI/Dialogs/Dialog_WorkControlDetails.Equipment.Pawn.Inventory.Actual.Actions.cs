@@ -31,8 +31,7 @@ namespace OrderedWork.UI
                                 MessageTypeDefOf.RejectInput, false);
                             return;
                         }
-                        PrimaryEquipmentPolicy.ShowManualLockMessage(pawn,
-                            (ThingWithComps)entry.Thing);
+
                     }));
             }
             if (entry.Thing is Apparel apparel)
