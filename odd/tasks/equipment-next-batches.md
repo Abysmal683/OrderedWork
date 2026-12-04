@@ -2311,3 +2311,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L198: Stored/apparel diagnostics: pre-work no-jobs line now includes inventory target/missing pairs; active-set and selection source/priority logs remain. Confirmed via API that shelves are visible through listerThings, while outfit-stand ThingOwner contents require a dedicated stored-source/extraction path gated by ModsConfig.odysseyActive. Build 0/0, tests 89/89, localization 0/0.
 
 - L199: Added plan diagnostics for activeWorkOverride/config resolution. Pre-work log shows Principal only while autonomy finds WorkType; this must be resolved before mannequin/addable work. Mannequin content remains outside listerThings/Addable scan; stored-source extraction is still pending. Build 0/0, tests 89/89, localization 0/0.
+
+- L200: Pre-work now resolves the WorkType set in the tested log; remaining blocking is `blockedByWorn`. Priority comparison is now logged directly to Player.log for same-Def diagnosis. Inventory targets are visible in the no-jobs line. Build 0/0, tests 89/89, localization 0/0.

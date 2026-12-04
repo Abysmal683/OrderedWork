@@ -63,7 +63,7 @@ namespace OrderedWork.Services
                     return true;
                 }
                 (int Rank, int Order) wornPriority = WornPriority(worn, activeSets, catalog);
-                EquipmentDiagnostics.Log("[OrderedWork][ApparelProbe] priority candidate="
+                Log.Message("[OrderedWork][ApparelProbe] priority candidate="
                     + candidatePriority.Rank + ":" + candidatePriority.Order
                     + " worn=" + wornPriority.Rank + ":" + wornPriority.Order
                     + " candidateDef=" + selection.DefName
