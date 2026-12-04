@@ -2305,3 +2305,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L195: B6 v1 UI simplified further: the storage gizmo only opens the saved equipment sets, the player picks one, and it is applied to the selected storage. No per-item editor, no quality/durability override, no storage settings mutation.
 
 - L196: Storage-mod audit: Adaptive Storage Framework, Reel Expanded, Supply Shelf, Haul Master, Neat/Adaptive Primitive/Gravship storage expose Building_Storage/ThingOwner/IThingHolder. One generic stored-apparel scan is sufficient; no mod-specific Defs and no storage quality/durability changes. Current search remains inventory/ground only, so stored apparel is invisible.
+
+- L197: Fixed WornBlocksSelection priority order: higher tag priority now replaces a lower/vanilla same-Def piece; quality only decides at equal tag priority. Added active-set and EquipProbe set/source/priority logs. Build 0/0, tests 89/89, localization 0/0.

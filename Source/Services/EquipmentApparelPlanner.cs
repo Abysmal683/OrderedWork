@@ -69,13 +69,14 @@ namespace OrderedWork.Services
                     + " candidateDef=" + selection.DefName
                     + " wornDef=" + worn.def.defName
                     + " forced=" + IsForced(pawn, worn));
-                // Copies of the same Def are a quality/material choice; tag
-                // priority must not override that comparison.
-                if (string.Equals(candidate.def.defName, worn.def.defName,
-                    StringComparison.Ordinal))
+                // Tag priority is the outer decision. Vanilla outfit clothes
+                // have no active-set priority and must not block a higher tag,
+                // even when they are the same Def.
+                if (candidatePriority.Rank < wornPriority.Rank
+                    || (candidatePriority.Rank == wornPriority.Rank
+                        && candidatePriority.Order < wornPriority.Order))
                 {
-                    return !EquipmentStockService.ShouldReplaceApparel(
-                        pawn, worn, candidate);
+                    return false;
                 }
                 if (candidatePriority.Rank > wornPriority.Rank
                     || (candidatePriority.Rank == wornPriority.Rank
@@ -83,9 +84,14 @@ namespace OrderedWork.Services
                 {
                     return true;
                 }
-                // Different Defs are resolved by the plan and tag priority. A
-                // higher or equal candidate may replace the worn alternative;
-                // stats are not comparable across different Defs.
+                // Equal tag priority: same Def is a quality/material choice;
+                // different Defs are allowed to follow the plan order.
+                if (string.Equals(candidate.def.defName, worn.def.defName,
+                    StringComparison.Ordinal))
+                {
+                    return !EquipmentStockService.ShouldReplaceApparel(
+                        pawn, worn, candidate);
+                }
                 return false;
             }
             return false;
@@ -204,6 +210,8 @@ namespace OrderedWork.Services
                 Apparel? apparel = EquipmentCandidateSelector.Best(inventory, ground);
                 bool fromInventory = apparel != null && ReferenceEquals(apparel, inventory);
                 Log.Message("[OrderedWork][EquipProbe] selection=" + selection.DefName
+                    + " set=" + selection.SetId
+                    + " priority=" + selection.Source
                     + " source=" + (fromInventory ? "inventory" : "ground")
                     + " inventoryQ=" + ApparelComparer.Quality(inventory)
                     + " groundQ=" + ApparelComparer.Quality(ground));

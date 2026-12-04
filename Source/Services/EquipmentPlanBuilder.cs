@@ -70,6 +70,12 @@ namespace OrderedWork.Services
                 overrides,
                 isApparelAvailable,
                 (left, right) => CanWearTogether(left, right, catalog.Body));
+            foreach (EquipmentSet activeSet in active)
+            {
+                Log.Message("[OrderedWork][PreWork] activeSet id=" + activeSet.Id
+                    + " role=" + activeSet.Role
+                    + " workType=" + (activeSet.WorkTypeDefName ?? "-"));
+            }
             EquipmentPlan plan = EquipmentResolver.Resolve(context);
             PopulateInventoryAvailability(pawn, plan);
             EquipmentInventoryPruner.Normalize(entry, plan);
