@@ -2370,3 +2370,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L217: Mannequin wear order corrected: MakeRoomForTarget only runs when the inventory cannot accept the new target; otherwise the normal Wear/TryUnequip delay removes the old piece. This restores helmet equip/unequip timing and avoids instant ground drops. Build 0/0, tests 89/89, localization 0/0.
 
 - L218: Addable cache flicker fixed: partial scans no longer replace the last completed candidate list; the list refreshes atomically when scanning finishes. Vanilla optimizer catch no longer logs. Build 0/0, tests 89/89, localization 0/0.
+
+- L219: Addable inventory quantity dialog added: slider/1..max based on the selected card stack count, not the candidate total; confirm calls TakeInventoryNow with the exact amount. Mannequin target now tries direct inventory insertion first (ignoring weight/capacity until failure) before making room; future direct stand use remains planned. Build 0/0, tests 89/89, localization 0/0.

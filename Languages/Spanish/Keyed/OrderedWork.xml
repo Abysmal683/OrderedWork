@@ -283,6 +283,10 @@
   <OrderedWork.Equipment.Carrying>Cargando</OrderedWork.Equipment.Carrying>
   <OrderedWork.Equipment.Sets>Conjuntos</OrderedWork.Equipment.Sets>
   <OrderedWork.Equipment.Cells>Celdas</OrderedWork.Equipment.Cells>
+  <OrderedWork.Equipment.QuantityTitle>Cantidad</OrderedWork.Equipment.QuantityTitle>
+  <OrderedWork.Equipment.QuantityHint>Elige cuánto tomar.</OrderedWork.Equipment.QuantityHint>
+  <OrderedWork.Equipment.QuantityAccept>Tomar</OrderedWork.Equipment.QuantityAccept>
+  <OrderedWork.Equipment.QuantityCancel>Cancelar</OrderedWork.Equipment.QuantityCancel>
   <OrderedWork.Equipment.Addable>Agregable</OrderedWork.Equipment.Addable>
   <OrderedWork.Equipment.NoCells>Sin celdas de ropa.</OrderedWork.Equipment.NoCells>
   <OrderedWork.Equipment.AddSearchTip>Buscar ropa, armas o materiales.</OrderedWork.Equipment.AddSearchTip>
