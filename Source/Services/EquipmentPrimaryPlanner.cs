@@ -28,6 +28,21 @@ namespace OrderedWork.Services
                 + " alternatives=" + string.Join(",", primaryAlternatives)
                 + " forced=" + (forcedDef ?? "none"));
 
+            // A manual lock is authoritative even when the equipped Def is not
+            // part of the current WorkType set. Otherwise the fallback tag
+            // planner replaces the locked weapon with the next tag primary.
+            if (forcedDef != null
+                && string.Equals(currentPrimary, forcedDef, StringComparison.Ordinal))
+            {
+                return;
+            }
+            if (forcedDef != null
+                && TryBuildPrimaryJob(pawn, forcedDef, searchRadiusOverride, wholeMap,
+                    pathCosts, jobs, qualityFirst: true))
+            {
+                return;
+            }
+
             foreach (string defName in primaryAlternatives)
             {
                 bool lockedDef = forcedDef != null

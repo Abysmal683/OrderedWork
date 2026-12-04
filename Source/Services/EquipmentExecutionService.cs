@@ -28,12 +28,19 @@ namespace OrderedWork.Services
                 return -1;
             }
 
+            // Capture the active WorkType before interrupting or queueing: the
+            // current job is the only source for the WorkType set in Equip now.
+            WorkTypeDef? activeWork = ActiveWorkService.GetActiveWorkType(pawn);
             if (queue)
             {
                 Job intent = EquipmentJobFactory.Intent();
                 intent.count = searchRadiusOverride.HasValue
                     ? searchRadiusOverride.Value + 1 : 0;
                 intent.playerForced = wholeMap;
+                if (entry != null)
+                {
+                    entry.equipmentActiveWorkType = activeWork;
+                }
                 EquipmentDressTracker.Register(pawn, new[] { intent });
                 pawn.jobs.jobQueue.EnqueueLast(intent, JobTag.Misc);
                 return 1;
@@ -47,6 +54,7 @@ namespace OrderedWork.Services
                     + cancelled + " previous ordered job(s).",
                     OrderedWorkLogCategory.Equipment);
                 EquipmentDiagnostics.Log("[OrderedWork][EquipProbe] " + pawn.LabelShort
+                    + " activeWork=" + (activeWork?.defName ?? "-")
                     + " cancelled=" + cancelled
                     + " worn=" + (pawn.apparel?.WornApparel?.Count ?? 0)
                     + " inventory=" + (pawn.inventory?.innerContainer?.Count ?? 0));
@@ -56,7 +64,7 @@ namespace OrderedWork.Services
                     entry,
                     catalog,
                     sets,
-                    null,
+                    activeWork,
                     searchRadiusOverride,
                     wholeMap,
                     out plan);
@@ -225,7 +233,9 @@ namespace OrderedWork.Services
             }
             EquipmentCatalogSnapshot catalog = EquipmentCatalogBuilder.Build(pawn);
             List<EquipmentSet> sets = EquipmentSetStore.LoadCached();
-            return BuildDressJobs(pawn, entry, catalog, sets, null,
+            WorkTypeDef? activeWork = entry.equipmentActiveWorkType;
+            entry.equipmentActiveWorkType = null;
+            return BuildDressJobs(pawn, entry, catalog, sets, activeWork,
                 searchRadiusOverride, wholeMap, out _);
         }
         public static int EquipApparelOnlyNow(Pawn pawn, PawnWorkOrder? entry,
@@ -332,6 +342,11 @@ namespace OrderedWork.Services
         public static bool EquipFromInventory(Pawn pawn, ThingWithComps weapon, bool queue = false,
             bool lockAfterEquip = false)
         {
+            Log.Message("[OrderedWork][ManualEquip] inventory pawn=" + (pawn?.LabelShort ?? "-")
+                + " weapon=" + (weapon?.def?.defName ?? "-")
+                + " queue=" + queue
+                + " lockAfter=" + lockAfterEquip
+                + " setting=" + (OrderedWorkMod.Settings?.lockManualPrimary == true));
             if (pawn?.inventory?.innerContainer == null || pawn.equipment == null || weapon == null
                 || weapon.Destroyed || weapon.def.equipmentType != EquipmentType.Primary
                 || !pawn.inventory.innerContainer.Contains(weapon)
@@ -341,6 +356,8 @@ namespace OrderedWork.Services
             }
             try
             {
+                bool locked = lockAfterEquip
+                    && PrimaryEquipmentPolicy.TryLockManualEquip(pawn, weapon);
                 if (!queue)
                 {
                     EquipmentJobScheduler.StopCurrentWork(pawn);
@@ -348,10 +365,10 @@ namespace OrderedWork.Services
                 Job job = EquipmentJobFactory.Equip(weapon, true);
                 EquipmentDressTracker.Register(pawn, new[] { job });
                 EquipmentJobScheduler.StartOrQueue(pawn, job, queue);
-                if (lockAfterEquip)
-                {
-                    PrimaryEquipmentPolicy.TryLockManualEquip(pawn, weapon);
-                }
+                Log.Message("[OrderedWork][ManualEquip] inventory queued pawn="
+                    + pawn.LabelShort + " locked=" + locked
+                    + " lockedDef=" + (PrimaryEquipmentPolicy.LockedDefName(
+                        OrderedWorkGameComponent.GetOrCreate()?.GetEntry(pawn)) ?? "-"));
                 return true;
             }
             catch (Exception exception)

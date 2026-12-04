@@ -82,6 +82,7 @@ namespace OrderedWork.Jobs
                 return;
             }
             pawn.equipment!.AddEquipment(target);
+            PrimaryEquipmentPolicy.TryLockManualEquip(pawn, target);
             EquipmentDiagnostics.Log("[OrderedWork][EquipWeapon] " + pawn.LabelShort
                 + " equipped " + target.LabelShort);
         }

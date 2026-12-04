@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using OrderedWork.Core;
+using RimWorld;
 using Verse;
 
 namespace OrderedWork.Data
@@ -43,6 +44,9 @@ namespace OrderedWork.Data
         /// Not scribed.
         /// </summary>
         public int captureSuppressedUntilTick;
+
+        /// <summary>Runtime-only WorkType captured when a queued Equip now intent is created.</summary>
+        public WorkTypeDef? equipmentActiveWorkType;
 
         public void ExposeData()
         {
