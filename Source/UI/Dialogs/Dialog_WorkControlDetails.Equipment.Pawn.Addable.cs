@@ -33,6 +33,9 @@ namespace OrderedWork.UI
             public int Count;
             public bool IsWeapon;
             public bool IsForbidden;
+            public bool Available;
+            public Thing? AvailableCopy;
+            public int FreeCount;
             public EquipmentCandidateColor Color;
             public List<ApparelSlotKey> Cells = new List<ApparelSlotKey>();
         }
@@ -61,7 +64,7 @@ namespace OrderedWork.UI
                     .ToList();
             }
             candidates = candidates
-                .Where(candidate => candidate.Copies.Any(IsAddableThingAvailable))
+                .Where(candidate => candidate.Available)
                 .ToList();
             if (candidates.Count == 0)
             {
@@ -77,18 +80,12 @@ namespace OrderedWork.UI
                     UiRows rows = new UiRows(view, rowHeight, 4f);
                     foreach (AddableCandidate candidate in candidates)
                     {
-                        Thing? copy = candidate.Copies.FirstOrDefault(IsAddableThingAvailable);
+                        Thing? copy = candidate.AvailableCopy;
                         if (copy == null)
                         {
                             continue;
                         }
-                        int freeCount = candidate.Copies
-                            .Where(IsAddableThingAvailable)
-                            .Sum(value => value.stackCount);
-                        if (freeCount <= 0)
-                        {
-                            continue;
-                        }
+                        int freeCount = candidate.FreeCount;
                         Rect row = rows.Next();
                         Widgets.DrawBoxSolid(row, UiColors.Card);
                         Widgets.DrawBox(row, 1);
@@ -122,6 +119,10 @@ namespace OrderedWork.UI
                         GUI.color = previous;
                         Text.Font = GameFont.Small;
 
+                        if (string.IsNullOrEmpty(candidate.Tooltip))
+                        {
+                            candidate.Tooltip = AddableTooltip(copy);
+                        }
                         string tooltip = candidate.Tooltip
                             + "\n" + T("OrderedWork.Equipment.EquipDirect",
                                 "Click to use this exact copy.");
@@ -263,7 +264,7 @@ namespace OrderedWork.UI
             if (equipmentAddCandidates != null && equipmentAddCachePawn == pawn
                 && equipmentAddCacheKey == cacheKey
                 && ReferenceEquals(equipmentAddCachePlan, plan)
-                && tick - equipmentAddCacheTick < 30)
+                && tick - equipmentAddCacheTick < 300)
             {
                 return equipmentAddCandidates;
             }
@@ -321,7 +322,7 @@ namespace OrderedWork.UI
             {
                 return;
             }
-            const int batch = 96;
+            const int batch = 32;
             int end = Mathf.Min(addableScanThings.Count, addableScanIndex + batch);
             for (; addableScanIndex < end; addableScanIndex++)
             {
@@ -332,7 +333,25 @@ namespace OrderedWork.UI
                 equipmentAddCandidates = addableScanGroups.Values.ToList();
                 return;
             }
-
+            foreach (AddableCandidate candidate in addableScanGroups.Values)
+            {
+                candidate.Available = false;
+                candidate.AvailableCopy = null;
+                candidate.FreeCount = 0;
+                foreach (Thing copy in candidate.Copies)
+                {
+                    if (!IsAddableThingAvailable(copy))
+                    {
+                        continue;
+                    }
+                    candidate.Available = true;
+                    if (candidate.AvailableCopy == null)
+                    {
+                        candidate.AvailableCopy = copy;
+                    }
+                    candidate.FreeCount += copy.stackCount;
+                }
+            }
             equipmentAddCandidates = addableScanGroups.Values
                 .OrderBy(candidate => CandidateRank(candidate.Color))
                 .ThenBy(candidate => candidate.Label, StringComparer.OrdinalIgnoreCase)
@@ -412,8 +431,8 @@ namespace OrderedWork.UI
                     DefName = thing.def.defName,
                     Label = string.IsNullOrWhiteSpace(bookTitle)
                         ? thing.LabelCap.ToString() : bookTitle,
-                    Details = ThingDetails(thing),
-                    Tooltip = AddableTooltip(thing),
+                    Details = QualityLabel(thing),
+                    Tooltip = "",
                     Thing = thing,
                     IsWeapon = isWeapon,
                     IsForbidden = thing.IsForbidden(pawn),

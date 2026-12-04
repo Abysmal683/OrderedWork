@@ -2360,3 +2360,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L212: Fixed invalid Book→Apparel cast path by skipping the optional vanilla apparel optimizer when a carried Book exists and catching optimizer exceptions. Addable stored take now uses TakeFromContainer; generic bookcase contents are extracted through a targetB container job. Book tooltip duplication reduced. Build 0/0, tests 89/89, localization 0/0.
 
 - L213: Wear/replace policy defined: personal clothing inventory-first; work clothing may stay at the source outfit stand only when safe, otherwise inventory; anchor/stockpile before ground; no personal/forced items on mannequins. Current extract-to-inventory then Wear path intentionally kept.
+
+- L214: Addable performance fix: availability is computed once per scan, not twice per frame with pathfinding; scan batch reduced to 32 and cache extended to 300 ticks; tooltip details are lazy/visible-row only; book identity includes title. Build 0/0, tests 89/89, localization 0/0.
