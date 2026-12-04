@@ -2319,3 +2319,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L202: WornPriority now recognizes tagged apparel by Def membership in any active set cell; missing footprint/cell mismatch no longer falsely classifies tagged clothes as vanilla. Vanilla-only pieces still get max rank. Direct priority logs should show tagged worn ranks. Build 0/0, tests 89/89, localization 0/0.
 
 - L203: Outfit-stand integration (Odyssey gated): planner searches Building_OutfitStand.HeldItems, creates a targetB Wear job that walks to the stand, removes the apparel into pawn inventory, then reuses the wear flow. Addable scan includes stand HeldItems and direct add handles stand copies. Build 0/0, tests 89/89, localization 0/0.
+
+- L204: Addable dedupes scanned objects by `thing.thingIDNumber` at source and candidate collection, so a Thing visible through both lister and a container is counted once. Closed/generic hidden storage remains a separate scan extension. Build 0/0, tests 89/89, localization 0/0.

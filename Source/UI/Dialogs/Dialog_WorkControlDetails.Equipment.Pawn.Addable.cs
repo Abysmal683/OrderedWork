@@ -303,7 +303,11 @@ namespace OrderedWork.UI
                     }
                 }
             }
-            addableScanThings = new List<Thing>(source);
+            addableScanThings = source
+                .Where(thing => thing != null)
+                .GroupBy(thing => thing.thingIDNumber)
+                .Select(group => group.First())
+                .ToList();
             addableScanIndex = 0;
             addableScanActive = true;
             addableScanKey = cacheKey;
@@ -423,6 +427,10 @@ namespace OrderedWork.UI
                     Cells = cells
                 };
                 addableScanGroups[identity] = candidate;
+            }
+            if (candidate.Copies.Any(value => value.thingIDNumber == thing.thingIDNumber))
+            {
+                return;
             }
             candidate.Copies.Add(thing);
             candidate.Count += thing.stackCount;
