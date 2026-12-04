@@ -1110,7 +1110,28 @@ FindStoredApparel
 The current `FindInventoryApparel`/`FindAvailableApparel` paths do not see
 container contents, which is why stored clothing is invisible regardless of the
 storage mod.
-## B7 — primary inventory and require ghosts
+### Wear/replace storage policy (v1)
+
+Recommended simple order:
+
+```text
+replaced personal clothing
+→ pawn inventory first
+→ anchor/stockpile with valid acceptance
+→ unlocked ground only as last resort
+
+replaced work clothing
+→ source outfit stand only when it is safe to do so:
+   stand is the active source and its ApparelSourceEnabled is off/not sharing
+→ otherwise inventory
+→ otherwise anchor/stockpile
+```
+
+Do not put personal, high-value, forced, or borrowed clothing on a
+mannequin. Do not leave anything on a stand that autonomy may withdraw from.
+The current extract-to-inventory-then-wear path stays; it is simpler and
+preserves the existing Wear fallback. A direct wear-from-container driver is
+not worth the extra state for v1.## B7 — primary inventory and require ghosts
 
 This is separate from B6 stands. It covers how a primary slot participates in
 inventory demand and how the editor exposes it.
@@ -2337,3 +2358,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L211: Addable tooltip enrichment: book title/detailed description/inspect string; apparel armor sharp/blunt/heat and comfort; ranged weapon DPS/accuracy/AP/range; melee DPS. Book identity includes title. Build 0/0, tests 89/89, localization 0/0.
 
 - L212: Fixed invalid Book→Apparel cast path by skipping the optional vanilla apparel optimizer when a carried Book exists and catching optimizer exceptions. Addable stored take now uses TakeFromContainer; generic bookcase contents are extracted through a targetB container job. Book tooltip duplication reduced. Build 0/0, tests 89/89, localization 0/0.
+
+- L213: Wear/replace policy defined: personal clothing inventory-first; work clothing may stay at the source outfit stand only when safe, otherwise inventory; anchor/stockpile before ground; no personal/forced items on mannequins. Current extract-to-inventory then Wear path intentionally kept.
