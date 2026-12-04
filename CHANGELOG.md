@@ -6,6 +6,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased] - 2026-11-25
 
 ### Fixed
+- Manual inventory equip, take and apparel actions no longer let the interrupted work job start its think-tree replacement between stopping the old job and starting the manual action. This fixes undrafted pawns appearing unable to equip an inventory weapon until drafted.
 - Addable quantity selection now uses vanilla `Dialog_Slider` (the same polished Take/Drop X flow) and clamps to the selected card stack. Vanilla `JobGiver_OptimizeApparel` is guarded against non-apparel entries: the inventory prefix skips books/corpses, and a narrow `InvalidCastException` finalizer suppresses the cast spam when the offender comes from a haul source.
 - Equipment tag rows now compare actual worn apparel: Complete, Contributing, Pending and Inactive; Pending is blue when a planned matching piece is not yet worn. Assigned-set drag uses UiDragState with insertion line/floating set icon and hides tooltips while active.
 - Equipment metadata no longer throws `IndexOutOfRangeException` when leaving Mannequin mode: the header is relaid out before the Detail-only buttons are indexed.

@@ -37,7 +37,11 @@ namespace OrderedWork.Services
             // started an unrelated queued one. Only end the original job.
             if (current != null && ReferenceEquals(pawn.jobs?.curJob, current))
             {
-                pawn.jobs.EndCurrentJob(JobCondition.InterruptForced);
+                // Manual actions start their own job immediately after this call.
+                // Starting the next think-tree job here triggers pre-work first
+                // and can swallow the manual equip/take action.
+                pawn.jobs.EndCurrentJob(JobCondition.InterruptForced,
+                    startNewJob: false);
             }
         }
 

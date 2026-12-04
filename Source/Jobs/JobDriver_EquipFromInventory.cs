@@ -35,6 +35,8 @@ namespace OrderedWork.Jobs
                 return;
             }
             duration = (int)(Weapon.GetStatValue(StatDefOf.EquipDelay, true) * 60f);
+            EquipmentDiagnostics.Log("[OrderedWork][EquipWeapon] start " + pawn.LabelShort
+                + " target=" + Weapon.LabelShort + " id=" + Weapon.thingIDNumber);
         }
 
         protected override IEnumerable<Toil> MakeNewToils()
