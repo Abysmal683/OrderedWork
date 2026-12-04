@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using OrderedWork.Data;
 using OrderedWork.Localization;
 using OrderedWork.Services;
 using OrderedWork.UI.Layout;
@@ -27,7 +28,8 @@ namespace OrderedWork.UI
             bool queued;
             if (addableMode == AddableMode.Primary && copy is ThingWithComps equipment)
             {
-                queued = EquipmentExecutionService.EquipPrimaryNow(pawn, equipment, UiKeyBindings.QueueOrder);
+                queued = EquipmentExecutionService.EquipPrimaryNow(pawn, equipment, UiKeyBindings.QueueOrder,
+                    lockAfterEquip: true);
             }
             else if (addableMode == AddableMode.Inventory && copy.stackCount > 1)
             {
@@ -55,6 +57,26 @@ namespace OrderedWork.UI
             }
 
             FinishAdd(candidate, queued);
+            ShowPrimaryLockMessage(copy, queued);
+        }
+
+        private void ShowPrimaryLockMessage(Thing copy, bool queued)
+        {
+            if (!queued || addableMode != AddableMode.Primary
+                || OrderedWorkMod.Settings?.lockManualPrimary != true)
+            {
+                return;
+            }
+            var entry = OrderedWorkGameComponent.GetOrCreate()?.GetEntry(pawn);
+            if (entry == null
+                || !PrimaryEquipmentPolicy.IsLocked(entry, copy.def.defName))
+            {
+                return;
+            }
+            Messages.Message(string.Format(
+                T("OrderedWork.Equipment.PrimaryLocked",
+                    "Primary locked: {0}. This pawn will not change primary automatically. Right-click the primary to unlock."),
+                copy.LabelCap), MessageTypeDefOf.TaskCompletion, false);
         }
 
         private void CompleteInventoryTake(Thing copy, AddableCandidate candidate,

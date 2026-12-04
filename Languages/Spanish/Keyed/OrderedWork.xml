@@ -291,6 +291,7 @@
   <OrderedWork.Equipment.EquipDirectBlocked>Esta copia no encaja en la celda seleccionada.</OrderedWork.Equipment.EquipDirectBlocked>
   <OrderedWork.Equipment.EquipDirectQueued>Wear encolado para {0}.</OrderedWork.Equipment.EquipDirectQueued>
   <OrderedWork.Equipment.EquipDirectFailed>No se pudo encolar el trabajo Wear.</OrderedWork.Equipment.EquipDirectFailed>
+  <OrderedWork.Equipment.PrimaryLocked>Primaria bloqueada: {0}. Este peón no cambiará de primaria automáticamente. Haz clic derecho en la primaria para desbloquear.</OrderedWork.Equipment.PrimaryLocked>
   <OrderedWork.Equipment.CopyUnavailable>Esa copia ya no está disponible.</OrderedWork.Equipment.CopyUnavailable>
   <OrderedWork.Equipment.AddSetHint>Asignar un conjunto a este rol.</OrderedWork.Equipment.AddSetHint>
   <OrderedWork.Equipment.AssignedHint>Arrastra para reordenar. Clic derecho para quitar esta asignación.</OrderedWork.Equipment.AssignedHint>
@@ -431,6 +432,8 @@
   <OrderedWork.Config.General.EquipmentSearchAreaTip>Activado: busca alrededor del área de trabajo actual. Desactivado: busca en todo el mapa.</OrderedWork.Config.General.EquipmentSearchAreaTip>
   <OrderedWork.Config.General.EquipmentDragGap>Mostrar hueco al arrastrar ropa</OrderedWork.Config.General.EquipmentDragGap>
   <OrderedWork.Config.General.EquipmentDragGapTip>Activado: reserva un hueco vacío al arrastrar. Desactivado: muestra solo una línea de inserción.</OrderedWork.Config.General.EquipmentDragGapTip>
+  <OrderedWork.Config.General.LockManualPrimary>Bloquear primaria equipada manualmente</OrderedWork.Config.General.LockManualPrimary>
+  <OrderedWork.Config.General.LockManualPrimaryTip>Activado: equipar manualmente una primaria desde Addable o equipo directo bloquea esa arma contra cambios automáticos de primaria. Desactivado: el equipo manual no cambia el plan de primaria actual.</OrderedWork.Config.General.LockManualPrimaryTip>
   <OrderedWork.Config.General.EquipmentRadius>Radio de búsqueda: {0}</OrderedWork.Config.General.EquipmentRadius>
   <OrderedWork.Config.General.EquipmentSearchDisabled>El área de búsqueda está inactiva mientras el sistema de equipo está desactivado.</OrderedWork.Config.General.EquipmentSearchDisabled>
   <OrderedWork.Equipment.CurrentJob>Trabajo</OrderedWork.Equipment.CurrentJob>

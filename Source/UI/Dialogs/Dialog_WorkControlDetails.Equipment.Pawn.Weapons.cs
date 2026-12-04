@@ -24,7 +24,7 @@ namespace OrderedWork.UI
             ThingWithComps? pending = EquipmentDressTracker.PendingEquip(pawn).FirstOrDefault();
             ThingWithComps? display = primary ?? pending;
             PawnWorkOrder? weaponOrder = OrderedWorkGameComponent.GetOrCreate()?.GetEntry(pawn);
-            string? forcedDef = ForcedPrimaryDefName(weaponOrder);
+            string? forcedDef = PrimaryEquipmentPolicy.LockedDefName(weaponOrder);
             bool primaryForced = forcedDef != null
                 && display != null
                 && string.Equals(forcedDef, display.def.defName, StringComparison.Ordinal);
@@ -182,34 +182,9 @@ namespace OrderedWork.UI
             Find.WindowStack.Add(new FloatMenu(options));
         }
 
-        private static string? ForcedPrimaryDefName(PawnWorkOrder? entry)
-        {
-            return entry?.equipmentOverrides?.FirstOrDefault(value => value != null
-                && string.Equals(value.kind, "primary_equipment", StringComparison.Ordinal)
-                && !string.IsNullOrWhiteSpace(value.defName))?.defName;
-        }
-
-        private static bool IsPrimaryForced(PawnWorkOrder? entry, string defName)
-        {
-            return entry?.equipmentOverrides?.Any(value => value != null
-                && string.Equals(value.kind, "primary_equipment", StringComparison.Ordinal)
-                && string.Equals(value.defName, defName, StringComparison.Ordinal)) == true;
-        }
-
         private void SetPrimaryForced(PawnWorkOrder entry, string defName, bool forced)
         {
-            entry.equipmentOverrides.RemoveAll(value => value != null
-                && string.Equals(value.kind, "primary_equipment", StringComparison.Ordinal));
-            if (forced)
-            {
-                entry.equipmentOverrides.Add(new PawnEquipmentOverride
-                {
-                    kind = "primary_equipment",
-                    defName = defName
-                });
-            }
-            entry.NormalizePolicy();
-            entry.orderVersion++;
+            PrimaryEquipmentPolicy.SetLocked(entry, forced ? defName : null);
             InventoriesChanged();
         }
 

@@ -82,6 +82,12 @@ namespace OrderedWork
                         ref Settings.equipmentApparelDragGap,
                         ConfigText("OrderedWork.Config.General.EquipmentDragGapTip",
                             "On: reserve an empty slot while dragging. Off: show an insertion line only."));
+                    list.CheckboxLabeled(
+                        ConfigText("OrderedWork.Config.General.LockManualPrimary",
+                            "Lock manually equipped primary"),
+                        ref Settings.lockManualPrimary,
+                        ConfigText("OrderedWork.Config.General.LockManualPrimaryTip",
+                            "On: manually equipping a primary from Addable or direct equip locks that weapon against automatic primary changes. Off: manual equip leaves the current primary plan unchanged."));
                 }
                 else
                 {

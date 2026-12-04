@@ -144,7 +144,8 @@ namespace OrderedWork.Services
         }
 
         /// <summary>Queues one vanilla Equip job for an exact primary equipment copy.</summary>
-        public static bool EquipPrimaryNow(Pawn pawn, ThingWithComps equipment, bool queue = false)
+        public static bool EquipPrimaryNow(Pawn pawn, ThingWithComps equipment, bool queue = false,
+            bool lockAfterEquip = false)
         {
             if (pawn == null || pawn.jobs == null || pawn.equipment == null || equipment == null
                 || equipment.Destroyed || !equipment.Spawned || pawn.Map == null
@@ -162,6 +163,11 @@ namespace OrderedWork.Services
                 Job job = EquipmentJobFactory.Equip(equipment, false);
                 EquipmentDressTracker.Register(pawn, new[] { job });
                 EquipmentJobScheduler.StartOrQueue(pawn, job, queue);
+                if (lockAfterEquip)
+                {
+                    PrimaryEquipmentPolicy.TryLockManualEquip(
+                        OrderedWorkGameComponent.GetOrCreate()?.GetEntry(pawn), equipment);
+                }
                 return true;
             }
             catch (Exception exception)

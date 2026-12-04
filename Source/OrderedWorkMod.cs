@@ -183,6 +183,7 @@ namespace OrderedWork
                 Settings.skillFilterPassion = true;
                 Settings.skillFilterExpertise = false;
                 Settings.skillFilterMods = true;
+                Settings.lockManualPrimary = false;
                 Settings.recommendationPins.Clear();
                 Settings.recommendationPins.Add("Patient");
                 Settings.recommendationPins.Add("PatientBedRest");

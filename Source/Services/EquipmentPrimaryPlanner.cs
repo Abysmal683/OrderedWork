@@ -22,7 +22,7 @@ namespace OrderedWork.Services
                     ? new List<string>()
                     : new List<string> { plan.PrimaryEquipmentDefName });
             string? currentPrimary = pawn.equipment?.Primary?.def.defName;
-            string? forcedDef = ForcedPrimaryDefName(entry);
+            string? forcedDef = PrimaryEquipmentPolicy.LockedDefName(entry);
             EquipmentDiagnostics.Log("[OrderedWork][PrimaryProbe] " + pawn.LabelShort
                 + " current=" + (currentPrimary ?? "none")
                 + " alternatives=" + string.Join(",", primaryAlternatives)
@@ -151,13 +151,6 @@ namespace OrderedWork.Services
                 return true;
             }
             return false;
-        }
-
-        private static string? ForcedPrimaryDefName(PawnWorkOrder? entry)
-        {
-            return entry?.equipmentOverrides?.FirstOrDefault(value => value != null
-                && string.Equals(value.kind, "primary_equipment", StringComparison.Ordinal)
-                && !string.IsNullOrWhiteSpace(value.defName))?.defName;
         }
 
     }
