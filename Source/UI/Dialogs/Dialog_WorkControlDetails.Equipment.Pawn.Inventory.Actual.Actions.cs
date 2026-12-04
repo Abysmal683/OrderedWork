@@ -23,12 +23,16 @@ namespace OrderedWork.UI
                     delegate
                     {
                         if (!EquipmentExecutionService.EquipFromInventory(pawn,
-                                (ThingWithComps)entry.Thing, UiKeyBindings.QueueOrder))
+                                (ThingWithComps)entry.Thing, UiKeyBindings.QueueOrder,
+                                lockAfterEquip: true))
                         {
                             Messages.Message(T("OrderedWork.Equipment.InventoryEquipFailed",
                                 "Could not equip that inventory weapon."),
                                 MessageTypeDefOf.RejectInput, false);
+                            return;
                         }
+                        PrimaryEquipmentPolicy.ShowManualLockMessage(pawn,
+                            (ThingWithComps)entry.Thing);
                     }));
             }
             if (entry.Thing is Apparel apparel)

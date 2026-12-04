@@ -165,8 +165,7 @@ namespace OrderedWork.Services
                 EquipmentJobScheduler.StartOrQueue(pawn, job, queue);
                 if (lockAfterEquip)
                 {
-                    PrimaryEquipmentPolicy.TryLockManualEquip(
-                        OrderedWorkGameComponent.GetOrCreate()?.GetEntry(pawn), equipment);
+                    PrimaryEquipmentPolicy.TryLockManualEquip(pawn, equipment);
                 }
                 return true;
             }
@@ -330,7 +329,8 @@ namespace OrderedWork.Services
             }
         }
 
-        public static bool EquipFromInventory(Pawn pawn, ThingWithComps weapon, bool queue = false)
+        public static bool EquipFromInventory(Pawn pawn, ThingWithComps weapon, bool queue = false,
+            bool lockAfterEquip = false)
         {
             if (pawn?.inventory?.innerContainer == null || pawn.equipment == null || weapon == null
                 || weapon.Destroyed || weapon.def.equipmentType != EquipmentType.Primary
@@ -348,6 +348,10 @@ namespace OrderedWork.Services
                 Job job = EquipmentJobFactory.Equip(weapon, true);
                 EquipmentDressTracker.Register(pawn, new[] { job });
                 EquipmentJobScheduler.StartOrQueue(pawn, job, queue);
+                if (lockAfterEquip)
+                {
+                    PrimaryEquipmentPolicy.TryLockManualEquip(pawn, weapon);
+                }
                 return true;
             }
             catch (Exception exception)

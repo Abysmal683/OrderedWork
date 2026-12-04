@@ -26,6 +26,28 @@ namespace OrderedWork.Harmony
         }
     }
 
+    [HarmonyPatch(typeof(Pawn_JobTracker), nameof(Pawn_JobTracker.StartJob))]
+    internal static class EquipmentManualPrimaryLockPatch
+    {
+        [HarmonyPostfix]
+        [HarmonyPriority(Priority.Last)]
+        private static void Postfix(Pawn_JobTracker __instance, Job newJob)
+        {
+            if (newJob == null || newJob.def != JobDefOf.Equip
+                || !newJob.playerForced
+                || newJob.targetA.Thing is not ThingWithComps weapon)
+            {
+                return;
+            }
+            Pawn? pawn = __instance != null
+                ? EquipmentPreWorkPatch.PawnRef(__instance) : null;
+            if (PrimaryEquipmentPolicy.TryLockManualEquip(pawn, weapon))
+            {
+                PrimaryEquipmentPolicy.ShowManualLockMessage(pawn, weapon);
+            }
+        }
+    }
+
     [HarmonyPatch(typeof(Pawn_ApparelTracker), nameof(Pawn_ApparelTracker.Notify_ApparelChanged))]
     internal static class EquipmentApparelChangedPatch
     {
