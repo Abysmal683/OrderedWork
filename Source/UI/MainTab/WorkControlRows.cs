@@ -8,6 +8,7 @@ using OrderedWork.Services;
 using RimWorld;
 using UnityEngine;
 using Verse;
+using OrderedWork.UI.Layout;
 
 namespace OrderedWork.UI
 {
@@ -169,7 +170,7 @@ namespace OrderedWork.UI
                         && Event.current.button == 0
                         && nameRect.Contains(Event.current.mousePosition))
                     {
-                        bool shift = Event.current.shift;
+                        bool shift = UiKeyBindings.Shift;
                         if (Event.current.clickCount == 2)
                         {
                             Find.Selector.ClearSelection();

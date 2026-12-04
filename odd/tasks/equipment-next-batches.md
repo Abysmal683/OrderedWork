@@ -2327,3 +2327,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L206: Addable manual path now ignores outfit-stand ApparelSourceEnabled and uses player-forced wear; autonomous planner still respects the switch. Addable also scans generic Building_Storage/ThingOwner and dedupes by thingID. UI camera/input analysis: use KeyBindingDefOf.MapDolly_*/MapZoom_* and KeyPrefs, never hardcode WASD; do not add map-camera code until window absorption is tested. Build 0/0, tests 89/89, localization 0/0.
 
 - L207: Addable stored detection now treats direct Building/ThingOwner parents as stored and manual apparel equip accepts either holder form. Deduplication remains by thingID; manual Addable uses playerForced. Build 0/0, tests 89/89, localization 0/0.
+
+- L208: Keybinding audit complete: camera/time hotkeys use KeyBindingDefOf.MapDolly_*/TimeSpeed_*/TogglePause; queue uses QueueOrder; quantity/additive modifiers use ModifierIncrement_10x/100x; search cancel uses KeyBindingDefOf.Cancel. No hardcoded WASD/digits/Shift-Ctrl modifier keys remain in UI paths. Build 0/0, tests 89/89, localization 0/0. Source E6503FF9; install pending while game is running.

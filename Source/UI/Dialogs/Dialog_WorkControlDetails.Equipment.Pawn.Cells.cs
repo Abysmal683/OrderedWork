@@ -73,10 +73,10 @@ namespace OrderedWork.UI
                     }
                     : null;
                 Action? dropAll = hasWorn
-                    ? (Action)delegate { ApplyToAllWorn(false, Event.current.shift); }
+                    ? (Action)delegate { ApplyToAllWorn(false, UiKeyBindings.QueueOrder); }
                     : null;
                 Action? storeAll = hasWorn
-                    ? (Action)delegate { ApplyToAllWorn(true, Event.current.shift); }
+                    ? (Action)delegate { ApplyToAllWorn(true, UiKeyBindings.QueueOrder); }
                     : null;
                 Find.WindowStack.Add(new FloatMenu(new List<FloatMenuOption>
                 {
@@ -87,7 +87,7 @@ namespace OrderedWork.UI
                             {
                                 EquipmentExecutionService.EquipApparelOnlyNow(
                                     pawn, order, catalog, GetEquipmentSets(),
-                                    queue: Event.current.shift);
+                                    queue: UiKeyBindings.QueueOrder);
                             }
                             : null),
                     new FloatMenuOption(
@@ -413,7 +413,7 @@ namespace OrderedWork.UI
             }
             if (Widgets.ButtonInvisible(rect))
             {
-                bool additive = Event.current.shift || Event.current.control;
+                bool additive = UiKeyBindings.Shift || UiKeyBindings.Control;
                 if (additive)
                 {
                     if (!selectedPawnCells.Add(cell))

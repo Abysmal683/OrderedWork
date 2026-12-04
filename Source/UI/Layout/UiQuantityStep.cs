@@ -11,11 +11,11 @@ namespace OrderedWork.UI.Layout
         public static int Current()
         {
             int step = 1;
-            if (Event.current.shift)
+            if (UiKeyBindings.Shift)
             {
                 step *= 10;
             }
-            if (Event.current.control)
+            if (UiKeyBindings.Control)
             {
                 step *= 100;
             }

@@ -1,4 +1,5 @@
 using UnityEngine;
+using OrderedWork.UI.Layout;
 using Verse;
 
 namespace OrderedWork.UI
@@ -43,15 +44,13 @@ namespace OrderedWork.UI
             }
 
             // Shift+wheel is the quick horizontal access; normal wheel remains vertical.
-            bool ctrl = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
+            bool ctrl = UiKeyBindings.Control;
             if (ctrlOnly && !ctrl)
             {
                 return false;
             }
 
-            bool shift = Event.current.shift
-                || Input.GetKey(KeyCode.LeftShift)
-                || Input.GetKey(KeyCode.RightShift);
+            bool shift = UiKeyBindings.Shift;
             float delta = Mathf.Abs(Event.current.delta.y) > 0.001f
                 ? Event.current.delta.y
                 : Event.current.delta.x;

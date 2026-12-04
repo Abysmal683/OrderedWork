@@ -1,4 +1,5 @@
 using UnityEngine;
+using RimWorld;
 using Verse;
 
 namespace OrderedWork.UI.Layout
@@ -20,7 +21,8 @@ namespace OrderedWork.UI.Layout
             {
                 GUI.FocusControl(null);
             }
-            if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.Escape)
+            if (Event.current.type == EventType.KeyDown
+                && UiKeyBindings.IsEvent(Event.current, KeyBindingDefOf.Cancel))
             {
                 GUI.FocusControl(null);
                 Event.current.Use();

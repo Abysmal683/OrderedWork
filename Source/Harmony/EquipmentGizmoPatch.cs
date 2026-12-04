@@ -9,6 +9,7 @@ using OrderedWork.Services;
 using OrderedWork.UI;
 using RimWorld;
 using UnityEngine;
+using OrderedWork.UI.Layout;
 using Verse;
 
 namespace OrderedWork.Harmony
@@ -68,7 +69,7 @@ namespace OrderedWork.Harmony
                 action = delegate
                 {
                     bool area = OrderedWorkMod.Settings?.equipmentSearchAreaEnabled ?? true;
-                    Run(__instance, area ? DefaultRadius() : null, !area, Event.current.shift);
+                    Run(__instance, area ? DefaultRadius() : null, !area, UiKeyBindings.QueueOrder);
                 },
                 MenuFactory = delegate { return BuildMenu(__instance); }
             });

@@ -306,10 +306,14 @@ namespace OrderedWork.UI
             }
             float speed = Find.CameraDriver.RootSize * 0.9f * Time.unscaledDeltaTime;
             bool moved = false;
-            if (Input.GetKey(KeyCode.W)) { position += Vector3.forward * speed; moved = true; }
-            if (Input.GetKey(KeyCode.S)) { position += Vector3.back * speed; moved = true; }
-            if (Input.GetKey(KeyCode.A)) { position += Vector3.left * speed; moved = true; }
-            if (Input.GetKey(KeyCode.D)) { position += Vector3.right * speed; moved = true; }
+            if (UiKeyBindings.IsDown(KeyBindingDefOf.MapDolly_Up))
+            { position += Vector3.forward * speed; moved = true; }
+            if (UiKeyBindings.IsDown(KeyBindingDefOf.MapDolly_Down))
+            { position += Vector3.back * speed; moved = true; }
+            if (UiKeyBindings.IsDown(KeyBindingDefOf.MapDolly_Left))
+            { position += Vector3.left * speed; moved = true; }
+            if (UiKeyBindings.IsDown(KeyBindingDefOf.MapDolly_Right))
+            { position += Vector3.right * speed; moved = true; }
             if (moved)
             {
                 Find.CameraDriver.SetRootPosAndSize(position, Find.CameraDriver.RootSize);
@@ -325,40 +329,42 @@ namespace OrderedWork.UI
                 return;
             }
 
-            switch (current.keyCode)
+            if (UiKeyBindings.IsEvent(current, KeyBindingDefOf.TimeSpeed_Normal))
             {
-                case KeyCode.Alpha1:
-                case KeyCode.Keypad1:
-                    Find.TickManager.CurTimeSpeed = TimeSpeed.Normal;
-                    PlayTimeSound(TimeSpeed.Normal);
-                    current.Use();
-                    break;
-                case KeyCode.Alpha2:
-                case KeyCode.Keypad2:
-                    Find.TickManager.CurTimeSpeed = TimeSpeed.Fast;
-                    PlayTimeSound(TimeSpeed.Fast);
-                    current.Use();
-                    break;
-                case KeyCode.Alpha3:
-                case KeyCode.Keypad3:
-                    Find.TickManager.CurTimeSpeed = TimeSpeed.Superfast;
-                    PlayTimeSound(TimeSpeed.Superfast);
-                    current.Use();
-                    break;
-                case KeyCode.Alpha4:
-                case KeyCode.Keypad4:
-                    Find.TickManager.CurTimeSpeed = TimeSpeed.Ultrafast;
-                    PlayTimeSound(TimeSpeed.Ultrafast);
-                    current.Use();
-                    break;
-                case KeyCode.Space:
-                    Find.TickManager.TogglePaused();
-                    PlayTimeSound(Find.TickManager.Paused ? TimeSpeed.Paused : TimeSpeed.Normal);
-                    current.Use();
-                    break;
+                Find.TickManager.CurTimeSpeed = TimeSpeed.Normal;
+                PlayTimeSound(TimeSpeed.Normal);
+                current.Use();
+                return;
+            }
+            if (UiKeyBindings.IsEvent(current, KeyBindingDefOf.TimeSpeed_Fast))
+            {
+                Find.TickManager.CurTimeSpeed = TimeSpeed.Fast;
+                PlayTimeSound(TimeSpeed.Fast);
+                current.Use();
+                return;
+            }
+            if (UiKeyBindings.IsEvent(current, KeyBindingDefOf.TimeSpeed_Superfast))
+            {
+                Find.TickManager.CurTimeSpeed = TimeSpeed.Superfast;
+                PlayTimeSound(TimeSpeed.Superfast);
+                current.Use();
+                return;
+            }
+            if (UiKeyBindings.IsEvent(current, KeyBindingDefOf.TimeSpeed_Ultrafast))
+            {
+                Find.TickManager.CurTimeSpeed = TimeSpeed.Ultrafast;
+                PlayTimeSound(TimeSpeed.Ultrafast);
+                current.Use();
+                return;
+            }
+            if (UiKeyBindings.IsEvent(current, KeyBindingDefOf.TogglePause))
+            {
+                Find.TickManager.TogglePaused();
+                PlayTimeSound(Find.TickManager.Paused
+                    ? TimeSpeed.Paused : TimeSpeed.Normal);
+                current.Use();
             }
         }
-
         private static void PlayTimeSound(TimeSpeed speed)
         {
             try

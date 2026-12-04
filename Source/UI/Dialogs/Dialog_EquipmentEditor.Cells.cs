@@ -8,6 +8,7 @@ using OrderedWork.UI.Layout;
 using RimWorld;
 using UnityEngine;
 using Verse;
+using OrderedWork.UI.Layout;
 
 namespace OrderedWork.UI
 {
@@ -287,7 +288,7 @@ namespace OrderedWork.UI
 
             if (Widgets.ButtonInvisible(rect))
             {
-                bool additive = Event.current.shift || selectedCells.Contains(cell);
+                bool additive = UiKeyBindings.Shift || selectedCells.Contains(cell);
                 if (additive)
                 {
                     if (!selectedCells.Remove(cell))
