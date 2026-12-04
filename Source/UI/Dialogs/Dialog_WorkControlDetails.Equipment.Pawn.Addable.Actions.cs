@@ -1,13 +1,8 @@
-using System;
 using System.Collections.Generic;
-using System.Linq;
-using OrderedWork.Core;
-using OrderedWork.Data;
 using OrderedWork.Localization;
 using OrderedWork.Services;
 using OrderedWork.UI.Layout;
 using RimWorld;
-using UnityEngine;
 using Verse;
 using Verse.AI;
 
@@ -113,6 +108,5 @@ namespace OrderedWork.UI
             }
             Find.WindowStack.Add(new FloatMenu(options));
         }
-
     }
 }
