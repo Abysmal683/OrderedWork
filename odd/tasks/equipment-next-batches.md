@@ -1071,6 +1071,45 @@ no matching storage anchor
 → inventory
 → unlocked ground near origin
 ```
+### Storage mod compatibility audit
+
+Installed storage mods inspected:
+
+```text
+Adaptive Storage Framework     Building_Storage / ThingOwner / IThingHolder
+Reel's Expanded Storage        Building_Storage / ThingOwner / IThingHolder
+Supply Shelf                   Building_Storage / ThingOwner / IThingHolder
+Haul Master                    Building_Storage / ThingOwner / IThingHolder
+Adaptive Primitive Storage     Building-based storage Defs
+Neat Storage                   Building/Stockpile based
+Gravship Storage               Building/Stockpile based
+```
+
+They expose the same vanilla storage surfaces, so one generic scan is enough:
+
+```text
+Building_OutfitStand -> HeldItems / AddApparel / RemoveApparel
+Building_Storage     -> GetStoreSettings / Accepts / IThingHolder
+IThingHolder         -> GetDirectlyHeldThings / ThingOwner
+Zone_Stockpile       -> spawned items already found by ground search
+```
+
+Do not hardcode mod Def names. Do not change storage settings, quality,
+durability or acceptance rules. The scan only finds already-stored items.
+
+Required minimal path:
+
+```text
+FindStoredApparel
+→ check outfit stand source/removal switches
+→ read ThingOwner contents for shelves/containers
+→ extract the chosen apparel to pawn inventory
+→ reuse the existing Wear job
+```
+
+The current `FindInventoryApparel`/`FindAvailableApparel` paths do not see
+container contents, which is why stored clothing is invisible regardless of the
+storage mod.
 ## B7 — primary inventory and require ghosts
 
 This is separate from B6 stands. It covers how a primary slot participates in
@@ -2264,3 +2303,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L194: B6 v1 simplified to a storage-assignment gizmo: bind a selected outfit stand/shelf/stockpile to an equipment set; stands expose apparel+primary Defs, general storage exposes all set Defs; no quality/durability/storage-rule overrides, no session/restore. All local set options remain visible.
 
 - L195: B6 v1 UI simplified further: the storage gizmo only opens the saved equipment sets, the player picks one, and it is applied to the selected storage. No per-item editor, no quality/durability override, no storage settings mutation.
+
+- L196: Storage-mod audit: Adaptive Storage Framework, Reel Expanded, Supply Shelf, Haul Master, Neat/Adaptive Primitive/Gravship storage expose Building_Storage/ThingOwner/IThingHolder. One generic stored-apparel scan is sufficient; no mod-specific Defs and no storage quality/durability changes. Current search remains inventory/ground only, so stored apparel is invisible.
