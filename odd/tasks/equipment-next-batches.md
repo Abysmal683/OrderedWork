@@ -2392,3 +2392,5 @@ Rules:
 - Verify after each batch; if any behavior or test changes, revert that batch before continuing.
 
 - L221: B9.1-B9.4 Addable split completed with behavior-preserving moves: state/model `c0a3ec0`, scanner `0e5d4b9`, view `b283854`, actions `aa3b869`. Build 0/0, tests pass, localization 0/0. B9 reference remains `v0.3.0-alpha.100-b6-refactor-base`. Next: B9.5 Wear/container seam review, then manual primary lock.
+
+- L222: B9.5 Wear/container review completed at 6cd7711: outfit-stand extraction plus make-room moved to JobDriver_WearFromInventory.Container.cs; JobDriver_TakeFromContainer stays cohesive (65 lines) because its ThingOwner/count semantics are not shared enough to justify a new service. Removed a duplicate using in the equip driver. No behavior change. Design-pattern rule for B9+: add an abstraction only with a second real caller or a policy that must stay consistent; existing EquipmentTransferService, EquipmentJobFactory and planner/service composition remain the preferred seams.
