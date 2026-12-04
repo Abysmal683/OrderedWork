@@ -159,7 +159,10 @@ namespace OrderedWork.Jobs
                 EndJobWith(JobCondition.Incompletable);
                 return;
             }
-            MakeRoomForTarget(target);
+            if (pawn.inventory?.innerContainer?.CanAcceptAnyOf(target, true) != true)
+            {
+                MakeRoomForTarget(target);
+            }
             if (pawn.inventory?.innerContainer?.TryAdd(target) != true)
             {
                 stand.AddApparel(target);

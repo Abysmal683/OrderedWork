@@ -2366,3 +2366,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L215: Wear-from-stand now removes conflicting old apparel before inserting the target into inventory, so the target no longer consumes the slot and forces the old piece to the ground. Vanilla optimizer is skipped whenever non-Apparel inventory exists, eliminating Book/Corpse cast errors. Build 0/0, tests 89/89, localization 0/0.
 
 - L216: Addable/TakeInventory reject Corpse/Pawn/Building and require `CanAcceptAnyOf`; this prevents the Compositable Loadouts Corpse→Apparel crash path from being fed by our inventory actions. The vanilla optimizer is guarded against any non-Apparel inventory. Build 0/0, tests 89/89, localization 0/0.
+
+- L217: Mannequin wear order corrected: MakeRoomForTarget only runs when the inventory cannot accept the new target; otherwise the normal Wear/TryUnequip delay removes the old piece. This restores helmet equip/unequip timing and avoids instant ground drops. Build 0/0, tests 89/89, localization 0/0.
