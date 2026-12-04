@@ -105,7 +105,7 @@ namespace OrderedWork.Services
         {
             if (pawn == null || pawn.jobs == null || apparel == null
                 || apparel.Destroyed || apparel.Wearer != null || pawn.Map == null
-                || !WearEligibility.CanWear(pawn, apparel, playerForced: false))
+                || !WearEligibility.CanWear(pawn, apparel, playerForced: true))
             {
                 return false;
             }
@@ -115,14 +115,17 @@ namespace OrderedWork.Services
                 EquipmentJobScheduler.StopCurrentWork(pawn);
                 Job job;
                 if (apparel.ParentHolder is ThingOwner owner
-                    && owner.Owner is Building_OutfitStand stand)
+                    && owner.Owner is Thing container
+                    && container is Building)
                 {
-                    job = EquipmentJobFactory.WearFromOutfitStand(apparel, stand, true);
+                    job = EquipmentJobFactory.WearFromOutfitStand(apparel, container, true);
+                    job.playerForced = true;
                 }
                 else
                 {
                     bool fromInventory = apparel.ParentHolder is Pawn_InventoryTracker;
                     job = EquipmentJobFactory.Wear(apparel, fromInventory, true);
+                    job.playerForced = true;
                 }
                 EquipmentDressTracker.Register(pawn, new[] { job });
                 EquipmentJobScheduler.StartOrQueue(pawn, job, false);

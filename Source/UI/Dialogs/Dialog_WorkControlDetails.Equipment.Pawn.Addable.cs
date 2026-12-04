@@ -291,15 +291,17 @@ namespace OrderedWork.UI
                     : ThingRequestGroup.Apparel;
             List<Thing> source = pawn.Map?.listerThings?.ThingsInGroup(group)
                 ?? new List<Thing>();
-            if (ModsConfig.OdysseyActive && pawn.Map != null)
+            if (pawn.Map != null)
             {
-                foreach (Building_OutfitStand stand in pawn.Map.listerThings.AllThings
-                    .OfType<Building_OutfitStand>())
+                foreach (Thing holderThing in pawn.Map.listerThings.AllThings)
                 {
-                    if (stand.Spawned
-                        && ((IApparelSource)stand).ApparelSourceEnabled)
+                    if (holderThing is Building_Storage
+                        || holderThing is Building_OutfitStand)
                     {
-                        source.AddRange(stand.HeldItems);
+                        if (holderThing is IThingHolder holder)
+                        {
+                            source.AddRange(holder.GetDirectlyHeldThings());
+                        }
                     }
                 }
             }

@@ -2321,3 +2321,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L203: Outfit-stand integration (Odyssey gated): planner searches Building_OutfitStand.HeldItems, creates a targetB Wear job that walks to the stand, removes the apparel into pawn inventory, then reuses the wear flow. Addable scan includes stand HeldItems and direct add handles stand copies. Build 0/0, tests 89/89, localization 0/0.
 
 - L204: Addable dedupes scanned objects by `thing.thingIDNumber` at source and candidate collection, so a Thing visible through both lister and a container is counted once. Closed/generic hidden storage remains a separate scan extension. Build 0/0, tests 89/89, localization 0/0.
+
+- L205: Addable dedupes by thingID and now scans generic Building_Storage/ThingOwner contents (closed shelves/bookcases) as well as outfit stands. Stored copies open via a targetB container wear job. Manual Addable wear uses player-forced semantics so it can replace locked apparel; autonomous paths remain locked-respecting. Build 0/0, tests 89/89, localization 0/0.
