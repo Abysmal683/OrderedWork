@@ -23,15 +23,16 @@ namespace OrderedWork.Jobs
 
         public override bool TryMakePreToilReservations(bool errorOnFailed)
         {
-            return Weapon != null;
+            return IsAvailable();
         }
 
         public override void Notify_Starting()
         {
             base.Notify_Starting();
+            // Never call EndJobWith here: StartJob is still assembling the
+            // current job, and ending it re-enters TryFindAndStartJob.
             if (!IsAvailable())
             {
-                EndJobWith(JobCondition.Incompletable);
                 return;
             }
             duration = (int)(Weapon.GetStatValue(StatDefOf.EquipDelay, true) * 60f);
@@ -82,7 +83,10 @@ namespace OrderedWork.Jobs
                 return;
             }
             pawn.equipment!.AddEquipment(target);
-            PrimaryEquipmentPolicy.TryLockManualEquip(pawn, target);
+            if (job.playerForced)
+            {
+                PrimaryEquipmentPolicy.TryLockManualEquip(pawn, target);
+            }
             EquipmentDiagnostics.Log("[OrderedWork][EquipWeapon] " + pawn.LabelShort
                 + " equipped " + target.LabelShort);
         }

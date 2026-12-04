@@ -363,6 +363,7 @@ namespace OrderedWork.Services
                     EquipmentJobScheduler.StopCurrentWork(pawn);
                 }
                 Job job = EquipmentJobFactory.Equip(weapon, true);
+                job.playerForced = lockAfterEquip;
                 EquipmentDressTracker.Register(pawn, new[] { job });
                 EquipmentJobScheduler.StartOrQueue(pawn, job, queue);
                 Log.Message("[OrderedWork][ManualEquip] inventory queued pawn="

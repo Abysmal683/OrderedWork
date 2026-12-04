@@ -6,6 +6,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased] - 2026-11-25
 
 ### Fixed
+- Fixed a reentrant `NullReferenceException` when the inventory equip job became unavailable during `Notify_Starting`: the driver no longer ends the job from inside `StartJob`; pre-toil reservations now validate availability first.
 - `Equip now` and the equipment gizmo now capture the active WorkType before interrupting the current job, so the WorkType set is still applied instead of falling back to the Principal/tag set. Queued Equip intents keep the captured WorkType until execution.
 - Manual inventory equip, take and apparel actions no longer let the interrupted work job start its think-tree replacement between stopping the old job and starting the manual action. This fixes undrafted pawns appearing unable to equip an inventory weapon until drafted.
 - A manual primary lock now protects the equipped Def even when it is outside the active WorkType set; the planner no longer replaces it with the next tag primary. Inventory equip reasserts the lock after the weapon is actually equipped.
