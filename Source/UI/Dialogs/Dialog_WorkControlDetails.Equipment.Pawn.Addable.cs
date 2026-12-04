@@ -198,8 +198,13 @@ namespace OrderedWork.UI
             }
             else if (addableMode == AddableMode.Inventory && copy.stackCount > 1)
             {
-                Find.WindowStack.Add(new Dialog_InventoryQuantity(copy.stackCount,
-                    amount => CompleteInventoryTake(copy, candidate, amount)));
+                Find.WindowStack.Add(new Dialog_Slider(
+                    amount => string.Format(
+                        T("OrderedWork.Equipment.TakeXTitle", "Take {0} x {1}"),
+                        amount, copy.LabelCap),
+                    1, copy.stackCount,
+                    amount => CompleteInventoryTake(copy, candidate, amount),
+                    copy.stackCount, 1f));
                 return;
             }
             else if (addableMode == AddableMode.Inventory)

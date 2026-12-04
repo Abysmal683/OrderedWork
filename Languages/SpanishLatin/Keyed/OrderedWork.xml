@@ -283,10 +283,6 @@
   <OrderedWork.Equipment.Carrying>Cargando</OrderedWork.Equipment.Carrying>
   <OrderedWork.Equipment.Sets>Conjuntos</OrderedWork.Equipment.Sets>
   <OrderedWork.Equipment.Cells>Celdas</OrderedWork.Equipment.Cells>
-  <OrderedWork.Equipment.QuantityTitle>Cantidad</OrderedWork.Equipment.QuantityTitle>
-  <OrderedWork.Equipment.QuantityHint>Elige cuánto tomar.</OrderedWork.Equipment.QuantityHint>
-  <OrderedWork.Equipment.QuantityAccept>Tomar</OrderedWork.Equipment.QuantityAccept>
-  <OrderedWork.Equipment.QuantityCancel>Cancelar</OrderedWork.Equipment.QuantityCancel>
   <OrderedWork.Equipment.Addable>Agregable</OrderedWork.Equipment.Addable>
   <OrderedWork.Equipment.NoCells>Sin celdas de ropa.</OrderedWork.Equipment.NoCells>
   <OrderedWork.Equipment.AddSearchTip>Buscar ropa, armas o materiales.</OrderedWork.Equipment.AddSearchTip>
@@ -539,4 +535,5 @@
   <OrderedWork.Equipment.Editor.NoInventory>No hay items en el inventario.</OrderedWork.Equipment.Editor.NoInventory>
   <OrderedWork.Equipment.Editor.WeaponNoAlternatives>No hay alternativas de arma.</OrderedWork.Equipment.Editor.WeaponNoAlternatives>
   <OrderedWork.Equipment.Editor.InventoryLabel>Inventario</OrderedWork.Equipment.Editor.InventoryLabel>
+  <OrderedWork.Equipment.TakeXTitle>Tomar {0} x {1}</OrderedWork.Equipment.TakeXTitle>
 </LanguageData>

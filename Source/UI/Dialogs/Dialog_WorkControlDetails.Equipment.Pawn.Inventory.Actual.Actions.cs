@@ -6,6 +6,7 @@ using OrderedWork.Localization;
 using OrderedWork.Services;
 using RimWorld;
 using UnityEngine;
+using OrderedWork.UI.Layout;
 using Verse;
 
 namespace OrderedWork.UI
@@ -22,7 +23,7 @@ namespace OrderedWork.UI
                     delegate
                     {
                         if (!EquipmentExecutionService.EquipFromInventory(pawn,
-                                (ThingWithComps)entry.Thing, Event.current.shift))
+                                (ThingWithComps)entry.Thing, UiKeyBindings.QueueOrder))
                         {
                             Messages.Message(T("OrderedWork.Equipment.InventoryEquipFailed",
                                 "Could not equip that inventory weapon."),
@@ -36,7 +37,7 @@ namespace OrderedWork.UI
                     T("OrderedWork.Equipment.EquipInventoryApparel", "Wear apparel"),
                     delegate
                     {
-                        if (!EquipmentExecutionService.EquipApparelFromInventory(pawn, apparel, true, Event.current.shift))
+                        if (!EquipmentExecutionService.EquipApparelFromInventory(pawn, apparel, true, UiKeyBindings.QueueOrder))
                         {
                             Messages.Message(T("OrderedWork.Equipment.EquipDirectFailed",
                                 "Could not queue the Wear job."),
@@ -47,7 +48,7 @@ namespace OrderedWork.UI
                     T("OrderedWork.Equipment.WearAndDrop", "Wear and drop replaced"),
                     delegate
                     {
-                        if (!EquipmentExecutionService.EquipApparelFromInventory(pawn, apparel, false, Event.current.shift))
+                        if (!EquipmentExecutionService.EquipApparelFromInventory(pawn, apparel, false, UiKeyBindings.QueueOrder))
                         {
                             Messages.Message(T("OrderedWork.Equipment.EquipDirectFailed",
                                 "Could not queue the Wear job."),
@@ -132,7 +133,7 @@ namespace OrderedWork.UI
                         ? (Action)delegate
                         {
                             EquipmentExecutionService.FillRequiredInventory(pawn, order,
-                                GetEquipmentCatalog(), GetEquipmentSets(), Event.current.shift);
+                                GetEquipmentCatalog(), GetEquipmentSets(), UiKeyBindings.QueueOrder);
                         }
                         : null),
                 new FloatMenuOption(T("OrderedWork.Equipment.DropNonRequired", "Drop non-required"),

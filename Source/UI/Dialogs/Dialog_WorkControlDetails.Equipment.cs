@@ -143,7 +143,7 @@ namespace OrderedWork.UI
                     "Builds the plan from every assigned role, not only the selected set.")))
             {
                 int result = EquipmentExecutionService.EquipNow(pawn, entry, catalog, sets,
-                    queue: Event.current.shift);
+                    queue: UiKeyBindings.QueueOrder);
                 if (result > 0)
                 {
                     Messages.Message(
