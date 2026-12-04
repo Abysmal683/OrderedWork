@@ -23,6 +23,13 @@ namespace OrderedWork.Services
                 EquipmentJobDefs.ForSource(fromInventory, store), apparel);
         }
 
+        internal static Job WearFromOutfitStand(Apparel apparel, Thing stand,
+            bool store)
+        {
+            return JobMaker.MakeJob(EquipmentJobDefs.ForOutfitStand(store),
+                apparel, stand);
+        }
+
         internal static Job Equip(ThingWithComps weapon, bool fromInventory)
         {
             return JobMaker.MakeJob(

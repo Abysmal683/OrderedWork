@@ -113,7 +113,17 @@ namespace OrderedWork.Services
             try
             {
                 EquipmentJobScheduler.StopCurrentWork(pawn);
-                Job job = EquipmentJobFactory.Wear(apparel, false, true);
+                Job job;
+                if (apparel.ParentHolder is ThingOwner owner
+                    && owner.Owner is Building_OutfitStand stand)
+                {
+                    job = EquipmentJobFactory.WearFromOutfitStand(apparel, stand, true);
+                }
+                else
+                {
+                    bool fromInventory = apparel.ParentHolder is Pawn_InventoryTracker;
+                    job = EquipmentJobFactory.Wear(apparel, fromInventory, true);
+                }
                 EquipmentDressTracker.Register(pawn, new[] { job });
                 EquipmentJobScheduler.StartOrQueue(pawn, job, false);
                 return true;

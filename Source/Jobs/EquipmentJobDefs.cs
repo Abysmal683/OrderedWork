@@ -10,6 +10,8 @@ namespace OrderedWork.Jobs
         public const string WearFromInventoryStore = "OrderedWork_WearFromInventory_Store";
         public const string WearFromGroundDrop = "OrderedWork_WearFromGround_Drop";
         public const string WearFromGroundStore = "OrderedWork_WearFromGround_Store";
+        public const string WearFromOutfitStandDrop = "OrderedWork_WearFromOutfitStand_Drop";
+        public const string WearFromOutfitStandStore = "OrderedWork_WearFromOutfitStand_Store";
         public const string EquipmentIntent = "OrderedWork_EquipmentIntent";
         public const string EquipFromInventoryDef = "OrderedWork_EquipFromInventory";
         public const string RemoveAllWornDropDef = "OrderedWork_RemoveAllWorn_Drop";
@@ -19,6 +21,8 @@ namespace OrderedWork.Jobs
         public static JobDef InventoryStore => DefDatabase<JobDef>.GetNamed(WearFromInventoryStore);
         public static JobDef GroundDrop => DefDatabase<JobDef>.GetNamed(WearFromGroundDrop);
         public static JobDef GroundStore => DefDatabase<JobDef>.GetNamed(WearFromGroundStore);
+        public static JobDef OutfitStandDrop => DefDatabase<JobDef>.GetNamed(WearFromOutfitStandDrop);
+        public static JobDef OutfitStandStore => DefDatabase<JobDef>.GetNamed(WearFromOutfitStandStore);
         public static JobDef Intent => DefDatabase<JobDef>.GetNamed(EquipmentIntent);
         public static JobDef EquipFromInventory => DefDatabase<JobDef>.GetNamed(EquipFromInventoryDef);
         public static JobDef RemoveAllWornDrop => DefDatabase<JobDef>.GetNamed(RemoveAllWornDropDef);
@@ -32,7 +36,7 @@ namespace OrderedWork.Jobs
         public static bool IsWearJob(Job? job)
         {
             return job != null && (job.def == JobDefOf.Wear || IsInventoryWear(job)
-                || IsGroundWear(job));
+                || IsGroundWear(job) || IsOutfitStandWear(job));
         }
 
         public static bool IsInventoryWear(Job? job)
@@ -45,9 +49,20 @@ namespace OrderedWork.Jobs
             return job != null && (job.def == GroundDrop || job.def == GroundStore);
         }
 
+        public static bool IsOutfitStandWear(Job? job)
+        {
+            return job != null && (job.def == OutfitStandDrop
+                || job.def == OutfitStandStore);
+        }
+
         public static bool StoresReplaced(Job job)
         {
             return job.def == InventoryStore || job.def == GroundStore;
+        }
+
+        public static JobDef ForOutfitStand(bool store)
+        {
+            return store ? OutfitStandStore : OutfitStandDrop;
         }
 
         public static JobDef ForSource(bool inventory, bool store)

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using RimWorld;
 using Verse;
 using Verse.AI;
@@ -15,6 +16,7 @@ namespace OrderedWork.Jobs
     public class JobDriver_WearFromInventory : JobDriver
     {
         private const TargetIndex ApparelInd = TargetIndex.A;
+        private const TargetIndex ContainerInd = TargetIndex.B;
 
         private int duration;
         private int unequipBuffer;
@@ -23,6 +25,7 @@ namespace OrderedWork.Jobs
 
         private bool StoreReplaced => EquipmentJobDefs.StoresReplaced(job);
         private bool StartedInInventory => EquipmentJobDefs.IsInventoryWear(job);
+        private bool FromOutfitStand => EquipmentJobDefs.IsOutfitStandWear(job);
 
         public override void ExposeData()
         {
@@ -42,6 +45,12 @@ namespace OrderedWork.Jobs
             {
                 return true;
             }
+            if (FromOutfitStand)
+            {
+                Thing? stand = job.targetB.Thing;
+                return stand != null && stand.Spawned
+                    && pawn.Reserve(stand, job, 1, -1, null, errorOnFailed);
+            }
             return pawn.Reserve(target, job, 1, -1, null, errorOnFailed);
         }
 
@@ -55,7 +64,8 @@ namespace OrderedWork.Jobs
                 pawn.pather?.StopDead();
             }
             EquipmentDiagnostics.Log("[OrderedWork][WearJob] start " + pawn.LabelShort
-                + " source=" + (StartedInInventory ? "inventory" : "ground")
+                + " source=" + (StartedInInventory ? "inventory"
+                    : FromOutfitStand ? "outfitStand" : "ground")
                 + " target=" + (Apparel == null ? "null" : Apparel.LabelShort)
                 + " id=" + (Apparel == null ? -1 : Apparel.thingIDNumber)
                 + " forced=" + job.playerForced
@@ -82,10 +92,16 @@ namespace OrderedWork.Jobs
         {
             this.FailOnDestroyedOrNull(ApparelInd);
             this.FailOn(() => !IsTargetAvailable());
-            if (!StartedInInventory)
+            if (!StartedInInventory && !FromOutfitStand)
             {
                 yield return Toils_Goto.GotoThing(ApparelInd, PathEndMode.ClosestTouch)
                     .FailOnDespawnedNullOrForbidden(ApparelInd);
+            }
+            else if (FromOutfitStand)
+            {
+                yield return Toils_Goto.GotoThing(ContainerInd, PathEndMode.InteractionCell)
+                    .FailOnDespawnedNullOrForbidden(ContainerInd);
+                yield return Toils_General.Do(TakeFromOutfitStand);
             }
 
             Toil prepare = new Toil();
@@ -120,9 +136,33 @@ namespace OrderedWork.Jobs
             {
                 return pawn?.inventory?.innerContainer?.Contains(target) == true;
             }
+            if (FromOutfitStand)
+            {
+                return pawn?.inventory?.innerContainer?.Contains(target) == true
+                    || (job.targetB.Thing is Building_OutfitStand stand
+                        && stand.HeldItems.Any(value => ReferenceEquals(value, target)));
+            }
             return target.Spawned && target.Map == pawn?.Map;
         }
 
+        private void TakeFromOutfitStand()
+        {
+            Apparel? target = Apparel;
+            if (target == null || !(job.targetB.Thing is Building_OutfitStand stand)
+                || !stand.HeldItems.Any(value => ReferenceEquals(value, target)))
+            {
+                EndJobWith(JobCondition.Incompletable);
+                return;
+            }
+            if (!stand.RemoveApparel(target)
+                || pawn.inventory?.innerContainer?.TryAdd(target) != true)
+            {
+                stand.AddApparel(target);
+                EndJobWith(JobCondition.Incompletable);
+                return;
+            }
+            pawn.pather?.StopDead();
+        }
         private void TryUnequipSomething()
         {
             Apparel target = Apparel;

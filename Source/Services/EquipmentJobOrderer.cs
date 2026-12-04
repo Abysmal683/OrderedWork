@@ -57,6 +57,10 @@ namespace OrderedWork.Services
 
         private static bool IsTravelJob(Job? job)
         {
+            if (EquipmentJobDefs.IsOutfitStandWear(job))
+            {
+                return job?.targetB.Thing?.Spawned == true;
+            }
             if (job?.targetA.Thing?.Spawned != true)
             {
                 return false;

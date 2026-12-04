@@ -144,11 +144,25 @@ namespace OrderedWork.UI
 
         private bool IsAddableThingAvailable(Thing thing)
         {
-            if (thing == null || thing.Destroyed || !thing.Spawned || thing.Map != pawn.Map
+            bool stored = thing?.ParentHolder is ThingOwner;
+            if (thing == null || thing.Destroyed
+                || (!stored && (!thing.Spawned || thing.Map != pawn.Map))
                 || thing.ParentHolder is Pawn_InventoryTracker
                 || thing.ParentHolder is Pawn_EquipmentTracker
                 || thing.ParentHolder is Pawn_ApparelTracker
                 || pawn.inventory.innerContainer.Contains(thing))
+            {
+                return false;
+            }
+            if (stored && thing.ParentHolder is ThingOwner owner
+                && owner.Owner is Building_OutfitStand stand
+                && !((IApparelSource)stand).ApparelSourceEnabled)
+            {
+                return false;
+            }
+            if (stored && thing.ParentHolder is ThingOwner storedOwner
+                && storedOwner.Owner is Thing container
+                && !pawn.CanReach(container, PathEndMode.ClosestTouch, Danger.Deadly))
             {
                 return false;
             }
@@ -162,8 +176,8 @@ namespace OrderedWork.UI
             {
                 return false;
             }
-            return pawn.CanReserve(thing)
-                && pawn.CanReach(thing, PathEndMode.ClosestTouch, Danger.Deadly);
+            return stored || (pawn.CanReserve(thing)
+                && pawn.CanReach(thing, PathEndMode.ClosestTouch, Danger.Deadly));
         }
 
         private void AddCandidate(Thing copy, AddableCandidate candidate)
@@ -277,6 +291,18 @@ namespace OrderedWork.UI
                     : ThingRequestGroup.Apparel;
             List<Thing> source = pawn.Map?.listerThings?.ThingsInGroup(group)
                 ?? new List<Thing>();
+            if (ModsConfig.OdysseyActive && pawn.Map != null)
+            {
+                foreach (Building_OutfitStand stand in pawn.Map.listerThings.AllThings
+                    .OfType<Building_OutfitStand>())
+                {
+                    if (stand.Spawned
+                        && ((IApparelSource)stand).ApparelSourceEnabled)
+                    {
+                        source.AddRange(stand.HeldItems);
+                    }
+                }
+            }
             addableScanThings = new List<Thing>(source);
             addableScanIndex = 0;
             addableScanActive = true;
@@ -321,7 +347,9 @@ namespace OrderedWork.UI
 
         private void ScanAddableThing(Thing? thing)
         {
-            if (thing == null || thing.Destroyed || !thing.Spawned || thing.Map != pawn.Map
+            bool stored = thing?.ParentHolder is ThingOwner;
+            if (thing == null || thing.Destroyed
+                || (!stored && (!thing.Spawned || thing.Map != pawn.Map))
                 || thing.ParentHolder is Pawn_InventoryTracker
                 || thing.ParentHolder is Pawn_EquipmentTracker
                 || thing.ParentHolder is Pawn_ApparelTracker
@@ -330,8 +358,20 @@ namespace OrderedWork.UI
             {
                 return;
             }
-            if (!pawn.CanReserve(thing) || !pawn.CanReach(thing, PathEndMode.ClosestTouch,
-                    Danger.Deadly))
+            if (stored && thing.ParentHolder is ThingOwner owner
+                && owner.Owner is Building_OutfitStand stand
+                && !((IApparelSource)stand).ApparelSourceEnabled)
+            {
+                return;
+            }
+            if (stored && thing.ParentHolder is ThingOwner storedOwner
+                && storedOwner.Owner is Thing container
+                && !pawn.CanReach(container, PathEndMode.ClosestTouch, Danger.Deadly))
+            {
+                return;
+            }
+            if (!stored && (!pawn.CanReserve(thing)
+                || !pawn.CanReach(thing, PathEndMode.ClosestTouch, Danger.Deadly)))
             {
                 return;
             }

@@ -40,6 +40,45 @@ namespace OrderedWork.Services
             return FirstReachable(pawn, candidates);
         }
 
+        public static Apparel? FindOutfitStandApparel(Pawn pawn, string defName,
+            out Building_OutfitStand? stand)
+        {
+            stand = null;
+            if (!ModsConfig.OdysseyActive || pawn?.Map == null)
+            {
+                return null;
+            }
+            ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail(defName);
+            if (def == null) return null;
+
+            Apparel? best = null;
+            foreach (Thing thing in pawn.Map.listerThings.AllThings)
+            {
+                if (!(thing is Building_OutfitStand candidateStand)
+                    || !candidateStand.Spawned
+                    || !((IApparelSource)candidateStand).ApparelSourceEnabled
+                    || !pawn.CanReach(candidateStand, PathEndMode.InteractionCell,
+                        Danger.Deadly))
+                {
+                    continue;
+                }
+                foreach (Apparel apparel in (candidateStand.HeldItems?.OfType<Apparel>() ?? Enumerable.Empty<Apparel>()))
+                {
+                    if (apparel == null || apparel.Destroyed || apparel.def != def
+                        || apparel.Wearer != null || !PolicyAllows(pawn, apparel))
+                    {
+                        continue;
+                    }
+                    if (best == null
+                        || ApparelComparer.Compare(apparel, best) > 0)
+                    {
+                        best = apparel;
+                        stand = candidateStand;
+                    }
+                }
+            }
+            return best;
+        }
         public static Apparel? FindInventoryApparel(Pawn pawn, string defName,
             ISet<int>? excluded = null)
         {

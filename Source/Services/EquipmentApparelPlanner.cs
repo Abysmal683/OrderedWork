@@ -201,13 +201,23 @@ namespace OrderedWork.Services
                     pawn, selection.DefName, usedTargets);
                 Apparel? ground = EquipmentStockService.FindAvailableApparel(
                     pawn, selection.DefName, searchRadiusOverride, wholeMap, pathCosts);
+                Apparel? stored = EquipmentStockService.FindOutfitStandApparel(
+                    pawn, selection.DefName, out Building_OutfitStand? stand);
                 Apparel? apparel = EquipmentCandidateSelector.Best(inventory, ground);
+                if (stored != null
+                    && (apparel == null || ApparelComparer.Compare(stored, apparel) > 0))
+                {
+                    apparel = stored;
+                }
                 bool fromInventory = apparel != null && ReferenceEquals(apparel, inventory);
+                bool fromStand = apparel != null && ReferenceEquals(apparel, stored);
                 Log.Message("[OrderedWork][EquipProbe] selection=" + selection.DefName
                     + " set=" + selection.SetId
                     + " priority=" + selection.Source
-                    + " source=" + (fromInventory ? "inventory" : "ground")
+                    + " source=" + (fromInventory ? "inventory"
+                        : fromStand ? "outfitStand" : "ground")
                     + " inventoryQ=" + ApparelComparer.Quality(inventory)
+                    + " storedQ=" + ApparelComparer.Quality(stored)
                     + " groundQ=" + ApparelComparer.Quality(ground));
                 if (apparel == null || usedTargets.Contains(apparel.thingIDNumber))
                 {
@@ -227,7 +237,9 @@ namespace OrderedWork.Services
                     continue;
                 }
                 usedTargets.Add(apparel.thingIDNumber);
-                jobs.Add(EquipmentJobFactory.Wear(apparel, fromInventory, true));
+                jobs.Add(fromStand
+                    ? EquipmentJobFactory.WearFromOutfitStand(apparel, stand!, true)
+                    : EquipmentJobFactory.Wear(apparel, fromInventory, true));
             }
         }
     }
