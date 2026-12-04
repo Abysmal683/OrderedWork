@@ -108,7 +108,7 @@ namespace OrderedWork.Services
         private static (int Rank, int Order) WornPriority(Apparel worn,
             IReadOnlyList<EquipmentSet> activeSets, EquipmentCatalogSnapshot catalog)
         {
-            (int Rank, int Order) best = (int.MinValue, 0);
+            (int Rank, int Order) best = (int.MaxValue, 0);
             if (!catalog.Footprints.TryGetValue(worn.def.defName, out ApparelFootprint? footprint)
                 || footprint == null)
             {

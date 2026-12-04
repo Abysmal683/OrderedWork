@@ -2313,3 +2313,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L199: Added plan diagnostics for activeWorkOverride/config resolution. Pre-work log shows Principal only while autonomy finds WorkType; this must be resolved before mannequin/addable work. Mannequin content remains outside listerThings/Addable scan; stored-source extraction is still pending. Build 0/0, tests 89/89, localization 0/0.
 
 - L200: Pre-work now resolves the WorkType set in the tested log; remaining blocking is `blockedByWorn`. Priority comparison is now logged directly to Player.log for same-Def diagnosis. Inventory targets are visible in the no-jobs line. Build 0/0, tests 89/89, localization 0/0.
+
+- L201: Fixed worn-priority sentinel: unknown/vanilla apparel now returns max rank (lowest priority), not min. Candidate WorkType 3 now correctly wins over vanilla same-cell clothing. Added direct worn-priority and active-set logs. Build 0/0, tests 89/89, localization 0/0.
