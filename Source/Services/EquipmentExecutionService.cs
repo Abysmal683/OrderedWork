@@ -353,9 +353,16 @@ namespace OrderedWork.Services
 
         public static bool TakeInventoryNow(Pawn pawn, Thing thing, int count, bool queue = false)
         {
+            bool stored = thing?.ParentHolder is ThingOwner
+                || thing?.ParentHolder is Building;
+            Thing? container = thing?.ParentHolder as Thing;
+            if (container == null && thing?.ParentHolder is ThingOwner owner)
+            {
+                container = owner.Owner as Thing;
+            }
             if (pawn?.jobs == null || pawn.inventory?.innerContainer == null
-                || thing == null || thing.Destroyed || !thing.Spawned
-                || thing.Map != pawn.Map || count <= 0)
+                || thing == null || thing.Destroyed || count <= 0
+                || (!stored && (!thing.Spawned || thing.Map != pawn.Map)))
             {
                 return false;
             }
@@ -366,7 +373,9 @@ namespace OrderedWork.Services
                     EquipmentJobScheduler.StopCurrentWork(pawn);
                 }
                 int actualCount = Mathf.Max(1, Mathf.Min(count, thing.stackCount));
-                Job job = EquipmentJobFactory.TakeInventory(thing, actualCount);
+                Job job = stored && container != null
+                    ? EquipmentJobFactory.TakeFromContainer(thing, container, actualCount)
+                    : EquipmentJobFactory.TakeInventory(thing, actualCount);
                 EquipmentDressTracker.Register(pawn, new[] { job });
                 EquipmentJobScheduler.StartOrQueue(pawn, job, queue);
                 return true;

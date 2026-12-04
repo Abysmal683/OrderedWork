@@ -2335,3 +2335,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L210: Addable book identity now includes Book.Title so differently titled books do not collapse into one row; style/graphic already distinguishes appearance-only variants. UI key audit complete: no hardcoded KeyCode/WASD/shift/control paths outside UiKeyBindings. Build 0/0, tests 89/89, localization 0/0.
 
 - L211: Addable tooltip enrichment: book title/detailed description/inspect string; apparel armor sharp/blunt/heat and comfort; ranged weapon DPS/accuracy/AP/range; melee DPS. Book identity includes title. Build 0/0, tests 89/89, localization 0/0.
+
+- L212: Fixed invalid Book→Apparel cast path by skipping the optional vanilla apparel optimizer when a carried Book exists and catching optimizer exceptions. Addable stored take now uses TakeFromContainer; generic bookcase contents are extracted through a targetB container job. Book tooltip duplication reduced. Build 0/0, tests 89/89, localization 0/0.

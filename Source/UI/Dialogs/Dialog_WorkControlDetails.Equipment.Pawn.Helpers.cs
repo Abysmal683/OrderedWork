@@ -34,10 +34,6 @@ namespace OrderedWork.UI
             {
                 parts.Add(QualityUtility.GetLabel(quality).CapitalizeFirst());
             }
-            if (thing is Book book && !string.IsNullOrWhiteSpace(book.Title))
-            {
-                parts.Add(book.Title);
-            }
             if (thing.Stuff != null)
             {
                 parts.Add(thing.Stuff.LabelCap.ToString());
@@ -75,19 +71,16 @@ namespace OrderedWork.UI
             string text = thing.LabelCap.ToString();
             if (thing is Book book)
             {
-                if (!string.IsNullOrWhiteSpace(book.Title))
-                {
-                    text += "\n" + book.Title;
-                }
                 if (!string.IsNullOrWhiteSpace(book.DescriptionDetailed))
                 {
-                    text += "\n" + book.DescriptionDetailed;
+                    text += "\n\n" + book.DescriptionDetailed;
                 }
                 string inspect = book.GetInspectString();
                 if (!string.IsNullOrWhiteSpace(inspect))
                 {
-                    text += "\n" + inspect;
+                    text += "\n\n" + inspect;
                 }
+                return text;
             }
             return text + "\n" + ThingDetails(thing);
         }

@@ -18,8 +18,24 @@ namespace OrderedWork.Services
             {
                 return null;
             }
-            ThinkResult result = new JobGiver_OptimizeApparel().TryIssueJobPackage(
-                pawn, new JobIssueParams());
+            // Vanilla optimizer can throw when a carried Book is present through
+            // a loadout transpiler. It is only an optional free-cell helper.
+            if (pawn.inventory?.innerContainer?.Any(value => value is Book) == true)
+            {
+                return null;
+            }
+            ThinkResult result;
+            try
+            {
+                result = new JobGiver_OptimizeApparel().TryIssueJobPackage(
+                    pawn, new JobIssueParams());
+            }
+            catch (Exception exception)
+            {
+                Log.ErrorOnce("[Ordered Work] Vanilla apparel optimizer skipped: "
+                    + exception.GetType().Name, 817252);
+                return null;
+            }
             Job? job = result.Job;
             if (job == null || job.def != JobDefOf.Wear
                 || !(job.targetA.Thing is Apparel apparel)

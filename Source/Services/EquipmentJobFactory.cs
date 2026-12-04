@@ -44,6 +44,14 @@ namespace OrderedWork.Services
             return job;
         }
 
+        internal static Job TakeFromContainer(Thing thing, Thing container, int count)
+        {
+            Job job = JobMaker.MakeJob(EquipmentJobDefs.TakeFromContainer,
+                thing, container);
+            job.count = count;
+            return job;
+        }
+
         internal static Job TakeStack(Thing thing, int count)
         {
             Job job = JobMaker.MakeJob(JobDefOf.TakeInventory, thing);
