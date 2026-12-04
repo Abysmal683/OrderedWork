@@ -2329,3 +2329,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L207: Addable stored detection now treats direct Building/ThingOwner parents as stored and manual apparel equip accepts either holder form. Deduplication remains by thingID; manual Addable uses playerForced. Build 0/0, tests 89/89, localization 0/0.
 
 - L208: Keybinding audit complete: camera/time hotkeys use KeyBindingDefOf.MapDolly_*/TimeSpeed_*/TogglePause; queue uses QueueOrder; quantity/additive modifiers use ModifierIncrement_10x/100x; search cancel uses KeyBindingDefOf.Cancel. No hardcoded WASD/digits/Shift-Ctrl modifier keys remain in UI paths. Build 0/0, tests 89/89, localization 0/0. Source E6503FF9; install pending while game is running.
+
+- L209: Addable now scans every Building implementing IThingHolder (Building_Bookcase included, not only Building_Storage/OutfitStand). Contents are deduped by thingID; manual stored copy uses the generic container wear path. Build 0/0, tests 89/89, localization 0/0.

@@ -290,12 +290,13 @@ namespace OrderedWork.UI
             {
                 foreach (Thing holderThing in pawn.Map.listerThings.AllThings)
                 {
-                    if (holderThing is Building_Storage
-                        || holderThing is Building_OutfitStand)
+                    if (holderThing is Building
+                        && holderThing is IThingHolder holder)
                     {
-                        if (holderThing is IThingHolder holder)
+                        ThingOwner? held = holder.GetDirectlyHeldThings();
+                        if (held != null)
                         {
-                            source.AddRange(holder.GetDirectlyHeldThings());
+                            source.AddRange(held);
                         }
                     }
                 }
