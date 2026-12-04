@@ -406,10 +406,12 @@ namespace OrderedWork.UI
             string identity = AddableIdentity(thing);
             if (!addableScanGroups!.TryGetValue(identity, out AddableCandidate? candidate))
             {
+                string bookTitle = thing is Book book ? book.Title : "";
                 candidate = new AddableCandidate
                 {
                     DefName = thing.def.defName,
-                    Label = thing.LabelCap.ToString(),
+                    Label = string.IsNullOrWhiteSpace(bookTitle)
+                        ? thing.LabelCap.ToString() : bookTitle,
                     Details = ThingDetails(thing),
                     Tooltip = thing.LabelCap + "\n" + ThingDetails(thing),
                     Thing = thing,
@@ -435,10 +437,11 @@ namespace OrderedWork.UI
             string quality = thing.TryGetQuality(out QualityCategory qualityCategory)
                 ? QualityUtility.GetLabel(qualityCategory)
                 : "";
+            string bookTitle = thing is Book book ? book.Title : "";
             return thing.def.defName + "|" + (thing.Stuff?.defName ?? "") + "|"
                 + (thing.StyleDef?.defName ?? "") + "|"
                 + (thing.OverrideGraphicIndex?.ToString() ?? "") + "|" + quality + "|"
-                + thing.HitPoints + "|" + thing.stackCount;
+                + bookTitle + "|" + thing.HitPoints + "|" + thing.stackCount;
         }
         private static int CandidateRank(EquipmentCandidateColor color)
         {

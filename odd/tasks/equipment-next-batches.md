@@ -2331,3 +2331,5 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L208: Keybinding audit complete: camera/time hotkeys use KeyBindingDefOf.MapDolly_*/TimeSpeed_*/TogglePause; queue uses QueueOrder; quantity/additive modifiers use ModifierIncrement_10x/100x; search cancel uses KeyBindingDefOf.Cancel. No hardcoded WASD/digits/Shift-Ctrl modifier keys remain in UI paths. Build 0/0, tests 89/89, localization 0/0. Source E6503FF9; install pending while game is running.
 
 - L209: Addable now scans every Building implementing IThingHolder (Building_Bookcase included, not only Building_Storage/OutfitStand). Contents are deduped by thingID; manual stored copy uses the generic container wear path. Build 0/0, tests 89/89, localization 0/0.
+
+- L210: Addable book identity now includes Book.Title so differently titled books do not collapse into one row; style/graphic already distinguishes appearance-only variants. UI key audit complete: no hardcoded KeyCode/WASD/shift/control paths outside UiKeyBindings. Build 0/0, tests 89/89, localization 0/0.
