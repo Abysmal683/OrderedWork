@@ -18,48 +18,16 @@ namespace OrderedWork.UI
 
         private readonly HashSet<ApparelSlotKey> selectedPawnCells = new HashSet<ApparelSlotKey>();
         private int selectedPawnLayerTab;
-        private AddableMode addableMode = AddableMode.Wear;
-        private string equipmentAddSearch = "";
         private EquipmentViewLayout? equipmentPawnCellLayout;
         private EquipmentCatalogSnapshot? equipmentPawnCellLayoutCatalog;
         private Vector2 equipmentCellsScroll;
-        private Vector2 equipmentAddScroll;
         private Vector2 equipmentWeaponsScroll;
         private Vector2 equipmentSummaryScroll;
         private Vector2 equipmentInventoryScroll;
         private readonly object cellsScrollOwner = new object();
-        private readonly object addScrollOwner = new object();
         private readonly object weaponsScrollOwner = new object();
         private readonly object summaryScrollOwner = new object();
         private readonly object inventoryScrollOwner = new object();
-        private List<AddableCandidate>? equipmentAddCandidates;
-        private int equipmentAddCacheTick = -1;
-        private string equipmentAddCacheKey = "";
-        private Pawn? equipmentAddCachePawn;
-        private EquipmentEffectivePlan? equipmentAddCachePlan;
-        private List<Thing>? addableScanThings;
-        private int addableScanIndex;
-        private bool addableScanActive;
-        private string addableScanKey = "";
-        private Dictionary<string, AddableCandidate>? addableScanGroups;
-        private EquipmentEffectivePlan? addableScanPlan;
-        private EquipmentCatalogSnapshot? addableScanCatalog;
-
-        private void ToggleAddableMode(AddableMode mode)
-        {
-            SetAddableMode(addableMode == mode ? AddableMode.Wear : mode);
-        }
-
-        private void SetAddableMode(AddableMode mode)
-        {
-            addableMode = mode;
-            if (mode != AddableMode.CellFilter)
-            {
-                selectedPawnCells.Clear();
-            }
-            equipmentAddCandidates = null;
-            equipmentAddCacheTick = -1;
-        }
 
         private void ResetPawnWorkspaceState()
         {

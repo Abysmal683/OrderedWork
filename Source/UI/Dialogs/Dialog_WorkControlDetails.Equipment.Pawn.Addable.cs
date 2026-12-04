@@ -14,32 +14,7 @@ using Verse.AI;
 namespace OrderedWork.UI
 {
     public partial class Dialog_WorkControlDetails
-    {        private enum AddableMode
-        {
-            Wear,
-            Primary,
-            Inventory,
-            CellFilter
-        }
-
-        private sealed class AddableCandidate
-        {
-            public string DefName = "";
-            public string Label = "";
-            public string Details = "";
-            public string Tooltip = "";
-            public Thing? Thing;
-            public readonly List<Thing> Copies = new List<Thing>();
-            public int Count;
-            public bool IsWeapon;
-            public bool IsForbidden;
-            public bool Available;
-            public Thing? AvailableCopy;
-            public int FreeCount;
-            public EquipmentCandidateColor Color;
-            public List<ApparelSlotKey> Cells = new List<ApparelSlotKey>();
-        }
-
+    {
         private void DrawAddable(Rect area, EquipmentEffectivePlan? plan, EquipmentCatalogSnapshot catalog)
         {
             Rect header = new Rect(area.x, area.y, area.width, 22f);

@@ -2372,3 +2372,21 @@ Then aggregate the two lamps. Do not overload the existing apparel status enum.
 - L218: Addable cache flicker fixed: partial scans no longer replace the last completed candidate list; the list refreshes atomically when scanning finishes. Vanilla optimizer catch no longer logs. Build 0/0, tests 89/89, localization 0/0.
 
 - L219: Addable inventory quantity dialog added: slider/1..max based on the selected card stack count, not the candidate total; confirm calls TakeInventoryNow with the exact amount. Mannequin target now tries direct inventory insertion first (ignoring weight/capacity until failure) before making room; future direct stand use remains planned. Build 0/0, tests 89/89, localization 0/0.
+
+- L220: Reference checkpoint tagged `v0.3.0-alpha.100-b6-refactor-base` at `0b2b7fa`. Health baseline: optimizer guard, vanilla quantity slider, tests and localization passing. B9 code-health split starts from this tag; behavior must remain unchanged.
+
+## B9. Code-health split — Addable first
+
+Goal: reduce the 510-line Addable partial into owned modules before adding the manual primary lock. Every B9 batch is behavior-preserving and must end with build, tests and localization verification.
+
+- B9.1 State/model: move addable fields, `AddableMode`, `AddableCandidate` and mode toggles to `Dialog_WorkControlDetails.Equipment.Pawn.Addable.State.cs`.
+- B9.2 Scanner: move availability, candidate cache, batched scan, identity and rank to `...Addable.Scanner.cs`.
+- B9.3 View: move `DrawAddable`, addable context label and addable tooltip to `...Addable.View.cs`.
+- B9.4 Actions: move direct equip/take, quantity completion, feedback and float menu to `...Addable.Actions.cs`; remove the original mixed file.
+- B9.5 Wear/container review: only after B9.1-B9.4 are stable, inspect `JobDriver_WearFromInventory` and `JobDriver_TakeFromContainer` for extraction seams. No behavior change in the first pass.
+- B9.6 Manual primary lock: resume functional work after B9.1-B9.5 and B9 verification.
+
+Rules:
+- No method body changes while moving; only namespaces/usings and partial-file ownership.
+- No functional changes, no localization changes and no new cache semantics in B9.
+- Verify after each batch; if any behavior or test changes, revert that batch before continuing.
