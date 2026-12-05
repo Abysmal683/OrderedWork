@@ -121,14 +121,17 @@ namespace OrderedWork.UI
         private void OpenInventoryMoreMenu(List<InventoryEntry> entries,
             PawnWorkOrder? order, EquipmentEffectivePlan? plan)
         {
+            List<InventoryEntry> stock = entries
+                .Where(value => value.Kind == InventoryCellKind.Stock)
+                .ToList();
             bool canFill = plan?.InventoryEntries.Any(value => value.Missing > 0) == true;
             HashSet<string> required = new HashSet<string>(
                 plan?.InventoryEntries.Where(value => value.Target > 0)
                     .Select(value => value.DefName) ?? Enumerable.Empty<string>(),
                 StringComparer.Ordinal);
-            bool canDropNonRequired = entries.Any(value =>
+            bool canDropNonRequired = stock.Any(value =>
                 !required.Contains(value.Thing.def.defName));
-            bool canDropAll = entries.Count > 0;
+            bool canDropAll = stock.Count > 0;
             List<FloatMenuOption> options = new List<FloatMenuOption>
             {
                 new FloatMenuOption(T("OrderedWork.Equipment.FillRequired", "Fill required"),
@@ -148,7 +151,7 @@ namespace OrderedWork.UI
                         }
                         : null),
                 new FloatMenuOption(T("OrderedWork.Equipment.DropAllInventory", "Drop all"),
-                    canDropAll ? (Action)delegate { DropAllInventory(entries); } : null)
+                    canDropAll ? (Action)delegate { DropAllInventory(stock); } : null)
             };
             Find.WindowStack.Add(new FloatMenu(options));
         }

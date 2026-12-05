@@ -82,9 +82,11 @@ namespace OrderedWork.UI
                         {
                             windowDragBlocked = true;
                         }
-                        string tooltip = (entry.Carried
-                                ? T("OrderedWork.Equipment.Carried", "Carried") + ": "
-                                : "") + entry.Thing.LabelCap + " x" + entry.Count
+                        string tooltip = (entry.Kind == InventoryCellKind.Primary
+                                ? T("OrderedWork.Equipment.PrimaryWeapon", "Primary weapon") + ": "
+                                : entry.Carried
+                                    ? T("OrderedWork.Equipment.Carried", "Carried") + ": "
+                                    : "") + entry.Thing.LabelCap + " x" + entry.Count
                             + "\n" + T("OrderedWork.Equipment.Quality", "Quality") + ": "
                             + QualityLabel(entry.Thing)
                             + "\n" + T("OrderedWork.Equipment.Metadata.Material", "Material") + ": "
@@ -96,14 +98,26 @@ namespace OrderedWork.UI
                         if (Event.current.type == EventType.MouseDown && Event.current.button == 1
                             && (Mouse.IsOver(card) || card.Contains(Event.current.mousePosition)))
                         {
-                            OpenInventoryMenu(entry);
+                            if (entry.Kind == InventoryCellKind.Primary)
+                            {
+                                PawnWorkOrder? weaponOrder =
+                                    OrderedWorkGameComponent.GetOrCreate()?.GetEntry(pawn);
+                                OpenPrimaryMenu(entry.Thing as ThingWithComps, weaponOrder,
+                                    PrimaryEquipmentPolicy.LockedDefName(weaponOrder));
+                            }
+                            else
+                            {
+                                OpenInventoryMenu(entry);
+                            }
                             Event.current.Use();
                             return;
                         }
                         if (Event.current.type == EventType.MouseDown && Event.current.button == 0
                             && (Mouse.IsOver(card) || card.Contains(Event.current.mousePosition)))
                         {
-                            ToggleAddableMode(AddableMode.Inventory);
+                            ToggleAddableMode(entry.Kind == InventoryCellKind.Primary
+                                ? AddableMode.Primary
+                                : AddableMode.Inventory);
                         }
 
                         bool hovered = Mouse.IsOver(card) || card.Contains(Event.current.mousePosition);
@@ -121,6 +135,19 @@ namespace OrderedWork.UI
                             GUI.color = hoverColor;
                         }
                         Widgets.ThingIcon(card.ContractedBy(4f), entry.Thing, 1f, null, false, 1f, false);
+                        if (entry.Kind != InventoryCellKind.Stock)
+                        {
+                            Text.Font = GameFont.Tiny;
+                            Text.Anchor = TextAnchor.UpperLeft;
+                            Color badgeColor = GUI.color;
+                            GUI.color = entry.Kind == InventoryCellKind.Primary
+                                ? UiColors.Forced
+                                : UiColors.WarningText;
+                            Widgets.Label(new Rect(card.x + 3f, card.y + 2f, 14f, 14f),
+                                entry.Kind == InventoryCellKind.Primary ? "P" : "C");
+                            GUI.color = badgeColor;
+                            Text.Anchor = TextAnchor.UpperLeft;
+                        }
                         Text.Font = GameFont.Tiny;
                         Color previous = GUI.color;
                         GUI.color = UiColors.WarningText;

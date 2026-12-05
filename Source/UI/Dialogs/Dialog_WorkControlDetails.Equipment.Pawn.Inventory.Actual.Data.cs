@@ -8,12 +8,20 @@ namespace OrderedWork.UI
 {
     public partial class Dialog_WorkControlDetails
     {
+        private enum InventoryCellKind
+        {
+            Stock,
+            Carry,
+            Primary
+        }
+
         private sealed class InventoryEntry
         {
             public Thing Thing = null!;
             public int Count;
             public string Key = "";
             public bool Carried;
+            public InventoryCellKind Kind;
 
             public bool IsWeapon => Thing is ThingWithComps comp
                 && comp.def.equipmentType == EquipmentType.Primary;
@@ -23,6 +31,16 @@ namespace OrderedWork.UI
         {
             Dictionary<string, InventoryEntry> result =
                 new Dictionary<string, InventoryEntry>(StringComparer.Ordinal);
+            if (pawn.equipment?.Primary is ThingWithComps primary)
+            {
+                result["primary|" + primary.thingIDNumber] = new InventoryEntry
+                {
+                    Thing = primary,
+                    Count = 1,
+                    Key = "primary|" + primary.thingIDNumber,
+                    Kind = InventoryCellKind.Primary
+                };
+            }
             IEnumerable<Thing> inventoryThings = pawn.inventory?.innerContainer
                 ?? Enumerable.Empty<Thing>();
             foreach (Thing thing in inventoryThings)
@@ -64,7 +82,8 @@ namespace OrderedWork.UI
                 Thing = thing,
                 Count = thing.stackCount,
                 Key = identity,
-                Carried = carried
+                Carried = carried,
+                Kind = carried ? InventoryCellKind.Carry : InventoryCellKind.Stock
             };
         }
     }
