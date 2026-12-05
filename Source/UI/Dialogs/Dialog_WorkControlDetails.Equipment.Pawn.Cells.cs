@@ -24,7 +24,15 @@ namespace OrderedWork.UI
                 "Simple list of equipped apparel. Click a row to filter Addable by the cells it occupies; right-click for actions.");
             string modeTip = (showWornView ? wornTip : cellsTip)
                 + "\n" + SelectedCellsLabel();
-            float modeWidth = Mathf.Min(64f, Mathf.Max(0f, area.width));
+            const float gap = 4f;
+            float usable = Mathf.Max(0f, area.width - gap * 2f);
+            float modeWidth = Mathf.Min(area.width,
+                Mathf.Clamp(usable * 0.2f, 56f, 76f));
+            float moreWidth = Mathf.Clamp(usable * 0.1f, 24f, 34f);
+            if (usable < modeWidth + moreWidth + 44f)
+            {
+                moreWidth = 0f;
+            }
             Rect modeHeader = new Rect(header.x, header.y, modeWidth, header.height);
             if (UiButtonBar.ButtonEllipsis(modeHeader,
                 showWornView
@@ -51,9 +59,9 @@ namespace OrderedWork.UI
 
             selectedPawnLayerTab = Mathf.Clamp(selectedPawnLayerTab, 0, layout.Tabs.Count - 1);
             EquipmentViewTab selectedTab = layout.Tabs[selectedPawnLayerTab];
-            float comboX = modeHeader.xMax + 4f;
-            float comboWidth = Mathf.Min(171f, Mathf.Max(0f,
-                area.width - (comboX - area.x) - 32f));
+            float comboX = modeHeader.xMax + gap;
+            float comboWidth = Mathf.Max(0f, area.xMax - comboX
+                - (moreWidth > 0f ? moreWidth + gap : 0f));
             Rect combo = new Rect(comboX, area.y, comboWidth, 22f);
             if (comboWidth >= 44f && UiButtonBar.ButtonEllipsis(combo, TabLabel(selectedTab.Id), true,
                 T("OrderedWork.Equipment.ChooseLayer", "Choose the layer group.")))
@@ -69,11 +77,11 @@ namespace OrderedWork.UI
                 }
                 Find.WindowStack.Add(new FloatMenu(options));
             }
-            bool showActions = area.width >= modeWidth + 32f;
-            Rect cellActions = showActions
-                ? new Rect(area.xMax - 24f, area.y, 24f, 22f)
+            Rect cellActions = moreWidth > 0f
+                ? new Rect(area.xMax - moreWidth, area.y, moreWidth, 22f)
                 : new Rect(0f, 0f, 0f, 0f);
-            if (showActions && UiButtonBar.Button(cellActions, "…",
+            if (moreWidth > 0f && UiButtonBar.ButtonEllipsis(cellActions,
+                T("OrderedWork.Equipment.More", "More"),
                 pawn.apparel != null,
                 T("OrderedWork.Equipment.EquipmentActions", "Equipped item actions.")))
             {
