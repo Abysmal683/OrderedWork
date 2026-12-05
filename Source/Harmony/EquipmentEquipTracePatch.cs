@@ -11,17 +11,17 @@ namespace OrderedWork.Harmony
     internal static class EquipmentEquipTracePatch
     {
         [HarmonyPostfix]
-        private static void Postfix(Pawn_EquipmentTracker __instance, ThingWithComps added)
+        private static void Postfix(Pawn_EquipmentTracker __instance, ThingWithComps newEq)
         {
             Pawn? pawn = __instance?.pawn;
             PawnWorkOrder? entry = OrderedWorkGameComponent.GetOrCreate()?.GetEntry(pawn);
             string? locked = PrimaryEquipmentPolicy.LockedDefName(entry);
-            if (pawn == null || added?.def == null || locked == null)
+            if (pawn == null || newEq?.def == null || locked == null)
             {
                 return;
             }
             Log.Message("[OrderedWork][EquipTrace] pawn=" + pawn.LabelShort
-                + " added=" + added.def.defName
+                + " added=" + newEq.def.defName
                 + " currentJob=" + (pawn.CurJob?.def?.defName ?? "-")
                 + " forced=" + (pawn.CurJob?.playerForced == true)
                 + " locked=" + locked);
