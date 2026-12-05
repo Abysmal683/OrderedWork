@@ -18,14 +18,32 @@ namespace OrderedWork.UI
     {        private void DrawPawnCells(Rect area, EquipmentCatalogSnapshot catalog)
         {
             Rect header = new Rect(area.x, area.y, area.width, 22f);
-            Widgets.Label(new Rect(header.x, header.y, 48f, header.height),
-                T("OrderedWork.Equipment.Cells", "Cells"));
-            TooltipHandler.TipRegion(new Rect(header.x, header.y, 48f, header.height),
-                T("OrderedWork.Equipment.CellsLegendWorn",
-                    "Green: covered by worn equipment. Yellow: reserved/blocked by a worn footprint. Gray: empty. L: vanilla forced. Click selects; Shift/Ctrl toggles; right-click acts on the worn item."));
+            string headerTip = T("OrderedWork.Equipment.CellsLegendWorn",
+                "Green: covered by worn equipment. Yellow: reserved/blocked by a worn footprint. Gray: empty. L: vanilla forced. Click selects; Shift/Ctrl toggles; right-click acts on the worn item.");
+            Rect cellsHeader = new Rect(header.x, header.y, 52f, header.height);
+            Rect wornHeader = new Rect(cellsHeader.xMax + 2f, header.y, 52f, header.height);
+            if (UiButtonBar.Button(cellsHeader,
+                T("OrderedWork.Equipment.Cells", "Cells"), !showWornView, headerTip))
+            {
+                showWornView = false;
+            }
+            if (UiButtonBar.Button(wornHeader,
+                T("OrderedWork.Equipment.Worn", "Worn"), showWornView,
+                T("OrderedWork.Equipment.WornLegend",
+                    "Simple list of equipped apparel. Click a row to filter Addable by the cells it occupies; right-click for actions.")))
+            {
+                showWornView = true;
+            }
             Text.Anchor = TextAnchor.MiddleRight;
             Widgets.Label(header, SelectedCellsLabel());
             Text.Anchor = TextAnchor.UpperLeft;
+
+            if (showWornView)
+            {
+                DrawWornView(new Rect(area.x, area.y + 28f, area.width,
+                    Mathf.Max(0f, area.height - 28f)), catalog);
+                return;
+            }
 
             EquipmentViewLayout layout = GetPawnCellLayout(catalog);
             if (layout.Tabs.Count == 0)
@@ -37,7 +55,7 @@ namespace OrderedWork.UI
 
             selectedPawnLayerTab = Mathf.Clamp(selectedPawnLayerTab, 0, layout.Tabs.Count - 1);
             EquipmentViewTab selectedTab = layout.Tabs[selectedPawnLayerTab];
-            Rect combo = new Rect(area.x + 52f, area.y,
+            Rect combo = new Rect(area.x + 110f, area.y,
                 Mathf.Min(190f, Mathf.Max(80f, area.width - 70f)), 22f);
             if (UiButtonBar.Button(combo, TabLabel(selectedTab.Id), true,
                 T("OrderedWork.Equipment.ChooseLayer", "Choose the layer group.")))

@@ -33,6 +33,8 @@ namespace OrderedWork.UI
         {
             selectedPawnCells.Clear();
             selectedPawnLayerTab = 0;
+            showWornView = false;
+            equipmentWornScroll = Vector2.zero;
             addableMode = AddableMode.Wear;
             equipmentAddSearch = "";
             equipmentPawnCellLayout = null;

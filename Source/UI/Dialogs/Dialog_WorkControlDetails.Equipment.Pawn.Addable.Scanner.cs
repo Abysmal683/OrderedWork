@@ -85,10 +85,19 @@ namespace OrderedWork.UI
                 ?? new List<Thing>();
             if (pawn.Map != null)
             {
-                foreach (Thing holderThing in pawn.Map.listerThings.AllThings)
+                // Only player-owned buildings: no full-map AllThings scan,
+                // no enemy/neutral stock, and no pawn/corpse inventories.
+                foreach (Building holderThing in pawn.Map.listerBuildings.allBuildingsColonist)
                 {
-                    if (holderThing is Building
-                        && holderThing is IThingHolder holder)
+                    // Keep Addable to real storage/outfit/bookcase buildings;
+                    // no pawn, corpse, shuttle or arbitrary holder scan.
+                    if (holderThing is not Building_Storage
+                        && holderThing is not Building_OutfitStand
+                        && holderThing is not Building_Bookcase)
+                    {
+                        continue;
+                    }
+                    if (holderThing is IThingHolder holder)
                     {
                         ThingOwner? held = holder.GetDirectlyHeldThings();
                         if (held != null)

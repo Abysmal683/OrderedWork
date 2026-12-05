@@ -274,6 +274,9 @@
   <OrderedWork.Equipment.Open>Equipment</OrderedWork.Equipment.Open>
   <OrderedWork.Equipment.OpenTip>Equipment sets and editor</OrderedWork.Equipment.OpenTip>
   <OrderedWork.Equipment.CurrentGear>Current gear</OrderedWork.Equipment.CurrentGear>
+  <OrderedWork.Equipment.WornLegend>Simple list of equipped apparel. Click a row to filter Addable by the cells it occupies; right-click for actions.</OrderedWork.Equipment.WornLegend>
+  <OrderedWork.Equipment.NoWornApparel>No worn apparel.</OrderedWork.Equipment.NoWornApparel>
+  <OrderedWork.Equipment.SelectWornCells>Select cells</OrderedWork.Equipment.SelectWornCells>
   <OrderedWork.Equipment.Worn>Worn</OrderedWork.Equipment.Worn>
   <OrderedWork.Equipment.WeightTip>Equipment: {0} kg · Apparel: {1} kg · Inventory: {2} kg · Carried: {3} kg · Capacity: {4} kg</OrderedWork.Equipment.WeightTip>
   <OrderedWork.Equipment.Weight>Weight</OrderedWork.Equipment.Weight>

@@ -274,6 +274,9 @@
   <OrderedWork.Equipment.Open>Equipo</OrderedWork.Equipment.Open>
   <OrderedWork.Equipment.OpenTip>Conjuntos y editor de equipo</OrderedWork.Equipment.OpenTip>
   <OrderedWork.Equipment.CurrentGear>Equipo actual</OrderedWork.Equipment.CurrentGear>
+  <OrderedWork.Equipment.WornLegend>Lista simple de ropa equipada. Haz clic en una fila para filtrar Addable por las celdas que ocupa; clic derecho para acciones.</OrderedWork.Equipment.WornLegend>
+  <OrderedWork.Equipment.NoWornApparel>No hay ropa equipada.</OrderedWork.Equipment.NoWornApparel>
+  <OrderedWork.Equipment.SelectWornCells>Seleccionar celdas</OrderedWork.Equipment.SelectWornCells>
   <OrderedWork.Equipment.Worn>Puesto</OrderedWork.Equipment.Worn>
   <OrderedWork.Equipment.WeightTip>Equipo: {0} kg · Ropa: {1} kg · Inventario: {2} kg · Cargado: {3} kg · Capacidad: {4} kg</OrderedWork.Equipment.WeightTip>
   <OrderedWork.Equipment.Weight>Peso</OrderedWork.Equipment.Weight>
