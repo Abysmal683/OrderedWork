@@ -6,6 +6,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased] - 2026-11-25
 
 ### Fixed
+- While a manual primary lock is active, Simple Sidearms' automatic Quick Switch giver is suppressed so it cannot replace and drop the locked weapon. Manual sidearm commands remain available; unlock the primary to restore automatic behavior.
 - Fixed the diagnostic Harmony patch parameter name so `PatchAll` no longer aborts: the equipment gizmo, the apparel optimizer guard and the rest of the Ordered Work patches now load together.
 - Fixed a reentrant `NullReferenceException` when the inventory equip job became unavailable during `Notify_Starting`: the driver no longer ends the job from inside `StartJob`; pre-toil reservations now validate availability first.
 - `Equip now` and the equipment gizmo now capture the active WorkType before interrupting the current job, so the WorkType set is still applied instead of falling back to the Principal/tag set. Queued Equip intents keep the captured WorkType until execution.
