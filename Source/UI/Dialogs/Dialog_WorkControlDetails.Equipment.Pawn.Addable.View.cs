@@ -22,7 +22,13 @@ namespace OrderedWork.UI
             Rect contextRect = new Rect(header.x + titleWidth + 4f, header.y,
                 Mathf.Max(0f, header.width - titleWidth - 4f), header.height);
             Text.Anchor = TextAnchor.MiddleRight;
+            Color contextColor = GUI.color;
+            if (addableMode == AddableMode.CellFilter)
+            {
+                GUI.color = UiColors.WarningText;
+            }
             Widgets.LabelEllipses(contextRect, context);
+            GUI.color = contextColor;
             Text.Anchor = TextAnchor.UpperLeft;
             TooltipHandler.TipRegion(contextRect, context);
 

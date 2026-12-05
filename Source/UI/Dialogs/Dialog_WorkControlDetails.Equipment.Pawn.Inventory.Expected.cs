@@ -39,8 +39,9 @@ namespace OrderedWork.UI
         private void DrawExpectedInventory(Rect area, PawnWorkOrder? entry,
             EquipmentEffectivePlan? plan)
         {
-            Rect viewToggle = new Rect(area.x, area.y, 68f, 20f);
-            if (UiButtonBar.Button(viewToggle,
+            float modeWidth = Mathf.Min(68f, Mathf.Max(0f, area.width));
+            Rect viewToggle = new Rect(area.x, area.y, modeWidth, 20f);
+            if (UiButtonBar.ButtonEllipsis(viewToggle,
                 T("OrderedWork.Equipment.InventoryView.Required", "Required"), true,
                 T("OrderedWork.Equipment.InventoryView.RequiredTip",
                     "Show what the sets and this pawn require the pawn to retain.")))
@@ -63,11 +64,14 @@ namespace OrderedWork.UI
             {
                 entry.inventoryOrder = entries.Select(value => value.Def.defName).ToList();
             }
-            Rect header = new Rect(area.x + 72f, area.y,
-                Mathf.Max(0f, area.width - 76f), 22f);
-            Widgets.Label(header,
-                T("OrderedWork.Equipment.InventoryRequired", "Required inventory") + " · "
-                + entries.Count);
+            Rect header = new Rect(area.x + modeWidth + 4f, area.y,
+                Mathf.Max(0f, area.width - modeWidth - 4f), 22f);
+            if (header.width > 0f)
+            {
+                Widgets.LabelEllipses(header,
+                    T("OrderedWork.Equipment.InventoryRequired", "Required inventory") + " · "
+                    + entries.Count);
+            }
             TooltipHandler.TipRegion(header,
                 T("OrderedWork.Equipment.InventoryRequiredTip",
                     "Sets are summed first. The pawn override adjusts that total; Fixed trims surplus only while undrafted."));

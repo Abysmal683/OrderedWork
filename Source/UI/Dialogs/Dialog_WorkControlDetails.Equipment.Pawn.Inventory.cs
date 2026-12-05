@@ -29,7 +29,7 @@ namespace OrderedWork.UI
                 EquipmentDressTracker.PendingInventory(pawn);
             float modeWidth = Mathf.Min(56f, Mathf.Max(0f, area.width));
             Rect viewToggle = new Rect(area.x, area.y, modeWidth, 20f);
-            if (UiButtonBar.Button(viewToggle, T("OrderedWork.Equipment.InventoryView.Actual", "Actual"),
+            if (UiButtonBar.ButtonEllipsis(viewToggle, T("OrderedWork.Equipment.InventoryView.Actual", "Actual"),
                 true, T("OrderedWork.Equipment.InventoryView.ActualTip",
                     "Show what this pawn is carrying right now.")))
             {
@@ -37,7 +37,7 @@ namespace OrderedWork.UI
                 equipmentInventoryExpectedScroll = Vector2.zero;
                 ClearExpectedDragState();
             }
-            bool showMore = area.width >= modeWidth + 16f;
+            bool showMore = area.width >= modeWidth + 56f + 8f;
             float moreWidth = showMore ? 56f : 0f;
             Rect more = new Rect(area.xMax - moreWidth, area.y, moreWidth, 20f);
             Rect inventoryHeader = new Rect(area.x + modeWidth + 4f, area.y,
@@ -52,8 +52,8 @@ namespace OrderedWork.UI
                     ToggleAddableMode(AddableMode.Inventory);
                 }
             }
-            if (showMore && UiButtonBar.Button(more,
-                T("OrderedWork.Equipment.More", "..."),
+            if (showMore && UiButtonBar.ButtonEllipsis(more,
+                T("OrderedWork.Equipment.More", "More"),
                 true,
                 T("OrderedWork.Equipment.MoreTip", "Inventory actions.")))
             {

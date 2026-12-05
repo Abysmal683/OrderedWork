@@ -342,7 +342,7 @@
   <OrderedWork.Equipment.DropOne>Tirar 1</OrderedWork.Equipment.DropOne>
   <OrderedWork.Equipment.DropX>Tirar X...</OrderedWork.Equipment.DropX>
   <OrderedWork.Equipment.DropAll>Tirar todo</OrderedWork.Equipment.DropAll>  <OrderedWork.Equipment.DropXTitle>Tirar {0} x {1}</OrderedWork.Equipment.DropXTitle>
-  <OrderedWork.Equipment.More>...</OrderedWork.Equipment.More>
+  <OrderedWork.Equipment.More>Más</OrderedWork.Equipment.More>
   <OrderedWork.Equipment.MoreTip>Acciones de inventario.</OrderedWork.Equipment.MoreTip>
   <OrderedWork.Equipment.DropNonRequired>Tirar lo no requerido</OrderedWork.Equipment.DropNonRequired>
   <OrderedWork.Equipment.FillRequired>Llenar requerido</OrderedWork.Equipment.FillRequired>

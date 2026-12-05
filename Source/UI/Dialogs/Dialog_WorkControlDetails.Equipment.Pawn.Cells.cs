@@ -26,7 +26,7 @@ namespace OrderedWork.UI
                 + "\n" + SelectedCellsLabel();
             float modeWidth = Mathf.Min(64f, Mathf.Max(0f, area.width));
             Rect modeHeader = new Rect(header.x, header.y, modeWidth, header.height);
-            if (UiButtonBar.Button(modeHeader,
+            if (UiButtonBar.ButtonEllipsis(modeHeader,
                 showWornView
                     ? T("OrderedWork.Equipment.Worn", "Worn")
                     : T("OrderedWork.Equipment.Cells", "Cells"), true, modeTip))
@@ -55,7 +55,7 @@ namespace OrderedWork.UI
             float comboWidth = Mathf.Min(171f, Mathf.Max(0f,
                 area.width - (comboX - area.x) - 32f));
             Rect combo = new Rect(comboX, area.y, comboWidth, 22f);
-            if (comboWidth >= 44f && UiButtonBar.Button(combo, TabLabel(selectedTab.Id), true,
+            if (comboWidth >= 44f && UiButtonBar.ButtonEllipsis(combo, TabLabel(selectedTab.Id), true,
                 T("OrderedWork.Equipment.ChooseLayer", "Choose the layer group.")))
             {
                 List<FloatMenuOption> options = new List<FloatMenuOption>();

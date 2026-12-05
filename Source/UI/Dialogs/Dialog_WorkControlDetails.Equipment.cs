@@ -131,13 +131,13 @@ namespace OrderedWork.UI
         {
             UiRows headerRows = new UiRows(area, 22f, 4f);
             Rect setsTitle = headerRows.Next(22f);
-            Widgets.Label(setsTitle,
+            Widgets.LabelEllipses(setsTitle,
                 OrderedWorkText.T("OrderedWork.Equipment.Sets", "Sets"));
             TooltipHandler.TipRegion(setsTitle,
                 OrderedWorkText.T("OrderedWork.Equipment.SetsReadHint",
                     "Sets are applied top to bottom within each role. Mandatory wins over Emergency, then Default; Job is the active WorkType set. Drag rows to reorder; right-click removes an assignment."));
-            Rect[] actions = UiFlex.Columns(headerRows.Next(24f), 4f, 1f, 1f, 1f);
-            if (UiButtonBar.Button(actions[0],
+            Rect[] actions = UiFlex.Columns(headerRows.Next(24f), 4f, 1.35f, 1f, 1.25f);
+            if (UiButtonBar.ButtonEllipsis(actions[0],
                 OrderedWorkText.T("OrderedWork.Equipment.EquipNow", "Equip now"), entry != null,
                 OrderedWorkText.T("OrderedWork.Equipment.EquipNowTip",
                     "Builds the plan from every assigned role, not only the selected set.")))
@@ -158,12 +158,12 @@ namespace OrderedWork.UI
                         MessageTypeDefOf.RejectInput, false);
                 }
             }
-            if (UiButtonBar.Button(actions[1],
+            if (UiButtonBar.ButtonEllipsis(actions[1],
                 OrderedWorkText.T("OrderedWork.Equipment.Overrides", "Overrides")))
             {
                 equipmentOverridesView = !equipmentOverridesView;
             }
-            if (UiButtonBar.Button(actions[2],
+            if (UiButtonBar.ButtonEllipsis(actions[2],
                 OrderedWorkText.T("OrderedWork.Equipment.OpenEditor", "Open editor"),
                 selectedEquipmentSetId != null))
             {
