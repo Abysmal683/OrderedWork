@@ -118,7 +118,7 @@ namespace OrderedWork.UI
         {
             Job? current = pawn.jobs?.curJob;
             string currentText = current?.GetReport(pawn) ?? "—";
-            Widgets.Label(new Rect(area.x, area.y, Mathf.Max(0f, area.width - 92f), 20f),
+            Widgets.LabelEllipses(new Rect(area.x, area.y, Mathf.Max(0f, area.width - 92f), 20f),
                 OrderedWorkText.T("OrderedWork.Equipment.CurrentJob", "Job") + ": " + currentText);
             var queue = pawn.jobs?.jobQueue;
             int queued = queue?.Count ?? 0;
@@ -137,7 +137,7 @@ namespace OrderedWork.UI
             string queueText = queued == 0
                 ? OrderedWorkText.T("OrderedWork.Equipment.NoQueuedJobs", "Queue: —")
                 : OrderedWorkText.T("OrderedWork.Equipment.QueuedJobs", "Queue") + ": " + queued + next;
-            Widgets.Label(new Rect(area.x, area.y + 22f, Mathf.Max(0f, area.width - 92f), 20f),
+            Widgets.LabelEllipses(new Rect(area.x, area.y + 22f, Mathf.Max(0f, area.width - 92f), 20f),
                 queueText);
             if (reports.Count > 0)
             {
@@ -162,16 +162,16 @@ namespace OrderedWork.UI
                 .FirstOrDefault(binding => binding.Active);
             int forcedCount = pawn.outfits?.forcedHandler?.ForcedApparel?.Count ?? 0;
             int wornCount = pawn.apparel?.WornApparel.Count ?? 0;
-            Widgets.Label(new Rect(area.x, area.y, area.width, 20f),
+            Widgets.LabelEllipses(new Rect(area.x, area.y, area.width, 20f),
                 OrderedWorkText.T("OrderedWork.Equipment.ActiveWork", "Active Work") + ": "
                 + (active != null
                     ? DefLabel(active.WorkTypeDefName)
                     : "—"));
-            Widgets.Label(new Rect(area.x, area.y + 22f, area.width, 20f),
+            Widgets.LabelEllipses(new Rect(area.x, area.y + 22f, area.width, 20f),
                 OrderedWorkText.T("OrderedWork.Equipment.Worn", "Worn") + ": " + wornCount
                 + "  ·  " + OrderedWorkText.T("OrderedWork.Equipment.ForcedShort", "Forced") + ": "
                 + forcedCount);
-            Widgets.Label(new Rect(area.x, area.y + 44f, area.width, 20f),
+            Widgets.LabelEllipses(new Rect(area.x, area.y + 44f, area.width, 20f),
                 OrderedWorkText.T("OrderedWork.Equipment.PlanPieces", "Plan pieces") + ": "
                 + (plan?.ByCell.Count ?? 0));
         }

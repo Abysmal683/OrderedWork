@@ -15,10 +15,16 @@ namespace OrderedWork.UI
         private void DrawAddable(Rect area, EquipmentEffectivePlan? plan, EquipmentCatalogSnapshot catalog)
         {
             Rect header = new Rect(area.x, area.y, area.width, 22f);
-            Widgets.Label(header, T("OrderedWork.Equipment.Addable", "Addable"));
+            float titleWidth = Mathf.Min(area.width, Mathf.Clamp(area.width * 0.38f, 48f, 76f));
+            Widgets.LabelEllipses(new Rect(header.x, header.y, titleWidth, header.height),
+                T("OrderedWork.Equipment.Addable", "Addable"));
+            string context = AddableContextLabel();
+            Rect contextRect = new Rect(header.x + titleWidth + 4f, header.y,
+                Mathf.Max(0f, header.width - titleWidth - 4f), header.height);
             Text.Anchor = TextAnchor.MiddleRight;
-            Widgets.Label(header, AddableContextLabel());
+            Widgets.LabelEllipses(contextRect, context);
             Text.Anchor = TextAnchor.UpperLeft;
+            TooltipHandler.TipRegion(contextRect, context);
 
             Rect searchRect = new Rect(area.x, area.y + 26f, area.width, 24f);
             equipmentAddSearch = UiSearchField.Draw(searchRect, equipmentAddSearch,
