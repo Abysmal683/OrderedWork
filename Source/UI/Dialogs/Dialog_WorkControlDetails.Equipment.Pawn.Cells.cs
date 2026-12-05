@@ -27,11 +27,13 @@ namespace OrderedWork.UI
             const float gap = 4f;
             float usable = Mathf.Max(0f, area.width - gap * 2f);
             float modeWidth = Mathf.Min(area.width,
-                Mathf.Clamp(usable * 0.2f, 56f, 76f));
-            float moreWidth = Mathf.Clamp(usable * 0.1f, 24f, 34f);
-            if (usable < modeWidth + moreWidth + 44f)
+                Mathf.Max(56f, usable * 0.2f));
+            float moreWidth = usable >= 56f + 24f + 44f
+                ? Mathf.Max(24f, usable * 0.2f)
+                : 0f;
+            if (modeWidth > usable - moreWidth - 44f)
             {
-                moreWidth = 0f;
+                modeWidth = Mathf.Min(usable, 56f);
             }
             Rect modeHeader = new Rect(header.x, header.y, modeWidth, header.height);
             if (UiButtonBar.ButtonEllipsis(modeHeader,
