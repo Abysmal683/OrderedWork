@@ -27,7 +27,8 @@ namespace OrderedWork.UI
             List<InventoryEntry> entries = GetInventoryEntries();
             List<EquipmentDressTracker.PendingInventoryJob> pending =
                 EquipmentDressTracker.PendingInventory(pawn);
-            Rect viewToggle = new Rect(area.x, area.y, 62f, 20f);
+            float modeWidth = Mathf.Min(56f, Mathf.Max(0f, area.width));
+            Rect viewToggle = new Rect(area.x, area.y, modeWidth, 20f);
             if (UiButtonBar.Button(viewToggle, T("OrderedWork.Equipment.InventoryView.Actual", "Actual"),
                 true, T("OrderedWork.Equipment.InventoryView.ActualTip",
                     "Show what this pawn is carrying right now.")))
@@ -36,17 +37,22 @@ namespace OrderedWork.UI
                 equipmentInventoryExpectedScroll = Vector2.zero;
                 ClearExpectedDragState();
             }
-            Rect more = new Rect(area.xMax - 70f, area.y, 70f, 20f);
-            Rect inventoryHeader = new Rect(area.x + 66f, area.y,
-                Mathf.Max(0f, area.width - 140f), 22f);
-            Widgets.Label(inventoryHeader,
-                T("OrderedWork.Equipment.Inventory", "Inventory") + " · " + entries.Count
-                + (pending.Count > 0 ? " + " + pending.Count : ""));
-            if (Widgets.ButtonInvisible(inventoryHeader))
+            bool showMore = area.width >= modeWidth + 16f;
+            float moreWidth = showMore ? 56f : 0f;
+            Rect more = new Rect(area.xMax - moreWidth, area.y, moreWidth, 20f);
+            Rect inventoryHeader = new Rect(area.x + modeWidth + 4f, area.y,
+                Mathf.Max(0f, area.width - modeWidth - moreWidth - 8f), 22f);
+            if (inventoryHeader.width > 0f)
             {
-                ToggleAddableMode(AddableMode.Inventory);
+                Widgets.LabelEllipses(inventoryHeader,
+                    T("OrderedWork.Equipment.Inventory", "Inventory") + " · " + entries.Count
+                    + (pending.Count > 0 ? " + " + pending.Count : ""));
+                if (Widgets.ButtonInvisible(inventoryHeader))
+                {
+                    ToggleAddableMode(AddableMode.Inventory);
+                }
             }
-            if (UiButtonBar.Button(more,
+            if (showMore && UiButtonBar.Button(more,
                 T("OrderedWork.Equipment.More", "..."),
                 true,
                 T("OrderedWork.Equipment.MoreTip", "Inventory actions.")))

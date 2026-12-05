@@ -18,25 +18,21 @@ namespace OrderedWork.UI
     {        private void DrawPawnCells(Rect area, EquipmentCatalogSnapshot catalog)
         {
             Rect header = new Rect(area.x, area.y, area.width, 22f);
-            string headerTip = T("OrderedWork.Equipment.CellsLegendWorn",
+            string cellsTip = T("OrderedWork.Equipment.CellsLegendWorn",
                 "Green: covered by worn equipment. Yellow: reserved/blocked by a worn footprint. Gray: empty. L: vanilla forced. Click selects; Shift/Ctrl toggles; right-click acts on the worn item.");
-            Rect cellsHeader = new Rect(header.x, header.y, 52f, header.height);
-            Rect wornHeader = new Rect(cellsHeader.xMax + 2f, header.y, 52f, header.height);
-            if (UiButtonBar.Button(cellsHeader,
-                T("OrderedWork.Equipment.Cells", "Cells"), !showWornView, headerTip))
+            string wornTip = T("OrderedWork.Equipment.WornLegend",
+                "Simple list of equipped apparel. Click a row to filter Addable by the cells it occupies; right-click for actions.");
+            string modeTip = (showWornView ? wornTip : cellsTip)
+                + "\n" + SelectedCellsLabel();
+            float modeWidth = Mathf.Min(64f, Mathf.Max(0f, area.width));
+            Rect modeHeader = new Rect(header.x, header.y, modeWidth, header.height);
+            if (UiButtonBar.Button(modeHeader,
+                showWornView
+                    ? T("OrderedWork.Equipment.Worn", "Worn")
+                    : T("OrderedWork.Equipment.Cells", "Cells"), true, modeTip))
             {
-                showWornView = false;
+                showWornView = !showWornView;
             }
-            if (UiButtonBar.Button(wornHeader,
-                T("OrderedWork.Equipment.Worn", "Worn"), showWornView,
-                T("OrderedWork.Equipment.WornLegend",
-                    "Simple list of equipped apparel. Click a row to filter Addable by the cells it occupies; right-click for actions.")))
-            {
-                showWornView = true;
-            }
-            Text.Anchor = TextAnchor.MiddleRight;
-            Widgets.Label(header, SelectedCellsLabel());
-            Text.Anchor = TextAnchor.UpperLeft;
 
             if (showWornView)
             {
@@ -55,9 +51,11 @@ namespace OrderedWork.UI
 
             selectedPawnLayerTab = Mathf.Clamp(selectedPawnLayerTab, 0, layout.Tabs.Count - 1);
             EquipmentViewTab selectedTab = layout.Tabs[selectedPawnLayerTab];
-            Rect combo = new Rect(area.x + 110f, area.y,
-                Mathf.Min(190f, Mathf.Max(80f, area.width - 70f)), 22f);
-            if (UiButtonBar.Button(combo, TabLabel(selectedTab.Id), true,
+            float comboX = modeHeader.xMax + 4f;
+            float comboWidth = Mathf.Min(171f, Mathf.Max(0f,
+                area.width - (comboX - area.x) - 32f));
+            Rect combo = new Rect(comboX, area.y, comboWidth, 22f);
+            if (comboWidth >= 44f && UiButtonBar.Button(combo, TabLabel(selectedTab.Id), true,
                 T("OrderedWork.Equipment.ChooseLayer", "Choose the layer group.")))
             {
                 List<FloatMenuOption> options = new List<FloatMenuOption>();
@@ -71,8 +69,11 @@ namespace OrderedWork.UI
                 }
                 Find.WindowStack.Add(new FloatMenu(options));
             }
-            Rect cellActions = new Rect(combo.xMax + 4f, combo.y, 24f, 22f);
-            if (UiButtonBar.Button(cellActions, "…",
+            bool showActions = area.width >= modeWidth + 32f;
+            Rect cellActions = showActions
+                ? new Rect(area.xMax - 24f, area.y, 24f, 22f)
+                : new Rect(0f, 0f, 0f, 0f);
+            if (showActions && UiButtonBar.Button(cellActions, "…",
                 pawn.apparel != null,
                 T("OrderedWork.Equipment.EquipmentActions", "Equipped item actions.")))
             {
