@@ -359,6 +359,8 @@
   <OrderedWork.Equipment.CarryStoreFailed>Could not move that carried item into inventory.</OrderedWork.Equipment.CarryStoreFailed>
   <OrderedWork.Equipment.DropCarried>Drop on the ground</OrderedWork.Equipment.DropCarried>
   <OrderedWork.Equipment.CarryDropFailed>Could not drop that carried item.</OrderedWork.Equipment.CarryDropFailed>
+  <OrderedWork.Equipment.StoredIn>Stored in</OrderedWork.Equipment.StoredIn>
+  <OrderedWork.Equipment.SearchItem>Search item</OrderedWork.Equipment.SearchItem>
   <OrderedWork.Equipment.Carried>Carried</OrderedWork.Equipment.Carried>
   <OrderedWork.Equipment.InfoCard>Info card</OrderedWork.Equipment.InfoCard>
   <OrderedWork.Equipment.EquipInventoryWeapon>Equip weapon</OrderedWork.Equipment.EquipInventoryWeapon>

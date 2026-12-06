@@ -84,7 +84,8 @@ namespace OrderedWork.UI
                         Rect icon = new Rect(row.x + 5f, row.y + 5f, 40f, row.height - 10f);
                         Widgets.ThingIcon(icon, copy, 1f, null, false, 1f, false);
                         float textX = icon.xMax + 7f;
-                        float textRight = row.xMax - 34f;
+                        bool stored = candidate.Container != null;
+                        float textRight = row.xMax - (stored ? 54f : 34f);
                         string details = candidate.Details;
                         Widgets.LabelEllipses(new Rect(textX, row.y + 3f,
                             Mathf.Max(0f, textRight - textX), 20f), candidate.Label);
@@ -92,6 +93,11 @@ namespace OrderedWork.UI
                             Mathf.Max(0f, textRight - textX), 20f), details);
                         Text.Font = GameFont.Tiny;
                         Color previous = GUI.color;
+                        if (stored)
+                        {
+                            Widgets.ThingIcon(new Rect(row.xMax - 50f, row.y + 4f, 16f, 16f),
+                                candidate.Container!, 1f, null, false, 1f, false);
+                        }
                         GUI.color = UiColors.WarningText;
                         Widgets.Label(new Rect(row.xMax - 30f, row.y + 4f, 26f, 12f),
                             "x" + freeCount);
@@ -108,6 +114,10 @@ namespace OrderedWork.UI
                             candidate.Tooltip = AddableTooltip(copy);
                         }
                         string tooltip = candidate.Tooltip
+                            + (stored
+                                ? "\n" + T("OrderedWork.Equipment.StoredIn", "Stored in")
+                                    + ": " + candidate.Container!.LabelCap
+                                : "")
                             + "\n" + T("OrderedWork.Equipment.EquipDirect",
                                 "Click to use this exact copy.");
                         TooltipHandler.TipRegion(row, tooltip);

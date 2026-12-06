@@ -33,6 +33,7 @@ namespace OrderedWork.UI
             public int FreeCount;
             public EquipmentCandidateColor Color;
             public List<ApparelSlotKey> Cells = new List<ApparelSlotKey>();
+            public Thing? Container;
         }
 
         private AddableMode addableMode = AddableMode.Wear;

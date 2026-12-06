@@ -83,6 +83,24 @@ namespace OrderedWork.UI
         private void OpenAddableMenu(Thing copy)
         {
             List<FloatMenuOption> options = new List<FloatMenuOption>();
+            Thing? container = copy.ParentHolder as Thing
+                ?? (copy.ParentHolder as ThingOwner)?.Owner as Thing;
+            if (container is Pawn || container is Corpse)
+            {
+                container = null;
+            }
+            Thing goTarget = container != null && container.Spawned ? container : copy;
+            if (goTarget.Spawned && pawn.CanReach(goTarget, PathEndMode.ClosestTouch,
+                Danger.Deadly))
+            {
+                options.Add(new FloatMenuOption(
+                    T("OrderedWork.Equipment.SearchItem", "Search item"),
+                    delegate
+                    {
+                        Job job = JobMaker.MakeJob(JobDefOf.Goto, goTarget);
+                        pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
+                    }));
+            }
             options.Add(new FloatMenuOption(
                 T("OrderedWork.Equipment.InfoCard", "Info card"),
                 delegate { Find.WindowStack.Add(new Dialog_InfoCard(copy, null)); }));

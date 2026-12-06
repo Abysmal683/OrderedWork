@@ -359,6 +359,8 @@
   <OrderedWork.Equipment.CarryStoreFailed>No se pudo mover ese objeto cargado al inventario.</OrderedWork.Equipment.CarryStoreFailed>
   <OrderedWork.Equipment.DropCarried>Soltar en el suelo</OrderedWork.Equipment.DropCarried>
   <OrderedWork.Equipment.CarryDropFailed>No se pudo soltar ese objeto cargado.</OrderedWork.Equipment.CarryDropFailed>
+  <OrderedWork.Equipment.StoredIn>Guardado en</OrderedWork.Equipment.StoredIn>
+  <OrderedWork.Equipment.SearchItem>Buscar objeto</OrderedWork.Equipment.SearchItem>
   <OrderedWork.Equipment.Carried>Cargando</OrderedWork.Equipment.Carried>
   <OrderedWork.Equipment.InfoCard>Ficha de información</OrderedWork.Equipment.InfoCard>
   <OrderedWork.Equipment.EquipInventoryWeapon>Equipar arma</OrderedWork.Equipment.EquipInventoryWeapon>

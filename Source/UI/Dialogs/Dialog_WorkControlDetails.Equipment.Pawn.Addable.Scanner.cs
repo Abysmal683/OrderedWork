@@ -233,6 +233,12 @@ namespace OrderedWork.UI
                 return;
             }
 
+            Thing? storedContainer = thing.ParentHolder as Thing
+                ?? (thing.ParentHolder as ThingOwner)?.Owner as Thing;
+            if (storedContainer is Pawn || storedContainer is Corpse)
+            {
+                storedContainer = null;
+            }
             string identity = AddableIdentity(thing);
             if (!addableScanGroups!.TryGetValue(identity, out AddableCandidate? candidate))
             {
@@ -249,7 +255,8 @@ namespace OrderedWork.UI
                     IsForbidden = thing.IsForbidden(pawn),
                     Color = addableScanPlan?.EvaluateCandidate(thing.def.defName).Color
                         ?? EquipmentCandidateColor.Gray,
-                    Cells = cells
+                    Cells = cells,
+                    Container = storedContainer
                 };
                 addableScanGroups[identity] = candidate;
             }
