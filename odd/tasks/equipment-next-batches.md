@@ -2428,3 +2428,5 @@ Rules:
 - L238: Direct Equip repair and B7.3: vanilla ground Equip jobs are treated as manual unless marked `count=-1` by the autonomous planner; StartJob stores the old primary and applies the lock. Added the carry-specific float: move to inventory (then normal inventory actions), info and drop; Pawn/Corpse cannot be stored. Build 0/0, tests pass, localization 0/0.
 
 - L239: Direct Equip lock moved from StartJob to `JobDriver_Equip.Notify_Starting`, which runs reliably for vanilla/Simple Sidearms ground equips. It stores old primary and locks unless autonomous jobs are marked `count=-1`. Carry float now mirrors inventory Drop 1 / Drop X / Drop all and hides move-to-inventory for Pawn/Corpse. Build 0/0, tests pass, localization 0/0. Runtime verification pending.
+
+- L240: Ground-equip hook changed to a `JobDriver_Equip.Notify_Starting` prefix and autonomous marker changed to `-9999`, avoiding collision with unrelated job counts. Stored primary equipment (outfit stand/building) now queues TakeFromContainer then EquipFromInventory, so Addable can equip it. Build 0/0, tests pass, localization 0/0.

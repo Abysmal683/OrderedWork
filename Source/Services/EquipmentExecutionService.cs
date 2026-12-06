@@ -156,8 +156,18 @@ namespace OrderedWork.Services
             bool lockAfterEquip = false)
         {
             if (pawn == null || pawn.jobs == null || pawn.equipment == null || equipment == null
-                || equipment.Destroyed || !equipment.Spawned || pawn.Map == null
+                || equipment.Destroyed || pawn.Map == null
                 || equipment.def.equipmentType != EquipmentType.Primary)
+            {
+                return false;
+            }
+            if (equipment.ParentHolder is ThingOwner stored
+                && stored.Owner is Thing container)
+            {
+                return EquipPrimaryFromContainer(pawn, equipment, container, queue,
+                    lockAfterEquip);
+            }
+            if (!equipment.Spawned)
             {
                 return false;
             }
@@ -180,6 +190,44 @@ namespace OrderedWork.Services
             catch (Exception exception)
             {
                 Log.ErrorOnce("[Ordered Work] Direct equipment equip failed: " + exception, 817240);
+                return false;
+            }
+        }
+
+        private static bool EquipPrimaryFromContainer(Pawn pawn, ThingWithComps equipment,
+            Thing container, bool queue, bool lockAfterEquip)
+        {
+            if (container == null || !container.Spawned)
+            {
+                return false;
+            }
+            try
+            {
+                if (!queue)
+                {
+                    EquipmentJobScheduler.StopCurrentWork(pawn);
+                }
+                Job take = EquipmentJobFactory.TakeFromContainer(equipment, container,
+                    equipment.stackCount);
+                Job equip = EquipmentJobFactory.Equip(equipment, true);
+                equip.playerForced = lockAfterEquip;
+                EquipmentDressTracker.Register(pawn, new[] { take, equip });
+                if (queue)
+                {
+                    pawn.jobs.jobQueue.EnqueueLast(take, JobTag.Misc);
+                    pawn.jobs.jobQueue.EnqueueLast(equip, JobTag.Misc);
+                }
+                else
+                {
+                    pawn.jobs.StartJob(take, JobCondition.InterruptForced);
+                    pawn.jobs.jobQueue.EnqueueLast(equip, JobTag.Misc);
+                }
+                return true;
+            }
+            catch (Exception exception)
+            {
+                Log.ErrorOnce("[Ordered Work] Stored primary equip failed: " + exception,
+                    817241);
                 return false;
             }
         }

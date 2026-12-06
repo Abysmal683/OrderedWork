@@ -29,13 +29,14 @@ namespace OrderedWork.Harmony
     [HarmonyPatch(typeof(JobDriver_Equip), nameof(JobDriver_Equip.Notify_Starting))]
     internal static class EquipmentDriverManualLockPatch
     {
-        [HarmonyPostfix]
-        [HarmonyPriority(Priority.Last)]
-        private static void Postfix(JobDriver_Equip __instance)
+        [HarmonyPrefix]
+        [HarmonyPriority(Priority.First)]
+        private static void Prefix(JobDriver_Equip __instance)
         {
             Pawn? pawn = __instance?.pawn;
             Job? job = __instance?.job;
-            if (pawn == null || job == null || job.count < 0
+            if (pawn == null || job == null
+                || job.count == EquipmentJobFactory.AutonomousEquipCount
                 || job.targetA.Thing is not ThingWithComps weapon)
             {
                 return;

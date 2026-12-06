@@ -12,6 +12,7 @@ namespace OrderedWork.Services
     /// </summary>
     internal static class EquipmentJobFactory
     {
+        internal const int AutonomousEquipCount = -9999;
         internal static Job Intent()
         {
             return JobMaker.MakeJob(EquipmentJobDefs.Intent);
@@ -38,7 +39,7 @@ namespace OrderedWork.Services
                 weapon);
             if (autonomous)
             {
-                job.count = -1;
+                job.count = AutonomousEquipCount;
             }
             return job;
         }
