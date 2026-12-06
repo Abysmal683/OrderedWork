@@ -118,6 +118,51 @@ namespace OrderedWork.UI
             Find.WindowStack.Add(new FloatMenu(options));
         }
 
+        private void OpenCarryMenu(InventoryEntry entry)
+        {
+            bool canStore = entry.Thing is not Pawn && entry.Thing is not Corpse;
+            List<FloatMenuOption> options = new List<FloatMenuOption>
+            {
+                new FloatMenuOption(
+                    T("OrderedWork.Equipment.MoveCarriedToInventory", "Move to inventory"),
+                    canStore
+                        ? (Action)delegate
+                        {
+                            if (pawn.carryTracker?.innerContainer == null
+                                || pawn.inventory?.innerContainer == null
+                                || pawn.carryTracker.innerContainer.TryTransferToContainer(
+                                    entry.Thing, pawn.inventory.innerContainer,
+                                    entry.Thing.stackCount) <= 0)
+                            {
+                                Messages.Message(T("OrderedWork.Equipment.CarryStoreFailed",
+                                    "Could not move that carried item into inventory."),
+                                    MessageTypeDefOf.RejectInput, false);
+                                return;
+                            }
+                            OpenInventoryMenu(entry);
+                        }
+                        : null),
+                new FloatMenuOption(T("OrderedWork.Equipment.InfoCard", "Info card"),
+                    delegate
+                    {
+                        Find.WindowStack.Add(new Dialog_InfoCard(entry.Thing, null));
+                    }),
+                new FloatMenuOption(T("OrderedWork.Equipment.DropCarried", "Drop on the ground"),
+                    delegate
+                    {
+                        if (pawn.MapHeld == null
+                            || !pawn.carryTracker.TryDropCarriedThing(pawn.PositionHeld,
+                                ThingPlaceMode.Near, out _))
+                        {
+                            Messages.Message(T("OrderedWork.Equipment.CarryDropFailed",
+                                "Could not drop that carried item."),
+                                MessageTypeDefOf.RejectInput, false);
+                        }
+                    })
+            };
+            Find.WindowStack.Add(new FloatMenu(options));
+        }
+
         private void OpenInventoryMoreMenu(List<InventoryEntry> entries,
             PawnWorkOrder? order, EquipmentEffectivePlan? plan)
         {

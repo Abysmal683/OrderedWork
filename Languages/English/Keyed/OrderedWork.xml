@@ -355,7 +355,11 @@
   <OrderedWork.Equipment.LockAllWorn>Lock all equipped</OrderedWork.Equipment.LockAllWorn>
   <OrderedWork.Equipment.UnlockAllWorn>Unlock all equipped</OrderedWork.Equipment.UnlockAllWorn>  <OrderedWork.Equipment.DropAllWorn>Drop all equipped</OrderedWork.Equipment.DropAllWorn>
   <OrderedWork.Equipment.StoreAllWorn>Remove and store all</OrderedWork.Equipment.StoreAllWorn>  <OrderedWork.Equipment.Scanning>Scanning {0}/{1}</OrderedWork.Equipment.Scanning>
-  <OrderedWork.Equipment.ScanningMap>Scanning map...</OrderedWork.Equipment.ScanningMap>  <OrderedWork.Equipment.Carried>Carried</OrderedWork.Equipment.Carried>
+  <OrderedWork.Equipment.ScanningMap>Scanning map...</OrderedWork.Equipment.ScanningMap>  <OrderedWork.Equipment.MoveCarriedToInventory>Move to inventory</OrderedWork.Equipment.MoveCarriedToInventory>
+  <OrderedWork.Equipment.CarryStoreFailed>Could not move that carried item into inventory.</OrderedWork.Equipment.CarryStoreFailed>
+  <OrderedWork.Equipment.DropCarried>Drop on the ground</OrderedWork.Equipment.DropCarried>
+  <OrderedWork.Equipment.CarryDropFailed>Could not drop that carried item.</OrderedWork.Equipment.CarryDropFailed>
+  <OrderedWork.Equipment.Carried>Carried</OrderedWork.Equipment.Carried>
   <OrderedWork.Equipment.InfoCard>Info card</OrderedWork.Equipment.InfoCard>
   <OrderedWork.Equipment.EquipInventoryWeapon>Equip weapon</OrderedWork.Equipment.EquipInventoryWeapon>
   <OrderedWork.Equipment.EquipInventoryApparel>Wear apparel</OrderedWork.Equipment.EquipInventoryApparel>

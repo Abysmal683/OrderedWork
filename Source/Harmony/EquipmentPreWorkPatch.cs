@@ -34,13 +34,22 @@ namespace OrderedWork.Harmony
         private static void Postfix(Pawn_JobTracker __instance, Job newJob)
         {
             if (newJob == null || newJob.def != JobDefOf.Equip
-                || !newJob.playerForced
+                || newJob.count < 0
                 || newJob.targetA.Thing is not ThingWithComps weapon)
             {
                 return;
             }
             Pawn? pawn = __instance != null
                 ? EquipmentPreWorkPatch.PawnRef(__instance) : null;
+            if (pawn == null)
+            {
+                return;
+            }
+            ThingWithComps? old = pawn.equipment?.Primary;
+            if (old != null && !ReferenceEquals(old, weapon))
+            {
+                EquipmentTransferService.StoreCurrentPrimary(pawn, old);
+            }
             if (PrimaryEquipmentPolicy.TryLockManualEquip(pawn, weapon))
             {
                 PrimaryEquipmentPolicy.ShowManualLockMessage(pawn, weapon);

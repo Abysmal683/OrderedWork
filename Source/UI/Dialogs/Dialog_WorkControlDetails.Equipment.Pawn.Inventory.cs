@@ -105,6 +105,10 @@ namespace OrderedWork.UI
                                 OpenPrimaryMenu(entry.Thing as ThingWithComps, weaponOrder,
                                     PrimaryEquipmentPolicy.LockedDefName(weaponOrder));
                             }
+                            else if (entry.Kind == InventoryCellKind.Carry)
+                            {
+                                OpenCarryMenu(entry);
+                            }
                             else
                             {
                                 OpenInventoryMenu(entry);

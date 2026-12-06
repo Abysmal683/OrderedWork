@@ -57,11 +57,6 @@ namespace OrderedWork.UI
             }
 
             FinishAdd(candidate, queued);
-            if (queued && addableMode == AddableMode.Primary
-                && copy is ThingWithComps primary)
-            {
-                PrimaryEquipmentPolicy.ShowManualLockMessage(pawn, primary);
-            }
         }
 
         private void CompleteInventoryTake(Thing copy, AddableCandidate candidate,

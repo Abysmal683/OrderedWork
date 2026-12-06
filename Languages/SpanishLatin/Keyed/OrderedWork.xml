@@ -355,7 +355,11 @@
   <OrderedWork.Equipment.LockAllWorn>Bloquear todo lo puesto</OrderedWork.Equipment.LockAllWorn>
   <OrderedWork.Equipment.UnlockAllWorn>Desbloquear todo lo puesto</OrderedWork.Equipment.UnlockAllWorn>  <OrderedWork.Equipment.DropAllWorn>Tirar todo lo puesto</OrderedWork.Equipment.DropAllWorn>
   <OrderedWork.Equipment.StoreAllWorn>Quitar y guardar todo</OrderedWork.Equipment.StoreAllWorn>  <OrderedWork.Equipment.Scanning>Escaneando {0}/{1}</OrderedWork.Equipment.Scanning>
-  <OrderedWork.Equipment.ScanningMap>Escaneando el mapa...</OrderedWork.Equipment.ScanningMap>  <OrderedWork.Equipment.Carried>Cargando</OrderedWork.Equipment.Carried>
+  <OrderedWork.Equipment.ScanningMap>Escaneando el mapa...</OrderedWork.Equipment.ScanningMap>  <OrderedWork.Equipment.MoveCarriedToInventory>Mover al inventario</OrderedWork.Equipment.MoveCarriedToInventory>
+  <OrderedWork.Equipment.CarryStoreFailed>No se pudo mover ese objeto cargado al inventario.</OrderedWork.Equipment.CarryStoreFailed>
+  <OrderedWork.Equipment.DropCarried>Soltar en el suelo</OrderedWork.Equipment.DropCarried>
+  <OrderedWork.Equipment.CarryDropFailed>No se pudo soltar ese objeto cargado.</OrderedWork.Equipment.CarryDropFailed>
+  <OrderedWork.Equipment.Carried>Cargando</OrderedWork.Equipment.Carried>
   <OrderedWork.Equipment.InfoCard>Ficha de información</OrderedWork.Equipment.InfoCard>
   <OrderedWork.Equipment.EquipInventoryWeapon>Equipar arma</OrderedWork.Equipment.EquipInventoryWeapon>
   <OrderedWork.Equipment.EquipInventoryApparel>Ponerse ropa</OrderedWork.Equipment.EquipInventoryApparel>

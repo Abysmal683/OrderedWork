@@ -30,11 +30,17 @@ namespace OrderedWork.Services
                 apparel, stand);
         }
 
-        internal static Job Equip(ThingWithComps weapon, bool fromInventory)
+        internal static Job Equip(ThingWithComps weapon, bool fromInventory,
+            bool autonomous = false)
         {
-            return JobMaker.MakeJob(
+            Job job = JobMaker.MakeJob(
                 fromInventory ? EquipmentJobDefs.EquipFromInventory : JobDefOf.Equip,
                 weapon);
+            if (autonomous)
+            {
+                job.count = -1;
+            }
+            return job;
         }
 
         internal static Job TakeInventory(Thing thing, int count)

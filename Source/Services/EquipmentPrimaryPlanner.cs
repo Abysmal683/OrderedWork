@@ -134,7 +134,7 @@ namespace OrderedWork.Services
             {
                 return false;
             }
-            Job job = EquipmentJobFactory.Equip(candidate!, !candidate!.Spawned);
+            Job job = EquipmentJobFactory.Equip(candidate!, !candidate!.Spawned, autonomous: true);
             jobs.Add(job);
             return true;
         }
@@ -162,7 +162,7 @@ namespace OrderedWork.Services
                 pawn, defName, qualityFirst);
             if (equipment != null)
             {
-                jobs.Add(EquipmentJobFactory.Equip(equipment, true));
+                jobs.Add(EquipmentJobFactory.Equip(equipment, true, autonomous: true));
                 return true;
             }
 
@@ -170,7 +170,7 @@ namespace OrderedWork.Services
                 pawn, defName, searchRadiusOverride, wholeMap, pathCosts, qualityFirst);
             if (equipment != null)
             {
-                jobs.Add(EquipmentJobFactory.Equip(equipment, false));
+                jobs.Add(EquipmentJobFactory.Equip(equipment, false, autonomous: true));
                 return true;
             }
             return false;

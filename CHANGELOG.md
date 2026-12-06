@@ -6,7 +6,8 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased] - 2026-11-25
 
 ### Fixed
-- Normal inventory now exposes a `P` cell for the equipped primary and a `C` cell for carried items, with the primary cell routed to the existing primary menu. This is the first B7 slice; require P/G and the dedicated carry float are still pending.
+- Normal inventory now exposes a `P` cell for the equipped primary and a `C` cell for carried items, with the primary cell routed to the existing primary menu. The carry float offers move-to-inventory, info and drop; moving then reuses the normal inventory actions so consumables keep their native behavior.
+- Direct player ground Equip jobs now store the previous primary in inventory and apply the manual lock; autonomous equip jobs are marked so they never create a lock. Carried items keep the C cell and use the carry-specific float.
 - While a manual primary lock is active, Simple Sidearms' automatic Quick Switch giver is suppressed so it cannot replace and drop the locked weapon. Manual sidearm commands remain available; unlock the primary to restore automatic behavior.
 - Fixed the diagnostic Harmony patch parameter name so `PatchAll` no longer aborts: the equipment gizmo, the apparel optimizer guard and the rest of the Ordered Work patches now load together.
 - Fixed a reentrant `NullReferenceException` when the inventory equip job became unavailable during `Notify_Starting`: the driver no longer ends the job from inside `StartJob`; pre-toil reservations now validate availability first.

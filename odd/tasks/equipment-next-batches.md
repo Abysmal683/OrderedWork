@@ -2424,3 +2424,5 @@ Rules:
 - L236: Cells header uses 20/60/20 mode/layer/actions, with 56px mode minimum, 24px More minimum, and hides controls below usable width; layer selector fills available width. Inventory hide threshold accounts for the full More button, preventing overlap. Addable title remains ellipsized and cell-filter context is yellow. Build 0/0, tests pass, localization 0/0.
 
 - L237: B7.1/B7.2 first slice: private `InventoryCellKind` model and actual-inventory `P`/`C` badges. Equipped primary gets a synthetic one-copy row and routes to `OpenPrimaryMenu`; carried items get `C` while keeping the existing float for now. Drop-all/more operate on stock rows only. No require P/G marker or carry-specific float yet. Build 0/0, tests pass, localization 0/0.
+
+- L238: Direct Equip repair and B7.3: vanilla ground Equip jobs are treated as manual unless marked `count=-1` by the autonomous planner; StartJob stores the old primary and applies the lock. Added the carry-specific float: move to inventory (then normal inventory actions), info and drop; Pawn/Corpse cannot be stored. Build 0/0, tests pass, localization 0/0.
