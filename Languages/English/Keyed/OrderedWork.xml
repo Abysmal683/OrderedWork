@@ -257,6 +257,8 @@
   <OrderedWork.Equipment.InventorySets>Sets</OrderedWork.Equipment.InventorySets>
   <OrderedWork.Equipment.InventoryOverride>Override</OrderedWork.Equipment.InventoryOverride>
   <OrderedWork.Equipment.InventoryTarget>Target</OrderedWork.Equipment.InventoryTarget>
+  <OrderedWork.Equipment.InventoryEquipped>Equipped</OrderedWork.Equipment.InventoryEquipped>
+  <OrderedWork.Equipment.InventoryPrimaryMarker>P: primary equipped. G: primary ghost; the equipped primary counts toward the target.</OrderedWork.Equipment.InventoryPrimaryMarker>
   <OrderedWork.Equipment.InventoryActual>Actual</OrderedWork.Equipment.InventoryActual>
   <OrderedWork.Equipment.InventoryMode>Mode</OrderedWork.Equipment.InventoryMode>
   <OrderedWork.Equipment.InventoryDecrease>Decrease the pawn override.</OrderedWork.Equipment.InventoryDecrease>
