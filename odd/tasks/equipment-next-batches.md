@@ -2432,3 +2432,5 @@ Rules:
 - L240: Ground-equip hook changed to a `JobDriver_Equip.Notify_Starting` prefix and autonomous marker changed to `-9999`, avoiding collision with unrelated job counts. Stored primary equipment (outfit stand/building) now queues TakeFromContainer then EquipFromInventory, so Addable can equip it. Build 0/0, tests pass, localization 0/0.
 
 - L241: Added a second StartJob prefix for `JobDefOf.Equip` as a fallback: it stores the old primary and locks before the driver starts, skipping only the `-9999` autonomous marker. This covers direct vanilla/Simple Sidearms ground equips even if the driver hook is bypassed. Stored Addable primaries use TakeFromContainer + EquipFromInventory. Build 0/0, tests pass, localization 0/0. Runtime verification pending.
+
+- L242: Building-held primary detection fixed: `Thing.ParentHolder` for outfit stands/storage is the building Thing, not necessarily a ThingOwner. `EquipPrimaryNow` now resolves either shape and routes to TakeFromContainer + EquipFromInventory. Build 0/0, tests pass, localization 0/0. Pending runtime test from Addable/mannequin.

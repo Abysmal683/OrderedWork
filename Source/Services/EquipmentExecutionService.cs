@@ -161,8 +161,10 @@ namespace OrderedWork.Services
             {
                 return false;
             }
-            if (equipment.ParentHolder is ThingOwner stored
-                && stored.Owner is Thing container)
+            Thing? container = equipment.ParentHolder as Thing
+                ?? (equipment.ParentHolder as ThingOwner)?.Owner as Thing;
+            if (container is IThingHolder && container is not Pawn
+                && container is not Corpse)
             {
                 return EquipPrimaryFromContainer(pawn, equipment, container, queue,
                     lockAfterEquip);
