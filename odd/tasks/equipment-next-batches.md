@@ -2426,3 +2426,5 @@ Rules:
 - L237: B7.1/B7.2 first slice: private `InventoryCellKind` model and actual-inventory `P`/`C` badges. Equipped primary gets a synthetic one-copy row and routes to `OpenPrimaryMenu`; carried items get `C` while keeping the existing float for now. Drop-all/more operate on stock rows only. No require P/G marker or carry-specific float yet. Build 0/0, tests pass, localization 0/0.
 
 - L238: Direct Equip repair and B7.3: vanilla ground Equip jobs are treated as manual unless marked `count=-1` by the autonomous planner; StartJob stores the old primary and applies the lock. Added the carry-specific float: move to inventory (then normal inventory actions), info and drop; Pawn/Corpse cannot be stored. Build 0/0, tests pass, localization 0/0.
+
+- L239: Direct Equip lock moved from StartJob to `JobDriver_Equip.Notify_Starting`, which runs reliably for vanilla/Simple Sidearms ground equips. It stores old primary and locks unless autonomous jobs are marked `count=-1`. Carry float now mirrors inventory Drop 1 / Drop X / Drop all and hides move-to-inventory for Pawn/Corpse. Build 0/0, tests pass, localization 0/0. Runtime verification pending.

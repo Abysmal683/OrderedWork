@@ -26,25 +26,23 @@ namespace OrderedWork.Harmony
         }
     }
 
-    [HarmonyPatch(typeof(Pawn_JobTracker), nameof(Pawn_JobTracker.StartJob))]
-    internal static class EquipmentManualPrimaryLockPatch
+    [HarmonyPatch(typeof(JobDriver_Equip), nameof(JobDriver_Equip.Notify_Starting))]
+    internal static class EquipmentDriverManualLockPatch
     {
         [HarmonyPostfix]
         [HarmonyPriority(Priority.Last)]
-        private static void Postfix(Pawn_JobTracker __instance, Job newJob)
+        private static void Postfix(JobDriver_Equip __instance)
         {
-            if (newJob == null || newJob.def != JobDefOf.Equip
-                || newJob.count < 0
-                || newJob.targetA.Thing is not ThingWithComps weapon)
+            Pawn? pawn = __instance?.pawn;
+            Job? job = __instance?.job;
+            if (pawn == null || job == null || job.count < 0
+                || job.targetA.Thing is not ThingWithComps weapon)
             {
                 return;
             }
-            Pawn? pawn = __instance != null
-                ? EquipmentPreWorkPatch.PawnRef(__instance) : null;
-            if (pawn == null)
-            {
-                return;
-            }
+            Log.Message("[OrderedWork][EquipStart] count=" + job.count
+                + " forced=" + job.playerForced
+                + " target=" + weapon.def.defName);
             ThingWithComps? old = pawn.equipment?.Primary;
             if (old != null && !ReferenceEquals(old, weapon))
             {

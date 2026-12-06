@@ -121,46 +121,66 @@ namespace OrderedWork.UI
         private void OpenCarryMenu(InventoryEntry entry)
         {
             bool canStore = entry.Thing is not Pawn && entry.Thing is not Corpse;
-            List<FloatMenuOption> options = new List<FloatMenuOption>
+            int count = entry.Thing.stackCount;
+            List<FloatMenuOption> options = new List<FloatMenuOption>();
+            if (canStore)
             {
-                new FloatMenuOption(
+                options.Add(new FloatMenuOption(
                     T("OrderedWork.Equipment.MoveCarriedToInventory", "Move to inventory"),
-                    canStore
-                        ? (Action)delegate
-                        {
-                            if (pawn.carryTracker?.innerContainer == null
-                                || pawn.inventory?.innerContainer == null
-                                || pawn.carryTracker.innerContainer.TryTransferToContainer(
-                                    entry.Thing, pawn.inventory.innerContainer,
-                                    entry.Thing.stackCount) <= 0)
-                            {
-                                Messages.Message(T("OrderedWork.Equipment.CarryStoreFailed",
-                                    "Could not move that carried item into inventory."),
-                                    MessageTypeDefOf.RejectInput, false);
-                                return;
-                            }
-                            OpenInventoryMenu(entry);
-                        }
-                        : null),
-                new FloatMenuOption(T("OrderedWork.Equipment.InfoCard", "Info card"),
                     delegate
                     {
-                        Find.WindowStack.Add(new Dialog_InfoCard(entry.Thing, null));
-                    }),
-                new FloatMenuOption(T("OrderedWork.Equipment.DropCarried", "Drop on the ground"),
-                    delegate
-                    {
-                        if (pawn.MapHeld == null
-                            || !pawn.carryTracker.TryDropCarriedThing(pawn.PositionHeld,
-                                ThingPlaceMode.Near, out _))
+                        if (pawn.carryTracker?.innerContainer == null
+                            || pawn.inventory?.innerContainer == null
+                            || pawn.carryTracker.innerContainer.TryTransferToContainer(
+                                entry.Thing, pawn.inventory.innerContainer,
+                                entry.Thing.stackCount) <= 0)
                         {
-                            Messages.Message(T("OrderedWork.Equipment.CarryDropFailed",
-                                "Could not drop that carried item."),
+                            Messages.Message(T("OrderedWork.Equipment.CarryStoreFailed",
+                                "Could not move that carried item into inventory."),
                                 MessageTypeDefOf.RejectInput, false);
+                            return;
                         }
-                    })
-            };
+                        OpenInventoryMenu(entry);
+                    }));
+            }
+            options.Add(new FloatMenuOption(T("OrderedWork.Equipment.InfoCard", "Info card"),
+                delegate
+                {
+                    Find.WindowStack.Add(new Dialog_InfoCard(entry.Thing, null));
+                }));
+            if (count > 1)
+            {
+                options.Add(new FloatMenuOption(T("OrderedWork.Equipment.DropOne", "Drop 1"),
+                    delegate { DropCarried(1); }));
+                options.Add(new FloatMenuOption(T("OrderedWork.Equipment.DropX", "Drop X..."),
+                    delegate
+                    {
+                        Find.WindowStack.Add(new Dialog_Slider(
+                            amount => string.Format(
+                                T("OrderedWork.Equipment.DropXTitle", "Drop {0} x {1}"),
+                                amount, entry.Thing.LabelCap),
+                            1, count, DropCarried, count, 1f));
+                    }));
+            }
+            options.Add(new FloatMenuOption(
+                count > 1
+                    ? T("OrderedWork.Equipment.DropAll", "Drop all")
+                    : T("OrderedWork.Equipment.DropCarried", "Drop on the ground"),
+                delegate { DropCarried(count); }));
             Find.WindowStack.Add(new FloatMenu(options));
+        }
+
+        private void DropCarried(int count)
+        {
+            if (pawn.MapHeld == null
+                || pawn.carryTracker == null
+                || !pawn.carryTracker.TryDropCarriedThing(pawn.PositionHeld,
+                    Mathf.Max(1, count), ThingPlaceMode.Near, out _))
+            {
+                Messages.Message(T("OrderedWork.Equipment.CarryDropFailed",
+                    "Could not drop that carried item."),
+                    MessageTypeDefOf.RejectInput, false);
+            }
         }
 
         private void OpenInventoryMoreMenu(List<InventoryEntry> entries,
