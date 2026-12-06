@@ -6,7 +6,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased] - 2026-11-25
 
 ### Fixed
-- Required inventory now shows a `P` or `G` marker for primary rows: `P` means the primary is equipped and counts toward the target, `G` is the zero-demand primary ghost. A target of zero shows no number; removing the primary source removes the row. Other rows show `F` while Fixed remains the only mode.
+- Required inventory now shows only `G` on a primary row whose target is zero; positive targets and normal rows have no badge. The equipped primary counts toward the target, zero targets hide the number, and removing the primary source removes the row.
 - Addable rows now mark items stored in a building with the building icon and a “Stored in” tooltip. The row float also offers “Search item”, which moves the camera to the storage/object and selects it without equipping or moving the pawn.
 - Normal inventory now exposes a `P` cell for the equipped primary and a `C` cell for carried items, with the primary cell routed to the existing primary menu. The carry float offers move-to-inventory, info and drop; moving then reuses the normal inventory actions so consumables keep their native behavior.
 - Direct player ground Equip jobs now store the previous primary in inventory and apply the manual lock from the equipped driver itself; autonomous equip jobs are marked so they never create a lock. Carried items keep the C cell and the carry float now offers move-to-inventory, info, Drop 1, Drop X and Drop all; Pawns and corpses are not moved into inventory. Building-held primaries now resolve their container correctly, so Addable can take and equip weapons from outfit stands/storage.

@@ -219,9 +219,7 @@ namespace OrderedWork.UI
                 GUI.DrawTexture(icon, item.Def.uiIcon, ScaleMode.ScaleToFit, true);
             }
             string name = item.Def.LabelCap.ToString();
-            string marker = item.IsPrimary
-                ? (item.Equipped > 0 ? "P" : "G")
-                : "F";
+            bool showGhost = item.IsPrimary && item.Target <= 0;
             if (!requiredCardDrag.Active)
             {
                 TooltipHandler.TipRegion(card, name
@@ -237,23 +235,23 @@ namespace OrderedWork.UI
                         "Shift x10 · Ctrl x100 · Ctrl+Shift x1000.")
                 + "\n" + (item.IsPrimary
                     ? T("OrderedWork.Equipment.InventoryPrimaryMarker",
-                        "P: primary equipped. G: primary ghost; the equipped primary counts toward the target.")
+                        "G: primary ghost with a zero target. The equipped primary counts toward the target.")
                     : T("OrderedWork.Equipment.InventoryMode.FixedTip",
                         "Fixed: keeps the exact target while undrafted and trims surplus.")));
             }
 
             Rect modeRect = new Rect(card.x + 2f, card.y + 2f, 18f, 14f);
-            Color modeColor = item.IsPrimary
-                ? (item.Equipped > 0 ? UiColors.SelectionGreen : UiColors.WarningText)
-                : UiColors.SelectionGreen;
             Color previous = GUI.color;
-            GUI.color = modeColor;
-            Widgets.DrawBoxSolid(modeRect, modeColor);
-            GUI.color = Color.black;
-            Text.Font = GameFont.Tiny;
-            Text.Anchor = TextAnchor.MiddleCenter;
-            Widgets.Label(modeRect, marker);
-            Text.Anchor = TextAnchor.UpperLeft;
+            if (showGhost)
+            {
+                GUI.color = UiColors.WarningText;
+                Widgets.DrawBoxSolid(modeRect, UiColors.WarningText);
+                GUI.color = Color.black;
+                Text.Font = GameFont.Tiny;
+                Text.Anchor = TextAnchor.MiddleCenter;
+                Widgets.Label(modeRect, "G");
+                Text.Anchor = TextAnchor.UpperLeft;
+            }
             GUI.color = previous;
             Text.Font = GameFont.Small;
 
@@ -274,8 +272,8 @@ namespace OrderedWork.UI
 
             Rect minus = new Rect(card.x + 4f, card.yMax - 19f, 19f, 16f);
             Rect plus = new Rect(card.xMax - 23f, card.yMax - 19f, 19f, 16f);
-            bool overControls = Mouse.IsOver(modeRect) || Mouse.IsOver(minus)
-                || Mouse.IsOver(plus);
+            bool overControls = (showGhost && Mouse.IsOver(modeRect))
+                || Mouse.IsOver(minus) || Mouse.IsOver(plus);
             if (Event.current.type == EventType.MouseDown && Event.current.button == 0
                 && Mouse.IsOver(card) && !overControls && entry != null
                 && !requiredCardDrag.IsAny)

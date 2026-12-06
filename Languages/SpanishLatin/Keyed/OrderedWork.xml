@@ -258,7 +258,7 @@
   <OrderedWork.Equipment.InventoryOverride>Override</OrderedWork.Equipment.InventoryOverride>
   <OrderedWork.Equipment.InventoryTarget>Objetivo</OrderedWork.Equipment.InventoryTarget>
   <OrderedWork.Equipment.InventoryEquipped>Equipado</OrderedWork.Equipment.InventoryEquipped>
-  <OrderedWork.Equipment.InventoryPrimaryMarker>P: primaria equipada. G: fantasma de primaria; la primaria equipada cuenta para el objetivo.</OrderedWork.Equipment.InventoryPrimaryMarker>
+  <OrderedWork.Equipment.InventoryPrimaryMarker>G: fantasma de primaria con objetivo cero. La primaria equipada cuenta para el objetivo.</OrderedWork.Equipment.InventoryPrimaryMarker>
   <OrderedWork.Equipment.InventoryActual>Actual</OrderedWork.Equipment.InventoryActual>
   <OrderedWork.Equipment.InventoryMode>Modo</OrderedWork.Equipment.InventoryMode>
   <OrderedWork.Equipment.InventoryDecrease>Reduce el override del peón.</OrderedWork.Equipment.InventoryDecrease>

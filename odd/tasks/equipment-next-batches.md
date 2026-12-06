@@ -2437,4 +2437,4 @@ Rules:
 
 - L243: Addable source affordance: candidate tracks its building container, renders the container icon and includes “Stored in” in the tooltip; the row float adds “Search item”, which now jumps the camera to the container/thing and selects it without issuing a pawn job. Build 0/0, tests pass, localization 0/0.
 
-- L244: B7.4 minimal: required inventory now marks primary rows P (equipped) or G (zero-demand ghost), includes equipped primary in Actual/Missing, hides target zero, synthesizes a primary row when the plan has no inventory entry, and stops offering Fixed/Dynamic toggling. Editor primary alternatives and Dynamic removal remain. Build 0/0, tests pass, localization 0/0.
+- L244: B7.4 minimal: required inventory now shows only G when a primary row has target 0; positive targets and normal rows have no badge. Equipped primary counts in Actual/Missing, zero target hides the number, a primary row is synthesized when absent from inventory entries, and Fixed/Dynamic toggling is not offered. Editor alternatives and Dynamic removal remain. Build 0/0, tests pass, localization 0/0.
