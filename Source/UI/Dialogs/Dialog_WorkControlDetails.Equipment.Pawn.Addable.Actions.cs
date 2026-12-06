@@ -90,15 +90,15 @@ namespace OrderedWork.UI
                 container = null;
             }
             Thing goTarget = container != null && container.Spawned ? container : copy;
-            if (goTarget.Spawned && pawn.CanReach(goTarget, PathEndMode.ClosestTouch,
-                Danger.Deadly))
+            if (goTarget.Spawned)
             {
                 options.Add(new FloatMenuOption(
                     T("OrderedWork.Equipment.SearchItem", "Search item"),
                     delegate
                     {
-                        Job job = JobMaker.MakeJob(JobDefOf.Goto, goTarget);
-                        pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
+                        Find.CameraDriver?.JumpToCurrentMapLoc(goTarget.PositionHeld);
+                        Find.Selector.ClearSelection();
+                        Find.Selector.Select(copy.Spawned ? copy : goTarget, true, false);
                     }));
             }
             options.Add(new FloatMenuOption(
