@@ -26,6 +26,40 @@ namespace OrderedWork.Harmony
         }
     }
 
+    [HarmonyPatch(typeof(Pawn_JobTracker), nameof(Pawn_JobTracker.StartJob))]
+    internal static class EquipmentGroundEquipStartPatch
+    {
+        [HarmonyPrefix]
+        [HarmonyPriority(Priority.First)]
+        private static void Prefix(Pawn_JobTracker __instance, Job newJob)
+        {
+            if (newJob == null || newJob.def != JobDefOf.Equip
+                || newJob.count == EquipmentJobFactory.AutonomousEquipCount
+                || newJob.targetA.Thing is not ThingWithComps weapon)
+            {
+                return;
+            }
+            Pawn? pawn = __instance != null
+                ? EquipmentPreWorkPatch.PawnRef(__instance) : null;
+            if (pawn == null)
+            {
+                return;
+            }
+            Log.Message("[OrderedWork][EquipStart] start-job count=" + newJob.count
+                + " forced=" + newJob.playerForced
+                + " target=" + weapon.def.defName);
+            ThingWithComps? old = pawn.equipment?.Primary;
+            if (old != null && !ReferenceEquals(old, weapon))
+            {
+                EquipmentTransferService.StoreCurrentPrimary(pawn, old);
+            }
+            if (PrimaryEquipmentPolicy.TryLockManualEquip(pawn, weapon))
+            {
+                PrimaryEquipmentPolicy.ShowManualLockMessage(pawn, weapon);
+            }
+        }
+    }
+
     [HarmonyPatch(typeof(JobDriver_Equip), nameof(JobDriver_Equip.Notify_Starting))]
     internal static class EquipmentDriverManualLockPatch
     {
