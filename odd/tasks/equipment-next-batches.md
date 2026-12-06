@@ -2436,3 +2436,5 @@ Rules:
 - L242: Building-held primary detection fixed: `Thing.ParentHolder` for outfit stands/storage is the building Thing, not necessarily a ThingOwner. `EquipPrimaryNow` now resolves either shape and routes to TakeFromContainer + EquipFromInventory. Build 0/0, tests pass, localization 0/0. Pending runtime test from Addable/mannequin.
 
 - L243: Addable source affordance: candidate tracks its building container, renders the container icon and includes “Stored in” in the tooltip; the row float adds “Search item”, which now jumps the camera to the container/thing and selects it without issuing a pawn job. Build 0/0, tests pass, localization 0/0.
+
+- L244: B7.4 minimal: required inventory now marks primary rows P (equipped) or G (zero-demand ghost), includes equipped primary in Actual/Missing, hides target zero, synthesizes a primary row when the plan has no inventory entry, and stops offering Fixed/Dynamic toggling. Editor primary alternatives and Dynamic removal remain. Build 0/0, tests pass, localization 0/0.

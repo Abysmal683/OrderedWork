@@ -23,6 +23,7 @@ namespace OrderedWork.UI
             public int Actual;
             public int Equipped;
             public bool HasDemand;
+            public bool IsPrimary;
             public InventoryRetentionMode Mode;
         }
 
@@ -122,7 +123,10 @@ namespace OrderedWork.UI
                     continue;
                 }
                 ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail(item.DefName);
-                if (def == null || !item.HasDemand)
+                bool isPrimary = item.Equipped > 0
+                    || string.Equals(plan.PrimaryEquipmentDefName, item.DefName,
+                        StringComparison.Ordinal);
+                if (def == null || (!item.HasDemand && !isPrimary))
                 {
                     continue;
                 }
@@ -132,11 +136,33 @@ namespace OrderedWork.UI
                     Sets = item.Tags,
                     Override = item.Override,
                     Target = item.Target,
-                    Actual = item.Carried,
+                    Actual = item.Carried + item.Equipped,
                     Equipped = item.Equipped,
                     HasDemand = item.HasDemand,
+                    IsPrimary = isPrimary,
                     Mode = item.Mode
                 });
+            }
+            string? primaryDef = plan.PrimaryEquipmentDefName
+                ?? pawn.equipment?.Primary?.def?.defName;
+            if (!string.IsNullOrWhiteSpace(primaryDef)
+                && !result.Any(value => string.Equals(value.Def.defName, primaryDef,
+                    StringComparison.Ordinal)))
+            {
+                ThingDef? primaryThing = DefDatabase<ThingDef>.GetNamedSilentFail(primaryDef);
+                if (primaryThing != null)
+                {
+                    bool equipped = string.Equals(pawn.equipment?.Primary?.def?.defName,
+                        primaryDef, StringComparison.Ordinal);
+                    result.Add(new ExpectedInventoryEntry
+                    {
+                        Def = primaryThing,
+                        Target = 0,
+                        Actual = equipped ? 1 : 0,
+                        Equipped = equipped ? 1 : 0,
+                        IsPrimary = true
+                    });
+                }
             }
             return result;
         }
@@ -193,9 +219,9 @@ namespace OrderedWork.UI
                 GUI.DrawTexture(icon, item.Def.uiIcon, ScaleMode.ScaleToFit, true);
             }
             string name = item.Def.LabelCap.ToString();
-            string modeLabel = item.Mode == InventoryRetentionMode.Fixed
-                ? T("OrderedWork.Equipment.InventoryMode.Fixed", "Fixed")
-                : T("OrderedWork.Equipment.InventoryMode.Dynamic", "Dynamic");
+            string marker = item.IsPrimary
+                ? (item.Equipped > 0 ? "P" : "G")
+                : "F";
             if (!requiredCardDrag.Active)
             {
                 TooltipHandler.TipRegion(card, name
@@ -204,39 +230,32 @@ namespace OrderedWork.UI
                     + (item.Override >= 0 ? "+" : "") + item.Override
                 + "\n" + T("OrderedWork.Equipment.InventoryTarget", "Target") + ": " + item.Target
                 + "\n" + T("OrderedWork.Equipment.InventoryActual", "Actual") + ": " + item.Actual
+                + "\n" + T("OrderedWork.Equipment.InventoryEquipped", "Equipped") + ": "
+                    + item.Equipped
                 + "\n" + T("OrderedWork.Equipment.Quantity", "Quantity") + ": "
                     + T("OrderedWork.Equipment.QuantityStepTip",
                         "Shift x10 · Ctrl x100 · Ctrl+Shift x1000.")
-                + "\n" + T("OrderedWork.Equipment.InventoryMode", "Mode") + ": " + modeLabel
-                + "\n" + (item.Mode == InventoryRetentionMode.Fixed
-                    ? T("OrderedWork.Equipment.InventoryMode.FixedTip",
-                        "Keeps the exact target while undrafted and trims surplus.")
-                    : T("OrderedWork.Equipment.InventoryMode.DynamicTip",
-                        "Never trims surplus; only tops up the target while undrafted.")));
+                + "\n" + (item.IsPrimary
+                    ? T("OrderedWork.Equipment.InventoryPrimaryMarker",
+                        "P: primary equipped. G: primary ghost; the equipped primary counts toward the target.")
+                    : T("OrderedWork.Equipment.InventoryMode.FixedTip",
+                        "Fixed: keeps the exact target while undrafted and trims surplus.")));
             }
 
             Rect modeRect = new Rect(card.x + 2f, card.y + 2f, 18f, 14f);
-            Color modeColor = item.Mode == InventoryRetentionMode.Fixed
-                ? UiColors.SelectionGreen
-                : UiColors.WarningText;
+            Color modeColor = item.IsPrimary
+                ? (item.Equipped > 0 ? UiColors.SelectionGreen : UiColors.WarningText)
+                : UiColors.SelectionGreen;
             Color previous = GUI.color;
             GUI.color = modeColor;
             Widgets.DrawBoxSolid(modeRect, modeColor);
             GUI.color = Color.black;
             Text.Font = GameFont.Tiny;
             Text.Anchor = TextAnchor.MiddleCenter;
-            Widgets.Label(modeRect, modeLabel.Substring(0, 1));
+            Widgets.Label(modeRect, marker);
             Text.Anchor = TextAnchor.UpperLeft;
             GUI.color = previous;
             Text.Font = GameFont.Small;
-            if (Widgets.ButtonInvisible(modeRect) && entry != null)
-            {
-                SetInventoryMode(entry, item.Def.defName,
-                    item.Mode == InventoryRetentionMode.Fixed
-                        ? InventoryRetentionMode.Dynamic
-                        : InventoryRetentionMode.Fixed);
-                return;
-            }
 
             Text.Font = GameFont.Tiny;
             Text.Anchor = TextAnchor.UpperRight;
@@ -244,8 +263,11 @@ namespace OrderedWork.UI
             GUI.color = item.Actual < item.Target
                 ? UiColors.WarningText
                 : UiColors.SelectionGreen;
-            Widgets.Label(new Rect(card.xMax - 32f, card.y + 1f, 30f, 14f),
-                CompactCount(item.Target));
+            if (item.Target > 0)
+            {
+                Widgets.Label(new Rect(card.xMax - 32f, card.y + 1f, 30f, 14f),
+                    CompactCount(item.Target));
+            }
             GUI.color = countColor;
             Text.Anchor = TextAnchor.UpperLeft;
             Text.Font = GameFont.Small;
