@@ -166,6 +166,10 @@ namespace OrderedWork.Services
             if (container is IThingHolder && container is not Pawn
                 && container is not Corpse)
             {
+                Log.Message("[OrderedWork][ManualEquip] stored primary pawn="
+                    + pawn.LabelShort + " weapon=" + equipment.def.defName
+                    + " container=" + container.def.defName
+                    + " queue=" + queue + " lockAfter=" + lockAfterEquip);
                 return EquipPrimaryFromContainer(pawn, equipment, container, queue,
                     lockAfterEquip);
             }
