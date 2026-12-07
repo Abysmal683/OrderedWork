@@ -66,15 +66,6 @@ namespace OrderedWork.UI
             TouchEquipmentOverrides(entry);
         }
 
-        private void SetInventoryMode(PawnWorkOrder entry, string defName,
-            InventoryRetentionMode mode)
-        {
-            PawnEquipmentOverride value = GetOrCreateInventoryOverride(
-                entry, defName, 0, mode);
-            value.mode = mode;
-            TouchEquipmentOverrides(entry);
-        }
-
         private void RemoveInventoryOverride(PawnWorkOrder entry, string defName)
         {
             entry.equipmentOverrides.RemoveAll(value => value != null

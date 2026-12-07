@@ -1192,7 +1192,7 @@ namespace OrderedWork.Tests
             };
             EquipmentOverrides overrides = new EquipmentOverrides();
             overrides.Inventory["Food"] = 2;
-            overrides.InventoryModes["Food"] = InventoryRetentionMode.Fixed;
+            overrides.InventoryModes["Food"] = InventoryRetentionMode.Dynamic;
             EquipmentResolutionContext context = Context(
                 new[] { set },
                 Array.Empty<string>(),
@@ -1205,13 +1205,13 @@ namespace OrderedWork.Tests
             AssertEqual(5, plan.InventoryFromSets["Food"]);
             AssertEqual(2, plan.InventoryFromOverrides["Food"]);
             Assert(plan.InventoryModes["Food"] == InventoryRetentionMode.Fixed,
-                "inventory retention mode is preserved");
+                "legacy dynamic mode normalizes to fixed");
             AssertEqual(1, plan.InventoryEntries.Count);
             AssertEqual(5, plan.InventoryEntries[0].FromSets);
             AssertEqual(2, plan.InventoryEntries[0].Delta);
             AssertEqual(7, plan.InventoryEntries[0].Target);
             Assert(plan.InventoryEntries[0].Mode == InventoryRetentionMode.Fixed,
-                "inventory plan entry keeps the mode");
+                "inventory plan entry is fixed");
 
             overrides.Inventory["Food"] = -2;
             context = Context(

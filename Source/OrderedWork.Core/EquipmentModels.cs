@@ -5,8 +5,8 @@ using System.Linq;
 namespace OrderedWork.Core
 {
     /// <summary>
-    /// How a per-pawn inventory target treats surplus stock.
-    /// Dynamic keeps surplus; Fixed trims it back to the target while undrafted.
+    /// Legacy serialized values are accepted, but the runtime only uses Fixed.
+    /// Dynamic is kept for old-save deserialization and is normalized on load.
     /// </summary>
     public enum InventoryRetentionMode
     {

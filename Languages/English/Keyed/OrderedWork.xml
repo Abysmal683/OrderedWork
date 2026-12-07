@@ -250,9 +250,7 @@
   <OrderedWork.Equipment.InventoryRequired>Required inventory</OrderedWork.Equipment.InventoryRequired>
   <OrderedWork.Equipment.InventoryRequiredTip>Sets are summed first. The pawn override adjusts that total; Fixed trims surplus only while undrafted.</OrderedWork.Equipment.InventoryRequiredTip>
   <OrderedWork.Equipment.InventoryAddRequiredTip>Add a required item. The pawn will search for the best available copy.</OrderedWork.Equipment.InventoryAddRequiredTip>
-  <OrderedWork.Equipment.InventoryMode.Dynamic>Dynamic</OrderedWork.Equipment.InventoryMode.Dynamic>
   <OrderedWork.Equipment.InventoryMode.Fixed>Fixed</OrderedWork.Equipment.InventoryMode.Fixed>
-  <OrderedWork.Equipment.InventoryMode.DynamicTip>Never trims surplus; only tops up the target while undrafted.</OrderedWork.Equipment.InventoryMode.DynamicTip>
   <OrderedWork.Equipment.InventoryMode.FixedTip>Keeps the exact target while undrafted and trims surplus.</OrderedWork.Equipment.InventoryMode.FixedTip>
   <OrderedWork.Equipment.InventorySets>Sets</OrderedWork.Equipment.InventorySets>
   <OrderedWork.Equipment.InventoryOverride>Override</OrderedWork.Equipment.InventoryOverride>
@@ -260,7 +258,6 @@
   <OrderedWork.Equipment.InventoryEquipped>Equipped</OrderedWork.Equipment.InventoryEquipped>
   <OrderedWork.Equipment.InventoryPrimaryMarker>G: primary ghost with a zero target. The equipped primary counts toward the target.</OrderedWork.Equipment.InventoryPrimaryMarker>
   <OrderedWork.Equipment.InventoryActual>Actual</OrderedWork.Equipment.InventoryActual>
-  <OrderedWork.Equipment.InventoryMode>Mode</OrderedWork.Equipment.InventoryMode>
   <OrderedWork.Equipment.InventoryDecrease>Decrease the pawn override.</OrderedWork.Equipment.InventoryDecrease>
   <OrderedWork.Equipment.InventoryIncrease>Increase the pawn override.</OrderedWork.Equipment.InventoryIncrease>
   <OrderedWork.Equipment.RemoveInventoryOverride>Remove pawn override</OrderedWork.Equipment.RemoveInventoryOverride>

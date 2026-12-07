@@ -250,9 +250,7 @@
   <OrderedWork.Equipment.InventoryRequired>Inventario requerido</OrderedWork.Equipment.InventoryRequired>
   <OrderedWork.Equipment.InventoryRequiredTip>Los sets se suman primero. El override del peón ajusta ese total; Fijo retira el exceso solo fuera de combate.</OrderedWork.Equipment.InventoryRequiredTip>
   <OrderedWork.Equipment.InventoryAddRequiredTip>Añade un objeto requerido. El peón buscará la mejor copia disponible.</OrderedWork.Equipment.InventoryAddRequiredTip>
-  <OrderedWork.Equipment.InventoryMode.Dynamic>Dinámico</OrderedWork.Equipment.InventoryMode.Dynamic>
   <OrderedWork.Equipment.InventoryMode.Fixed>Fijo</OrderedWork.Equipment.InventoryMode.Fixed>
-  <OrderedWork.Equipment.InventoryMode.DynamicTip>Nunca retira el exceso; solo completa el objetivo fuera de combate.</OrderedWork.Equipment.InventoryMode.DynamicTip>
   <OrderedWork.Equipment.InventoryMode.FixedTip>Mantiene la cantidad exacta fuera de combate y retira el exceso.</OrderedWork.Equipment.InventoryMode.FixedTip>
   <OrderedWork.Equipment.InventorySets>Sets</OrderedWork.Equipment.InventorySets>
   <OrderedWork.Equipment.InventoryOverride>Override</OrderedWork.Equipment.InventoryOverride>
@@ -260,7 +258,6 @@
   <OrderedWork.Equipment.InventoryEquipped>Equipado</OrderedWork.Equipment.InventoryEquipped>
   <OrderedWork.Equipment.InventoryPrimaryMarker>G: fantasma de primaria con objetivo cero. La primaria equipada cuenta para el objetivo.</OrderedWork.Equipment.InventoryPrimaryMarker>
   <OrderedWork.Equipment.InventoryActual>Actual</OrderedWork.Equipment.InventoryActual>
-  <OrderedWork.Equipment.InventoryMode>Modo</OrderedWork.Equipment.InventoryMode>
   <OrderedWork.Equipment.InventoryDecrease>Reduce el override del peón.</OrderedWork.Equipment.InventoryDecrease>
   <OrderedWork.Equipment.InventoryIncrease>Aumenta el override del peón.</OrderedWork.Equipment.InventoryIncrease>
   <OrderedWork.Equipment.RemoveInventoryOverride>Quitar override del peón</OrderedWork.Equipment.RemoveInventoryOverride>

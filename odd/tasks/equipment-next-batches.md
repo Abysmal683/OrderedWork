@@ -2438,3 +2438,5 @@ Rules:
 - L243: Addable source affordance: candidate tracks its building container, renders the container icon and includes “Stored in” in the tooltip; the row float adds “Search item”, which now jumps the camera to the container/thing and selects it without issuing a pawn job. Build 0/0, tests pass, localization 0/0.
 
 - L244: B7.4 minimal complete: required inventory gives an active tag/override primary a synthetic target 1, counts the equipped primary, and shows G only when the resulting target is 0. Positive targets have no badge; removing the primary source removes the row. Editor alternatives and Dynamic removal remain. Build 0/0, tests pass, localization 0/0.
+
+- L245: B7.6 complete: runtime InventoryRetentionMode is always Fixed; Dynamic remains only as a legacy enum/save value and is normalized on load. Directory/mapper/resolver/UI all force Fixed, Dynamic localization/UI was removed, and the resolver test covers legacy Dynamic normalization. B7.5 closed as unnecessary after confirming inventory cleanup never sees equipped primary. Build 0/0, tests pass, localization 0/0.

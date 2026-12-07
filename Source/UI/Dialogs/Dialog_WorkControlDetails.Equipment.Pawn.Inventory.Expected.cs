@@ -24,7 +24,6 @@ namespace OrderedWork.UI
             public int Equipped;
             public bool HasDemand;
             public bool IsPrimary;
-            public InventoryRetentionMode Mode;
         }
 
         private bool equipmentInventoryExpectedView;
@@ -139,8 +138,7 @@ namespace OrderedWork.UI
                     Actual = item.Carried + item.Equipped,
                     Equipped = item.Equipped,
                     HasDemand = item.HasDemand,
-                    IsPrimary = isPrimary,
-                    Mode = item.Mode
+                    IsPrimary = isPrimary
                 });
             }
             string? primaryDef = plan.PrimaryEquipmentDefName

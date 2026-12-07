@@ -58,7 +58,7 @@ namespace OrderedWork.Services
                             break;
                         }
                         result.Inventory[defName] = value.count;
-                        result.InventoryModes[defName] = value.mode;
+                        result.InventoryModes[defName] = InventoryRetentionMode.Fixed;
                         break;
                 }
             }
