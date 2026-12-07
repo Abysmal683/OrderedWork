@@ -167,6 +167,13 @@ namespace OrderedWork.UI
 
                     Rect nameRect = new Rect(0f, y, leftWidth, WorkControlMetrics.RowHeight);
                     if (Event.current.type == EventType.MouseDown
+                        && Event.current.button == 1
+                        && nameRect.Contains(Event.current.mousePosition))
+                    {
+                        OpenWorkCopyPasteMenu(pawn);
+                        Event.current.Use();
+                    }
+                    else if (Event.current.type == EventType.MouseDown
                         && Event.current.button == 0
                         && nameRect.Contains(Event.current.mousePosition))
                     {
@@ -205,6 +212,47 @@ namespace OrderedWork.UI
             {
                 GUI.EndGroup();
             }
+        }
+
+        private static void OpenWorkCopyPasteMenu(Pawn pawn)
+        {
+            List<FloatMenuOption> options = new List<FloatMenuOption>
+            {
+                new FloatMenuOption(
+                    OrderedWork.Localization.OrderedWorkText.T(
+                        "OrderedWork.WorkControl.CopyWork", "Copy work assignments"),
+                    delegate
+                    {
+                        WorkControlClipboard.Copy(pawn);
+                        Messages.Message(OrderedWork.Localization.OrderedWorkText.T(
+                            "OrderedWork.WorkControl.WorkCopied", "Work assignments copied."),
+                            MessageTypeDefOf.TaskCompletion, false);
+                    })
+            };
+            if (WorkControlClipboard.HasData)
+            {
+                options.Add(new FloatMenuOption(
+                    string.Format(OrderedWork.Localization.OrderedWorkText.T(
+                        "OrderedWork.WorkControl.PasteWork", "Paste work assignments from {0}"),
+                        WorkControlClipboard.SourceLabel),
+                    delegate
+                    {
+                        List<string>? paste = WorkControlClipboard.BuildPaste(pawn);
+                        if (paste == null || paste.Count == 0)
+                        {
+                            Messages.Message(OrderedWork.Localization.OrderedWorkText.T(
+                                "OrderedWork.WorkControl.PasteCompatibleNone",
+                                "No compatible WorkTypes to paste."),
+                                MessageTypeDefOf.RejectInput, false);
+                            return;
+                        }
+                        WorkOrderService.SaveAndApply(pawn, paste);
+                        Messages.Message(OrderedWork.Localization.OrderedWorkText.T(
+                            "OrderedWork.WorkControl.WorkPasted", "Work assignments pasted."),
+                            MessageTypeDefOf.TaskCompletion, false);
+                    }));
+            }
+            Find.WindowStack.Add(new FloatMenu(options));
         }
 
         internal static void DrawRowLane(Pawn pawn, float rowY, List<WorkTypeDef> available,

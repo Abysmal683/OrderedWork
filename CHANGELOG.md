@@ -5,6 +5,9 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased] - 2026-11-25
 
+### Added
+- Work Control pawn rows now support session-only Copy/Paste of the WorkType priority order. Paste keeps only WorkTypes the target can perform and does not copy schedules, zones or giver overrides.
+
 ### Fixed
 - Required inventory now adds the first primary of every active tag as a real target, including duplicate tags (they sum). A manual/forced primary outside every tag has no natural target and appears only as `G` until the player adds an override. The primary planner owns equipping; target 1 is not collected as a spare, while target 2+ asks for extra copies.
 - Inventory retention is now always `Fixed`. Legacy `Dynamic` save values are accepted for compatibility and normalized on load; the UI and planner no longer expose or use Dynamic.

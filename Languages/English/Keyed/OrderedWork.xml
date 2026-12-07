@@ -155,6 +155,11 @@
   <OrderedWork.WorkControl.InvertTip>Invert the Work filter where it applies</OrderedWork.WorkControl.InvertTip>
   <OrderedWork.WorkControl.Level>Level: </OrderedWork.WorkControl.Level>
   <OrderedWork.WorkControl.LoadColony>Load a colony</OrderedWork.WorkControl.LoadColony>
+  <OrderedWork.WorkControl.CopyWork>Copy work assignments</OrderedWork.WorkControl.CopyWork>
+  <OrderedWork.WorkControl.WorkCopied>Work assignments copied.</OrderedWork.WorkControl.WorkCopied>
+  <OrderedWork.WorkControl.PasteWork>Paste work assignments from {0}</OrderedWork.WorkControl.PasteWork>
+  <OrderedWork.WorkControl.PasteCompatibleNone>No compatible WorkTypes to paste.</OrderedWork.WorkControl.PasteCompatibleNone>
+  <OrderedWork.WorkControl.WorkPasted>Work assignments pasted.</OrderedWork.WorkControl.WorkPasted>
   <OrderedWork.WorkControl.NoColonists>No free colonists</OrderedWork.WorkControl.NoColonists>
   <OrderedWork.WorkControl.NoMatch>No pawns match</OrderedWork.WorkControl.NoMatch>
   <OrderedWork.WorkControl.Not>Not</OrderedWork.WorkControl.Not>

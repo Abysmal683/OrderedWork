@@ -155,6 +155,11 @@
   <OrderedWork.WorkControl.InvertTip>Invertir el filtro de trabajo donde se aplique</OrderedWork.WorkControl.InvertTip>
   <OrderedWork.WorkControl.Level>Nivel: </OrderedWork.WorkControl.Level>
   <OrderedWork.WorkControl.LoadColony>Cargar una colonia</OrderedWork.WorkControl.LoadColony>
+  <OrderedWork.WorkControl.CopyWork>Copiar asignaciones de trabajo</OrderedWork.WorkControl.CopyWork>
+  <OrderedWork.WorkControl.WorkCopied>Asignaciones de trabajo copiadas.</OrderedWork.WorkControl.WorkCopied>
+  <OrderedWork.WorkControl.PasteWork>Pegar asignaciones de trabajo de {0}</OrderedWork.WorkControl.PasteWork>
+  <OrderedWork.WorkControl.PasteCompatibleNone>No hay WorkTypes compatibles para pegar.</OrderedWork.WorkControl.PasteCompatibleNone>
+  <OrderedWork.WorkControl.WorkPasted>Asignaciones de trabajo pegadas.</OrderedWork.WorkControl.WorkPasted>
   <OrderedWork.WorkControl.NoColonists>No hay colonos libres</OrderedWork.WorkControl.NoColonists>
   <OrderedWork.WorkControl.NoMatch>Ningún peón coincide</OrderedWork.WorkControl.NoMatch>
   <OrderedWork.WorkControl.Not>No</OrderedWork.WorkControl.Not>
