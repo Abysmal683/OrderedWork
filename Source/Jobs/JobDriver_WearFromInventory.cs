@@ -37,7 +37,7 @@ namespace OrderedWork.Jobs
         public override bool TryMakePreToilReservations(bool errorOnFailed)
         {
             Apparel? target = Apparel;
-            if (target == null)
+            if (target == null || !IsTargetAvailable())
             {
                 return false;
             }
@@ -72,8 +72,10 @@ namespace OrderedWork.Jobs
                 + " store=" + StoreReplaced);
             if (Apparel == null || !IsTargetAvailable())
             {
-                EquipmentDiagnostics.Log("[OrderedWork][WearJob] unavailable at start " + pawn.LabelShort);
-                EndJobWith(JobCondition.Incompletable);
+                // Do not end the job from Notify_Starting: StartJob is still
+                // assembling it and this re-enters the tracker.
+                EquipmentDiagnostics.Log("[OrderedWork][WearJob] unavailable at start "
+                    + pawn.LabelShort);
                 return;
             }
 
