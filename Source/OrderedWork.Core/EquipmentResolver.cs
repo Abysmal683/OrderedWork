@@ -617,8 +617,6 @@ namespace OrderedWork.Core
                         break;
                     }
                 }
-                AddPrimaryInventoryDemand(plan, plan.PrimaryOwnerSetId ?? "forced",
-                    forcedDef);
             }
 
             foreach (EquipmentSet set in OrderedSets(context))
@@ -639,13 +637,7 @@ namespace OrderedWork.Core
                     continue;
                 }
 
-                string firstAlternative = alternatives[0];
-                if (string.Equals(firstAlternative, plan.PrimaryEquipmentDefName,
-                    StringComparison.Ordinal))
-                {
-                    continue;
-                }
-                AddPrimaryInventoryDemand(plan, set.Id, firstAlternative);
+                AddPrimaryInventoryDemand(plan, set.Id, alternatives[0]);
             }
         }
 

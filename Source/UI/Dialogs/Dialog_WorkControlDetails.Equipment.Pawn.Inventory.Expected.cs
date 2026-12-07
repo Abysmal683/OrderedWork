@@ -155,11 +155,11 @@ namespace OrderedWork.UI
                     result.Add(new ExpectedInventoryEntry
                     {
                         Def = primaryThing,
-                        Sets = 1,
-                        Target = 1,
+                        Sets = 0,
+                        Target = 0,
                         Actual = equipped ? 1 : 0,
                         Equipped = equipped ? 1 : 0,
-                        HasDemand = true,
+                        HasDemand = false,
                         IsPrimary = true
                     });
                 }

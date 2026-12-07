@@ -85,6 +85,8 @@ namespace OrderedWork.Tests
             Run("Equipment inventory order preserves saved positions", TestEquipmentInventoryOrder);
             Run("Equipment resolver keeps ordered primary alternatives", TestEquipmentResolverPrimaryAlternatives);
             Run("Equipment resolver keeps tag primary demand under force", TestEquipmentForcedPrimaryKeepsTagInventory);
+            Run("Equipment resolver leaves untagged forced primary as ghost", TestEquipmentUntaggedForcedPrimary);
+            Run("Equipment resolver sums duplicate primary tags", TestEquipmentDuplicatePrimaryTags);
             Run("Equipment resolver preserves forced cells", TestEquipmentResolverForced);
             Run("Equipment resolver reports mandatory coverage", TestEquipmentResolverMandatoryCoverage);
             Run("Equipment resolver repairs unavailable apparel with the next alternative", TestEquipmentResolverCoverageRepair);
@@ -1179,6 +1181,50 @@ namespace OrderedWork.Tests
             Assert(plan.PrimaryEquipmentDefName == "Rifle", "forced primary wins");
             AssertEqual(1, plan.Inventory["Bow"]);
             AssertEqual(1, plan.Inventory["Rifle"]);
+        }
+
+        private static void TestEquipmentUntaggedForcedPrimary()
+        {
+            EquipmentSet dominant = new EquipmentSet
+            {
+                Id = "dominant",
+                Role = EquipmentSetRole.Principal,
+                PrimaryEquipmentAlternatives = new List<string> { "Bow" }
+            };
+            EquipmentOverrides overrides = new EquipmentOverrides
+            {
+                PrimaryEquipmentDefName = "Rifle"
+            };
+            EquipmentPlan plan = EquipmentResolver.Resolve(Context(
+                new[] { dominant }, Array.Empty<string>(),
+                new Dictionary<string, ApparelFootprint>(StringComparer.Ordinal),
+                overrides: overrides));
+
+            Assert(plan.PrimaryEquipmentDefName == "Rifle", "forced untagged primary wins");
+            AssertEqual(1, plan.Inventory["Bow"]);
+            Assert(!plan.Inventory.ContainsKey("Rifle"),
+                "untagged forced primary has no natural inventory demand");
+        }
+
+        private static void TestEquipmentDuplicatePrimaryTags()
+        {
+            EquipmentSet first = new EquipmentSet
+            {
+                Id = "first",
+                Role = EquipmentSetRole.Mandatory,
+                PrimaryEquipmentAlternatives = new List<string> { "Bow" }
+            };
+            EquipmentSet second = new EquipmentSet
+            {
+                Id = "second",
+                Role = EquipmentSetRole.Principal,
+                PrimaryEquipmentAlternatives = new List<string> { "Bow" }
+            };
+            EquipmentPlan plan = EquipmentResolver.Resolve(Context(
+                new[] { first, second }, Array.Empty<string>(),
+                new Dictionary<string, ApparelFootprint>(StringComparer.Ordinal)));
+
+            AssertEqual(2, plan.Inventory["Bow"]);
         }
 
         private static void TestEquipmentResolverInventory()

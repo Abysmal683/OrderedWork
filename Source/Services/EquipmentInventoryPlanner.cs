@@ -22,8 +22,8 @@ namespace OrderedWork.Services
             foreach (InventoryPlanEntry entry in plan.InventoryEntries)
             {
                 if (entry.Target <= 0
-                    || string.Equals(plan.PrimaryEquipmentDefName, entry.DefName,
-                        StringComparison.Ordinal)) continue;
+                    || (string.Equals(plan.PrimaryEquipmentDefName, entry.DefName,
+                            StringComparison.Ordinal) && entry.Target <= 1)) continue;
                 ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail(entry.DefName);
                 if (def == null) continue;
                 int current = pawn.inventory.innerContainer.TotalStackCountOfDef(def)
