@@ -2,6 +2,14 @@
 
 Last reviewed: **2026-11-24**.
 
+> **Update 2026-12-07:** B6 anchor decisions are consolidated in
+> `odd/tasks/equipment-next-batches.md` under "B6 approved design".
+> The current design uses a two-radius automatic search plus an optional explicit
+> storage/zone dressing anchor, reuses the existing pre-work planner, and does not
+> add a new dressing building or custom danger detection. The older “whole-map
+> anchor” and “no storage gizmo” recommendations below are historical analysis,
+> not the approved runtime plan.
+
 
 ## Goal
 

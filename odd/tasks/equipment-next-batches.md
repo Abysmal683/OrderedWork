@@ -1,8 +1,81 @@
 # Equipment next batches
 
-Last updated: **2026-12-02**
+Last updated: **2026-12-07**
 Branch: `feat/equipment-drag-reset`
-Status: **B2, B3, B4 and B5 complete**; B6 stands/tables in progress; B8 Work Control copy/paste queued.
+Status: **B2-B5, B7 and B10 complete**; B6 design consolidated but implementation paused; B8 Work Control copy/paste is next.
+
+## B6 approved design (2026-12-07)
+
+This section supersedes the older B6.B/B6.B6 drafts below; those remain historical
+analysis. B6 implementation is intentionally paused until B8 is complete.
+
+### Anchor model
+
+- Anchors are global map data, not per-pawn.
+- Method 1 (automatic): derive a work anchor from the job.
+  - `newJob.targetA/targetB` building with `InteractionCell` -> that cell.
+  - Fixed cell target (mine/fish/construction) -> target cell.
+  - Moving target or no target -> pawn position.
+  - First radius finds the nearest player storage by path cost.
+  - Second radius searches clothing around that storage.
+  - If no storage exists, fall back to the pawn and drop at its cell.
+- Method 2 (explicit): a storage or zone can be marked as a dressing anchor.
+  - Store work-type filters, radius and active state.
+  - Explicit anchors beat the automatic choice.
+  - If none applies or the anchor is full, fall back to the next storage and then
+    the pawn/ground.
+- No new building is approved for B6 v1. A gizmo on existing storage/zone is the
+  preferred implementation.
+- Pre-work uses the work/dressing anchor for search; explicit anchors are the
+  safe-staging tool for dangerous work such as radiation. There is no custom
+  danger detection: only vanilla `Drafted`, `Downed` and `InMentalState` gates.
+- Range formula: `base * (1 + factor / 100)`; 0 = base radius, 100 = double.
+  Search still uses reachability/path cost and never becomes a whole-map scan
+  unless the player explicitly requests it.
+
+### Storage audit (vanilla + DLC)
+
+- `Building_Storage`: `ISlotGroupParent` and `IStoreSettingsParent`; contents are
+  spawned in slot-group cells, so ground enumeration sees them. Hopper and shelf
+  defs use this class.
+- `Building_Bookcase` (Core): `IThingHolder`, `IStoreSettingsParent`,
+  `IStorageGroupMember`; direct held contents.
+- `Building_OutfitStand` (Odyssey): `IThingHolder`, `IStoreSettingsParent`,
+  `IStorageGroupMember`; holds apparel and one weapon.
+- `Zone_Storage` is a `Zone`, not a `Thing`. Its items are already ground items
+  for method 1. Explicit zone anchoring is approved for B6.2 as the cheap option:
+  use the zone identity and its `StorageSettings`, not `listerBuildings`.
+- Modded storage must be audited for `IStoreSettingsParent`/`IThingHolder`.
+  Start with the known vanilla/DLC classes instead of assuming every storage.
+
+### Clothing and restore order
+
+- Civilian clothing: inventory -> matching storage -> ground.
+- Work clothing at end: storage if it accepts the item; otherwise ground under
+  the pawn. No theft protection or ownership magic is added.
+- `EndCurrentJob` only marks a pending restore. `EquipmentAutonomyService` runs
+  it later when the pawn is in a normal state; it never starts equipment jobs
+  directly from the end-job postfix.
+- Restore reuses `EquipNow`/the existing planner and search origins.
+- Persistence: dressing-anchor settings are keyed by Thing/Zone identity; losing
+  them when the building is destroyed is accepted. Vanilla already persists the
+  current job and queue; only `PendingWorkRestore` needs custom persistence.
+
+### Storage filter helper
+
+- The quick filter gizmo writes through vanilla `StorageSettings`/`ThingFilter`.
+- It only adds per-Def allow entries by default; it never touches quality,
+  durability, priority or special filters.
+- Vanilla already offers disallow-all, so Ordered Work does not need to provide a
+  destructive “disallow other Defs” action by default.
+
+### Out of scope for B6 v1
+
+- new dressing building;
+- radiation or environmental danger detection;
+- automatic zone-anchor scanning (method 1 uses ground items; explicit zones are B6.2);
+- per-pawn anchor ownership;
+- route corridor sampling beyond the two-radius automatic search.
 
 This is the current plan. Earlier batch details and task logs are preserved in
 `archive/equipment-next-batches-pre-b2.md`. The drag design that used
@@ -2444,3 +2517,5 @@ Rules:
 - L246: Primary demand model corrected after user testing: every active tag's first primary is a real InventoryEntries target; duplicate tags sum. Manual/forced primaries outside all tags get no natural target (G only) until the player overrides. AddInventoryJobs skips a primary target of 1 because the primary planner equips it, but target 2+ still collects an extra copy. Added tests for forced tagged/untagged and duplicate tags. Build 0/0, tests pass, localization 0/0.
 
 - L247: Current Player.log showed a reentrant NRE from `JobDriver_WearFromInventory.Notify_Starting` calling EndJobWith during StartJob. Pre-toil reservations now validate `IsTargetAvailable` and Notify_Starting only returns, matching the EquipFromInventory fix. Build 0/0, tests pass, localization 0/0.
+
+- L248: B6 design consolidated and documented. Approved method 1 automatic two-radius search (work anchor + nearest storage + dressing radius), method 2 optional explicit storage/zone anchor, vanilla-state-only danger gates, civil clothing inventory -> storage -> ground, work clothing storage-if-accepted else pawn-cell ground, path-cost nearest selection, no new building, no custom hazard detection, and map-global anchor settings with destruction loss accepted. Storage audit: Building_Storage (slot group/IStoreSettingsParent), Building_Bookcase (IThingHolder/IStoreSettingsParent), Building_OutfitStand (IThingHolder/IStoreSettingsParent); Zone_Storage is a Zone, not a Thing; explicit zone anchoring is approved for B6.2 via zone identity and StorageSettings, while method 1 continues to see its items as ground. Build 0/0, tests pass, localization 0/0.
