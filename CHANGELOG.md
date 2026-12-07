@@ -6,7 +6,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased] - 2026-11-25
 
 ### Fixed
-- Required inventory now gives an active tag/override primary a target of 1, so an equipped primary satisfies it without an extra copy. Only a zero target shows `G`; positive targets and normal rows have no badge, and removing the primary source removes the row.
+- Required inventory now gives the first primary of every active tag a real inventory target: the dominant/forced primary and the first alternate of other tags. The primary planner owns equipping, so this target is not collected as a spare; it can be reduced to zero and then shows `G` while the primary remains equipped.
 - Inventory retention is now always `Fixed`. Legacy `Dynamic` save values are accepted for compatibility and normalized on load; the UI and planner no longer expose or use Dynamic.
 - Addable rows now mark items stored in a building with the building icon and a “Stored in” tooltip. The row float also offers “Search item”, which moves the camera to the storage/object and selects it without equipping or moving the pawn.
 - Normal inventory now exposes a `P` cell for the equipped primary and a `C` cell for carried items, with the primary cell routed to the existing primary menu. The carry float offers move-to-inventory, info and drop; moving then reuses the normal inventory actions so consumables keep their native behavior.

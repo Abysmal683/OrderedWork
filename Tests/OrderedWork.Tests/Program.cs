@@ -84,6 +84,7 @@ namespace OrderedWork.Tests
             Run("Equipment resolver applies pawn inventory adjustments", TestEquipmentResolverInventoryOverride);
             Run("Equipment inventory order preserves saved positions", TestEquipmentInventoryOrder);
             Run("Equipment resolver keeps ordered primary alternatives", TestEquipmentResolverPrimaryAlternatives);
+            Run("Equipment resolver keeps tag primary demand under force", TestEquipmentForcedPrimaryKeepsTagInventory);
             Run("Equipment resolver preserves forced cells", TestEquipmentResolverForced);
             Run("Equipment resolver reports mandatory coverage", TestEquipmentResolverMandatoryCoverage);
             Run("Equipment resolver repairs unavailable apparel with the next alternative", TestEquipmentResolverCoverageRepair);
@@ -1147,6 +1148,37 @@ namespace OrderedWork.Tests
             Assert(plan.PrimaryEquipmentDefName == "Rifle", "first alternative is primary");
             AssertEqual(2, plan.PrimaryEquipmentAlternatives.Count);
             Assert(plan.PrimaryEquipmentAlternatives[1] == "Knife", "second alternative is retained");
+        }
+
+        private static void TestEquipmentForcedPrimaryKeepsTagInventory()
+        {
+            EquipmentSet dominant = new EquipmentSet
+            {
+                Id = "dominant",
+                Role = EquipmentSetRole.Mandatory,
+                PrimaryEquipmentAlternatives = new List<string> { "Bow" }
+            };
+            EquipmentSet forcedOwner = new EquipmentSet
+            {
+                Id = "forced",
+                Role = EquipmentSetRole.Principal,
+                PrimaryEquipmentAlternatives = new List<string> { "Rifle", "Knife" }
+            };
+            EquipmentOverrides overrides = new EquipmentOverrides
+            {
+                PrimaryEquipmentDefName = "Rifle"
+            };
+            EquipmentResolutionContext context = Context(
+                new[] { dominant, forcedOwner },
+                Array.Empty<string>(),
+                new Dictionary<string, ApparelFootprint>(StringComparer.Ordinal),
+                overrides: overrides);
+
+            EquipmentPlan plan = EquipmentResolver.Resolve(context);
+
+            Assert(plan.PrimaryEquipmentDefName == "Rifle", "forced primary wins");
+            AssertEqual(1, plan.Inventory["Bow"]);
+            AssertEqual(1, plan.Inventory["Rifle"]);
         }
 
         private static void TestEquipmentResolverInventory()

@@ -597,13 +597,17 @@ namespace OrderedWork.Core
 
         private static void ResolvePrimaryEquipment(EquipmentResolutionContext context, EquipmentPlan plan)
         {
-            if (!string.IsNullOrWhiteSpace(context.Overrides.PrimaryEquipmentDefName))
+            string? forcedDef = string.IsNullOrWhiteSpace(
+                context.Overrides.PrimaryEquipmentDefName)
+                ? null : context.Overrides.PrimaryEquipmentDefName;
+            bool primaryAssigned = false;
+            if (forcedDef != null)
             {
-                string forcedDef = context.Overrides.PrimaryEquipmentDefName;
                 plan.PrimaryEquipmentDefName = forcedDef;
                 plan.PrimaryEquipmentAlternatives.Add(forcedDef);
-                // The forced Def may be a lower alternative of a tag. Keep the
-                // owning tag complete even though the normal owner pass is skipped.
+                primaryAssigned = true;
+                // The forced Def may be a lower alternative of a tag; still
+                // record the owner for tag coverage.
                 foreach (EquipmentSet set in OrderedSets(context))
                 {
                     if (set.PrimaryEquipmentAlternatives != null
@@ -613,10 +617,10 @@ namespace OrderedWork.Core
                         break;
                     }
                 }
-                return;
+                AddPrimaryInventoryDemand(plan, plan.PrimaryOwnerSetId ?? "forced",
+                    forcedDef);
             }
 
-            bool primaryAssigned = false;
             foreach (EquipmentSet set in OrderedSets(context))
             {
                 List<string> alternatives = set.PrimaryEquipmentAlternatives ?? new List<string>();
@@ -631,28 +635,40 @@ namespace OrderedWork.Core
                     plan.PrimaryEquipmentDefName = alternatives[0];
                     plan.PrimaryOwnerSetId = set.Id;
                     primaryAssigned = true;
+                    AddPrimaryInventoryDemand(plan, set.Id, alternatives[0]);
+                    continue;
                 }
-                else
+
+                string firstAlternative = alternatives[0];
+                if (string.Equals(firstAlternative, plan.PrimaryEquipmentDefName,
+                    StringComparison.Ordinal))
                 {
-                    plan.InventoryFromSets.TryGetValue(alternatives[0], out int setCount);
-                    plan.InventoryFromSets[alternatives[0]] = setCount + 1;
-                    plan.Inventory.TryGetValue(alternatives[0], out int count);
-                    plan.Inventory[alternatives[0]] = count + 1;
-                    if (!plan.InventorySourceSets.TryGetValue(alternatives[0],
-                            out List<string>? sources))
-                    {
-                        sources = new List<string>();
-                        plan.InventorySourceSets[alternatives[0]] = sources;
-                    }
-                    if (!sources.Contains(set.Id))
-                    {
-                        sources.Add(set.Id);
-                    }
-                    if (!plan.PrimaryContributorSetIds.Contains(set.Id))
-                    {
-                        plan.PrimaryContributorSetIds.Add(set.Id);
-                    }
+                    continue;
                 }
+                AddPrimaryInventoryDemand(plan, set.Id, firstAlternative);
+            }
+        }
+
+        private static void AddPrimaryInventoryDemand(EquipmentPlan plan, string setId,
+            string defName)
+        {
+            plan.InventoryFromSets.TryGetValue(defName, out int setCount);
+            plan.InventoryFromSets[defName] = setCount + 1;
+            plan.Inventory.TryGetValue(defName, out int count);
+            plan.Inventory[defName] = count + 1;
+            if (!plan.InventorySourceSets.TryGetValue(defName,
+                    out List<string>? sources))
+            {
+                sources = new List<string>();
+                plan.InventorySourceSets[defName] = sources;
+            }
+            if (!sources.Contains(setId))
+            {
+                sources.Add(setId);
+            }
+            if (!plan.PrimaryContributorSetIds.Contains(setId))
+            {
+                plan.PrimaryContributorSetIds.Add(setId);
             }
         }
 
