@@ -16,7 +16,7 @@ namespace OrderedWork.UI
         }
 
         private PawnEquipmentOverride GetOrCreateInventoryOverride(PawnWorkOrder entry,
-            string defName, int initialCount, InventoryRetentionMode mode)
+            string defName, int initialCount)
         {
             PawnEquipmentOverride? value = FindInventoryOverride(entry, defName);
             if (value != null)
@@ -27,8 +27,7 @@ namespace OrderedWork.UI
             {
                 kind = "inventory",
                 defName = defName,
-                count = initialCount,
-                mode = mode
+                count = initialCount
             };
             entry.equipmentOverrides.Add(value);
             return value;
@@ -40,7 +39,7 @@ namespace OrderedWork.UI
             if (value == null)
             {
                 value = GetOrCreateInventoryOverride(
-                    entry, defName, 1, InventoryRetentionMode.Fixed);
+                    entry, defName, 1);
             }
             else
             {
@@ -56,7 +55,7 @@ namespace OrderedWork.UI
             if (value == null)
             {
                 value = GetOrCreateInventoryOverride(
-                    entry, defName, delta, InventoryRetentionMode.Fixed);
+                    entry, defName, delta);
             }
             else
             {

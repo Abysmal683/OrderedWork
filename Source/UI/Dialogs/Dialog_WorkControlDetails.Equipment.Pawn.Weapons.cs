@@ -19,7 +19,8 @@ namespace OrderedWork.UI
         {
             UiRows rows = new UiRows(area, 22f, 4f);
             Rect header = rows.Next(22f);
-            float equipWidth = Mathf.Min(118f, Mathf.Max(76f, header.width * 0.38f));
+            float equipWidth = Mathf.Min(header.width,
+                Mathf.Clamp(header.width * 0.42f, 56f, 112f));
             Widgets.LabelEllipses(new Rect(header.x, header.y,
                 Mathf.Max(20f, header.width - equipWidth - 4f), header.height),
                 T("OrderedWork.Equipment.WeaponsEquipables", "Weapons & equipables"));

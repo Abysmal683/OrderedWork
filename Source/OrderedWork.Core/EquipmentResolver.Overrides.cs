@@ -173,7 +173,6 @@ namespace OrderedWork.Core
                 plan.Inventory.TryGetValue(entry.Key, out int setTotal);
                 plan.Inventory[entry.Key] = Math.Max(0, setTotal + entry.Value);
                 plan.InventoryFromOverrides[entry.Key] = entry.Value;
-                plan.InventoryModes[entry.Key] = InventoryRetentionMode.Fixed;
             }
             foreach (string defName in context.Overrides.ForbiddenInventory)
             {
@@ -198,7 +197,6 @@ namespace OrderedWork.Core
                     FromSets = fromSets,
                     Delta = delta,
                     Target = target,
-                    Mode = InventoryRetentionMode.Fixed,
                     Forbidden = context.Overrides.ForbiddenInventory.Contains(defName),
                     SourceSetIds = plan.InventorySourceSets.TryGetValue(defName,
                         out List<string>? sourceSetIds)

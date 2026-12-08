@@ -57,8 +57,6 @@ namespace OrderedWork.UI
             new Dictionary<string, int>(StringComparer.Ordinal);
         public Dictionary<string, int> InventoryFromOverrides { get; } =
             new Dictionary<string, int>(StringComparer.Ordinal);
-        public Dictionary<string, InventoryRetentionMode> InventoryModes { get; } =
-            new Dictionary<string, InventoryRetentionMode>(StringComparer.Ordinal);
         public List<InventoryPlanEntry> InventoryEntries { get; } =
             new List<InventoryPlanEntry>();
         public List<EquipmentTagState> TagStates { get; } = new List<EquipmentTagState>();
@@ -323,11 +321,6 @@ namespace OrderedWork.UI
             {
                 InventoryFromOverrides[pair.Key] = pair.Value;
             }
-            InventoryModes.Clear();
-            foreach (KeyValuePair<string, InventoryRetentionMode> pair in resolved.InventoryModes)
-            {
-                InventoryModes[pair.Key] = pair.Value;
-            }
             InventoryEntries.Clear();
             foreach (InventoryPlanEntry entry in resolved.InventoryEntries)
             {
@@ -337,7 +330,6 @@ namespace OrderedWork.UI
                     FromSets = entry.FromSets,
                     Delta = entry.Delta,
                     Target = entry.Target,
-                    Mode = entry.Mode,
                     Forbidden = entry.Forbidden
                 });
             }

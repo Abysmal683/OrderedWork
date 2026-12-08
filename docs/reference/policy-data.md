@@ -70,7 +70,7 @@ Rules:
 - `workTypeOrder[]` is the persisted per-pawn order.
 - Hour focus is a sparse overlay; it never rewrites the base order.
 - Equipment roles are pawn-scoped. WorkType equipment is global profile state.
-- `equipmentOverrides` supports `forced_apparel`, `primary_equipment` and `inventory` (signed delta; legacy Dynamic is normalized to Fixed on load).
+- `equipmentOverrides` supports `forced_apparel`, `primary_equipment` and `inventory` (signed delta; retention is always Fixed, legacy Dynamic fields are ignored).
 - `inventoryOrder[]` is the persisted per-pawn Required-inventory order. It contains unique Def names and survives save/load.
 
 ## Equipment sets

@@ -2557,3 +2557,5 @@ Rules:
 - L261: Salud 4c: split `Dialog_EquipmentEditor.Added` into core, `.Global.cs`, `.Local.cs` and `.Drag.cs`; the five drag states remain in core and method call order is unchanged. Full tests pass. Build 0/0, localization 0/0.
 
 - L262: Weapons & equipables now has an Equip primary search button. It calls EquipNow with primaryOnly=true: plan still respects forced primary, but only primary jobs are built/ordered. Queued primary-only intents carry a runtime flag so BuildCurrentEquipmentJobs does not expand to apparel/inventory. Build 0/0, tests pass, localization 0/0.
+
+- L263: Primary button label is now Primary/Primaria and width-clamped to the panel. Removed the legacy Dynamic retention mode entirely: enum, PawnEquipmentOverride.mode serialization, EquipmentOverrides.InventoryModes, Plan/EffectivePlan dictionaries, UI mode params and tests. Old save mode nodes are ignored. Build 0/0, tests pass, localization 0/0.

@@ -5,16 +5,6 @@ using System.Linq;
 namespace OrderedWork.Core
 {
     /// <summary>
-    /// Legacy serialized values are accepted, but the runtime only uses Fixed.
-    /// Dynamic is kept for old-save deserialization and is normalized on load.
-    /// </summary>
-    public enum InventoryRetentionMode
-    {
-        Dynamic = 0,
-        Fixed = 1
-    }
-
-    /// <summary>
     /// Stable identity of one apparel cell: body, body-part group and layer.
     /// UI order, tab names and row grouping must never change this value.
     /// </summary>
@@ -115,7 +105,6 @@ namespace OrderedWork.Core
         public int Carried { get; set; }
         public int Equipped { get; set; }
         public List<string> SourceSetIds { get; set; } = new List<string>();
-        public InventoryRetentionMode Mode { get; set; }
         public bool Forbidden { get; set; }
 
         public int Tags => FromSets;
@@ -250,8 +239,6 @@ namespace OrderedWork.Core
         public string? PrimaryEquipmentDefName { get; set; }
         public Dictionary<string, int> Inventory { get; set; } =
             new Dictionary<string, int>(StringComparer.Ordinal);
-        public Dictionary<string, InventoryRetentionMode> InventoryModes { get; set; } =
-            new Dictionary<string, InventoryRetentionMode>(StringComparer.Ordinal);
         public HashSet<string> ForbiddenInventory { get; set; } =
             new HashSet<string>(StringComparer.Ordinal);
 

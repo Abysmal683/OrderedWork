@@ -453,7 +453,7 @@
   <OrderedWork.Equipment.Metadata.PinFirst>Pin an item first.</OrderedWork.Equipment.Metadata.PinFirst>
   <OrderedWork.Equipment.Metadata.NoPin>No pinned item.</OrderedWork.Equipment.Metadata.NoPin>
   <OrderedWork.Equipment.Metadata.Inventory>Inventory</OrderedWork.Equipment.Metadata.Inventory>
-  <OrderedWork.Equipment.EquipPrimary>Equip primary</OrderedWork.Equipment.EquipPrimary>
+  <OrderedWork.Equipment.EquipPrimary>Primary</OrderedWork.Equipment.EquipPrimary>
   <OrderedWork.Equipment.EquipPrimaryTip>Builds only primary weapon jobs. Apparel and inventory are untouched.</OrderedWork.Equipment.EquipPrimaryTip>
   <OrderedWork.Equipment.PrimaryEquipNothing>No primary equipment change.</OrderedWork.Equipment.PrimaryEquipNothing>
   <OrderedWork.Equipment.EquipNow>Equip now</OrderedWork.Equipment.EquipNow>

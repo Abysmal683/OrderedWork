@@ -53,8 +53,6 @@ namespace OrderedWork.Core
             new Dictionary<string, int>(StringComparer.Ordinal);
         public Dictionary<string, int> InventoryFromOverrides { get; } =
             new Dictionary<string, int>(StringComparer.Ordinal);
-        public Dictionary<string, InventoryRetentionMode> InventoryModes { get; } =
-            new Dictionary<string, InventoryRetentionMode>(StringComparer.Ordinal);
         public List<InventoryPlanEntry> InventoryEntries { get; } =
             new List<InventoryPlanEntry>();
         public string? PrimaryEquipmentDefName { get; set; }

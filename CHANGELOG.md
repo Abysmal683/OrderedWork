@@ -11,7 +11,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The pawn Work panel now has a two-level clipboard: copy/paste WorkTypes, giver order, or both independently. WorkType paste filters incapable types; giver paste applies only to compatible WorkTypes already present on the target, preserves mod/runtime givers from the target effective order, and never creates an override when the resulting order matches the global order.
 
 ### Added
-- Weapons & equipables now has an **Equip primary** search button. It builds only primary jobs, respects the forced primary, and leaves apparel/inventory untouched; queued intents keep the primary-only scope.
+- Weapons & equipables now has a **Primary** search button. It builds only primary jobs, respects the forced primary, and leaves apparel/inventory untouched; queued intents keep the primary-only scope. The button shrinks with the panel instead of escaping left.
 
 ### Changed
 - Health cleanup: `Dialog_EquipmentEditor.Added` is split into core, global, local and drag partials; drag state remains in the core partial and call order is unchanged.
@@ -23,7 +23,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 - Equipment probes and row-drag diagnostics now obey the existing log categories instead of writing unconditionally; temporary manual-primary/equip-start trace logs were removed.
 - Required inventory now adds the first primary of every active tag as a real target, including duplicate tags (they sum). A manual/forced primary outside every tag has no natural target and appears only as `G` until the player adds an override. The primary planner owns equipping; target 1 is not collected as a spare, while target 2+ asks for extra copies.
-- Inventory retention is now always `Fixed`. Legacy `Dynamic` save values are accepted for compatibility and normalized on load; the UI and planner no longer expose or use Dynamic.
+- Inventory retention is now always `Fixed`. The `Dynamic` enum value, its serialized override field and its plan/UI dictionaries were removed; old save mode nodes are ignored.
 - Addable rows now mark items stored in a building with the building icon and a “Stored in” tooltip. The row float also offers “Search item”, which moves the camera to the storage/object and selects it without equipping or moving the pawn.
 - Normal inventory now exposes a `P` cell for the equipped primary and a `C` cell for carried items, with the primary cell routed to the existing primary menu. The carry float offers move-to-inventory, info and drop; moving then reuses the normal inventory actions so consumables keep their native behavior.
 - Direct player ground Equip jobs now store the previous primary in inventory and apply the manual lock from the equipped driver itself; autonomous equip jobs are marked so they never create a lock. Carried items keep the C cell and the carry float now offers move-to-inventory, info, Drop 1, Drop X and Drop all; Pawns and corpses are not moved into inventory. Building-held primaries now resolve their container correctly, so Addable can take and equip weapons from outfit stands/storage.
