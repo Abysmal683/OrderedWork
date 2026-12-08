@@ -99,7 +99,15 @@ namespace OrderedWork.UI
                 {
                     continue;
                 }
-                WorkGiverOrderService.SaveOrder(target, type, valid);
+                List<string> global = WorkGiverOrderService.GetGlobalOrder(target, type);
+                if (valid.SequenceEqual(global, StringComparer.Ordinal))
+                {
+                    WorkGiverOrderService.ResetOrder(target, type);
+                }
+                else
+                {
+                    WorkGiverOrderService.SaveOrder(target, type, valid);
+                }
                 applied++;
             }
             return applied;
