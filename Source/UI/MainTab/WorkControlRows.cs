@@ -177,7 +177,7 @@ namespace OrderedWork.UI
                         && Event.current.button == 0
                         && nameRect.Contains(Event.current.mousePosition))
                     {
-                        bool shift = UiKeyBindings.Shift;
+                        bool shift = UiKeyBindings.SelectMultiple;
                         if (Event.current.clickCount == 2)
                         {
                             Find.Selector.ClearSelection();

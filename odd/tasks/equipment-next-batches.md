@@ -2541,3 +2541,5 @@ Rules:
 - L253: B8 closed with Work Control multi-pawn two-level clipboard: WorkTypes, givers or both; paste follows the current 2+ selection when the clicked pawn is selected, otherwise the clicked pawn. Messages name source and destination. Work panel remains the independent two-level editor. Optional future: merge-vs-replace WorkTypes and UI-level tests.
 
 - L254: Work Control selection: a second plain click deselects; Shift remains the multi-select modifier. Palette chips widened to 170px and show passion icon+level, current order position and capability for a single selected pawn; multiple selected pawns show neutral/no per-pawn info. Drag/drop behavior unchanged. Build 0/0, tests pass, localization 0/0.
+
+- L255: Multi-select input corrected: `UiKeyBindings.SelectMultiple` uses the actual Shift key (`Event.current.shift`) instead of `ModifierIncrement_10x` (Ctrl in current KeyPrefs). Quantity steps keep their existing bindings. Build 0/0, tests pass, localization 0/0.

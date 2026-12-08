@@ -6,7 +6,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased] - 2026-11-25
 
 ### Added
-- Work Control pawn selection now deselects on a second click without Shift. The WorkType palette shows the selected pawn's passion/level, current priority and capability only for a single selection; multi-selection stays neutral and drag behavior is unchanged. Chips are wider to fit the extra information.
+- Work Control pawn selection now uses the actual Shift modifier for multi-select (matching vanilla selection) and deselects on a second click without Shift. The WorkType palette shows the selected pawn's passion/level, current priority and capability only for a single selection; multi-selection stays neutral and drag behavior is unchanged. Chips are wider to fit the extra information.
 - Work Control pawn rows now support session-only Copy/Paste of WorkTypes, givers or both. Paste targets the clicked pawn, or the whole 2+ pawn selection when the clicked pawn is selected; messages name source and destination. WorkTypes filter incapable targets; givers apply only to compatible existing WorkTypes.
 - The pawn Work panel now has a two-level clipboard: copy/paste WorkTypes, giver order, or both independently. WorkType paste filters incapable types; giver paste applies only to compatible WorkTypes already present on the target, preserves mod/runtime givers from the target effective order, and never creates an override when the resulting order matches the global order.
 

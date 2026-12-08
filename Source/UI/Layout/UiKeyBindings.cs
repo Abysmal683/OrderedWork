@@ -33,6 +33,9 @@ namespace OrderedWork.UI.Layout
 
         internal static bool Control => IsDown(KeyBindingDefOf.ModifierIncrement_100x);
 
+        /// <summary>Actual Shift modifier used by vanilla multi-selection.</summary>
+        internal static bool SelectMultiple => Event.current != null && Event.current.shift;
+
         private static bool IsBoundDown(KeyBindingDef def, KeyPrefs.BindingSlot slot)
         {
             KeyCode key = KeyPrefs.KeyPrefsData.GetBoundKeyCode(def, slot);
