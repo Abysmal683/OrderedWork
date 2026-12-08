@@ -60,11 +60,15 @@ This checklist is current scope only. Historical alpha-by-alpha checklists are a
 Use [validate-equipment-runtime.md](docs/how-to/validate-equipment-runtime.md) for the full protocol.
 
 - [ ] In-game smoke test after the clothing/Overview cleanup.
-- [ ] Old save anchor without `mapUniqueId` binds once on load; a destroyed/missing anchor is pruned.
+- [x] Old save anchor without `mapUniqueId` binds once on load; a destroyed/missing anchor is pruned.
+- [x] Anchors behave correctly across maps.
+- [x] Two incompatible anchors raise a persistent alert naming both; the General setting hides it.
+- [x] Anchor areas draw only while selected, bright green normally and orange for conflicting anchors, without debug.
+- [x] The anchor gizmo shows active/inactive state correctly.
+- [x] Default search radius is 16 and the area/beacon-style drawing is visible.
 - [ ] Wall-aware anchor/work search stops at walls and closed doors, but works outdoors and in open rooms.
-- [ ] Two incompatible anchors in the same passable region raise a persistent alert naming both; anchors in separate/enclosed rooms do not; clicking jumps to a culprit; the General setting hides it.
-- [ ] Anchor areas draw only while selected, bright green normally and orange for conflicting anchors, without debug.
-- [ ] Activating an anchor opens the combined config; Cancel/close restores prior values and cancels a just-activated anchor.
+- [ ] Anchors in separate/enclosed rooms do not trigger the overlap alert.
+- [ ] Activating an anchor opens the combined config; X/Esc restores prior values and cancels a just-activated anchor.
 - [ ] The combined radius slider previews live; Accept saves, Default applies defaults, and WorkType drag-painting works with a rejection message for empty.
 - [ ] `Search anchors...` shows icon, group, WorkTypes, tooltip and border; selecting a row jumps; coordinates are absent.
 - [ ] `Next active anchor` cycles/wraps, and the debug rings show every top-N center.
