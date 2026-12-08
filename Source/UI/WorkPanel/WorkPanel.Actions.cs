@@ -20,7 +20,7 @@ namespace OrderedWork.UI
 
             Rect load = new Rect(rect.xMax - 136f, rect.y + 2f, 64f, 24f);
             Rect save = new Rect(rect.xMax - 68f, rect.y + 2f, 64f, 24f);
-            Rect clipboard = new Rect(rect.xMax - 206f, rect.y + 2f, 64f, 24f);
+            Rect clipboard = new Rect(rect.xMax - 224f, rect.y + 2f, 82f, 24f);
             if (UiButtonBar.ButtonEllipsis(clipboard,
                 OrderedWork.Localization.OrderedWorkText.T("OrderedWork.Common.Clipboard", "Clipboard"),
                 true,

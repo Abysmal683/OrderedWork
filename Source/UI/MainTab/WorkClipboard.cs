@@ -86,12 +86,13 @@ namespace OrderedWork.UI
                 {
                     continue;
                 }
+                HashSet<string> targetGivers = new HashSet<string>(
+                    WorkGiverOrderService.GetEffectiveOrder(target, type),
+                    StringComparer.Ordinal);
+                // Keep mod/runtime givers too: the target effective order is
+                // authoritative, not only the def workType link.
                 List<string> valid = pair.Value
-                    .Where(id =>
-                    {
-                        WorkGiverDef giver = DefDatabase<WorkGiverDef>.GetNamedSilentFail(id);
-                        return giver != null && giver.workType == type;
-                    })
+                    .Where(id => targetGivers.Contains(id))
                     .Distinct(StringComparer.Ordinal)
                     .ToList();
                 if (valid.Count == 0)

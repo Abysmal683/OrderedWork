@@ -2523,3 +2523,5 @@ Rules:
 - L249: B8.1: right-click pawn row opens Copy/Paste of the session-only WorkType priority order. Paste filters out WorkTypes the target cannot perform; no schedule, zone, giver override or profile data is copied. Fixed max-column and responsive labels remain unchanged. Build 0/0, tests pass, localization 0/0.
 
 - L250: B8.2: shared session `WorkClipboard` now stores WorkTypes and per-WorkType giver orders. Work Control still copies only WorkTypes; the pawn Work panel clipboard menu copies/pastes WorkTypes, givers, or both independently. Giver paste filters valid givers and applies only to compatible WorkTypes present on the target; schedules/zones/equipment remain untouched. Build 0/0, tests pass, localization 0/0.
+
+- L251: B8.2 follow-up: Clipboard button widened to 82px and still ellipsizes. Giver paste now validates against the target effective giver order instead of only the def workType, preserving mod/runtime givers when copying to self. Build 0/0, tests pass, localization 0/0.
