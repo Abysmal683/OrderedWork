@@ -168,10 +168,14 @@
   <OrderedWork.WorkControl.Level>Nivel: </OrderedWork.WorkControl.Level>
   <OrderedWork.WorkControl.LoadColony>Cargar una colonia</OrderedWork.WorkControl.LoadColony>
   <OrderedWork.WorkControl.CopyWork>Copiar asignaciones de trabajo</OrderedWork.WorkControl.CopyWork>
-  <OrderedWork.WorkControl.WorkCopied>Asignaciones de trabajo copiadas.</OrderedWork.WorkControl.WorkCopied>
+  <OrderedWork.WorkControl.WorkCopied>Portapapeles de trabajo copiado de {0}.</OrderedWork.WorkControl.WorkCopied>
   <OrderedWork.WorkControl.PasteWork>Pegar asignaciones de trabajo de {0}</OrderedWork.WorkControl.PasteWork>
+  <OrderedWork.WorkControl.PasteClipboard>Pegar portapapeles de {0} a {1}</OrderedWork.WorkControl.PasteClipboard>
+  <OrderedWork.WorkControl.PasteGivers>Pegar givers de {0} a {1}</OrderedWork.WorkControl.PasteGivers>
+  <OrderedWork.WorkControl.PasteBoth>Pegar WorkTypes + givers de {0} a {1}</OrderedWork.WorkControl.PasteBoth>
+  <OrderedWork.WorkControl.PastePawnCount>{0} peones</OrderedWork.WorkControl.PastePawnCount>
   <OrderedWork.WorkControl.PasteCompatibleNone>No hay WorkTypes compatibles para pegar.</OrderedWork.WorkControl.PasteCompatibleNone>
-  <OrderedWork.WorkControl.WorkPasted>Asignaciones de trabajo pegadas.</OrderedWork.WorkControl.WorkPasted>
+  <OrderedWork.WorkControl.WorkPasted>Portapapeles de trabajo pegado de {0} a {1}.</OrderedWork.WorkControl.WorkPasted>
   <OrderedWork.WorkControl.NoColonists>No hay colonos libres</OrderedWork.WorkControl.NoColonists>
   <OrderedWork.WorkControl.NoMatch>Ningún peón coincide</OrderedWork.WorkControl.NoMatch>
   <OrderedWork.WorkControl.Not>No</OrderedWork.WorkControl.Not>

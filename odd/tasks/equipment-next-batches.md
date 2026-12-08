@@ -1320,7 +1320,8 @@ Delivered in two levels:
 
 ```text
 Work Control pawn row (right-click)
-→ Copy/Paste WorkType priority order only
+→ Copy/Paste WorkTypes, givers or both
+→ Paste to the clicked pawn, or to the whole current selection when it contains 2+ pawns
 
 Pawn Work panel Clipboard button
 → Copy/Paste WorkTypes
@@ -1331,9 +1332,10 @@ Pawn Work panel Clipboard button
 Rules:
 
 - clipboard is session-only and never persisted;
+- Work Control paste targets the clicked pawn unless it belongs to a 2+ pawn selection; messages name source and destination;
 - WorkType paste filters incapable WorkTypes and replaces the destination order;
 - giver paste applies only to compatible WorkTypes already on the target;
-- giver paste validates against the target effective order, including mod/runtime givers;
+- giver paste validates against the target effective order, including mod/runtime givers, and works in Work Control multi-paste;
 - pasted giver orders equal to the global order remove the override;
 - no schedules, zones, equipment or profile data are copied.
 
@@ -2536,4 +2538,4 @@ Rules:
 
 - L252: B8.2 follow-up: Clipboard button widened to 92px. Giver paste resets the WorkType override when the pasted order equals the global order, and `HasAnyOverride` ignores no-op overrides so Reset all is not enabled without a real difference. Build 0/0, tests pass, localization 0/0.
 
-- L253: B8 closed. Work Control row copy/paste remains WorkType-only; the pawn Work panel exposes a two-level clipboard for WorkTypes, givers or both. Optional future choices are merge-vs-replace WorkTypes, multi-pawn paste, Work Control giver paste and UI-level tests.
+- L253: B8 closed with Work Control multi-pawn two-level clipboard: WorkTypes, givers or both; paste follows the current 2+ selection when the clicked pawn is selected, otherwise the clicked pawn. Messages name source and destination. Work panel remains the independent two-level editor. Optional future: merge-vs-replace WorkTypes and UI-level tests.

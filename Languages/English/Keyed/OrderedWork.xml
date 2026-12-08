@@ -168,10 +168,14 @@
   <OrderedWork.WorkControl.Level>Level: </OrderedWork.WorkControl.Level>
   <OrderedWork.WorkControl.LoadColony>Load a colony</OrderedWork.WorkControl.LoadColony>
   <OrderedWork.WorkControl.CopyWork>Copy work assignments</OrderedWork.WorkControl.CopyWork>
-  <OrderedWork.WorkControl.WorkCopied>Work assignments copied.</OrderedWork.WorkControl.WorkCopied>
+  <OrderedWork.WorkControl.WorkCopied>Work clipboard copied from {0}.</OrderedWork.WorkControl.WorkCopied>
   <OrderedWork.WorkControl.PasteWork>Paste work assignments from {0}</OrderedWork.WorkControl.PasteWork>
+  <OrderedWork.WorkControl.PasteClipboard>Paste clipboard from {0} to {1}</OrderedWork.WorkControl.PasteClipboard>
+  <OrderedWork.WorkControl.PasteGivers>Paste givers from {0} to {1}</OrderedWork.WorkControl.PasteGivers>
+  <OrderedWork.WorkControl.PasteBoth>Paste WorkTypes + givers from {0} to {1}</OrderedWork.WorkControl.PasteBoth>
+  <OrderedWork.WorkControl.PastePawnCount>{0} pawns</OrderedWork.WorkControl.PastePawnCount>
   <OrderedWork.WorkControl.PasteCompatibleNone>No compatible WorkTypes to paste.</OrderedWork.WorkControl.PasteCompatibleNone>
-  <OrderedWork.WorkControl.WorkPasted>Work assignments pasted.</OrderedWork.WorkControl.WorkPasted>
+  <OrderedWork.WorkControl.WorkPasted>Pasted work clipboard from {0} to {1}.</OrderedWork.WorkControl.WorkPasted>
   <OrderedWork.WorkControl.NoColonists>No free colonists</OrderedWork.WorkControl.NoColonists>
   <OrderedWork.WorkControl.NoMatch>No pawns match</OrderedWork.WorkControl.NoMatch>
   <OrderedWork.WorkControl.Not>Not</OrderedWork.WorkControl.Not>

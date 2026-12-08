@@ -24,6 +24,37 @@ namespace OrderedWork.UI
         internal static bool HasGivers => data != null && data.Givers.Count > 0;
         internal static string SourceLabel => data?.SourceLabel ?? "";
 
+        internal static void CopyGivers(Pawn pawn)
+        {
+            Copy(pawn, false, true);
+        }
+
+        internal static void CopyBoth(Pawn pawn)
+        {
+            Copy(pawn, true, true);
+        }
+
+        private static void Copy(Pawn pawn, bool workTypes, bool givers)
+        {
+            List<string> types = workTypes
+                ? (WorkOrderService.GetOrder(pawn) ?? new List<string>())
+                : new List<string>();
+            Dictionary<string, List<string>> giverOrders =
+                new Dictionary<string, List<string>>(StringComparer.Ordinal);
+            if (givers)
+            {
+                foreach (string id in WorkOrderService.GetOrder(pawn) ?? new List<string>())
+                {
+                    WorkTypeDef? type = DefDatabase<WorkTypeDef>.GetNamedSilentFail(id);
+                    if (type != null)
+                    {
+                        giverOrders[id] = WorkGiverOrderService.GetEffectiveOrder(pawn, type);
+                    }
+                }
+            }
+            Store(pawn, types, giverOrders);
+        }
+
         internal static void CopyWorkTypes(Pawn pawn)
         {
             Store(pawn, WorkOrderService.GetOrder(pawn) ?? new List<string>(),
