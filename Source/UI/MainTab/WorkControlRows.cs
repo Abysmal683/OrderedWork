@@ -226,10 +226,10 @@ namespace OrderedWork.UI
                     delegate { CopyForMenu(pawn, true, true); })
             };
             List<Pawn> targets = PasteTargets(pawn);
-            string destination = applied == 1 && lastApplied != null
-                ? lastApplied.LabelShort
+            string destination = targets.Count == 1
+                ? targets[0].LabelShort
                 : string.Format(OrderedWork.Localization.OrderedWorkText.T("OrderedWork.WorkControl.PastePawnCount",
-                    "{0} pawns"), applied);
+                    "{0} pawns"), targets.Count);
             if (WorkClipboard.HasWorkTypes)
             {
                 options.Add(new FloatMenuOption(
