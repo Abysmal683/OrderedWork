@@ -26,7 +26,8 @@ namespace OrderedWork.Services
             int? searchRadiusOverride,
             bool wholeMap,
             out EquipmentPlan plan,
-            bool primaryOnly = false)
+            bool primaryOnly = false,
+            Job? sourceJob = null)
         {
             List<Job> jobs = new List<Job>();
             plan = new EquipmentPlan();
@@ -35,9 +36,11 @@ namespace OrderedWork.Services
                 return jobs;
             }
 
+            EquipmentSearchOrigin? searchOrigin = EquipmentSearchOrigin.FromJob(
+                pawn, sourceJob, searchRadiusOverride, wholeMap);
             Func<string, bool> available = defName =>
                 EquipmentStockService.IsApparelAvailable(pawn, defName,
-                    searchRadiusOverride, wholeMap);
+                    searchRadiusOverride, wholeMap, searchOrigin);
             EquipmentPlanBuild build = EquipmentPlanBuilder.Build(
                 pawn, entry!, catalog, sets, available, activeWorkOverride);
             plan = build.Plan;
@@ -52,7 +55,7 @@ namespace OrderedWork.Services
             if (!primaryOnly)
             {
                 EquipmentApparelPlanner.BuildApparelJobs(pawn, plan, build.ActiveSets,
-                    catalog, searchRadiusOverride, wholeMap, pathCosts, jobs);
+                    catalog, searchRadiusOverride, wholeMap, pathCosts, jobs, searchOrigin);
                 Job? vanillaApparel = EquipmentApparelPlanner.TryBuildVanillaApparelJob(
                     pawn, plan, catalog);
                 if (vanillaApparel != null)

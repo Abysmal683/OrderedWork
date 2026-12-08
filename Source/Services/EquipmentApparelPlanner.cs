@@ -201,7 +201,7 @@ namespace OrderedWork.Services
         internal static void BuildApparelJobs(Pawn pawn, EquipmentPlan plan,
             IReadOnlyList<EquipmentSet> activeSets, EquipmentCatalogSnapshot catalog,
             int? searchRadiusOverride, bool wholeMap, PathCostCache pathCosts,
-            List<Job> jobs)
+            List<Job> jobs, EquipmentSearchOrigin? searchOrigin = null)
         {
             HashSet<int> usedTargets = new HashSet<int>();
             foreach (EquipmentSelection selection in plan.Selections)
@@ -215,9 +215,10 @@ namespace OrderedWork.Services
                 Apparel? inventory = EquipmentStockService.FindInventoryApparel(
                     pawn, selection.DefName, usedTargets);
                 Apparel? ground = EquipmentStockService.FindAvailableApparel(
-                    pawn, selection.DefName, searchRadiusOverride, wholeMap, pathCosts);
+                    pawn, selection.DefName, searchRadiusOverride, wholeMap, pathCosts,
+                    searchOrigin);
                 Apparel? stored = EquipmentStockService.FindOutfitStandApparel(
-                    pawn, selection.DefName, out Building_OutfitStand? stand);
+                    pawn, selection.DefName, out Building_OutfitStand? stand, searchOrigin);
                 Apparel? apparel = EquipmentCandidateSelector.Best(inventory, ground);
                 if (stored != null
                     && (apparel == null || ApparelComparer.Compare(stored, apparel) > 0))

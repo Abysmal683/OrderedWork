@@ -466,6 +466,7 @@
   <OrderedWork.Config.General.EquipmentDragGapTip>Activado: reserva un hueco vacío al arrastrar. Desactivado: muestra solo una línea de inserción.</OrderedWork.Config.General.EquipmentDragGapTip>
   <OrderedWork.Config.General.LockManualPrimary>Bloquear primaria equipada manualmente</OrderedWork.Config.General.LockManualPrimary>
   <OrderedWork.Config.General.LockManualPrimaryTip>Activado: equipar manualmente una primaria desde Addable o equipo directo bloquea esa arma contra cambios automáticos de primaria. Desactivado: el equipo manual no cambia el plan de primaria actual.</OrderedWork.Config.General.LockManualPrimaryTip>
+  <OrderedWork.Config.General.EquipmentDressingRadius>Radio de búsqueda al vestir: {0}</OrderedWork.Config.General.EquipmentDressingRadius>
   <OrderedWork.Config.General.EquipmentRadius>Radio de búsqueda: {0}</OrderedWork.Config.General.EquipmentRadius>
   <OrderedWork.Config.General.EquipmentSearchDisabled>El área de búsqueda está inactiva mientras el sistema de equipo está desactivado.</OrderedWork.Config.General.EquipmentSearchDisabled>
   <OrderedWork.Equipment.CurrentJob>Trabajo</OrderedWork.Equipment.CurrentJob>

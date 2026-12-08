@@ -20,7 +20,8 @@ namespace OrderedWork.Services
             string defName,
             int? searchRadiusOverride,
             bool wholeMap,
-            PathCostCache? cache = null)
+            PathCostCache? cache = null,
+            EquipmentSearchOrigin? origin = null)
         {
             ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail(defName);
             if (def == null || pawn.Map == null)
@@ -29,7 +30,7 @@ namespace OrderedWork.Services
             }
 
             IEnumerable<Apparel> candidates = GroundThings(pawn, def,
-                    searchRadiusOverride, wholeMap)
+                    searchRadiusOverride, wholeMap, origin)
                 .OfType<Apparel>()
                 .Where(value => value.Wearer == null)
                 .Where(value => PolicyAllows(pawn, value))
@@ -41,7 +42,7 @@ namespace OrderedWork.Services
         }
 
         public static Apparel? FindOutfitStandApparel(Pawn pawn, string defName,
-            out Building_OutfitStand? stand)
+            out Building_OutfitStand? stand, EquipmentSearchOrigin? origin = null)
         {
             stand = null;
             if (!ModsConfig.OdysseyActive || pawn?.Map == null)
@@ -57,6 +58,9 @@ namespace OrderedWork.Services
                 if (!(thing is Building_OutfitStand candidateStand)
                     || !candidateStand.Spawned
                     || !((IApparelSource)candidateStand).ApparelSourceEnabled
+                    || (origin != null && !origin.WholeMap
+                        && candidateStand.Position.DistanceTo(origin.ApparelCenter)
+                            > origin.DressingRadius)
                     || !pawn.CanReach(candidateStand, PathEndMode.InteractionCell,
                         Danger.Deadly))
                 {
@@ -128,7 +132,7 @@ namespace OrderedWork.Services
         }
 
         public static bool IsApparelAvailable(Pawn pawn, string defName,
-            int? searchRadiusOverride, bool wholeMap)
+            int? searchRadiusOverride, bool wholeMap, EquipmentSearchOrigin? origin = null)
         {
             if (pawn == null)
             {
@@ -142,7 +146,7 @@ namespace OrderedWork.Services
                 return true;
             }
             return FindInventoryApparel(pawn, defName) != null
-                || FindAvailableApparel(pawn, defName, searchRadiusOverride, wholeMap) != null;
+                || FindAvailableApparel(pawn, defName, searchRadiusOverride, wholeMap, origin: origin) != null;
         }
 
         public static ThingWithComps? FindAvailableEquipment(
@@ -151,7 +155,8 @@ namespace OrderedWork.Services
             int? searchRadiusOverride,
             bool wholeMap,
             PathCostCache? cache = null,
-            bool qualityFirst = false)
+            bool qualityFirst = false,
+            EquipmentSearchOrigin? origin = null)
         {
             ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail(defName);
             if (def == null || pawn.Map == null)
@@ -160,7 +165,7 @@ namespace OrderedWork.Services
             }
 
             IEnumerable<ThingWithComps> candidates = GroundThings(pawn, def,
-                    searchRadiusOverride, wholeMap)
+                    searchRadiusOverride, wholeMap, origin)
                 .OfType<ThingWithComps>()
                 .Where(value => CanEquipByBiocode(pawn, value));
             if (qualityFirst)
@@ -189,14 +194,15 @@ namespace OrderedWork.Services
             ThingDef def,
             int? searchRadiusOverride,
             bool wholeMap,
-            PathCostCache? cache = null)
+            PathCostCache? cache = null,
+            EquipmentSearchOrigin? origin = null)
         {
             if (pawn.Map == null || pawn.inventory?.innerContainer == null)
             {
                 return new List<Thing>();
             }
 
-            return GroundThings(pawn, def, searchRadiusOverride, wholeMap)
+            return GroundThings(pawn, def, searchRadiusOverride, wholeMap, origin)
                 .Where(value => value.stackCount > 0)
                 .Where(value => pawn.inventory.innerContainer.CanAcceptAnyOf(value, true))
                 .Where(value => pawn.CanReach(value, PathEndMode.ClosestTouch, Danger.Deadly))
@@ -210,11 +216,11 @@ namespace OrderedWork.Services
         }
 
         private static IEnumerable<Thing> GroundThings(Pawn pawn, ThingDef def,
-            int? searchRadiusOverride, bool wholeMap)
+            int? searchRadiusOverride, bool wholeMap, EquipmentSearchOrigin? origin)
         {
             return pawn.Map.listerThings.ThingsOfDef(def)
                 .Where(value => value.Spawned && !IsForbiddenForEquipment(value, pawn))
-                .Where(value => InSearchArea(pawn, value, searchRadiusOverride, wholeMap))
+                .Where(value => InSearchArea(pawn, value, searchRadiusOverride, wholeMap, origin))
                 .Where(value => pawn.CanReserve(value));
         }
 
@@ -335,15 +341,18 @@ namespace OrderedWork.Services
             return policy?.filter == null || policy.filter.Allows(thing);
         }
 
-        private static bool InSearchArea(Pawn pawn, Thing thing, int? searchRadiusOverride, bool wholeMap)
+        private static bool InSearchArea(Pawn pawn, Thing thing, int? searchRadiusOverride,
+            bool wholeMap, EquipmentSearchOrigin? origin = null)
         {
             if (wholeMap || OrderedWorkMod.Settings == null || !OrderedWorkMod.Settings.equipmentSearchAreaEnabled)
             {
                 return true;
             }
 
-            IntVec3 center = SearchCenter(pawn);
-            int radius = searchRadiusOverride ?? OrderedWorkMod.Settings.equipmentSearchRadius;
+            IntVec3 center = origin?.ApparelCenter ?? SearchCenter(pawn);
+            int radius = origin?.DressingRadius
+                ?? searchRadiusOverride
+                ?? OrderedWorkMod.Settings.equipmentDressingRadius;
             return thing.Position.DistanceTo(center) <= radius;
         }
 

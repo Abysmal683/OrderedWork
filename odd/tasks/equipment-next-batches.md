@@ -2561,3 +2561,5 @@ Rules:
 - L263: Primary button label is now Primary/Primaria and width-clamped to the panel. Removed the legacy Dynamic retention mode entirely: enum, PawnEquipmentOverride.mode serialization, EquipmentOverrides.InventoryModes, Plan/EffectivePlan dictionaries, UI mode params and tests. Old save mode nodes are ignored. Build 0/0, tests pass, localization 0/0.
 
 - L264: Primary module title renamed Primary hand / Mano primaria; primary search button renamed Equip / Equipar. Button remains width-clamped and primary-only. Build 0/0, tests pass, localization 0/0.
+
+- L265: B6.1 implemented: EquipmentSearchOrigin captures newJob targetA/B with station InteractionCell priority (animal spot targetB included), picks nearest player storage by path cost inside the work radius, and uses a second dressing radius for apparel/storage search. Pre-work passes the new job; no gizmo/post-work yet. New setting `equipmentDressingRadius` exposed in General config. Build 0/0, tests pass, localization 0/0.

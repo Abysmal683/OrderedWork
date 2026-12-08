@@ -71,7 +71,8 @@ namespace OrderedWork.Services
                     newJob.workGiverDef.workType,
                     null,
                     false,
-                    out plan);
+                    out plan,
+                    sourceJob: newJob);
                 if (jobs.Count == 0)
                 {
                     EquipmentDiagnostics.Log("[OrderedWork][PreWork] no jobs pawn="
