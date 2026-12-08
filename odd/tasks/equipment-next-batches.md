@@ -2565,3 +2565,7 @@ Rules:
 - L265: B6.1 implemented: EquipmentSearchOrigin captures newJob targetA/B with station InteractionCell priority (animal spot targetB included), picks nearest player storage by path cost inside the work radius, and uses a second dressing radius for apparel/storage search. Pre-work passes the new job; no gizmo/post-work yet. New setting `equipmentDressingRadius` exposed in General config. Build 0/0, tests pass, localization 0/0.
 
 - L266: B6.1 debug overlay added: `equipmentDebugSearchAreas` in General config draws green work and dressing radii for pawns with a stored runtime anchor. Also guarded HiddenWorkTypeService/Patches against `Pawn_WorkSettings` before initialization, fixing the debug-spawn Kelly error. Build 0/0, tests pass, localization 0/0.
+
+- L267: Debug overlay narrowed to selected pawns only. Latest Player.log rows came from the previously installed DLL because the new one was locked; RowDrag logs are already gated in source. HiddenWorkType init guard remains pending install. Build 0/0, tests pass, localization 0/0.
+
+- L268: Future Work Control QoL: when a WorkType filter is active, offer sorting pawns by competency for that WorkType (best first), independent of current lane position. Not implemented; backlog after B6.

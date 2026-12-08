@@ -28,7 +28,9 @@ namespace OrderedWork.Harmony
                     foreach (PawnWorkOrder entry in component.entries)
                     {
                         if (entry?.equipmentDebugValid != true
-                            || entry.pawn?.Map != map)
+                            || entry.pawn?.Map != map
+                            || Find.Selector == null
+                            || !Find.Selector.IsSelected(entry.pawn))
                         {
                             continue;
                         }
