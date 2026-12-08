@@ -78,8 +78,8 @@ namespace OrderedWork.UI.Layout
             targetIndex = -1;
             targetKey = null;
             active = false;
-            Log.Message("[OrderedWork][RowDrag:" + name + "] begin index=" + index
-                + " key=" + key);
+            OrderedWorkMod.DebugLog("[OrderedWork][RowDrag:" + name + "] begin index=" + index
+                + " key=" + key, OrderedWorkLogCategory.WorkControl);
             return true;
         }
 
@@ -99,8 +99,8 @@ namespace OrderedWork.UI.Layout
             }
             if (!active || targetIndex != target.Index || targetBefore != target.Before)
             {
-                Log.Message("[OrderedWork][RowDrag:" + name + "] target index=" + target.Index
-                    + " key=" + target.Key + " before=" + target.Before);
+                OrderedWorkMod.DebugLog("[OrderedWork][RowDrag:" + name + "] target index=" + target.Index
+                    + " key=" + target.Key + " before=" + target.Before, OrderedWorkLogCategory.WorkControl);
             }
             targetIndex = target.Index;
             targetKey = target.Key;
@@ -124,9 +124,9 @@ namespace OrderedWork.UI.Layout
                 targetValue ?? "", before, moved);
             if (source >= 0)
             {
-                Log.Message("[OrderedWork][RowDrag:" + name + "] complete moved=" + moved
+                OrderedWorkMod.DebugLog("[OrderedWork][RowDrag:" + name + "] complete moved=" + moved
                     + " source=" + source + ":" + sourceValue
-                    + " target=" + target + ":" + targetValue + " before=" + before);
+                    + " target=" + target + ":" + targetValue + " before=" + before, OrderedWorkLogCategory.WorkControl);
             }
             Clear();
             return moved;
@@ -136,7 +136,7 @@ namespace OrderedWork.UI.Layout
         {
             if (IsAny)
             {
-                Log.Message("[OrderedWork][RowDrag:" + name + "] cancel source=" + sourceIndex);
+                OrderedWorkMod.DebugLog("[OrderedWork][RowDrag:" + name + "] cancel source=" + sourceIndex, OrderedWorkLogCategory.WorkControl);
             }
             Clear();
         }

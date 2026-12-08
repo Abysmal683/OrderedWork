@@ -16,7 +16,7 @@ namespace OrderedWork.Services
         {
             if (pawn != null && newJob?.workGiverDef != null)
             {
-                Log.Message("[OrderedWork][PreWork] begin pawn=" + pawn.LabelShort
+                EquipmentDiagnostics.Log("[OrderedWork][PreWork] begin pawn=" + pawn.LabelShort
                     + " work=" + newJob.workGiverDef.defName
                     + " job=" + newJob.def.defName
                     + " forced=" + newJob.playerForced);
@@ -35,19 +35,19 @@ namespace OrderedWork.Services
                 newJob.playerForced,
                 fromQueue: false))
             {
-                Log.Message("[OrderedWork][PreWork] skip pawn=" + pawn.LabelShort
+                EquipmentDiagnostics.Log("[OrderedWork][PreWork] skip pawn=" + pawn.LabelShort
                     + " work=" + newJob.workGiverDef.defName
                     + " job=" + newJob.def.defName
                     + " forced=" + newJob.playerForced);
                 return false;
             }
 
-            Log.Message("[OrderedWork][PreWork] allowed pawn=" + pawn.LabelShort
+            EquipmentDiagnostics.Log("[OrderedWork][PreWork] allowed pawn=" + pawn.LabelShort
                 + " work=" + newJob.workGiverDef.defName
                 + " workType=" + (newJob.workGiverDef.workType?.defName ?? "-"));
             if (EquipmentDressTracker.HasQueued(pawn))
             {
-                Log.Message("[OrderedWork][PreWork] skip pawn=" + pawn.LabelShort
+                EquipmentDiagnostics.Log("[OrderedWork][PreWork] skip pawn=" + pawn.LabelShort
                     + " equipment already queued");
                 return false;
             }
@@ -74,7 +74,7 @@ namespace OrderedWork.Services
                     out plan);
                 if (jobs.Count == 0)
                 {
-                    Log.Message("[OrderedWork][PreWork] no jobs pawn="
+                    EquipmentDiagnostics.Log("[OrderedWork][PreWork] no jobs pawn="
                         + pawn.LabelShort + " work=" + newJob.workGiverDef.defName
                         + " workType=" + (newJob.workGiverDef.workType?.defName ?? "-")
                         + " selections=" + plan.Selections.Count

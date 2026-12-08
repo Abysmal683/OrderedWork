@@ -49,9 +49,9 @@ namespace OrderedWork.Harmony
             {
                 return true;
             }
-            Log.Message("[OrderedWork][SidearmLock] skip auto switch pawn="
+            OrderedWorkMod.DebugLog("[OrderedWork][SidearmLock] skip auto switch pawn="
                 + pawn.LabelShort + " current=" + (pawn.equipment?.Primary?.def?.defName ?? "-")
-                + " locked=" + locked);
+                + " locked=" + locked, OrderedWorkLogCategory.Equipment);
             return false;
         }
     }

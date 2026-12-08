@@ -53,7 +53,7 @@ namespace OrderedWork.Services
                     return null;
                 }
             }
-            Log.Message("[OrderedWork][VanillaWear] queued " + apparel.LabelShort
+            EquipmentDiagnostics.Log("[OrderedWork][VanillaWear] queued " + apparel.LabelShort
                 + " for " + pawn.LabelShort);
             return job;
         }
@@ -78,7 +78,7 @@ namespace OrderedWork.Services
                     return true;
                 }
                 (int Rank, int Order) wornPriority = WornPriority(worn, activeSets, catalog);
-                Log.Message("[OrderedWork][ApparelProbe] priority candidate="
+                EquipmentDiagnostics.Log("[OrderedWork][ApparelProbe] priority candidate="
                     + candidatePriority.Rank + ":" + candidatePriority.Order
                     + " worn=" + wornPriority.Rank + ":" + wornPriority.Order
                     + " candidateDef=" + selection.DefName
@@ -208,7 +208,7 @@ namespace OrderedWork.Services
             {
                 if (ConflictsWithForced(pawn, selection, catalog))
                 {
-                    Log.Message("[OrderedWork][ApparelProbe] blockedByForced "
+                    EquipmentDiagnostics.Log("[OrderedWork][ApparelProbe] blockedByForced "
                         + selection.DefName);
                     continue;
                 }
@@ -226,7 +226,7 @@ namespace OrderedWork.Services
                 }
                 bool fromInventory = apparel != null && ReferenceEquals(apparel, inventory);
                 bool fromStand = apparel != null && ReferenceEquals(apparel, stored);
-                Log.Message("[OrderedWork][EquipProbe] selection=" + selection.DefName
+                EquipmentDiagnostics.Log("[OrderedWork][EquipProbe] selection=" + selection.DefName
                     + " set=" + selection.SetId
                     + " priority=" + selection.Source
                     + " source=" + (fromInventory ? "inventory"
@@ -241,13 +241,13 @@ namespace OrderedWork.Services
                 if (WornBlocksSelection(
                     pawn, selection, apparel, activeSets, catalog))
                 {
-                    Log.Message("[OrderedWork][ApparelProbe] blockedByWorn "
+                    EquipmentDiagnostics.Log("[OrderedWork][ApparelProbe] blockedByWorn "
                         + selection.DefName + " worn=" + apparel.LabelShort);
                     continue;
                 }
                 if (!WearEligibility.CanWear(pawn, apparel, playerForced: false))
                 {
-                    Log.Message("[OrderedWork][ApparelProbe] eligibilityRejected "
+                    EquipmentDiagnostics.Log("[OrderedWork][ApparelProbe] eligibilityRejected "
                         + selection.DefName);
                     continue;
                 }

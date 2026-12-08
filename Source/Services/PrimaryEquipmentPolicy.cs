@@ -66,11 +66,7 @@ namespace OrderedWork.Services
                 return false;
             }
             PawnWorkOrder? entry = OrderedWorkGameComponent.GetOrCreate()?.GetEntry(pawn);
-            bool changed = SetLocked(entry, equipment.def.defName);
-            Log.Message("[OrderedWork][PrimaryLock] manual pawn=" + (pawn?.LabelShort ?? "-")
-                + " def=" + equipment.def.defName + " changed=" + changed
-                + " locked=" + (LockedDefName(entry) ?? "-"));
-            return changed;
+            return SetLocked(entry, equipment.def.defName);
         }
 
         internal static void ShowManualLockMessage(Pawn? pawn, ThingWithComps? equipment)

@@ -367,10 +367,10 @@ namespace OrderedWork.UI
             order.RemoveAt(fromIndex);
             order.Insert(insert, value);
             TouchEquipmentOverrides(entry);
-            Log.Message("[OrderedWork][RowDrag:required-card] apply moved=True"
+            OrderedWorkMod.DebugLog("[OrderedWork][RowDrag:required-card] apply moved=True"
                 + " source=" + from + ":" + sourceIndex
                 + " target=" + to + ":" + targetIndex
-                + " before=" + result.Before);
+                + " before=" + result.Before, OrderedWorkLogCategory.WorkControl);
         }
 
         private static string CompactCount(int value)

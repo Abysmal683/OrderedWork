@@ -11,6 +11,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The pawn Work panel now has a two-level clipboard: copy/paste WorkTypes, giver order, or both independently. WorkType paste filters incapable types; giver paste applies only to compatible WorkTypes already present on the target, preserves mod/runtime givers from the target effective order, and never creates an override when the resulting order matches the global order.
 
 ### Fixed
+- Equipment probes and row-drag diagnostics now obey the existing log categories instead of writing unconditionally; temporary manual-primary/equip-start trace logs were removed.
 - Required inventory now adds the first primary of every active tag as a real target, including duplicate tags (they sum). A manual/forced primary outside every tag has no natural target and appears only as `G` until the player adds an override. The primary planner owns equipping; target 1 is not collected as a spare, while target 2+ asks for extra copies.
 - Inventory retention is now always `Fixed`. Legacy `Dynamic` save values are accepted for compatibility and normalized on load; the UI and planner no longer expose or use Dynamic.
 - Addable rows now mark items stored in a building with the building icon and a “Stored in” tooltip. The row float also offers “Search item”, which moves the camera to the storage/object and selects it without equipping or moving the pawn.

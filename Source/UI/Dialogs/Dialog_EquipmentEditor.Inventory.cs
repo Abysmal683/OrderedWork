@@ -133,10 +133,10 @@ namespace OrderedWork.UI
             {
                 dirty = true;
             }
-            Log.Message("[OrderedWork][RowDrag:inventory-card] apply moved=" + moved
+            OrderedWorkMod.DebugLog("[OrderedWork][RowDrag:inventory-card] apply moved=" + moved
                 + " source=" + sourceDef + ":" + sourceExec
                 + " target=" + targetDef + ":" + targetExec
-                + " before=" + result.Before);
+                + " before=" + result.Before, OrderedWorkLogCategory.Equipment);
         }
 
         private List<InventoryTarget> InventoryTargetsInExecutionOrder()

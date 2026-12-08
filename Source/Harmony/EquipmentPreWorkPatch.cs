@@ -45,9 +45,6 @@ namespace OrderedWork.Harmony
             {
                 return;
             }
-            Log.Message("[OrderedWork][EquipStart] start-job count=" + newJob.count
-                + " forced=" + newJob.playerForced
-                + " target=" + weapon.def.defName);
             ThingWithComps? old = pawn.equipment?.Primary;
             if (old != null && !ReferenceEquals(old, weapon))
             {
@@ -75,9 +72,6 @@ namespace OrderedWork.Harmony
             {
                 return;
             }
-            Log.Message("[OrderedWork][EquipStart] count=" + job.count
-                + " forced=" + job.playerForced
-                + " target=" + weapon.def.defName);
             ThingWithComps? old = pawn.equipment?.Primary;
             if (old != null && !ReferenceEquals(old, weapon))
             {

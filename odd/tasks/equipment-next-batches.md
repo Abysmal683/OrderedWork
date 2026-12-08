@@ -2543,3 +2543,5 @@ Rules:
 - L254: Work Control selection: a second plain click deselects; Shift remains the multi-select modifier. Palette chips widened to 170px and show passion icon+level, current order position and capability for a single selected pawn; multiple selected pawns show neutral/no per-pawn info. Drag/drop behavior unchanged. Build 0/0, tests pass, localization 0/0.
 
 - L255: Multi-select input corrected: `UiKeyBindings.SelectMultiple` uses the actual Shift key (`Event.current.shift`) instead of `ModifierIncrement_10x` (Ctrl in current KeyPrefs). Quantity steps keep their existing bindings. Build 0/0, tests pass, localization 0/0.
+
+- L256: Salud 1: equipment pre-work/apparel/plan/drag logs gated to the existing log categories; temporary EquipStart, ManualEquip, PrimaryLock and EquipTrace diagnostics removed. No behavior changes. Build 0/0, tests pass, localization 0/0.

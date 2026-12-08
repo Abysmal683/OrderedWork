@@ -166,10 +166,6 @@ namespace OrderedWork.Services
             if (container is IThingHolder && container is not Pawn
                 && container is not Corpse)
             {
-                Log.Message("[OrderedWork][ManualEquip] stored primary pawn="
-                    + pawn.LabelShort + " weapon=" + equipment.def.defName
-                    + " container=" + container.def.defName
-                    + " queue=" + queue + " lockAfter=" + lockAfterEquip);
                 return EquipPrimaryFromContainer(pawn, equipment, container, queue,
                     lockAfterEquip);
             }
@@ -396,11 +392,6 @@ namespace OrderedWork.Services
         public static bool EquipFromInventory(Pawn pawn, ThingWithComps weapon, bool queue = false,
             bool lockAfterEquip = false)
         {
-            Log.Message("[OrderedWork][ManualEquip] inventory pawn=" + (pawn?.LabelShort ?? "-")
-                + " weapon=" + (weapon?.def?.defName ?? "-")
-                + " queue=" + queue
-                + " lockAfter=" + lockAfterEquip
-                + " setting=" + (OrderedWorkMod.Settings?.lockManualPrimary == true));
             if (pawn?.inventory?.innerContainer == null || pawn.equipment == null || weapon == null
                 || weapon.Destroyed || weapon.def.equipmentType != EquipmentType.Primary
                 || !pawn.inventory.innerContainer.Contains(weapon)
@@ -418,8 +409,6 @@ namespace OrderedWork.Services
                 job.playerForced = lockAfterEquip;
                 EquipmentDressTracker.Register(pawn, new[] { job });
                 EquipmentJobScheduler.StartOrQueue(pawn, job, queue);
-                Log.Message("[OrderedWork][ManualEquip] inventory queued pawn="
-                    + pawn.LabelShort + " manual=" + lockAfterEquip);
                 return true;
             }
             catch (Exception exception)

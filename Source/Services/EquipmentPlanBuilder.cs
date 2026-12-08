@@ -51,7 +51,7 @@ namespace OrderedWork.Services
             WorkTypeDef? activeWork = activeWorkOverride ?? ActiveWorkService.GetActiveWorkType(pawn);
             string? workTypeDefName = activeWork?.defName;
             WorkConfigProfile? profile = WorkConfigStore.LoadCachedActive().Profile;
-            Log.Message("[OrderedWork][Plan] override="
+            EquipmentDiagnostics.Log("[OrderedWork][Plan] override="
                 + (activeWorkOverride?.defName ?? "-")
                 + " resolved=" + (workTypeDefName ?? "-")
                 + " hasConfig=" + (profile != null && workTypeDefName != null
@@ -77,7 +77,7 @@ namespace OrderedWork.Services
                 (left, right) => CanWearTogether(left, right, catalog.Body));
             foreach (EquipmentSet activeSet in active)
             {
-                Log.Message("[OrderedWork][PreWork] activeSet id=" + activeSet.Id
+                EquipmentDiagnostics.Log("[OrderedWork][PreWork] activeSet id=" + activeSet.Id
                     + " role=" + activeSet.Role
                     + " workType=" + (activeSet.WorkTypeDefName ?? "-"));
             }

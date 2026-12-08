@@ -755,8 +755,8 @@ namespace OrderedWork.UI
             }
             bool moved = EquipmentSetEditing.MoveAlternative(rule, sourceDef, index);
             if (moved) dirty = true;
-            Log.Message("[OrderedWork][RowDrag:group] apply moved=" + moved
-                + " index=" + index + " source=" + sourceDef + " target=" + targetDef);
+            OrderedWorkMod.DebugLog("[OrderedWork][RowDrag:group] apply moved=" + moved
+                + " index=" + index + " source=" + sourceDef + " target=" + targetDef, OrderedWorkLogCategory.Equipment);
         }
 
         private void ApplyAddedLocalWeaponDrop(List<string> alternatives,
@@ -782,7 +782,7 @@ namespace OrderedWork.UI
             bool moved = EquipmentSetEditing.MovePrimaryAlternative(set,
                 alternatives[sourceIndex], index);
             if (moved) dirty = true;
-            Log.Message("[OrderedWork][RowDrag:weapon] apply moved=" + moved);
+            OrderedWorkMod.DebugLog("[OrderedWork][RowDrag:weapon] apply moved=" + moved, OrderedWorkLogCategory.Equipment);
         }
 
         private void ApplyAddedGlobalDrop(List<EquipmentEntry> entries,
@@ -822,8 +822,8 @@ namespace OrderedWork.UI
             {
                 dirty = true;
             }
-            Log.Message("[OrderedWork][RowDrag] global apply moved=" + moved
-                + " source=" + sourceEntry.Key + " target=" + targetEntry.Key);
+            OrderedWorkMod.DebugLog("[OrderedWork][RowDrag] global apply moved=" + moved
+                + " source=" + sourceEntry.Key + " target=" + targetEntry.Key, OrderedWorkLogCategory.Equipment);
         }
 
         private void ApplyAddedLocalCellDrop(List<CellAlternative> alternatives,
