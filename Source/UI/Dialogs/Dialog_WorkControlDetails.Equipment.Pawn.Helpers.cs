@@ -93,7 +93,7 @@ namespace OrderedWork.UI
                 parts.Add(T("OrderedWork.Equipment.WeaponCaC", "CaC") + " " + tool.LabelCap
                     + " " + tool.power.ToString("0.#") + " (" + capacities + ")");
                 parts.Add(T("OrderedWork.Equipment.WeaponCaCArmorPen", "Pen. CaC") + " "
-                    + Mathf.Max(0f, tool.armorPenetration).ToStringPercent());
+                    + WeaponComparer.MeleeToolPenetration(tool).ToStringPercent());
             }
         }
 

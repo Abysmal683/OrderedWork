@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using OrderedWork.Localization;
+using OrderedWork.Services;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -101,7 +102,7 @@ namespace OrderedWork.UI
                         + " · " + T("OrderedWork.Equipment.Editor.WeaponDamage", "Damage ")
                         + tool.power.ToString("0.#")
                         + " · " + T("OrderedWork.Equipment.WeaponCaCArmorPen", "Pen. CaC") + " "
-                        + Mathf.Max(0f, tool.armorPenetration).ToStringPercent() + " · "
+                        + WeaponComparer.MeleeToolPenetration(tool).ToStringPercent() + " · "
                         + T("OrderedWork.Equipment.Editor.WeaponCooldown", "Cooldown ")
                         + tool.cooldownTime.ToString("0.00") + "s");
                 }

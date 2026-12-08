@@ -147,6 +147,17 @@ namespace OrderedWork.Services
             return Mathf.Max(0f, penetration);
         }
 
+        internal static float MeleeToolPenetration(Tool? tool)
+        {
+            if (tool == null)
+            {
+                return 0f;
+            }
+            return tool.armorPenetration >= 0f
+                ? tool.armorPenetration
+                : tool.power * VerbProperties.DefaultArmorPenetrationPerDamage;
+        }
+
         internal static float Range(ThingWithComps weapon)
         {
             return weapon?.def == null || weapon.def.IsMeleeWeapon ? 0f
