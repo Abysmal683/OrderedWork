@@ -466,6 +466,8 @@
   <OrderedWork.Config.General.EquipmentDragGapTip>On: reserve an empty slot while dragging. Off: show an insertion line only.</OrderedWork.Config.General.EquipmentDragGapTip>
   <OrderedWork.Config.General.LockManualPrimary>Lock manually equipped primary</OrderedWork.Config.General.LockManualPrimary>
   <OrderedWork.Config.General.LockManualPrimaryTip>On: manually equipping a primary from Addable or direct equip locks that weapon against automatic primary changes. Off: manual equip leaves the current primary plan unchanged.</OrderedWork.Config.General.LockManualPrimaryTip>
+  <OrderedWork.Config.General.EquipmentDebugSearchAreas>Show dressing search areas</OrderedWork.Config.General.EquipmentDebugSearchAreas>
+  <OrderedWork.Config.General.EquipmentDebugSearchAreasTip>Draw the work and dressing search radii for debugging.</OrderedWork.Config.General.EquipmentDebugSearchAreasTip>
   <OrderedWork.Config.General.EquipmentDressingRadius>Dressing search radius: {0}</OrderedWork.Config.General.EquipmentDressingRadius>
   <OrderedWork.Config.General.EquipmentRadius>Search radius: {0}</OrderedWork.Config.General.EquipmentRadius>
   <OrderedWork.Config.General.EquipmentSearchDisabled>Search area is inactive while the equipment system is disabled.</OrderedWork.Config.General.EquipmentSearchDisabled>

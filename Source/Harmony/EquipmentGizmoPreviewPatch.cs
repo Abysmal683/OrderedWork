@@ -1,4 +1,5 @@
 using System.Linq;
+using OrderedWork.Data;
 using RimWorld;
 using Verse;
 using UnityEngine;
@@ -16,6 +17,27 @@ namespace OrderedWork.Harmony
             if (Find.CurrentMap != map)
             {
                 return;
+            }
+            if (OrderedWorkMod.Settings?.equipmentDebugSearchAreas == true)
+            {
+                OrderedWorkGameComponent? component = OrderedWorkGameComponent.GetOrCreate();
+                if (component?.entries != null)
+                {
+                    Color workColor = new Color(0.2f, 1f, 0.35f, 0.75f);
+                    Color dressingColor = new Color(0.4f, 0.9f, 0.55f, 0.6f);
+                    foreach (PawnWorkOrder entry in component.entries)
+                    {
+                        if (entry?.equipmentDebugValid != true
+                            || entry.pawn?.Map != map)
+                        {
+                            continue;
+                        }
+                        GenDraw.DrawRadiusRing(entry.equipmentDebugWorkCenter,
+                            entry.equipmentDebugWorkRadius, workColor);
+                        GenDraw.DrawRadiusRing(entry.equipmentDebugApparelCenter,
+                            entry.equipmentDebugDressingRadius, dressingColor);
+                    }
+                }
             }
             float radius = EquipmentGizmoPatch.PreviewRadius;
             if (radius <= 0f || Find.Selector == null

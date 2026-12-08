@@ -7,6 +7,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 - B6.1 automatic dressing anchors: pre-work derives the work target from the new job, picks the nearest player storage inside the work radius, then searches clothing around that storage within the second radius. Storage selection uses path cost; no storage falls back to the pawn/work target. A second configurable dressing radius was added.
+- Added an optional debug overlay in Mod Settings that draws the green work-search and dressing-search radii for every pawn with a current automatic anchor.
 - Work Control pawn selection now uses the actual Shift modifier for multi-select (matching vanilla selection) and deselects on a second click without Shift. The WorkType palette shows the selected pawn's passion/level, current priority and capability only for a single selection; multi-selection stays neutral and drag behavior is unchanged. Chips are wider to fit the extra information.
 - Work Control pawn rows now support session-only Copy/Paste of WorkTypes, givers or both. Paste targets the clicked pawn, or the whole 2+ pawn selection when the clicked pawn is selected; messages name source and destination. WorkTypes filter incapable targets; givers apply only to compatible existing WorkTypes.
 - The pawn Work panel now has a two-level clipboard: copy/paste WorkTypes, giver order, or both independently. WorkType paste filters incapable types; giver paste applies only to compatible WorkTypes already present on the target, preserves mod/runtime givers from the target effective order, and never creates an override when the resulting order matches the global order.
@@ -22,6 +23,8 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Health cleanup: quantity modifiers are named by their actual 10x/100x role, cell multi-select uses the real Shift modifier, and the giver Reset all check compares loaded drafts instead of recomputing global orders during draw.
 
 ### Fixed
+- Hidden WorkType cache refresh no longer runs while a freshly generated pawn's work settings are uninitialized, avoiding the “did not have work settings initialized” error during debug spawning.
+
 - Equipment probes and row-drag diagnostics now obey the existing log categories instead of writing unconditionally; temporary manual-primary/equip-start trace logs were removed.
 - Required inventory now adds the first primary of every active tag as a real target, including duplicate tags (they sum). A manual/forced primary outside every tag has no natural target and appears only as `G` until the player adds an override. The primary planner owns equipping; target 1 is not collected as a spare, while target 2+ asks for extra copies.
 - Inventory retention is now always `Fixed`. The `Dynamic` enum value, its serialized override field and its plan/UI dictionaries were removed; old save mode nodes are ignored.

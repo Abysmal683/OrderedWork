@@ -86,6 +86,12 @@ namespace OrderedWork
                         string.Format(ConfigText("OrderedWork.Config.General.EquipmentDressingRadius",
                             "Dressing search radius: {0}"), Settings.equipmentDressingRadius)));
                     list.CheckboxLabeled(
+                        ConfigText("OrderedWork.Config.General.EquipmentDebugSearchAreas",
+                            "Show dressing search areas"),
+                        ref Settings.equipmentDebugSearchAreas,
+                        ConfigText("OrderedWork.Config.General.EquipmentDebugSearchAreasTip",
+                            "Draw the work and dressing search radii for debugging."));
+                    list.CheckboxLabeled(
                         ConfigText("OrderedWork.Config.General.EquipmentDragGap",
                             "Show apparel drag gap"),
                         ref Settings.equipmentApparelDragGap,

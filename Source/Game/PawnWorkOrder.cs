@@ -51,6 +51,13 @@ namespace OrderedWork.Data
         /// <summary>Runtime flag for a queued Equip now intent limited to the primary.</summary>
         public bool equipmentPrimaryOnlyIntent;
 
+        // Runtime-only B6 debug overlay; never scribed.
+        public IntVec3 equipmentDebugWorkCenter;
+        public IntVec3 equipmentDebugApparelCenter;
+        public int equipmentDebugWorkRadius;
+        public int equipmentDebugDressingRadius;
+        public bool equipmentDebugValid;
+
         public void ExposeData()
         {
             Scribe_References.Look(ref pawn, "pawn");

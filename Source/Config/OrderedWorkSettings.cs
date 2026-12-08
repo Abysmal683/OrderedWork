@@ -16,6 +16,7 @@ namespace OrderedWork
         public bool equipmentSearchAreaEnabled = true;
         public int equipmentSearchRadius = 30;
         public int equipmentDressingRadius = 30;
+        public bool equipmentDebugSearchAreas;
         public bool equipmentApparelDragGap = true;
         public bool lockManualPrimary;
         public int logCategories;public bool skillFilterLevel = true;
@@ -40,6 +41,7 @@ namespace OrderedWork
             Scribe_Values.Look(ref equipmentSearchAreaEnabled, "equipmentSearchAreaEnabled", true);
             Scribe_Values.Look(ref equipmentSearchRadius, "equipmentSearchRadius", 30);
             Scribe_Values.Look(ref equipmentDressingRadius, "equipmentDressingRadius", 30);
+            Scribe_Values.Look(ref equipmentDebugSearchAreas, "equipmentDebugSearchAreas", false);
             Scribe_Values.Look(ref equipmentApparelDragGap, "equipmentApparelDragGap", true);
             Scribe_Values.Look(ref lockManualPrimary, "lockManualPrimary", false);
             Scribe_Values.Look(ref logCategories, "logCategories", 0);Scribe_Values.Look(ref skillFilterLevel, "skillFilterLevel", true);

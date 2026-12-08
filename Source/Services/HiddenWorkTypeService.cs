@@ -43,7 +43,8 @@ namespace OrderedWork.Services
         public static void RefreshPawn(Pawn pawn)
         {
             if (!WorkOrderService.IsManagedFreeColonist(pawn)
-                || pawn!.workSettings == null)
+                || pawn!.workSettings == null
+                || !pawn.workSettings.Initialized)
             {
                 return;
             }

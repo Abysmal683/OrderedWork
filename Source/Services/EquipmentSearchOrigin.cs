@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using OrderedWork.Core;
+using OrderedWork.Data;
 using RimWorld;
 using Verse;
 using Verse.AI;
@@ -45,8 +46,18 @@ namespace OrderedWork.Services
             IntVec3 apparelCenter = storage != null
                 ? (storage.InteractionCell.IsValid ? storage.InteractionCell : storage.Position)
                 : workCenter;
-            return new EquipmentSearchOrigin(workCenter, apparelCenter, workRadius,
-                dressingRadius, wholeMap);
+            EquipmentSearchOrigin origin = new EquipmentSearchOrigin(workCenter,
+                apparelCenter, workRadius, dressingRadius, wholeMap);
+            PawnWorkOrder? entry = OrderedWorkGameComponent.GetOrCreate()?.GetEntry(pawn);
+            if (entry != null)
+            {
+                entry.equipmentDebugWorkCenter = workCenter;
+                entry.equipmentDebugApparelCenter = apparelCenter;
+                entry.equipmentDebugWorkRadius = workRadius;
+                entry.equipmentDebugDressingRadius = dressingRadius;
+                entry.equipmentDebugValid = true;
+            }
+            return origin;
         }
 
         private static IntVec3 WorkCenterFor(Pawn pawn, Job? job)

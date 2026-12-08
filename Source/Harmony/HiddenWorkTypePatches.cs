@@ -30,7 +30,7 @@ namespace OrderedWork.Patches
     {
         private static void Postfix(Pawn_WorkSettings __instance)
         {
-            if (!WorkOrderService.IsApplying)
+            if (!WorkOrderService.IsApplying && __instance.Initialized)
             {
                 Pawn? pawn = WorkOrderService.GetOwningPawn(__instance);
                 if (WorkOrderService.IsManagedFreeColonist(pawn))
