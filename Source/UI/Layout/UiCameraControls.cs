@@ -10,15 +10,18 @@ namespace OrderedWork.UI.Layout
         private static readonly FieldInfo? RootPosField =
             typeof(CameraDriver).GetField("rootPos",
                 BindingFlags.Instance | BindingFlags.NonPublic);
+        private static int handledFrame = -1;
 
         internal static void HandlePanZoom()
         {
             CameraDriver? driver = Find.CameraDriver;
             if (driver == null || RootPosField == null
-                || !string.IsNullOrEmpty(GUI.GetNameOfFocusedControl()))
+                || !string.IsNullOrEmpty(GUI.GetNameOfFocusedControl())
+                || handledFrame == Time.frameCount)
             {
                 return;
             }
+            handledFrame = Time.frameCount;
             if (RootPosField.GetValue(driver) is not Vector3 position)
             {
                 return;
@@ -54,6 +57,16 @@ namespace OrderedWork.UI.Layout
             if (UiKeyBindings.IsDown(KeyBindingDefOf.MapZoom_Out))
             {
                 rootSize *= Mathf.Pow(1.08f, Time.unscaledDeltaTime * 12f);
+                changed = true;
+            }
+            if (Event.current != null
+                && Event.current.type == EventType.ScrollWheel
+                && Widgets.mouseOverScrollViewStack.Count == 0
+                && Event.current.delta.y != 0f)
+            {
+                rootSize *= Mathf.Pow(Event.current.delta.y > 0f ? 0.92f : 1.08f,
+                    Mathf.Abs(Event.current.delta.y));
+                Event.current.Use();
                 changed = true;
             }
             if (changed)

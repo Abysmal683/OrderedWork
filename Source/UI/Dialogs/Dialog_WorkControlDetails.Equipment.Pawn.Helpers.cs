@@ -52,14 +52,11 @@ namespace OrderedWork.UI
             {
                 ProjectileProperties? projectile = RangedProjectile(weapon.def);
                 parts.Add("DPS " + WeaponComparer.Dps(weapon).ToString("0.0"));
-                VerbProperties? rangedVerb = RangedVerb(weapon.def);
-                if (rangedVerb != null)
-                {
-                    parts.Add("Acc T " + rangedVerb.accuracyTouch.ToStringPercent()
-                        + " · S " + rangedVerb.accuracyShort.ToStringPercent()
-                        + " · M " + rangedVerb.accuracyMedium.ToStringPercent()
-                        + " · L " + rangedVerb.accuracyLong.ToStringPercent());
-                }
+                parts.Add("Acc T " + weapon.GetStatValue(StatDefOf.AccuracyTouch)
+                    .ToStringPercent()
+                    + " · S " + weapon.GetStatValue(StatDefOf.AccuracyShort).ToStringPercent()
+                    + " · M " + weapon.GetStatValue(StatDefOf.AccuracyMedium).ToStringPercent()
+                    + " · L " + weapon.GetStatValue(StatDefOf.AccuracyLong).ToStringPercent());
                 if (projectile != null)
                 {
                     parts.Add("Dmg " + projectile.GetDamageAmount(weapon, null)

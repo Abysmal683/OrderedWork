@@ -92,8 +92,10 @@ namespace OrderedWork.UI
                         + PreviewPenetration(projectile).ToStringPercent());
                 }
                 lines.Add(T("OrderedWork.Equipment.Editor.WeaponAccuracy", "Accuracy T ")
-                    + ranged.accuracyTouch.ToStringPercent() + " · S " + ranged.accuracyShort.ToStringPercent()
-                    + " · M " + ranged.accuracyMedium.ToStringPercent() + " · L " + ranged.accuracyLong.ToStringPercent());
+                    + def.GetStatValueAbstract(StatDefOf.AccuracyTouch).ToStringPercent()
+                    + " · S " + def.GetStatValueAbstract(StatDefOf.AccuracyShort).ToStringPercent()
+                    + " · M " + def.GetStatValueAbstract(StatDefOf.AccuracyMedium).ToStringPercent()
+                    + " · L " + def.GetStatValueAbstract(StatDefOf.AccuracyLong).ToStringPercent());
             }
 
             if (def.tools != null)
