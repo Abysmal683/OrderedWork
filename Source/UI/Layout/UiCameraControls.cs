@@ -26,7 +26,7 @@ namespace OrderedWork.UI.Layout
             {
                 return;
             }
-            float speed = driver.RootSize * 0.9f * Time.unscaledDeltaTime;
+            float speed = driver.RootSize * Time.unscaledDeltaTime;
             bool changed = false;
             if (UiKeyBindings.IsDown(KeyBindingDefOf.MapDolly_Up))
             {
@@ -57,16 +57,6 @@ namespace OrderedWork.UI.Layout
             if (UiKeyBindings.IsDown(KeyBindingDefOf.MapZoom_Out))
             {
                 rootSize *= Mathf.Pow(1.08f, Time.unscaledDeltaTime * 12f);
-                changed = true;
-            }
-            if (Event.current != null
-                && Event.current.type == EventType.ScrollWheel
-                && Widgets.mouseOverScrollViewStack.Count == 0
-                && Event.current.delta.y != 0f)
-            {
-                rootSize *= Mathf.Pow(Event.current.delta.y > 0f ? 0.92f : 1.08f,
-                    Mathf.Abs(Event.current.delta.y));
-                Event.current.Use();
                 changed = true;
             }
             if (changed)

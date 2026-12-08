@@ -6,7 +6,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased] - 2026-11-25
 
 ### Added
-- Equipment editor now shares the map camera pan/zoom controls used by Work Control, including mouse-wheel zoom, with a once-per-frame guard so open panels do not double the movement. Weapon tooltips use the weapon accuracy stats for all four bands.
+- Equipment editor now shares the map camera pan/zoom controls used by Work Control, with base pan speed and a once-per-frame guard so open panels do not double the movement. Mouse-wheel zoom was removed. Weapon tooltips use the weapon accuracy stats for all four bands.
 - B6.1.1 automatic search is one local radius centered on the work target/building interaction cell (or the pawn for moving/no-target jobs); no storage/content selection and no second radius. Weapon tooltips now use real range, cooldown, warmup and damage-derived CaC penetration, with separate blindaje/CaC labels.
 - B6.1 automatic dressing anchors: pre-work derives the work target from the new job, picks the nearest player storage inside the work radius, then searches clothing around that storage within the second radius. Storage selection uses path cost; no storage falls back to the pawn/work target. A second configurable dressing radius was added.
 - Added an optional debug overlay in Mod Settings that draws green work-search and dressing-search radii only for selected pawns with a current automatic anchor.

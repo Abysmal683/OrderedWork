@@ -2595,4 +2595,6 @@ Rules:
 
 - L279: Metadata readability: draw metadata values in a shared computed column with two spaces after the label colon, instead of a per-line jagged value start. Build 0/0, tests pass, localization 0/0.
 
+- L280: Camera polish: pan speed restored to base; mouse-wheel zoom attempt removed entirely because it did not reach the map. One-frame guard remains to prevent double movement. Build 0/0, tests pass, localization 0/0.
+
 - L271: Clothing module `+` picker can create and assign a new set in one flow. Name base is `pawn.LabelShort-RoleLabel`, suffixed with `-2`, `-3` until unique; save failure keeps the picker open. Build 0/0, tests pass, localization 0/0.
