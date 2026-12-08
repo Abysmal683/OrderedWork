@@ -2551,3 +2551,5 @@ Rules:
 - L258: Salud 3: split `WorkControlRows` into `WorkControlRows.cs` (core/lane cache), `WorkControlRows.Render.cs` (pawn column, lane cards, drag card and tooltips) and `WorkControlRows.Clipboard.cs` (copy/paste menu and actions). Behavior unchanged. Build 0/0, tests pass, localization 0/0.
 
 - L259: Salud 4a: split `EquipmentResolver` into core (`Resolve`, ordered sets/role helpers), `EquipmentResolver.Sets.cs` (apply sets, rule/cell resolution, mandatory coverage) and `EquipmentResolver.Overrides.cs` (forced overrides, inventory/primary resolution, inventory entries). Behavior unchanged; full tests pass. Build 0/0, localization 0/0.
+
+- L260: Salud 4b: split `EquipmentExecutionService` into core (`BuildDressJobs`, `CanExecute`), `.Equip.cs`, `.Inventory.cs` and `.Wear.cs`; same facade/signatures and behavior. Full tests pass. Build 0/0, localization 0/0.
