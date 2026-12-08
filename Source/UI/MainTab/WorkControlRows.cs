@@ -226,10 +226,10 @@ namespace OrderedWork.UI
                     delegate { CopyForMenu(pawn, true, true); })
             };
             List<Pawn> targets = PasteTargets(pawn);
-            string destination = targets.Count == 1
-                ? targets[0].LabelShort
+            string destination = applied == 1 && lastApplied != null
+                ? lastApplied.LabelShort
                 : string.Format(OrderedWork.Localization.OrderedWorkText.T("OrderedWork.WorkControl.PastePawnCount",
-                    "{0} pawns"), targets.Count);
+                    "{0} pawns"), applied);
             if (WorkClipboard.HasWorkTypes)
             {
                 options.Add(new FloatMenuOption(
@@ -288,6 +288,7 @@ namespace OrderedWork.UI
             bool workTypes, bool givers)
         {
             int applied = 0;
+            Pawn? lastApplied = null;
             foreach (Pawn target in targets)
             {
                 bool changed = false;
@@ -309,6 +310,7 @@ namespace OrderedWork.UI
                 if (changed)
                 {
                     applied++;
+                    lastApplied = target;
                 }
             }
             if (applied == 0)
@@ -317,10 +319,10 @@ namespace OrderedWork.UI
                     "No compatible WorkTypes to paste."), MessageTypeDefOf.RejectInput, false);
                 return;
             }
-            string destination = targets.Count == 1
-                ? targets[0].LabelShort
+            string destination = applied == 1 && lastApplied != null
+                ? lastApplied.LabelShort
                 : string.Format(OrderedWork.Localization.OrderedWorkText.T("OrderedWork.WorkControl.PastePawnCount",
-                    "{0} pawns"), targets.Count);
+                    "{0} pawns"), applied);
             Messages.Message(string.Format(
                 OrderedWork.Localization.OrderedWorkText.T("OrderedWork.WorkControl.WorkPasted",
                     "Pasted work clipboard from {0} to {1}."),
