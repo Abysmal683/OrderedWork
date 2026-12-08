@@ -99,17 +99,20 @@ namespace OrderedWork.Services
             {
                 workCenter = pawn.Position;
             }
+            bool hasRoute = workCenter.IsValid && workCenter != pawn.Position;
             List<Thing> candidates = FindAnchors(pawn.Map)
                 .Where(anchor => MatchesWorkType(Get(anchor), workType))
                 .Where(anchor => pawn.CanReach(anchor, PathEndMode.ClosestTouch,
                     Danger.Deadly))
+                .Where(anchor => !hasRoute || IsOnRoute(pawn.Position, workCenter,
+                    anchor.Position, RadiusFor(anchor)))
                 .ToList();
             return candidates
                 .Select(anchor => new
                 {
                     Anchor = anchor,
                     Cost = costs.Cost(pawn, anchor),
-                    Score = ScoreAnchor(pawn, anchor, costs, workCenter)
+                    Score = ScoreAnchor(pawn, anchor, costs, workCenter, hasRoute)
                 })
                 .OrderByDescending(value => value.Score)
                 .ThenBy(value => value.Cost)
@@ -128,7 +131,7 @@ namespace OrderedWork.Services
         }
 
         private static float ScoreAnchor(Pawn pawn, Thing anchor,
-            PathCostCache costs, IntVec3 workCenter)
+            PathCostCache costs, IntVec3 workCenter, bool hasRoute)
         {
             float cost = costs.Cost(pawn, anchor);
             if (cost >= float.MaxValue)
@@ -136,11 +139,49 @@ namespace OrderedWork.Services
                 return float.MinValue;
             }
             float pathScore = 1f / (1f + cost / 20f);
-            float routeScore = 1f / (1f
-                + anchor.Position.DistanceTo(workCenter) / 15f);
+            float routeScore = hasRoute
+                ? 1f / (1f + RouteDistance(pawn.Position, workCenter,
+                    anchor.Position) / 12f)
+                : 1f;
+            float targetScore = 1f / (1f
+                + anchor.Position.DistanceTo(workCenter) / 20f);
             int storedDefs = CountDistinctApparelDefs(anchor);
             float stockScore = Math.Min(storedDefs, 6) / 6f;
-            return pathScore * 2.5f + routeScore * 2f + stockScore * 1.5f;
+            return pathScore * 2.5f + routeScore * 2.5f + targetScore * 1.5f
+                + stockScore * 1.5f;
+        }
+
+        private static bool IsOnRoute(IntVec3 start, IntVec3 end,
+            IntVec3 anchor, int radius)
+        {
+            return RouteDistance(start, end, anchor) <= Math.Max(12f, radius);
+        }
+
+        private static float RouteDistance(IntVec3 start, IntVec3 end,
+            IntVec3 point)
+        {
+            float sx = start.x;
+            float sz = start.z;
+            float ex = end.x;
+            float ez = end.z;
+            float px = point.x;
+            float pz = point.z;
+            float dx = ex - sx;
+            float dz = ez - sz;
+            float lengthSquared = dx * dx + dz * dz;
+            if (lengthSquared <= 0.0001f)
+            {
+                float ox = px - sx;
+                float oz = pz - sz;
+                return (float)Math.Sqrt(ox * ox + oz * oz);
+            }
+            float t = ((px - sx) * dx + (pz - sz) * dz) / lengthSquared;
+            t = Math.Max(0f, Math.Min(1f, t));
+            float closestX = sx + dx * t;
+            float closestZ = sz + dz * t;
+            float vx = px - closestX;
+            float vz = pz - closestZ;
+            return (float)Math.Sqrt(vx * vx + vz * vz);
         }
 
         private static int CountDistinctApparelDefs(Thing anchor)

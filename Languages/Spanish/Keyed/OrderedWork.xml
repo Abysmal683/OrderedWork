@@ -471,8 +471,8 @@
   <OrderedWork.Config.General.LockManualPrimary>Bloquear primaria equipada manualmente</OrderedWork.Config.General.LockManualPrimary>
   <OrderedWork.Config.General.LockManualPrimaryTip>Activado: equipar manualmente una primaria desde Addable o equipo directo bloquea esa arma contra cambios automáticos de primaria. Desactivado: el equipo manual no cambia el plan de primaria actual.</OrderedWork.Config.General.LockManualPrimaryTip>
   <OrderedWork.Config.General.EquipmentAnchorSearchCount>Anclas exploradas: {0}</OrderedWork.Config.General.EquipmentAnchorSearchCount>
-  <OrderedWork.Config.General.EquipmentDeferWeaponsToSidearms>Dejar primarias no-herramienta a Simple Sidearms</OrderedWork.Config.General.EquipmentDeferWeaponsToSidearms>
-  <OrderedWork.Config.General.EquipmentDeferWeaponsToSidearmsTip>Con Simple Sidearms cargado, deja arcos, armas de fuego y otras primarias que no son herramientas a ese mod. Ordered Work sigue equipando herramientas de trabajo reales.</OrderedWork.Config.General.EquipmentDeferWeaponsToSidearmsTip>
+  <OrderedWork.Config.General.EquipmentDeferWeaponsToSidearms>Dejar a Simple Sidearms elegir arma/herramienta primaria</OrderedWork.Config.General.EquipmentDeferWeaponsToSidearms>
+  <OrderedWork.Config.General.EquipmentDeferWeaponsToSidearmsTip>Con Simple Sidearms cargado, Ordered Work mantiene el requisito y deja que Simple Sidearms elija el arma o herramienta en mano. Sin Simple Sidearms, se aplican las reglas normales de primaria de Ordered Work.</OrderedWork.Config.General.EquipmentDeferWeaponsToSidearmsTip>
   <OrderedWork.Config.General.EquipmentAnchorOverlapWarning>Avisar sobre anclas de vestir superpuestas</OrderedWork.Config.General.EquipmentAnchorOverlapWarning>
   <OrderedWork.Config.General.EquipmentAnchorOverlapWarningTip>Muestra una alerta persistente cuando dos anclas comparten un WorkType y están lo bastante cerca para competir. Desactívalo para ocultar la alerta.</OrderedWork.Config.General.EquipmentAnchorOverlapWarningTip>
   <OrderedWork.Config.General.EquipmentDebugSearchAreas>Mostrar áreas de búsqueda al vestir</OrderedWork.Config.General.EquipmentDebugSearchAreas>

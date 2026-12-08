@@ -1,6 +1,5 @@
 using System;
 using System.Reflection;
-using RimWorld;
 using Verse;
 
 namespace OrderedWork.Services
@@ -12,7 +11,6 @@ namespace OrderedWork.Services
     internal static class SimpleSidearmsCompat
     {
         private static bool initialized;
-        private static Type? apiType;
         private static MethodInfo? hasExplicitIntent;
         private static MethodInfo? isCarrier;
 
@@ -28,16 +26,10 @@ namespace OrderedWork.Services
             return InvokeBool(isCarrier, pawn);
         }
 
-        internal static bool ShouldDeferNonTool(Pawn pawn, string? defName)
+        internal static bool ShouldYieldPrimaryToSidearms(Pawn pawn)
         {
-            if (OrderedWorkMod.Settings?.equipmentDeferWeaponsToSidearms != true
-                || string.IsNullOrWhiteSpace(defName)
-                || !IsCarrier(pawn))
-            {
-                return false;
-            }
-            ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail(defName);
-            return def != null && (def.tools == null || def.tools.Count == 0);
+            return OrderedWorkMod.Settings?.equipmentDeferWeaponsToSidearms == true
+                && IsCarrier(pawn);
         }
 
         private static bool InvokeBool(MethodInfo? method, Pawn pawn)
@@ -72,7 +64,6 @@ namespace OrderedWork.Services
                 {
                     continue;
                 }
-                apiType = candidate;
                 hasExplicitIntent = candidate.GetMethod(
                     "HasExplicitWeaponIntent",
                     BindingFlags.Public | BindingFlags.Static);

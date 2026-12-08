@@ -471,8 +471,8 @@
   <OrderedWork.Config.General.LockManualPrimary>Lock manually equipped primary</OrderedWork.Config.General.LockManualPrimary>
   <OrderedWork.Config.General.LockManualPrimaryTip>On: manually equipping a primary from Addable or direct equip locks that weapon against automatic primary changes. Off: manual equip leaves the current primary plan unchanged.</OrderedWork.Config.General.LockManualPrimaryTip>
   <OrderedWork.Config.General.EquipmentAnchorSearchCount>Anchors explored: {0}</OrderedWork.Config.General.EquipmentAnchorSearchCount>
-  <OrderedWork.Config.General.EquipmentDeferWeaponsToSidearms>Defer non-tool primaries to Simple Sidearms</OrderedWork.Config.General.EquipmentDeferWeaponsToSidearms>
-  <OrderedWork.Config.General.EquipmentDeferWeaponsToSidearmsTip>When Simple Sidearms is loaded, leave bows, guns and other non-tool primaries to it. Ordered Work still equips real work tools.</OrderedWork.Config.General.EquipmentDeferWeaponsToSidearmsTip>
+  <OrderedWork.Config.General.EquipmentDeferWeaponsToSidearms>Let Simple Sidearms choose primary weapon/tool</OrderedWork.Config.General.EquipmentDeferWeaponsToSidearms>
+  <OrderedWork.Config.General.EquipmentDeferWeaponsToSidearmsTip>When Simple Sidearms is loaded, Ordered Work keeps the requirement and lets Simple Sidearms choose the weapon or tool in hand. Without Simple Sidearms, the normal Ordered Work primary rules apply.</OrderedWork.Config.General.EquipmentDeferWeaponsToSidearmsTip>
   <OrderedWork.Config.General.EquipmentAnchorOverlapWarning>Warn about overlapping dressing anchors</OrderedWork.Config.General.EquipmentAnchorOverlapWarning>
   <OrderedWork.Config.General.EquipmentAnchorOverlapWarningTip>Shows a persistent alert when two anchors share a WorkType and are close enough to compete. Turn off to hide the alert.</OrderedWork.Config.General.EquipmentAnchorOverlapWarningTip>
   <OrderedWork.Config.General.EquipmentDebugSearchAreas>Show dressing search areas</OrderedWork.Config.General.EquipmentDebugSearchAreas>

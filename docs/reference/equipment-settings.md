@@ -78,9 +78,10 @@ Dressing anchor configuration and navigation:
 Simple Sidearms compatibility:
 
 - optional API bridge, no hard dependency;
-- when Simple Sidearms is loaded and the setting is on, Ordered Work leaves non-tool primaries (bows, guns, etc.) to Simple Sidearms;
-- real work tools still use the Ordered Work primary path;
-- an explicit Simple Sidearms forced weapon/unarmed intent always suppresses Ordered Work primary changes.
+- when Simple Sidearms is loaded and the setting is on, Ordered Work leaves **all hand/primary weapon and tool choice** to Simple Sidearms; Ordered Work still records and displays the requirement, but does not fight it with equip jobs;
+- an explicit Simple Sidearms forced weapon/unarmed intent also suppresses Ordered Work primary changes;
+- without Simple Sidearms, the normal Ordered Work primary rules apply: tag order plus tools;
+- tool identity/weighting remains a future refinement only for the no-Sidearms path.
 
 Anchor overlap:
 
@@ -90,6 +91,7 @@ Anchor overlap:
 Anchor exploration and debug:
 
 - `Anchors explored` is a 1–10 slider, default 3;
-- anchors are ranked by path cost, proximity to the current work target, and the number of distinct apparel defs stored in the anchor (def presence, not quality);
+- anchors must be relevant to the route from the pawn to the current work target (within the anchor's effective radius of that route) before ranking;
+- anchors are ranked by path cost, route proximity, target proximity and the number of distinct apparel defs stored in the anchor (def presence, not quality);
 - the top N anchors contribute their wall-aware areas to the same search, so more anchors can be kept without a hard anchor-count limit;
-- debug search-area drawing now shows every center used by the current top-N plan, not only two.
+- if fewer anchors are relevant, fewer are selected and drawn; debug shows the actual centers used by the current top-N plan.

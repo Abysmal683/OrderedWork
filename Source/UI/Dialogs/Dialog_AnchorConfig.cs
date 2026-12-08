@@ -97,7 +97,7 @@ namespace OrderedWork.UI
 
             Rect buttons = new Rect(inRect.x, inRect.yMax - 40f,
                 inRect.width, 30f);
-            float buttonWidth = (buttons.width - 12f) / 3f;
+            float buttonWidth = (buttons.width - 6f) / 2f;
             if (Widgets.ButtonText(
                 new Rect(buttons.x, buttons.y, buttonWidth, 30f),
                 T("OrderedWork.Equipment.DressingAnchorAccept", "Accept")))
@@ -114,13 +114,6 @@ namespace OrderedWork.UI
                 settings.radius = 0;
                 settings.workTypes = new List<string>();
                 applied = true;
-                Close();
-            }
-            if (Widgets.ButtonText(
-                new Rect(buttons.x + (buttonWidth + 6f) * 2f, buttons.y,
-                    buttonWidth, 30f),
-                T("OrderedWork.Equipment.DressingAnchorCancel", "Cancel")))
-            {
                 Close();
             }
         }

@@ -16,7 +16,8 @@ namespace OrderedWork.Services
             int? searchRadiusOverride, bool wholeMap, PathCostCache pathCosts,
             List<Job> jobs)
         {
-            if (SimpleSidearmsCompat.HasExplicitWeaponIntent(pawn))
+            if (SimpleSidearmsCompat.ShouldYieldPrimaryToSidearms(pawn)
+                || SimpleSidearmsCompat.HasExplicitWeaponIntent(pawn))
             {
                 return;
             }
@@ -25,16 +26,8 @@ namespace OrderedWork.Services
                 : (string.IsNullOrWhiteSpace(plan.PrimaryEquipmentDefName)
                     ? new List<string>()
                     : new List<string> { plan.PrimaryEquipmentDefName });
-            primaryAlternatives = primaryAlternatives
-                .Where(defName => !SimpleSidearmsCompat.ShouldDeferNonTool(pawn, defName))
-                .ToList();
             string? currentPrimary = pawn.equipment?.Primary?.def.defName;
             string? forcedDef = PrimaryEquipmentPolicy.LockedDefName(entry);
-            if (forcedDef != null
-                && SimpleSidearmsCompat.ShouldDeferNonTool(pawn, forcedDef))
-            {
-                forcedDef = null;
-            }
             EquipmentDiagnostics.Log("[OrderedWork][PrimaryProbe] " + pawn.LabelShort
                 + " current=" + (currentPrimary ?? "none")
                 + " alternatives=" + string.Join(",", primaryAlternatives)
@@ -126,8 +119,7 @@ namespace OrderedWork.Services
             int? searchRadiusOverride, bool wholeMap, PathCostCache pathCosts,
             List<Job> jobs)
         {
-            if (current?.def == null
-                || SimpleSidearmsCompat.ShouldDeferNonTool(pawn, current.def.defName))
+            if (current?.def == null)
             {
                 return false;
             }
@@ -175,10 +167,6 @@ namespace OrderedWork.Services
             int? searchRadiusOverride, bool wholeMap, PathCostCache pathCosts,
             List<Job> jobs, bool qualityFirst = false)
         {
-            if (SimpleSidearmsCompat.ShouldDeferNonTool(pawn, defName))
-            {
-                return false;
-            }
             ThingWithComps? equipment = EquipmentStockService.FindInventoryEquipment(
                 pawn, defName, qualityFirst);
             if (equipment != null)

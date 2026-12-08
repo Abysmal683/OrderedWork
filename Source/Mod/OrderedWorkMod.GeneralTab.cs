@@ -92,10 +92,10 @@ namespace OrderedWork
                                 Settings.equipmentAnchorSearchCount)));
                     list.CheckboxLabeled(
                         ConfigText("OrderedWork.Config.General.EquipmentDeferWeaponsToSidearms",
-                            "Defer non-tool primaries to Simple Sidearms"),
+                            "Let Simple Sidearms choose primary weapon/tool"),
                         ref Settings.equipmentDeferWeaponsToSidearms,
                         ConfigText("OrderedWork.Config.General.EquipmentDeferWeaponsToSidearmsTip",
-                            "When Simple Sidearms is loaded, leave bows, guns and other non-tool primaries to it. Ordered Work still equips real work tools."));
+                            "When Simple Sidearms is loaded, Ordered Work keeps the requirement and lets Simple Sidearms choose the weapon or tool in hand. Without Simple Sidearms, the normal Ordered Work primary rules apply."));
                     list.CheckboxLabeled(
                         ConfigText("OrderedWork.Config.General.EquipmentAnchorOverlapWarning",
                             "Warn about overlapping dressing anchors"),
