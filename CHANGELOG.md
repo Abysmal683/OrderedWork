@@ -16,7 +16,6 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The pawn Work panel now has a two-level clipboard: copy/paste WorkTypes, giver order, or both independently. WorkType paste filters incapable types; giver paste applies only to compatible WorkTypes already present on the target, preserves mod/runtime givers from the target effective order, and never creates an override when the resulting order matches the global order.
 
 ### Added
-- Equipment editor now shares the map camera pan/zoom controls used by Work Control; weapon tooltips include all four ranged accuracy bands.
 - The primary module is labeled **Primary hand** / **Mano primaria**, and its search button is **Equip** / **Equipar**. It builds only primary jobs, respects the forced primary, and leaves apparel/inventory untouched. It builds only primary jobs, respects the forced primary, and leaves apparel/inventory untouched; queued intents keep the primary-only scope. The button shrinks with the panel instead of escaping left.
 
 ### Changed
@@ -2652,7 +2651,6 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.47] - 2026-11-16
 
 ### Added
-- Equipment editor now shares the map camera pan/zoom controls used by Work Control; weapon tooltips include all four ranged accuracy bands.
 - Order mode now has the requested two-column WorkType comparison: left = reference order, right = editable destination order. Confirmation writes the order to active + pending and applies it live.
 - Split name generation checks hidden `DefDatabase` defs, so reusing a deleted split name no longer silently fails.
 - Deleting a split from the profile returns its givers to the base in reference order.
@@ -2740,7 +2738,6 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.38] - 2026-11-16
 
 ### Added
-- Equipment editor now shares the map camera pan/zoom controls used by Work Control; weapon tooltips include all four ranged accuracy bands.
 - Startup now promotes the active profile's pending file, loads the active profile with requested→default→vanilla fallback, and applies the JSON profile to live defs.
 - `ApplyProfile` materializes split WorkTypes, applies profile order, giver ownership/priority, labels/descriptions and visibility, then rebuilds caches. Legacy lists are repopulated for the existing editor.
 - Active profile selection is now functional across restart.
@@ -2753,7 +2750,6 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.37] - 2026-11-16
 
 ### Added
-- Equipment editor now shares the map camera pan/zoom controls used by Work Control; weapon tooltips include all four ranged accuracy bands.
 - `WorkConfigDiff` computes modified WorkTypes by comparing the active profile with `reference.json`. No persisted `modified` boolean: giver defName/order, visibility, order, label, description and split base are compared. Repeated giver classes/priorities are preserved.
 - Design decision: reference diff wins on reliability; the ~100-giver comparison is cheap and cached by the caller when needed.
 
@@ -2770,7 +2766,6 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.35] - 2026-11-16
 
 ### Added
-- Equipment editor now shares the map camera pan/zoom controls used by Work Control; weapon tooltips include all four ranged accuracy bands.
 - General tab profile panel: lists saved JSON profiles, selects the active profile, saves the current live state as a named profile, and writes `<active>.pending.json`.
 - `WorkConfigProfileBuilder` captures the current live WorkType/giver state into the canonical JSON shape (no operation history).
 - Profile saves use atomic writes and keep timestamped backups of the previous profile.
@@ -2783,7 +2778,6 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.34] - 2026-11-16
 
 ### Added
-- Equipment editor now shares the map camera pan/zoom controls used by Work Control; weapon tooltips include all four ranged accuracy bands.
 - Save foundation for the global JSON model: canonical `WorkTypes` map keyed by `defName`, giver arrays, `Mods` list, `active`/`pending` profile paths, `reference.json`, atomic writes, schema version and fallback resolution.
 - `Normalize` deduplicates only by `defName`; repeated `giverClass`/priority is preserved.
 - Fallback load order is requested profile → `default` → generated `vanilla`, with explicit flags in the load result.
@@ -2794,7 +2788,6 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.33] - 2026-11-16
 
 ### Added
-- Equipment editor now shares the map camera pan/zoom controls used by Work Control; weapon tooltips include all four ranged accuracy bands.
 - Verified Core WorkGiver identity: no duplicate `defName`s; repeated giver classes and equal priorities are intentional and must not be deduplicated.
 - General setting `Keep orders for destroyed pawns`, default off. Cleanup still keeps dead-but-not-destroyed pawns for resurrection; destroyed entries are removed unless the setting is enabled for return-mod compatibility.
 - `SAVE_DESIGN.md` now documents giver identity, destroyed-pawn cleanup and the future global→per-save profile fallback.
@@ -2843,7 +2836,6 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Mod Settings showed only the first column and no scrollbar because `Listing_Standard` automatically starts a second column when content exceeds its provisional first-frame height. Set `maxOneColumn = true` so the whole Rules tab is vertical and the measured outer scroll can reach it.
 
 ### Added
-- Equipment editor now shares the map camera pan/zoom controls used by Work Control; weapon tooltips include all four ranged accuracy bands.
 - Phase 1b: a third `Order mode` with an origin selector and one reorderable giver list replaces the old separate `Giver order` section in `Rules`.
 - Phase 1b: Merge destination now shows the target's existing givers fixed at the top, followed by the movable/reorderable incoming origin givers. Row position numbers and a drag preview show the insertion position.
 - Phase 1b: `MergeEntry.targetOrder` stores the final destination order (existing target givers first, then incoming). `OrderedWorkStartup.ApplyMerges` applies it to `priorityInType` after assigning `workType`; old saves with an empty `targetOrder` keep the previous behavior.
@@ -2952,7 +2944,6 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Re-applies the combo anchor in `PostOpen` and logs `[OrderedWork][Combo]` anchor/window/screen geometry to diagnose the remaining placement report.
 
 ### Added
-- Equipment editor now shares the map camera pan/zoom controls used by Work Control; weapon tooltips include all four ranged accuracy bands.
 - `CREDITS.md` documents the compatibility references and licensing posture: no third-party code or assets are copied; VSE/Alpha Skills are read at runtime through their public `PassionDef` contract.
 
 ## [0.3.0-alpha.15] - 2026-11-16
@@ -2975,7 +2966,6 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Lane cards are now 135 px wide; ghost/placeholder, `+` card, remove button, ellipsis, lane content width and tooltips follow the new width.
 
 ### Added
-- Equipment editor now shares the map camera pan/zoom controls used by Work Control; weapon tooltips include all four ranged accuracy bands.
 - Shared passion icon resolver used by lane cards, the palette drag card and Details: VSE/Alpha Skills `PassionDef.Icon` first, then gray `PassionDef.WorkBoxIcon` tinted by `PassionDef.color`, then vanilla `UI/Icons/PassionMinor`/`PassionMajor`, then vanilla gray work-box icons. No icon for `Passion.None`. Reflection lookups are cached and silently fall back.
 - `PassionText` uses VSE `PassionDef.LabelCap` when available; repeated comparisons rank custom passions by `PassionDef.color` (Major > Minor > Main > Disabled).
 
@@ -3031,7 +3021,6 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `View: Draw` return button postfix now uses the real `DoWindowContents(Rect rect)` parameter name (the old `inRect` caused a Harmony initialization failure). Compact Work Tab uses the same `MainTabWindow_Work`, so the button appears there too.
 
 ### Added
-- Equipment editor now shares the map camera pan/zoom controls used by Work Control; weapon tooltips include all four ranged accuracy bands.
 - Single compact **WorkType palette row** above the matrix (all visible types, horizontal scroll) with drag-to-lane:
   - floating drag card shows the hovered pawn's passion/level, or red `Incapaz`;
   - ghost insertion marker at the exact drop slot;
@@ -3053,7 +3042,6 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Initialization and new-pawn behavior now follow the Mod Settings checkbox **Auto recommend new colony** (default on). Off = copy the vanilla order with no automatic recommendation; on = current scored recommendation. The top Recommend button always works.
 
 ### Added
-- Equipment editor now shares the map camera pan/zoom controls used by Work Control; weapon tooltips include all four ranged accuracy bands.
 - Selection is now driven by `Find.Selector`: selected rows highlight, single click selects, shift-click toggles, and double-click selects, pans the camera and closes Work Control. Selection stays in sync with the vanilla tab.
 - Mod Settings checkbox `Auto recommend new colony`.
 - `WorkTabViewPatch` adds the vanilla Work tab's `View: Draw` return button.
@@ -3073,7 +3061,6 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.7] - 2026-11-16
 
 ### Added
-- Equipment editor now shares the map camera pan/zoom controls used by Work Control; weapon tooltips include all four ranged accuracy bands.
 - Vanilla Work-tab manual priorities can now exceed 4. A clean-room Harmony prefix on `WidgetsWork.DrawWorkBoxFor` draws the capable free-colonist cell and cycles left-click `0 → 1 → … → max → 0`; right-click decrements.
 - `WorkOrderService.GetManualMaxPriority(Pawn)`: dynamic `max(4, visible capable WorkTypes)`, capped at 99, with a logged 99 fallback on failure.
 - `>4` cells draw a distinct blue box, cyan number and border, with a higher-priority tooltip `Priority N of max (above vanilla 4)`.
@@ -3094,7 +3081,6 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Search now filters**: a non-empty pawn search draws only matching rows and shows a centered `No pawns match` when empty. It no longer highlights; it never selects pawns, changes orders or changes priorities. Matching is flexible across `LabelShort`, full/short name, colored name, title and first/nick/last name components.
 
 ### Added
-- Equipment editor now shares the map camera pan/zoom controls used by Work Control; weapon tooltips include all four ranged accuracy bands.
 - Search-aware selection: a selected pawn that is filtered out keeps its internal selection and is simply not drawn.
 - Refined double-click: if the pawn is already selected in game, nothing happens; otherwise the previous game selection is cleared, the pawn is selected, and the camera jumps to it. Single click remains visual-only.
 
@@ -3109,7 +3095,6 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - View mode is now a persisted per-save `WorkViewMode` (`Draw`, `Manual`, `Both`, default `Both`) with a header control cycling Draw → Manual → Both → Draw. Manual mode copies the vanilla order at initialization instead of auto-recommending.
 
 ### Added
-- Equipment editor now shares the map camera pan/zoom controls used by Work Control; weapon tooltips include all four ranged accuracy bands.
 - Pawn-name search field above the matrix that highlights matching rows only (no selection, filtering or order changes).
 - Visual row selection on click (highlight + border), with double-click selecting the pawn in game and moving the camera (`Find.Selector.Select` + `CameraJumper.TryJump`).
 - "Open Work tab" header button that switches to the vanilla Work tab via `Find.MainTabsRoot.ToggleTab`; both tabs remain available.
@@ -3129,7 +3114,6 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Colony initialization moved from tab-open to `GameComponentTick` once a map exists, so opening the vanilla Work tab first no longer prevents initialization; the tab call remains idempotent.
 
 ### Added
-- Equipment editor now shares the map camera pan/zoom controls used by Work Control; weapon tooltips include all four ranged accuracy bands.
 - `IsInitializing` flag plus Harmony prefix/postfix around `Pawn_WorkSettings.EnableAndInitialize` and `EnableAndInitializeIfNotAlreadyInitialized`.
 - Per-pawn `captureSuppressedUntilTick` (runtime-only) set on spawn/resurrection and faction change to suppress stale vanilla capture.
 
@@ -3144,7 +3128,6 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `Cleanup` keeps entries for dead (but not destroyed) pawns so resurrections can reapply.
 
 ### Added
-- Equipment editor now shares the map camera pan/zoom controls used by Work Control; weapon tooltips include all four ranged accuracy bands.
 - `WorkOrderService.EnsureColonyInitialized`: on first open, an existing colony copies its vanilla Work-tab order without writing; a new/default colony applies a skill recommendation once.
 - Skill recommendation for new colonists and an isolated per-row `R` button ("Generate recommendation") that affects only that pawn.
 - Harmony postfix on `Pawn_WorkSettings.SetPriority` that rebuilds the stored order from vanilla Work-tab edits, guarded by `IsApplying` and skipped while a pawn is spawning.
@@ -3163,7 +3146,6 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Header now labels the pawn and work-order columns; the former per-pawn result table is no longer drawn.
 
 ### Added
-- Equipment editor now shares the map camera pan/zoom controls used by Work Control; weapon tooltips include all four ranged accuracy bands.
 - Each card shows the best relevant skill level for that pawn/WorkType, or `—` when there is no relevant skill.
 - Passion marker hook: temporary `**` (major) / `*` (minor) text behind a single method so a future icon can replace it.
 - Card tooltip lists each relevant skill and level; incapable cards show a generic `Incapaz` label and tooltip.
@@ -3174,7 +3156,6 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.1] - 2026-11-14
 
 ### Added
-- Equipment editor now shares the map camera pan/zoom controls used by Work Control; weapon tooltips include all four ranged accuracy bands.
 - New full-screen **Work Control** bottom tab (`MainTabWindow_WorkControl`) with a `MainButtonDef` at order 15, between Work and Schedule. It does not replace the vanilla Work tab.
 - Pawn selector for player free colonists only; selecting a pawn loads its lane and never applies priorities.
 - Horizontal, scrollable WorkType lane with full names; add (`+`) picker, remove (`×`, off), drag reorder, dense rank and grey incapable types.
@@ -3195,7 +3176,6 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.2.0-alpha.1] - 2026-11-13
 
 ### Added
-- Equipment editor now shares the map camera pan/zoom controls used by Work Control; weapon tooltips include all four ranged accuracy bands.
 - Pure `OrderedWork.Core` project with `DenseRank.NormalizeOrder` and `DenseRank.BuildRanks`.
 - Console test harness (`Tests/OrderedWork.Tests`) covering normalization, dense ranks, appended ids, and null inputs.
 - Technical-spike Mod Settings button (`Test dense rank on colonists (log)`) that writes dense rank 1..N to free colonists' `Pawn_WorkSettings`, raises `Pawn_WorkSettings.LowestPriority`, and logs the result.
@@ -3208,6 +3188,5 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.1.0] - 2026-11-13
 
 ### Added
-- Equipment editor now shares the map camera pan/zoom controls used by Work Control; weapon tooltips include all four ranged accuracy bands.
 - Initial def-layer prototype: order work types and work givers, split a work type from a base type plus givers, merge givers into an existing work type.
 - Split work types copy work tags, skills, life-stage availability and mech availability so traits and incapacities keep working.
