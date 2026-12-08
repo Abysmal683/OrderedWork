@@ -131,7 +131,8 @@ namespace OrderedWork.UI
                 interaction.PaletteWorkType,
                 showPaletteScrollbar,
                 interaction.IsAnyDragging,
-                interaction.BeginPaletteDrag);
+                interaction.BeginPaletteDrag,
+                WorkControlInteraction.GetSelectedColonists());
 
             // Search row below the palette, above the matrix.
             DrawSearchRow(searchY);

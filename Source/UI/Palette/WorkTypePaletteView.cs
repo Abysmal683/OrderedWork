@@ -20,7 +20,7 @@ namespace OrderedWork.UI
     [StaticConstructorOnStartup]
     internal static partial class WorkTypePaletteView
     {
-        internal const float ChipWidth = 110f;
+        internal const float ChipWidth = 170f;
         internal const float ChipHeight = 22f;
         internal const float ChipGap = 3f;
         internal const int Rows = 3;
@@ -63,13 +63,19 @@ namespace OrderedWork.UI
             WorkTypeDef? draggingType,
             bool showScrollbar,
             bool suppressTooltips,
-            Action<WorkTypeDef> beginDrag)
+            Action<WorkTypeDef> beginDrag,
+            IReadOnlyList<Pawn>? selectedPawns)
         {
             if (types == null || types.Count == 0)
             {
                 return;
             }
 
+            Pawn? selectedPawn = selectedPawns != null && selectedPawns.Count == 1
+                ? selectedPawns[0] : null;
+            List<string> selectedOrder = selectedPawn != null
+                ? WorkOrderService.GetOrder(selectedPawn) ?? new List<string>()
+                : new List<string>();
             Rect viewport = new Rect(rect.x, rect.y, rect.width, rect.height - WorkGridScrollView.Thickness);
             int perColumn = Mathf.Max(1, Mathf.CeilToInt(types.Count / (float)Rows));
             float contentWidth = Mathf.Max(viewport.width, perColumn * (ChipWidth + ChipGap) + ChipGap);
@@ -120,15 +126,24 @@ namespace OrderedWork.UI
 
                     EquipmentSet? assignedSet = GetWorkTypeSet(type);
                     Texture2D? clothingIcon = assignedSet != null ? EquipmentIcon() : null;
-                    float textWidth = chip.width - 9f - (clothingIcon != null ? 18f : 0f);
+                    bool hasPawnInfo = selectedPawn != null;
+                    float infoWidth = hasPawnInfo ? 76f : 0f;
+                    float textWidth = chip.width - 9f - infoWidth
+                        - (clothingIcon != null ? 20f : 0f);
                     bool previousWrap = Text.WordWrap;
                     Text.WordWrap = false;
-                    Widgets.LabelEllipses(new Rect(chip.x + 5f, chip.y, textWidth, chip.height), DisplayName(type));
+                    Widgets.LabelEllipses(new Rect(chip.x + 5f, chip.y, Mathf.Max(10f, textWidth),
+                        chip.height), DisplayName(type));
                     Text.WordWrap = previousWrap;
                     if (clothingIcon != null)
                     {
-                        GUI.DrawTexture(new Rect(chip.xMax - 17f, chip.y + 3f, 15f, 15f), clothingIcon,
-                            ScaleMode.ScaleToFit, true);
+                        GUI.DrawTexture(new Rect(chip.xMax - infoWidth - 18f, chip.y + 3f, 15f, 15f),
+                            clothingIcon, ScaleMode.ScaleToFit, true);
+                    }
+                    if (hasPawnInfo)
+                    {
+                        DrawSelectedPawnInfo(chip, selectedPawn!, type,
+                            selectedOrder.IndexOf(type.defName) + 1);
                     }
 
                     bool rightClick = draggingType == null
@@ -170,6 +185,40 @@ namespace OrderedWork.UI
             {
                 WorkGridScrollView.DrawHorizontal(hTrack, viewport, content, ref scroll);
             }
+        }
+
+        private static void DrawSelectedPawnInfo(Rect chip, Pawn pawn, WorkTypeDef type,
+            int position)
+        {
+            if (pawn == null || type == null)
+            {
+                return;
+            }
+            float previousX = chip.xMax - 74f;
+            SkillRecord? skill = SafeBestSkill(pawn, type, out Passion passion);
+            int level = skill != null ? skill.Level : -1;
+            PassionVisual visual = ResolvePassionVisual(passion);
+            Text.Font = GameFont.Tiny;
+            bool previousWrap = Text.WordWrap;
+            Text.WordWrap = false;
+            Color previousColor = GUI.color;
+            if (visual.Texture != null)
+            {
+                DrawPassionIcon(new Rect(previousX, chip.y + 4f, 14f, 14f), visual);
+            }
+            GUI.color = level >= 0 ? Color.white : new Color(0.65f, 0.65f, 0.65f);
+            Widgets.Label(new Rect(previousX + 15f, chip.y, 17f, chip.height),
+                level >= 0 ? level.ToString() : "—");
+            GUI.color = position > 0 ? Color.white : new Color(0.65f, 0.65f, 0.65f);
+            Widgets.Label(new Rect(chip.xMax - 41f, chip.y, 18f, chip.height),
+                position > 0 ? "#" + position : "—");
+            bool incapable = WorkOrderService.IsIncapable(pawn, type);
+            GUI.color = incapable ? new Color(1f, 0.38f, 0.32f) : new Color(0.55f, 0.9f, 0.5f);
+            Widgets.Label(new Rect(chip.xMax - 20f, chip.y, 16f, chip.height),
+                incapable ? "×" : "✓");
+            GUI.color = previousColor;
+            Text.WordWrap = previousWrap;
+            Text.Font = GameFont.Small;
         }
 
         internal static void DrawDragCard(Vector2 mouse, WorkTypeDef type, Pawn? hoveredPawn, bool incapable)

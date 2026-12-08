@@ -199,6 +199,10 @@ namespace OrderedWork.UI
                                 Find.Selector.Select(pawn, true, false);
                             }
                         }
+                        else if (Find.Selector.IsSelected(pawn))
+                        {
+                            Find.Selector.Deselect(pawn);
+                        }
                         else
                         {
                             Find.Selector.ClearSelection();
