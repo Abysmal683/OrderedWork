@@ -64,9 +64,12 @@ Use [validate-equipment-runtime.md](docs/how-to/validate-equipment-runtime.md) f
 - [ ] Wall-aware anchor/work search stops at walls and closed doors, but works outdoors and in open rooms.
 - [ ] Two incompatible anchors in the same passable region raise a persistent alert naming both; anchors in separate/enclosed rooms do not; clicking jumps to a culprit; the General setting hides it.
 - [ ] Anchor areas draw only while selected, bright green normally and orange for conflicting anchors, without debug.
-- [ ] Right-clicking an active anchor opens the 5–80 radius slider; the choice persists.
-- [ ] The anchor right-click menu lists active anchors and `Next active anchor` cycles/wraps.
+- [ ] Right-clicking an active anchor opens the live 5–80 radius slider; the selected area updates while dragging and the choice persists.
+- [ ] `Search anchors...` opens a searchable panel with label, storage group, WorkTypes and position; selecting a row jumps.
+- [ ] `Next active anchor` cycles/wraps, and the debug rings show every top-N center.
 - [ ] `Anchors explored` changes the top-N ranked anchor search without limiting how many anchors exist.
+- [ ] `Configure WorkTypes...` filters by name and toggles checkboxes; empty means all.
+- [ ] Overlap warnings use the effective radii and still ignore separate rooms.
 - [ ] Pre-work dressing before an allowlisted job.
 - [ ] Interrupt a dress job and confirm remaining dress jobs are removed.
 - [ ] `TakeInventory` final-step behavior.

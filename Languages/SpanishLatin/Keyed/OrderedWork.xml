@@ -573,12 +573,22 @@
   <OrderedWork.Equipment.DressingAnchorRadius>Radio de búsqueda: {0}</OrderedWork.Equipment.DressingAnchorRadius>
   <OrderedWork.Equipment.DressingAnchorWorkTypes>WorkTypes: {0}</OrderedWork.Equipment.DressingAnchorWorkTypes>
   <OrderedWork.Equipment.DressingAnchorArea>Área: modelo del beacon orbital. Las paredes y puertas cerradas bloquean la búsqueda.</OrderedWork.Equipment.DressingAnchorArea>
+  <OrderedWork.Equipment.DressingAnchorGroup>Grupo: {0}</OrderedWork.Equipment.DressingAnchorGroup>
+  <OrderedWork.Equipment.DressingAnchorRadiusTitle>Radio del ancla de vestir</OrderedWork.Equipment.DressingAnchorRadiusTitle>
+  <OrderedWork.Equipment.DressingAnchorLivePreview>Los cambios se aplican al instante y se guardan con el ancla.</OrderedWork.Equipment.DressingAnchorLivePreview>
   <OrderedWork.Equipment.DressingAnchorOverlaps>Se superpone con: {0}</OrderedWork.Equipment.DressingAnchorOverlaps>
   <OrderedWork.Equipment.DressingAnchorAdjustRadius>Ajustar radio de búsqueda...</OrderedWork.Equipment.DressingAnchorAdjustRadius>
   <OrderedWork.Equipment.DressingAnchorRadiusSlider>Radio de búsqueda: {0}</OrderedWork.Equipment.DressingAnchorRadiusSlider>
   <OrderedWork.Equipment.DressingAnchorUseDefaultRadius>Usar radio por defecto ({0})</OrderedWork.Equipment.DressingAnchorUseDefaultRadius>
   <OrderedWork.Equipment.DressingAnchorNextActive>Siguiente ancla activa</OrderedWork.Equipment.DressingAnchorNextActive>
-  <OrderedWork.Equipment.DressingAnchorGoTo>Ir a {0}</OrderedWork.Equipment.DressingAnchorGoTo>
+  <OrderedWork.Equipment.DressingAnchorSearchTitle>Anclas de vestir</OrderedWork.Equipment.DressingAnchorSearchTitle>
+  <OrderedWork.Equipment.DressingAnchorSearch>Buscar anclas.</OrderedWork.Equipment.DressingAnchorSearch>
+  <OrderedWork.Equipment.DressingAnchorSearchDetail>{0} celdas  ·  {1}  ·  ({2}, {3})</OrderedWork.Equipment.DressingAnchorSearchDetail>
+  <OrderedWork.Equipment.DressingAnchorNoMatches>Ninguna ancla activa coincide.</OrderedWork.Equipment.DressingAnchorNoMatches>
+  <OrderedWork.Equipment.DressingAnchorConfigureWorkTypes>Configurar WorkTypes...</OrderedWork.Equipment.DressingAnchorConfigureWorkTypes>
+  <OrderedWork.Equipment.DressingAnchorWorkTypesTitle>WorkTypes del ancla de vestir</OrderedWork.Equipment.DressingAnchorWorkTypesTitle>
+  <OrderedWork.Equipment.DressingAnchorWorkTypesSearch>Buscar WorkTypes.</OrderedWork.Equipment.DressingAnchorWorkTypesSearch>
+  <OrderedWork.Equipment.DressingAnchorWorkTypesNoMatches>Ningún WorkType coincide.</OrderedWork.Equipment.DressingAnchorWorkTypesNoMatches>
   <OrderedWork.Equipment.AnchorAdded>Ancla de vestir añadida.</OrderedWork.Equipment.AnchorAdded>
   <OrderedWork.Equipment.AnchorRemoved>Ancla de vestir eliminada.</OrderedWork.Equipment.AnchorRemoved>
   <OrderedWork.Alert.DressingAnchorOverlap.Label>Anclas de vestir superpuestas</OrderedWork.Alert.DressingAnchorOverlap.Label>

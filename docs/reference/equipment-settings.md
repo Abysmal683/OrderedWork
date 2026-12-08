@@ -64,16 +64,24 @@ Search radius setting:
 
 The gizmo applies to all selected colonists; downed pawns are ignored.
 
-Dressing anchor radius and navigation:
+Dressing anchor radius, WorkTypes and navigation:
 
 - right-click an anchor gizmo;
-- `Adjust search radius...` opens a 5–80 slider;
+- `Adjust search radius...` opens a live 5–80 slider; the selected anchor area updates while moving it;
 - `Use default radius` follows the global setting;
-- the per-anchor radius is saved with the anchor and drives its search area, overlay and gizmo description;
-- the same right-click menu lists active anchors and offers `Next active anchor`, which cycles and wraps to the first.
+- `Configure WorkTypes...` opens a searchable checklist; every row toggles one WorkType for that anchor, and no checked entries means all WorkTypes;
+- the per-anchor radius and WorkTypes are saved with the anchor and drive its search, overlay and gizmo description;
+- `Search anchors...` opens a searchable panel using the anchor label, storage group name, WorkTypes and position; selecting a row jumps to it;
+- `Next active anchor` cycles through active anchors and wraps to the first.
 
-Anchor exploration:
+Anchor overlap:
+
+- warning requires the same passable region;
+- the warning also requires the two anchor radii to intersect, so two anchors can be close but not warn when their actual areas do not touch.
+
+Anchor exploration and debug:
 
 - `Anchors explored` is a 1–10 slider, default 3;
 - anchors are ranked by path cost, proximity to the current work target, and the number of distinct apparel defs stored in the anchor (def presence, not quality);
-- the top N anchors contribute their wall-aware areas to the same search, so more anchors can be kept without a hard anchor-count limit.
+- the top N anchors contribute their wall-aware areas to the same search, so more anchors can be kept without a hard anchor-count limit;
+- debug search-area drawing now shows every center used by the current top-N plan, not only two.

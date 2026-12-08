@@ -573,12 +573,22 @@
   <OrderedWork.Equipment.DressingAnchorRadius>Search radius: {0}</OrderedWork.Equipment.DressingAnchorRadius>
   <OrderedWork.Equipment.DressingAnchorWorkTypes>WorkTypes: {0}</OrderedWork.Equipment.DressingAnchorWorkTypes>
   <OrderedWork.Equipment.DressingAnchorArea>Area: orbital trade beacon model. Walls and closed doors block the search.</OrderedWork.Equipment.DressingAnchorArea>
+  <OrderedWork.Equipment.DressingAnchorGroup>Group: {0}</OrderedWork.Equipment.DressingAnchorGroup>
+  <OrderedWork.Equipment.DressingAnchorRadiusTitle>Dressing anchor radius</OrderedWork.Equipment.DressingAnchorRadiusTitle>
+  <OrderedWork.Equipment.DressingAnchorLivePreview>Changes apply immediately and are saved with the anchor.</OrderedWork.Equipment.DressingAnchorLivePreview>
   <OrderedWork.Equipment.DressingAnchorOverlaps>Overlaps with: {0}</OrderedWork.Equipment.DressingAnchorOverlaps>
   <OrderedWork.Equipment.DressingAnchorAdjustRadius>Adjust search radius...</OrderedWork.Equipment.DressingAnchorAdjustRadius>
   <OrderedWork.Equipment.DressingAnchorRadiusSlider>Search radius: {0}</OrderedWork.Equipment.DressingAnchorRadiusSlider>
   <OrderedWork.Equipment.DressingAnchorUseDefaultRadius>Use default radius ({0})</OrderedWork.Equipment.DressingAnchorUseDefaultRadius>
   <OrderedWork.Equipment.DressingAnchorNextActive>Next active anchor</OrderedWork.Equipment.DressingAnchorNextActive>
-  <OrderedWork.Equipment.DressingAnchorGoTo>Go to {0}</OrderedWork.Equipment.DressingAnchorGoTo>
+  <OrderedWork.Equipment.DressingAnchorSearchTitle>Dressing anchors</OrderedWork.Equipment.DressingAnchorSearchTitle>
+  <OrderedWork.Equipment.DressingAnchorSearch>Search anchors.</OrderedWork.Equipment.DressingAnchorSearch>
+  <OrderedWork.Equipment.DressingAnchorSearchDetail>{0} cells  ·  {1}  ·  ({2}, {3})</OrderedWork.Equipment.DressingAnchorSearchDetail>
+  <OrderedWork.Equipment.DressingAnchorNoMatches>No active anchors match.</OrderedWork.Equipment.DressingAnchorNoMatches>
+  <OrderedWork.Equipment.DressingAnchorConfigureWorkTypes>Configure WorkTypes...</OrderedWork.Equipment.DressingAnchorConfigureWorkTypes>
+  <OrderedWork.Equipment.DressingAnchorWorkTypesTitle>Dressing anchor WorkTypes</OrderedWork.Equipment.DressingAnchorWorkTypesTitle>
+  <OrderedWork.Equipment.DressingAnchorWorkTypesSearch>Search WorkTypes.</OrderedWork.Equipment.DressingAnchorWorkTypesSearch>
+  <OrderedWork.Equipment.DressingAnchorWorkTypesNoMatches>No WorkTypes match.</OrderedWork.Equipment.DressingAnchorWorkTypesNoMatches>
   <OrderedWork.Equipment.AnchorAdded>Dressing anchor added.</OrderedWork.Equipment.AnchorAdded>
   <OrderedWork.Equipment.AnchorRemoved>Dressing anchor removed.</OrderedWork.Equipment.AnchorRemoved>
   <OrderedWork.Alert.DressingAnchorOverlap.Label>Overlapping dressing anchors</OrderedWork.Alert.DressingAnchorOverlap.Label>

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using OrderedWork.Localization;
 using OrderedWork.Services;
+using OrderedWork.UI;
 using RimWorld;
 using Verse;
 
@@ -59,18 +60,7 @@ namespace OrderedWork.Harmony
                         "Adjust search radius..."),
                     delegate
                     {
-                        int current = DressingAnchorService.RadiusFor(anchor);
-                        Find.WindowStack.Add(new Dialog_Slider(
-                            value => string.Format(
-                                OrderedWorkText.T(
-                                    "OrderedWork.Equipment.DressingAnchorRadiusSlider",
-                                    "Search radius: {0}"),
-                                value),
-                            5,
-                            80,
-                            value => DressingAnchorService.SetRadius(anchor, value),
-                            current,
-                            1f));
+                        Find.WindowStack.Add(new Dialog_AnchorRadius(anchor));
                     });
                 yield return new FloatMenuOption(
                     string.Format(
@@ -80,6 +70,14 @@ namespace OrderedWork.Harmony
                         OrderedWorkMod.Settings?.equipmentSearchRadius
                             ?? OrderedWorkSettings.DefaultEquipmentSearchRadius),
                     delegate { DressingAnchorService.SetRadius(anchor, 0); });
+                yield return new FloatMenuOption(
+                    OrderedWorkText.T(
+                        "OrderedWork.Equipment.DressingAnchorConfigureWorkTypes",
+                        "Configure WorkTypes..."),
+                    delegate
+                    {
+                        Find.WindowStack.Add(new Dialog_AnchorWorkTypes(anchor));
+                    });
             }
 
             List<Thing> anchors = DressingAnchorService.FindAnchors(anchor.Map);
@@ -92,16 +90,16 @@ namespace OrderedWork.Harmony
                     "OrderedWork.Equipment.DressingAnchorNextActive",
                     "Next active anchor"),
                 delegate { JumpToAnchor(NextAnchor(anchor)); });
-            foreach (Thing active in anchors)
-            {
-                yield return new FloatMenuOption(
-                    string.Format(
-                        OrderedWorkText.T(
-                            "OrderedWork.Equipment.DressingAnchorGoTo",
-                            "Go to {0}"),
-                        active.LabelCap),
-                    delegate { JumpToAnchor(active); });
-            }
+            yield return new FloatMenuOption(
+                OrderedWorkText.T(
+                    "OrderedWork.Equipment.DressingAnchorSearch",
+                    "Search anchors..."),
+                delegate
+                {
+                    Find.WindowStack.Add(new Dialog_AnchorSearch(
+                        DressingAnchorService.FindAnchors(anchor.Map),
+                        JumpToAnchor));
+                });
         }
 
         private static Thing? NextAnchor(Thing current)
@@ -138,6 +136,12 @@ namespace OrderedWork.Harmony
                         "OrderedWork.Equipment.DressingAnchorRadius",
                         "Search radius: {0}"),
                     radius)
+                + "\n"
+                + string.Format(
+                    OrderedWorkText.T(
+                        "OrderedWork.Equipment.DressingAnchorGroup",
+                        "Group: {0}"),
+                    DressingAnchorService.AnchorGroupLabel(anchor))
                 + "\n"
                 + string.Format(
                     OrderedWorkText.T(

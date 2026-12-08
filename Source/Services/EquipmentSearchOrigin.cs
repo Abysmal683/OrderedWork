@@ -110,6 +110,12 @@ namespace OrderedWork.Services
             IntVec3 target = centers.Count > 1 ? centers[1] : pawn.Position;
             EquipmentSearchOrigin origin = new EquipmentSearchOrigin(pawn.Map,
                 centers, radii, pawn.Position, target, wholeMap);
+            List<AreaCenter> debugAreas = new List<AreaCenter>(centers.Count);
+            for (int i = 0; i < centers.Count; i++)
+            {
+                debugAreas.Add(new AreaCenter(centers[i], radii[i]));
+            }
+            EquipmentSearchDebug.Set(pawn, debugAreas);
             PawnWorkOrder? entry = OrderedWorkGameComponent.GetOrCreate()?.GetEntry(pawn);
             if (entry != null)
             {
@@ -141,6 +147,15 @@ namespace OrderedWork.Services
         {
             EquipmentSearchOrigin origin = new EquipmentSearchOrigin(pawn.Map,
                 pawnCenter, targetCenter, radius, wholeMap);
+            List<AreaCenter> debugAreas = new List<AreaCenter>
+            {
+                new AreaCenter(pawnCenter, radius)
+            };
+            if (targetCenter != pawnCenter)
+            {
+                debugAreas.Add(new AreaCenter(targetCenter, radius));
+            }
+            EquipmentSearchDebug.Set(pawn, debugAreas);
             PawnWorkOrder? entry = OrderedWorkGameComponent.GetOrCreate()?.GetEntry(pawn);
             if (entry != null)
             {

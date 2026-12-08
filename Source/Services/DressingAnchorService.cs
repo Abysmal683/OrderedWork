@@ -269,6 +269,28 @@ namespace OrderedWork.Services
             return result;
         }
 
+        internal static string AnchorGroupLabel(Thing anchor)
+        {
+            if (anchor is IStorageGroupMember member
+                && member.Group != null)
+            {
+                string? label = member.Group.RenamableLabel;
+                if (string.IsNullOrWhiteSpace(label))
+                {
+                    label = member.Group.BaseLabel;
+                }
+                if (string.IsNullOrWhiteSpace(label))
+                {
+                    label = member.Group.GroupingLabel;
+                }
+                if (!string.IsNullOrWhiteSpace(label))
+                {
+                    return label;
+                }
+            }
+            return anchor.LabelCap;
+        }
+
         internal static string WorkTypeSummary(Thing anchor)
         {
             DressingAnchorSettings? settings = Get(anchor);
@@ -306,7 +328,12 @@ namespace OrderedWork.Services
         {
             Region? leftRegion = AnchorRegion(left);
             Region? rightRegion = AnchorRegion(right);
-            return leftRegion != null && leftRegion == rightRegion;
+            if (leftRegion == null || leftRegion != rightRegion)
+            {
+                return false;
+            }
+            float overlapDistance = RadiusFor(left) + RadiusFor(right);
+            return left.Position.DistanceTo(right.Position) <= overlapDistance;
         }
 
         private static Region? AnchorRegion(Thing anchor)

@@ -48,12 +48,24 @@ namespace OrderedWork.Harmony
                         {
                             continue;
                         }
-                        GenDraw.DrawRadiusRing(entry.equipmentDebugCenter,
-                            entry.equipmentDebugRadius, workColor);
-                        if (entry.equipmentDebugSecondValid)
+                        if (EquipmentSearchDebug.TryGet(entry.pawn,
+                            out List<AreaCenter> areas))
                         {
-                            GenDraw.DrawRadiusRing(entry.equipmentDebugSecondCenter,
+                            foreach (AreaCenter area in areas)
+                            {
+                                GenDraw.DrawRadiusRing(area.Cell, area.Radius,
+                                    workColor);
+                            }
+                        }
+                        else
+                        {
+                            GenDraw.DrawRadiusRing(entry.equipmentDebugCenter,
                                 entry.equipmentDebugRadius, workColor);
+                            if (entry.equipmentDebugSecondValid)
+                            {
+                                GenDraw.DrawRadiusRing(entry.equipmentDebugSecondCenter,
+                                    entry.equipmentDebugRadius, workColor);
+                            }
                         }
                     }
                 }
