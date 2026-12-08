@@ -241,6 +241,16 @@ namespace OrderedWork.UI
             }
         }
 
+        private static float PreviewPenetration(ProjectileProperties projectile)
+        {
+            float value = projectile.GetArmorPenetration(null);
+            if (value <= 0f)
+            {
+                value = projectile.GetDamageAmount(null) * 0.015f;
+            }
+            return Mathf.Max(0f, value);
+        }
+
         private static void Add(Dictionary<StatCategoryDef, Section> map, StatCategoryDef category,
             string label, string value, int priority)
         {

@@ -24,7 +24,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Health cleanup: quantity modifiers are named by their actual 10x/100x role, cell multi-select uses the real Shift modifier, and the giver Reset all check compares loaded drafts instead of recomputing global orders during draw.
 
 ### Fixed
-- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration, with a damage-based AP fallback and melee `-1` clamped to 0%, instead of showing 0/-100%.
 - Hidden WorkType cache refresh no longer runs while a freshly generated pawn's work settings are uninitialized, avoiding the “did not have work settings initialized” error during debug spawning.
 
 - Equipment probes and row-drag diagnostics now obey the existing log categories instead of writing unconditionally; temporary manual-primary/equip-start trace logs were removed.

@@ -2574,4 +2574,6 @@ Rules:
 
 - L270: Weapon AP follow-up: projectile detection now accepts any verb with a default projectile (not only `verb.Ranged`), covering short bows and modded verbs. Melee preview AP clamps -1 to 0. Build 0/0, tests pass, localization 0/0.
 
+- L272: AP fallback: if projectile AP returns 0, the preview uses damage*0.015 and the instance path also falls back to null-weapon/base AP. This should cover short-bow/modded projectile defs that report 0 through the normal stat path. Build 0/0, tests pass, localization 0/0.
+
 - L271: Clothing module `+` picker can create and assign a new set in one flow. Name base is `pawn.LabelShort-RoleLabel`, suffixed with `-2`, `-3` until unique; save failure keeps the picker open. Build 0/0, tests pass, localization 0/0.

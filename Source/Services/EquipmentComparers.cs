@@ -131,9 +131,20 @@ namespace OrderedWork.Services
             ProjectileProperties? projectile = weapon.def.Verbs?
                 .Select(verb => verb?.defaultProjectile?.projectile)
                 .FirstOrDefault(value => value != null);
-            return projectile == null
-                ? 0f
-                : Mathf.Max(0f, projectile.GetArmorPenetration(weapon));
+            if (projectile == null)
+            {
+                return 0f;
+            }
+            float penetration = projectile.GetArmorPenetration(weapon);
+            if (penetration <= 0f)
+            {
+                penetration = projectile.GetArmorPenetration(null);
+            }
+            if (penetration <= 0f)
+            {
+                penetration = projectile.GetDamageAmount(weapon) * 0.015f;
+            }
+            return Mathf.Max(0f, penetration);
         }
 
         internal static float Range(ThingWithComps weapon)
