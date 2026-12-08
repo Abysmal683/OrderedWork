@@ -2,7 +2,7 @@
 
 Last updated: **2026-12-07**
 Branch: `feat/equipment-drag-reset`
-Status: **B2-B5, B7 and B10 complete**; B6 design consolidated but implementation paused; B8 Work Control copy/paste is next.
+Status: **B2-B5, B7, B8 and B10 complete**; B6 design consolidated but implementation paused.
 
 ## B6 approved design (2026-12-07)
 
@@ -1314,27 +1314,35 @@ real items and never create jobs alone.
 
 Legacy `Dynamic` inventory mode must be removed in the same cleanup pass; all
 inventory targets become Fixed.
-## B8 — Work Control copy/paste (queued)
+## B8 — Work Control copy/paste (complete)
 
-Requested UI batch:
+Delivered in two levels:
 
 ```text
-right-click a pawn row in Work Control
-→ Copy work assignments
-→ if clipboard exists, Paste to another pawn
+Work Control pawn row (right-click)
+→ Copy/Paste WorkType priority order only
+
+Pawn Work panel Clipboard button
+→ Copy/Paste WorkTypes
+→ Copy/Paste giver orders
+→ Copy/Paste both independently
 ```
 
 Rules:
 
-```text
-copy only compatible WorkTypes
-paste adds/removes according to the copied set
-clipboard is temporary (session-only)
-do not copy/overwrite unrelated schedule data
-```
+- clipboard is session-only and never persisted;
+- WorkType paste filters incapable WorkTypes and replaces the destination order;
+- giver paste applies only to compatible WorkTypes already on the target;
+- giver paste validates against the target effective order, including mod/runtime givers;
+- pasted giver orders equal to the global order remove the override;
+- no schedules, zones, equipment or profile data are copied.
 
-This is a smaller equivalent of the schedule copy workflow, not a profile
-editor. It belongs to UI/action work and is queued after B6/B7.
+Remaining optional decisions, not required for closure:
+
+- merge WorkTypes with destination extras instead of replacing the order;
+- paste to multiple selected pawns;
+- expose giver copy/paste directly on Work Control rows;
+- add UI-level clipboard tests (pure filtering is covered indirectly by build/runtime tests).
 ## B3 (completed / reference)
 
 B3 is now the next functional batch. It is gizmo/action semantics only.
@@ -2527,3 +2535,5 @@ Rules:
 - L251: B8.2 follow-up: Clipboard button widened to 82px and still ellipsizes. Giver paste now validates against the target effective giver order instead of only the def workType, preserving mod/runtime givers when copying to self. Build 0/0, tests pass, localization 0/0.
 
 - L252: B8.2 follow-up: Clipboard button widened to 92px. Giver paste resets the WorkType override when the pasted order equals the global order, and `HasAnyOverride` ignores no-op overrides so Reset all is not enabled without a real difference. Build 0/0, tests pass, localization 0/0.
+
+- L253: B8 closed. Work Control row copy/paste remains WorkType-only; the pawn Work panel exposes a two-level clipboard for WorkTypes, givers or both. Optional future choices are merge-vs-replace WorkTypes, multi-pawn paste, Work Control giver paste and UI-level tests.
