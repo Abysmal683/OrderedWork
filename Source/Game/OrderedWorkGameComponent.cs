@@ -12,6 +12,7 @@ namespace OrderedWork.Data
     public class OrderedWorkGameComponent : GameComponent
     {
         public List<PawnWorkOrder> entries = new List<PawnWorkOrder>();
+        public List<DressingAnchorSettings> dressingAnchors = new List<DressingAnchorSettings>();
         public bool initialized;
 
         // RimWorld instantiates GameComponents with Activator.CreateInstance(type, game),
@@ -62,11 +63,16 @@ namespace OrderedWork.Data
         public override void ExposeData()
         {
             Scribe_Collections.Look(ref entries, "entries", LookMode.Deep);
+            Scribe_Collections.Look(ref dressingAnchors, "dressingAnchors", LookMode.Deep);
             Scribe_Values.Look(ref initialized, "initialized", false);
 
             if (Scribe.mode == LoadSaveMode.LoadingVars && entries == null)
             {
                 entries = new List<PawnWorkOrder>();
+            }
+            if (Scribe.mode == LoadSaveMode.LoadingVars && dressingAnchors == null)
+            {
+                dressingAnchors = new List<DressingAnchorSettings>();
             }
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {

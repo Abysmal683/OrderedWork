@@ -36,8 +36,13 @@ namespace OrderedWork.Services
                 return jobs;
             }
 
-            EquipmentSearchOrigin? searchOrigin = EquipmentSearchOrigin.FromJob(
-                pawn, sourceJob, searchRadiusOverride, wholeMap);
+            Thing? anchor = DressingAnchorService.FindNearest(pawn, activeWorkOverride);
+            EquipmentSearchOrigin? searchOrigin = anchor != null
+                ? EquipmentSearchOrigin.FromCenter(pawn,
+                    anchor.InteractionCell.IsValid ? anchor.InteractionCell : anchor.Position,
+                    searchRadiusOverride, wholeMap)
+                : EquipmentSearchOrigin.FromJob(pawn, sourceJob, searchRadiusOverride,
+                    wholeMap);
             Func<string, bool> available = defName =>
                 EquipmentStockService.IsApparelAvailable(pawn, defName,
                     searchRadiusOverride, wholeMap, searchOrigin);

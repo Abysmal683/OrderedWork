@@ -2597,4 +2597,6 @@ Rules:
 
 - L280: Camera polish: pan speed restored to base; mouse-wheel zoom attempt removed entirely because it did not reach the map. One-frame guard remains to prevent double movement. Build 0/0, tests pass, localization 0/0.
 
+- L281: B6.2.1 started: `DressingAnchorSettings` persisted in the game component; player storage buildings can be toggled as anchors via a gizmo; pre-work chooses the nearest compatible anchor for the active WorkType (empty filter means all). Current limitation: no anchor WorkType editor, no zones, no post-work pending/deposit yet. Build 0/0, tests pass, localization 0/0.
+
 - L271: Clothing module `+` picker can create and assign a new set in one flow. Name base is `pawn.LabelShort-RoleLabel`, suffixed with `-2`, `-3` until unique; save failure keeps the picker open. Build 0/0, tests pass, localization 0/0.

@@ -561,6 +561,10 @@
   <OrderedWork.Equipment.Editor.WeaponDamage>Damage </OrderedWork.Equipment.Editor.WeaponDamage>
   <OrderedWork.Equipment.WeaponRangedArmorPen>Ranged armor pen</OrderedWork.Equipment.WeaponRangedArmorPen>
   <OrderedWork.Equipment.WeaponCaC>CaC</OrderedWork.Equipment.WeaponCaC>
+  <OrderedWork.Equipment.DressingAnchor>Dressing anchor</OrderedWork.Equipment.DressingAnchor>
+  <OrderedWork.Equipment.DressingAnchorTip>Use this storage as the preferred place to dress and leave work clothing.</OrderedWork.Equipment.DressingAnchorTip>
+  <OrderedWork.Equipment.AnchorAdded>Dressing anchor added.</OrderedWork.Equipment.AnchorAdded>
+  <OrderedWork.Equipment.AnchorRemoved>Dressing anchor removed.</OrderedWork.Equipment.AnchorRemoved>
   <OrderedWork.Equipment.WeaponWarmup>Warmup</OrderedWork.Equipment.WeaponWarmup>
   <OrderedWork.Equipment.WeaponCooldown>Cooldown</OrderedWork.Equipment.WeaponCooldown>
   <OrderedWork.Equipment.WeaponRange>Range</OrderedWork.Equipment.WeaponRange>

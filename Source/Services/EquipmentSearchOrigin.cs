@@ -23,6 +23,18 @@ namespace OrderedWork.Services
             WholeMap = wholeMap;
         }
 
+        internal static EquipmentSearchOrigin? FromCenter(Pawn pawn, IntVec3 center,
+            int? searchRadiusOverride, bool wholeMap)
+        {
+            if (pawn?.Map == null)
+            {
+                return null;
+            }
+            int radius = searchRadiusOverride
+                ?? OrderedWorkMod.Settings?.equipmentSearchRadius ?? 30;
+            return Record(pawn, center, radius, wholeMap);
+        }
+
         internal static EquipmentSearchOrigin? FromJob(Pawn pawn, Job? sourceJob,
             int? searchRadiusOverride, bool wholeMap)
         {
@@ -33,6 +45,12 @@ namespace OrderedWork.Services
             IntVec3 center = WorkCenterFor(pawn, sourceJob);
             int radius = searchRadiusOverride
                 ?? OrderedWorkMod.Settings?.equipmentSearchRadius ?? 30;
+            return Record(pawn, center, radius, wholeMap);
+        }
+
+        private static EquipmentSearchOrigin Record(Pawn pawn, IntVec3 center,
+            int radius, bool wholeMap)
+        {
             EquipmentSearchOrigin origin = new EquipmentSearchOrigin(center, radius,
                 wholeMap);
             PawnWorkOrder? entry = OrderedWorkGameComponent.GetOrCreate()?.GetEntry(pawn);
