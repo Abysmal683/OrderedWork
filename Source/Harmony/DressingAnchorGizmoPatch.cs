@@ -22,17 +22,58 @@ namespace OrderedWork.Harmony
                 return result;
             }
             bool active = DressingAnchorService.IsAnchor(building);
-            result.Add(new Command_Action
+            result.Add(new Command_Toggle
             {
-                defaultLabel = OrderedWorkText.T(
-                    "OrderedWork.Equipment.DressingAnchor", "Dressing anchor"),
-                defaultDesc = OrderedWorkText.T(
-                    "OrderedWork.Equipment.DressingAnchorTip",
-                    "Use this storage as the preferred place to dress and leave work clothing."),
+                defaultLabel = active
+                    ? OrderedWorkText.T(
+                        "OrderedWork.Equipment.DressingAnchorOn",
+                        "Dressing anchor (active)")
+                    : OrderedWorkText.T(
+                        "OrderedWork.Equipment.DressingAnchorOff",
+                        "Dressing anchor (inactive)"),
+                defaultDesc = Description(building),
                 icon = TexButton.Info,
-                action = delegate { DressingAnchorService.Toggle(building); }
+                isActive = () => DressingAnchorService.IsAnchor(building),
+                toggleAction = delegate { DressingAnchorService.Toggle(building); }
             });
             return result;
+        }
+
+        private static string Description(Thing anchor)
+        {
+            int radius = OrderedWorkMod.Settings?.equipmentSearchRadius ?? 30;
+            string text = OrderedWorkText.T(
+                    "OrderedWork.Equipment.DressingAnchorTip",
+                    "Use this storage as the preferred place to dress and leave work clothing.")
+                + "\n\n"
+                + string.Format(
+                    OrderedWorkText.T(
+                        "OrderedWork.Equipment.DressingAnchorRadius",
+                        "Search radius: {0}"),
+                    radius)
+                + "\n"
+                + string.Format(
+                    OrderedWorkText.T(
+                        "OrderedWork.Equipment.DressingAnchorWorkTypes",
+                        "WorkTypes: {0}"),
+                    DressingAnchorService.WorkTypeSummary(anchor))
+                + "\n"
+                + OrderedWorkText.T(
+                    "OrderedWork.Equipment.DressingAnchorArea",
+                    "Area: orbital trade beacon model. Walls and closed doors block the search.");
+
+            List<Thing> overlaps = DressingAnchorService.FindOverlappingAnchors()
+                .Where(value => value != anchor)
+                .ToList();
+            if (overlaps.Count > 0)
+            {
+                text += "\n\n" + string.Format(
+                    OrderedWorkText.T(
+                        "OrderedWork.Equipment.DressingAnchorOverlaps",
+                        "Overlaps with: {0}"),
+                    string.Join(", ", overlaps.Select(value => value.LabelCap)));
+            }
+            return text;
         }
     }
 }

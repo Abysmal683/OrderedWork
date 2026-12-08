@@ -30,7 +30,7 @@ namespace OrderedWork.Services
             Centers = pawnCenter == targetCenter
                 ? new[] { pawnCenter }
                 : new[] { pawnCenter, targetCenter };
-            areaCells = wholeMap ? null : BuildAreaCells(map, Centers, Radius);
+            areaCells = wholeMap ? null : WallAwareArea.Build(map, Centers, Radius);
         }
 
         internal bool Contains(IntVec3 cell)
@@ -78,36 +78,6 @@ namespace OrderedWork.Services
                 entry.equipmentDebugSecondValid = pawnCenter != targetCenter;
             }
             return origin;
-        }
-
-        private static HashSet<IntVec3> BuildAreaCells(Map map,
-            IReadOnlyList<IntVec3> centers, int radius)
-        {
-            HashSet<IntVec3> cells = new HashSet<IntVec3>();
-            foreach (IntVec3 center in centers)
-            {
-                Region? root = center.GetRegion(map, RegionType.Set_Passable);
-                if (root == null)
-                {
-                    continue;
-                }
-                RegionTraverser.BreadthFirstTraverse(root,
-                    (from, region) => !region.IsDoorway,
-                    region =>
-                    {
-                        foreach (IntVec3 cell in region.Cells)
-                        {
-                            if (cell.InHorDistOf(center, radius))
-                            {
-                                cells.Add(cell);
-                            }
-                        }
-                        return false;
-                    },
-                    256,
-                    RegionType.Set_Passable);
-            }
-            return cells;
         }
 
         private static IntVec3 WorkCenterFor(Pawn pawn, Job? job)

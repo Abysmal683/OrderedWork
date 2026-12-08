@@ -1,7 +1,5 @@
 using System.Collections.Generic;
-using System.Linq;
 using System.Text;
-using OrderedWork.Data;
 using OrderedWork.Localization;
 using RimWorld;
 using Verse;
@@ -13,7 +11,6 @@ namespace OrderedWork.Services
         private const string LabelKey = "OrderedWork.Alert.DressingAnchorOverlap.Label";
         private const string ExplanationKey = "OrderedWork.Alert.DressingAnchorOverlap.Explanation";
         private const string LineKey = "OrderedWork.Alert.DressingAnchorOverlap.Line";
-        private const string AllWorkTypesKey = "OrderedWork.Alert.DressingAnchorOverlap.AllWorkTypes";
 
         public override string GetLabel()
         {
@@ -70,19 +67,7 @@ namespace OrderedWork.Services
 
         private static string WorkTypeSummary(Thing anchor)
         {
-            DressingAnchorSettings? settings = DressingAnchorService.Get(anchor);
-            List<string>? workTypes = settings?.workTypes;
-            if (workTypes == null || workTypes.Count == 0)
-            {
-                return OrderedWorkText.T(AllWorkTypesKey, "all WorkTypes");
-            }
-            return string.Join(", ", workTypes.Select(WorkTypeLabel));
-        }
-
-        private static string WorkTypeLabel(string defName)
-        {
-            WorkTypeDef? workType = DefDatabase<WorkTypeDef>.GetNamedSilentFail(defName);
-            return workType != null ? workType.labelShort : defName;
+            return DressingAnchorService.WorkTypeSummary(anchor);
         }
     }
 }

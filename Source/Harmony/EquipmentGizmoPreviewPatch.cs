@@ -1,5 +1,7 @@
+using System.Collections.Generic;
 using System.Linq;
 using OrderedWork.Data;
+using OrderedWork.Services;
 using RimWorld;
 using Verse;
 using UnityEngine;
@@ -8,6 +10,18 @@ namespace OrderedWork.Harmony
 {
     internal sealed class EquipmentPreviewMapComponent : MapComponent
     {
+        private sealed class AnchorAreaCache
+        {
+            public int Radius;
+            public List<IntVec3> Cells = new List<IntVec3>();
+        }
+
+        private readonly Dictionary<int, AnchorAreaCache> anchorAreas =
+            new Dictionary<int, AnchorAreaCache>();
+        private HashSet<Thing> conflictingAnchors = new HashSet<Thing>();
+        private int anchorCacheTick = -99999;
+        private const int AnchorCacheTicks = 250;
+
         public EquipmentPreviewMapComponent(Map map) : base(map)
         {
         }
@@ -44,6 +58,7 @@ namespace OrderedWork.Harmony
                     }
                 }
             }
+            DrawAnchorAreas();
             float radius = EquipmentGizmoPatch.PreviewRadius;
             if (radius <= 0f || Find.Selector == null
                 || (!EquipmentGizmoPatch.PreviewSticky
@@ -58,6 +73,63 @@ namespace OrderedWork.Harmony
                     GenDraw.DrawRadiusRing(pawn.Position, radius);
                 }
             }
+        }
+
+        private void DrawAnchorAreas()
+        {
+            if (Find.Selector == null)
+            {
+                return;
+            }
+            int tick = Find.TickManager?.TicksGame ?? 0;
+            if (tick - anchorCacheTick >= AnchorCacheTicks
+                || tick < anchorCacheTick)
+            {
+                anchorCacheTick = tick;
+                anchorAreas.Clear();
+                conflictingAnchors = new HashSet<Thing>(
+                    DressingAnchorService.FindOverlappingAnchors());
+            }
+
+            List<Thing> anchors = DressingAnchorService.FindAnchors(map);
+            int radius = OrderedWorkMod.Settings?.equipmentSearchRadius ?? 30;
+            foreach (Thing anchor in anchors)
+            {
+                if (anchor?.Map != map)
+                {
+                    continue;
+                }
+                if (!anchorAreas.TryGetValue(anchor.thingIDNumber, out AnchorAreaCache? cache)
+                    || cache == null
+                    || cache.Radius != radius)
+                {
+                    cache = new AnchorAreaCache { Radius = radius };
+                    cache.Cells = WallAwareArea.Build(map,
+                            new[] { AnchorCenter(anchor) }, radius)
+                        .ToList();
+                    anchorAreas[anchor.thingIDNumber] = cache;
+                }
+                if (cache.Cells.Count == 0)
+                {
+                    continue;
+                }
+
+                bool selected = Find.Selector.IsSelected(anchor);
+                bool conflict = conflictingAnchors.Contains(anchor);
+                Color color = conflict
+                    ? new Color(1f, 0.35f, 0.15f, selected ? 0.7f : 0.4f)
+                    : selected
+                        ? new Color(0.35f, 1f, 0.55f, 0.55f)
+                        : new Color(0.25f, 0.8f, 0.45f, 0.18f);
+                GenDraw.DrawFieldEdges(cache.Cells, color, null, null, 2900);
+            }
+        }
+
+        private static IntVec3 AnchorCenter(Thing anchor)
+        {
+            return anchor.InteractionCell.IsValid
+                ? anchor.InteractionCell
+                : anchor.Position;
         }
     }
 

@@ -62,7 +62,8 @@ Use [validate-equipment-runtime.md](docs/how-to/validate-equipment-runtime.md) f
 - [ ] In-game smoke test after the clothing/Overview cleanup.
 - [ ] Old save anchor without `mapUniqueId` binds once on load; a destroyed/missing anchor is pruned.
 - [ ] Wall-aware anchor/work search stops at walls and closed doors, but works outdoors and in open rooms.
-- [ ] Two incompatible anchors raise a persistent alert naming both; clicking it jumps to a culprit; the General setting hides it.
+- [ ] Two incompatible anchors in the same passable region raise a persistent alert naming both; anchors in separate/enclosed rooms do not; clicking jumps to a culprit; the General setting hides it.
+- [ ] Anchor areas draw without debug, selected anchors are brighter, and conflicting areas use the warning color.
 - [ ] Pre-work dressing before an allowlisted job.
 - [ ] Interrupt a dress job and confirm remaining dress jobs are removed.
 - [ ] `TakeInventory` final-step behavior.

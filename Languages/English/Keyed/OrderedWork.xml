@@ -566,7 +566,13 @@
   <OrderedWork.Equipment.WeaponRangedArmorPen>Ranged armor pen</OrderedWork.Equipment.WeaponRangedArmorPen>
   <OrderedWork.Equipment.WeaponCaC>CaC</OrderedWork.Equipment.WeaponCaC>
   <OrderedWork.Equipment.DressingAnchor>Dressing anchor</OrderedWork.Equipment.DressingAnchor>
+  <OrderedWork.Equipment.DressingAnchorOn>Dressing anchor (active)</OrderedWork.Equipment.DressingAnchorOn>
+  <OrderedWork.Equipment.DressingAnchorOff>Dressing anchor (inactive)</OrderedWork.Equipment.DressingAnchorOff>
   <OrderedWork.Equipment.DressingAnchorTip>Use this storage as the preferred place to dress and leave work clothing.</OrderedWork.Equipment.DressingAnchorTip>
+  <OrderedWork.Equipment.DressingAnchorRadius>Search radius: {0}</OrderedWork.Equipment.DressingAnchorRadius>
+  <OrderedWork.Equipment.DressingAnchorWorkTypes>WorkTypes: {0}</OrderedWork.Equipment.DressingAnchorWorkTypes>
+  <OrderedWork.Equipment.DressingAnchorArea>Area: orbital trade beacon model. Walls and closed doors block the search.</OrderedWork.Equipment.DressingAnchorArea>
+  <OrderedWork.Equipment.DressingAnchorOverlaps>Overlaps with: {0}</OrderedWork.Equipment.DressingAnchorOverlaps>
   <OrderedWork.Equipment.AnchorAdded>Dressing anchor added.</OrderedWork.Equipment.AnchorAdded>
   <OrderedWork.Equipment.AnchorRemoved>Dressing anchor removed.</OrderedWork.Equipment.AnchorRemoved>
   <OrderedWork.Alert.DressingAnchorOverlap.Label>Overlapping dressing anchors</OrderedWork.Alert.DressingAnchorOverlap.Label>

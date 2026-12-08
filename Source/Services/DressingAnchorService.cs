@@ -100,7 +100,7 @@ namespace OrderedWork.Services
 
         internal static List<Thing> FindOverlappingAnchors()
         {
-            List<Thing> anchors = LiveAnchors();
+            List<Thing> anchors = FindAnchors();
             HashSet<Thing> overlapping = new HashSet<Thing>();
             for (int i = 0; i < anchors.Count; i++)
             {
@@ -124,7 +124,7 @@ namespace OrderedWork.Services
                 .ToList();
         }
 
-        private static List<Thing> LiveAnchors()
+        internal static List<Thing> FindAnchors(Map? onlyMap = null)
         {
             List<Thing> result = new List<Thing>();
             OrderedWorkGameComponent? component = OrderedWorkGameComponent.GetOrCreate();
@@ -138,7 +138,11 @@ namespace OrderedWork.Services
                 {
                     continue;
                 }
-                Map? map = Find.Maps.FirstOrDefault(value =>
+                if (onlyMap != null && settings.mapUniqueId != onlyMap.uniqueID)
+                {
+                    continue;
+                }
+                Map? map = onlyMap ?? Find.Maps.FirstOrDefault(value =>
                     value != null && value.uniqueID == settings.mapUniqueId);
                 if (map?.listerBuildings == null)
                 {
@@ -157,6 +161,25 @@ namespace OrderedWork.Services
             return result;
         }
 
+        internal static string WorkTypeSummary(Thing anchor)
+        {
+            DressingAnchorSettings? settings = Get(anchor);
+            List<string>? workTypes = settings?.workTypes;
+            if (workTypes == null || workTypes.Count == 0)
+            {
+                return OrderedWorkText.T(
+                    "OrderedWork.Alert.DressingAnchorOverlap.AllWorkTypes",
+                    "all WorkTypes");
+            }
+            return string.Join(", ", workTypes.Select(WorkTypeLabel));
+        }
+
+        private static string WorkTypeLabel(string defName)
+        {
+            WorkTypeDef? workType = DefDatabase<WorkTypeDef>.GetNamedSilentFail(defName);
+            return workType != null ? workType.labelShort : defName;
+        }
+
         private static bool SharesWorkType(Thing left, Thing right)
         {
             DressingAnchorSettings? leftSettings = Get(left);
@@ -173,17 +196,27 @@ namespace OrderedWork.Services
 
         private static bool IsCloseEnough(Thing left, Thing right)
         {
-            Region? leftRegion = left.Map != null
-                ? left.Position.GetRegion(left.Map, RegionType.Set_Passable)
-                : null;
-            Region? rightRegion = right.Map != null
-                ? right.Position.GetRegion(right.Map, RegionType.Set_Passable)
-                : null;
-            if (leftRegion != null && leftRegion == rightRegion)
+            Region? leftRegion = AnchorRegion(left);
+            Region? rightRegion = AnchorRegion(right);
+            return leftRegion != null && leftRegion == rightRegion;
+        }
+
+        private static Region? AnchorRegion(Thing anchor)
+        {
+            if (anchor?.Map == null)
             {
-                return true;
+                return null;
             }
-            return left.Position.DistanceTo(right.Position) <= 12f;
+            Region? region = anchor.Position.GetRegion(
+                anchor.Map, RegionType.Set_Passable);
+            if (region != null)
+            {
+                return region;
+            }
+            IntVec3 cell = anchor.InteractionCell.IsValid
+                ? anchor.InteractionCell
+                : anchor.Position;
+            return cell.GetRegion(anchor.Map, RegionType.Set_Passable);
         }
 
         internal static void Reconcile(OrderedWorkGameComponent? component = null)

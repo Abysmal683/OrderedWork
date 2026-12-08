@@ -566,7 +566,13 @@
   <OrderedWork.Equipment.WeaponRangedArmorPen>Blindaje</OrderedWork.Equipment.WeaponRangedArmorPen>
   <OrderedWork.Equipment.WeaponCaC>CaC</OrderedWork.Equipment.WeaponCaC>
   <OrderedWork.Equipment.DressingAnchor>Ancla de vestir</OrderedWork.Equipment.DressingAnchor>
+  <OrderedWork.Equipment.DressingAnchorOn>Ancla de vestir (activa)</OrderedWork.Equipment.DressingAnchorOn>
+  <OrderedWork.Equipment.DressingAnchorOff>Ancla de vestir (inactiva)</OrderedWork.Equipment.DressingAnchorOff>
   <OrderedWork.Equipment.DressingAnchorTip>Usa este almacén como lugar preferido para vestirse y dejar ropa de trabajo.</OrderedWork.Equipment.DressingAnchorTip>
+  <OrderedWork.Equipment.DressingAnchorRadius>Radio de búsqueda: {0}</OrderedWork.Equipment.DressingAnchorRadius>
+  <OrderedWork.Equipment.DressingAnchorWorkTypes>WorkTypes: {0}</OrderedWork.Equipment.DressingAnchorWorkTypes>
+  <OrderedWork.Equipment.DressingAnchorArea>Área: modelo del beacon orbital. Las paredes y puertas cerradas bloquean la búsqueda.</OrderedWork.Equipment.DressingAnchorArea>
+  <OrderedWork.Equipment.DressingAnchorOverlaps>Se superpone con: {0}</OrderedWork.Equipment.DressingAnchorOverlaps>
   <OrderedWork.Equipment.AnchorAdded>Ancla de vestir añadida.</OrderedWork.Equipment.AnchorAdded>
   <OrderedWork.Equipment.AnchorRemoved>Ancla de vestir eliminada.</OrderedWork.Equipment.AnchorRemoved>
   <OrderedWork.Alert.DressingAnchorOverlap.Label>Anclas de vestir superpuestas</OrderedWork.Alert.DressingAnchorOverlap.Label>
