@@ -23,7 +23,7 @@ namespace OrderedWork.UI
                 Mathf.Clamp(header.width * 0.42f, 56f, 112f));
             Widgets.LabelEllipses(new Rect(header.x, header.y,
                 Mathf.Max(20f, header.width - equipWidth - 4f), header.height),
-                T("OrderedWork.Equipment.WeaponsEquipables", "Weapons & equipables"));
+                T("OrderedWork.Equipment.WeaponsEquipables", "Primary hand"));
             PawnWorkOrder? weaponOrder = OrderedWorkGameComponent.GetOrCreate()?.GetEntry(pawn);
 
             ThingWithComps? primary = pawn.equipment?.Primary;
@@ -37,7 +37,7 @@ namespace OrderedWork.UI
             Rect primaryEquip = new Rect(header.xMax - equipWidth, header.y,
                 equipWidth, 20f);
             if (UiButtonBar.ButtonEllipsis(primaryEquip,
-                T("OrderedWork.Equipment.EquipPrimary", "Equip primary"),
+                T("OrderedWork.Equipment.EquipPrimary", "Equip"),
                 weaponOrder != null,
                 T("OrderedWork.Equipment.EquipPrimaryTip",
                     "Builds only primary weapon jobs. Apparel and inventory are untouched.")))

@@ -2559,3 +2559,5 @@ Rules:
 - L262: Weapons & equipables now has an Equip primary search button. It calls EquipNow with primaryOnly=true: plan still respects forced primary, but only primary jobs are built/ordered. Queued primary-only intents carry a runtime flag so BuildCurrentEquipmentJobs does not expand to apparel/inventory. Build 0/0, tests pass, localization 0/0.
 
 - L263: Primary button label is now Primary/Primaria and width-clamped to the panel. Removed the legacy Dynamic retention mode entirely: enum, PawnEquipmentOverride.mode serialization, EquipmentOverrides.InventoryModes, Plan/EffectivePlan dictionaries, UI mode params and tests. Old save mode nodes are ignored. Build 0/0, tests pass, localization 0/0.
+
+- L264: Primary module title renamed Primary hand / Mano primaria; primary search button renamed Equip / Equipar. Button remains width-clamped and primary-only. Build 0/0, tests pass, localization 0/0.

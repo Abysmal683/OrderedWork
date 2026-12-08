@@ -327,7 +327,7 @@
   <OrderedWork.Equipment.CellCount>{0} cells</OrderedWork.Equipment.CellCount>
   <OrderedWork.Equipment.ChooseLayer>Choose the layer group.</OrderedWork.Equipment.ChooseLayer>
   <OrderedWork.Equipment.EquipNowTip>Builds the plan from every assigned role, not only the selected set.</OrderedWork.Equipment.EquipNowTip>
-  <OrderedWork.Equipment.WeaponsEquipables>Weapons &amp; equipables</OrderedWork.Equipment.WeaponsEquipables>
+  <OrderedWork.Equipment.WeaponsEquipables>Primary hand</OrderedWork.Equipment.WeaponsEquipables>
   <OrderedWork.Equipment.Weapons>Weapons</OrderedWork.Equipment.Weapons>
   <OrderedWork.Equipment.PrimaryWeapon>Primary weapon</OrderedWork.Equipment.PrimaryWeapon>
   <OrderedWork.Equipment.PrimaryTip>Current primary weapon/tool. Click to filter Addable to map weapons.</OrderedWork.Equipment.PrimaryTip>
@@ -453,7 +453,7 @@
   <OrderedWork.Equipment.Metadata.PinFirst>Pin an item first.</OrderedWork.Equipment.Metadata.PinFirst>
   <OrderedWork.Equipment.Metadata.NoPin>No pinned item.</OrderedWork.Equipment.Metadata.NoPin>
   <OrderedWork.Equipment.Metadata.Inventory>Inventory</OrderedWork.Equipment.Metadata.Inventory>
-  <OrderedWork.Equipment.EquipPrimary>Primary</OrderedWork.Equipment.EquipPrimary>
+  <OrderedWork.Equipment.EquipPrimary>Equip</OrderedWork.Equipment.EquipPrimary>
   <OrderedWork.Equipment.EquipPrimaryTip>Builds only primary weapon jobs. Apparel and inventory are untouched.</OrderedWork.Equipment.EquipPrimaryTip>
   <OrderedWork.Equipment.PrimaryEquipNothing>No primary equipment change.</OrderedWork.Equipment.PrimaryEquipNothing>
   <OrderedWork.Equipment.EquipNow>Equip now</OrderedWork.Equipment.EquipNow>

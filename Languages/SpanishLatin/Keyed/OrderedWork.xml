@@ -327,7 +327,7 @@
   <OrderedWork.Equipment.CellCount>{0} celdas</OrderedWork.Equipment.CellCount>
   <OrderedWork.Equipment.ChooseLayer>Elegir el grupo de capa.</OrderedWork.Equipment.ChooseLayer>
   <OrderedWork.Equipment.EquipNowTip>Construye el plan con todos los roles asignados, no solo con el conjunto seleccionado.</OrderedWork.Equipment.EquipNowTip>
-  <OrderedWork.Equipment.WeaponsEquipables>Armas y equipables</OrderedWork.Equipment.WeaponsEquipables>
+  <OrderedWork.Equipment.WeaponsEquipables>Mano primaria</OrderedWork.Equipment.WeaponsEquipables>
   <OrderedWork.Equipment.Weapons>Armas</OrderedWork.Equipment.Weapons>
   <OrderedWork.Equipment.PrimaryWeapon>Arma principal</OrderedWork.Equipment.PrimaryWeapon>
   <OrderedWork.Equipment.PrimaryTip>Arma o herramienta principal actual. Clic para filtrar Agregable a las armas del mapa.</OrderedWork.Equipment.PrimaryTip>
@@ -453,7 +453,7 @@
   <OrderedWork.Equipment.Metadata.PinFirst>Fija un ítem primero.</OrderedWork.Equipment.Metadata.PinFirst>
   <OrderedWork.Equipment.Metadata.NoPin>No hay ítem fijado.</OrderedWork.Equipment.Metadata.NoPin>
   <OrderedWork.Equipment.Metadata.Inventory>Inventario</OrderedWork.Equipment.Metadata.Inventory>
-  <OrderedWork.Equipment.EquipPrimary>Primaria</OrderedWork.Equipment.EquipPrimary>
+  <OrderedWork.Equipment.EquipPrimary>Equipar</OrderedWork.Equipment.EquipPrimary>
   <OrderedWork.Equipment.EquipPrimaryTip>Genera solo trabajos de arma primaria. La ropa y el inventario no se tocan.</OrderedWork.Equipment.EquipPrimaryTip>
   <OrderedWork.Equipment.PrimaryEquipNothing>No hay cambios de equipo primario.</OrderedWork.Equipment.PrimaryEquipNothing>
   <OrderedWork.Equipment.EquipNow>Equipar ahora</OrderedWork.Equipment.EquipNow>
