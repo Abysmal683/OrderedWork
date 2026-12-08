@@ -56,10 +56,17 @@ Float menu:
 
 Search radius setting:
 
-- min 25;
-- max 200;
-- default 30;
-- configurable range starts at 25 and allows up to 200.
+- min 5;
+- max 80;
+- default 16;
+- configurable range starts at 5 and allows up to 80.
 - The 100 and 200 values are quick gizmo overrides, not settings writes.
 
 The gizmo applies to all selected colonists; downed pawns are ignored.
+
+Dressing anchor radius:
+
+- right-click an active anchor gizmo;
+- choose `Use default radius` to follow the global setting;
+- or pick 8, 12, 16, 20, 24, 30 or 40 cells for that anchor;
+- the per-anchor radius is saved with the anchor and drives its search area, overlay and gizmo description.

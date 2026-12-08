@@ -92,13 +92,13 @@ namespace OrderedWork.Harmony
             }
 
             List<Thing> anchors = DressingAnchorService.FindAnchors(map);
-            int radius = OrderedWorkMod.Settings?.equipmentSearchRadius ?? 30;
             foreach (Thing anchor in anchors)
             {
                 if (anchor?.Map != map || !Find.Selector.IsSelected(anchor))
                 {
                     continue;
                 }
+                int radius = DressingAnchorService.RadiusFor(anchor);
                 if (!anchorAreas.TryGetValue(anchor.thingIDNumber, out AnchorAreaCache? cache)
                     || cache == null
                     || cache.Radius != radius)

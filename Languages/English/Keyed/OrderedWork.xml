@@ -573,6 +573,8 @@
   <OrderedWork.Equipment.DressingAnchorWorkTypes>WorkTypes: {0}</OrderedWork.Equipment.DressingAnchorWorkTypes>
   <OrderedWork.Equipment.DressingAnchorArea>Area: orbital trade beacon model. Walls and closed doors block the search.</OrderedWork.Equipment.DressingAnchorArea>
   <OrderedWork.Equipment.DressingAnchorOverlaps>Overlaps with: {0}</OrderedWork.Equipment.DressingAnchorOverlaps>
+  <OrderedWork.Equipment.DressingAnchorUseDefaultRadius>Use default radius ({0})</OrderedWork.Equipment.DressingAnchorUseDefaultRadius>
+  <OrderedWork.Equipment.DressingAnchorRadiusOption>Radius: {0}</OrderedWork.Equipment.DressingAnchorRadiusOption>
   <OrderedWork.Equipment.AnchorAdded>Dressing anchor added.</OrderedWork.Equipment.AnchorAdded>
   <OrderedWork.Equipment.AnchorRemoved>Dressing anchor removed.</OrderedWork.Equipment.AnchorRemoved>
   <OrderedWork.Alert.DressingAnchorOverlap.Label>Overlapping dressing anchors</OrderedWork.Alert.DressingAnchorOverlap.Label>

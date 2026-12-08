@@ -5,6 +5,8 @@ namespace OrderedWork
 {
     public class OrderedWorkSettings : ModSettings
     {
+        public const int DefaultEquipmentSearchRadius = 16;
+
         public bool autoRecommendNewColony = true;
         public bool autoHideScrollbars = true;
         public bool keepDestroyedPawnOrders;
@@ -14,7 +16,7 @@ namespace OrderedWork
         public bool verboseLogging;
         public bool equipmentEnabled = true;
         public bool equipmentIdleWholeMap;
-        public int equipmentSearchRadius = 30;
+        public int equipmentSearchRadius = DefaultEquipmentSearchRadius;
         public int equipmentSearchSettingsVersion;
         public bool equipmentAnchorOverlapWarning = true;
         public bool equipmentDebugSearchAreas;
@@ -49,7 +51,8 @@ namespace OrderedWork
                 equipmentIdleWholeMap = !legacySearchAreaEnabled;
                 equipmentSearchSettingsVersion = 1;
             }
-            Scribe_Values.Look(ref equipmentSearchRadius, "equipmentSearchRadius", 30);
+            Scribe_Values.Look(ref equipmentSearchRadius, "equipmentSearchRadius",
+                DefaultEquipmentSearchRadius);
             Scribe_Values.Look(ref equipmentAnchorOverlapWarning, "equipmentAnchorOverlapWarning", true);
             Scribe_Values.Look(ref equipmentDebugSearchAreas, "equipmentDebugSearchAreas", false);
             Scribe_Values.Look(ref equipmentApparelDragGap, "equipmentApparelDragGap", true);

@@ -93,7 +93,8 @@ namespace OrderedWork.Harmony
 
         internal static int DefaultRadius()
         {
-            return Mathf.Max(1, OrderedWorkMod.Settings?.equipmentSearchRadius ?? 30);
+            return Mathf.Max(1, OrderedWorkMod.Settings?.equipmentSearchRadius
+                ?? OrderedWorkSettings.DefaultEquipmentSearchRadius);
         }
 
         private static List<FloatMenuOption> BuildMenu(Pawn source)

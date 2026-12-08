@@ -2617,3 +2617,5 @@ Rules:
 
 - L284: Anchor overlap alert now requires same passable region, so adjacent/enclosed rooms do not warn. Added anchor-area field-edge drawing using the same wall-aware cells; no debug setting is required. Dressing-anchor gizmo is now a toggle with active/inactive label, radius, WorkTypes, area model and overlap names in its description. Build 0/0, tests 91/91, localization 0/0.
 - L285: Anchor area drawing is now selection-only to reduce visual noise: unselected anchors draw nothing; selected normal anchors use bright green; selected conflicting anchors use orange. Build 0/0, tests 91/91, localization 0/0. Installed `7C4909546FE9A6C30811FB95717B4A1F451EF62EEA37F9426DDD485B56575979`.
+
+- L286: Reduced the default global search radius from 30 to 16. Added per-anchor radius storage and right-click menu on an active anchor gizmo: use default or 8/12/16/20/24/30/40. The per-anchor radius drives the anchor search origin, overlay and gizmo description; explicit Equip-now overrides still win. Build 0/0, tests 91/91, localization 0/0. Installed `38C8F1A6FAA86D8E132BCD07E38246DA61F4BD66A97A1DD50B7C9EF3A3EA1E02`.

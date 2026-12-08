@@ -573,6 +573,8 @@
   <OrderedWork.Equipment.DressingAnchorWorkTypes>WorkTypes: {0}</OrderedWork.Equipment.DressingAnchorWorkTypes>
   <OrderedWork.Equipment.DressingAnchorArea>Área: modelo del beacon orbital. Las paredes y puertas cerradas bloquean la búsqueda.</OrderedWork.Equipment.DressingAnchorArea>
   <OrderedWork.Equipment.DressingAnchorOverlaps>Se superpone con: {0}</OrderedWork.Equipment.DressingAnchorOverlaps>
+  <OrderedWork.Equipment.DressingAnchorUseDefaultRadius>Usar radio por defecto ({0})</OrderedWork.Equipment.DressingAnchorUseDefaultRadius>
+  <OrderedWork.Equipment.DressingAnchorRadiusOption>Radio: {0}</OrderedWork.Equipment.DressingAnchorRadiusOption>
   <OrderedWork.Equipment.AnchorAdded>Ancla de vestir añadida.</OrderedWork.Equipment.AnchorAdded>
   <OrderedWork.Equipment.AnchorRemoved>Ancla de vestir eliminada.</OrderedWork.Equipment.AnchorRemoved>
   <OrderedWork.Alert.DressingAnchorOverlap.Label>Anclas de vestir superpuestas</OrderedWork.Alert.DressingAnchorOverlap.Label>

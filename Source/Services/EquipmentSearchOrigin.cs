@@ -46,7 +46,8 @@ namespace OrderedWork.Services
                 return null;
             }
             int radius = searchRadiusOverride
-                ?? OrderedWorkMod.Settings?.equipmentSearchRadius ?? 30;
+                ?? OrderedWorkMod.Settings?.equipmentSearchRadius
+                ?? OrderedWorkSettings.DefaultEquipmentSearchRadius;
             return Record(pawn, pawn.Position, center, radius, wholeMap);
         }
 
@@ -59,7 +60,8 @@ namespace OrderedWork.Services
             }
             IntVec3 center = WorkCenterFor(pawn, sourceJob);
             int radius = searchRadiusOverride
-                ?? OrderedWorkMod.Settings?.equipmentSearchRadius ?? 30;
+                ?? OrderedWorkMod.Settings?.equipmentSearchRadius
+                ?? OrderedWorkSettings.DefaultEquipmentSearchRadius;
             return Record(pawn, pawn.Position, center, radius, wholeMap);
         }
 

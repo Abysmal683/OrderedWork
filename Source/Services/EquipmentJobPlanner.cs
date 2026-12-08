@@ -37,15 +37,18 @@ namespace OrderedWork.Services
             }
 
             Thing? anchor = DressingAnchorService.FindNearest(pawn, activeWorkOverride);
+            int? anchorRadius = anchor != null
+                ? searchRadiusOverride ?? DressingAnchorService.RadiusFor(anchor)
+                : searchRadiusOverride;
             EquipmentSearchOrigin? searchOrigin = anchor != null
                 ? EquipmentSearchOrigin.FromCenter(pawn,
                     anchor.InteractionCell.IsValid ? anchor.InteractionCell : anchor.Position,
-                    searchRadiusOverride, wholeMap)
-                : EquipmentSearchOrigin.FromJob(pawn, sourceJob, searchRadiusOverride,
+                    anchorRadius, wholeMap)
+                : EquipmentSearchOrigin.FromJob(pawn, sourceJob, anchorRadius,
                     wholeMap);
             Func<string, bool> available = defName =>
                 EquipmentStockService.IsApparelAvailable(pawn, defName,
-                    searchRadiusOverride, wholeMap, searchOrigin);
+                    anchorRadius, wholeMap, searchOrigin);
             EquipmentPlanBuild build = EquipmentPlanBuilder.Build(
                 pawn, entry!, catalog, sets, available, activeWorkOverride);
             plan = build.Plan;
@@ -60,7 +63,7 @@ namespace OrderedWork.Services
             if (!primaryOnly)
             {
                 EquipmentApparelPlanner.BuildApparelJobs(pawn, plan, build.ActiveSets,
-                    catalog, searchRadiusOverride, wholeMap, pathCosts, jobs, searchOrigin);
+                    catalog, anchorRadius, wholeMap, pathCosts, jobs, searchOrigin);
                 Job? vanillaApparel = EquipmentApparelPlanner.TryBuildVanillaApparelJob(
                     pawn, plan, catalog);
                 if (vanillaApparel != null)
