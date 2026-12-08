@@ -52,7 +52,14 @@ namespace OrderedWork.UI
             {
                 ProjectileProperties? projectile = RangedProjectile(weapon.def);
                 parts.Add("DPS " + WeaponComparer.Dps(weapon).ToString("0.0"));
-                parts.Add("Acc " + WeaponComparer.Accuracy(weapon).ToString("0.00"));
+                VerbProperties? rangedVerb = RangedVerb(weapon.def);
+                if (rangedVerb != null)
+                {
+                    parts.Add("Acc T " + rangedVerb.accuracyTouch.ToStringPercent()
+                        + " · S " + rangedVerb.accuracyShort.ToStringPercent()
+                        + " · M " + rangedVerb.accuracyMedium.ToStringPercent()
+                        + " · L " + rangedVerb.accuracyLong.ToStringPercent());
+                }
                 if (projectile != null)
                 {
                     parts.Add("Dmg " + projectile.GetDamageAmount(weapon, null)
@@ -88,6 +95,12 @@ namespace OrderedWork.UI
                 ? 0f
                 : ranged.warmupTime * (weapon?.GetStatValue(
                     StatDefOf.RangedWeapon_WarmupMultiplier, true) ?? 1f);
+        }
+
+        private static VerbProperties? RangedVerb(ThingDef def)
+        {
+            return def?.Verbs?.FirstOrDefault(verb =>
+                verb?.defaultProjectile?.projectile != null);
         }
 
         private static ProjectileProperties? RangedProjectile(ThingDef def)

@@ -95,6 +95,7 @@ namespace OrderedWork.UI
 
         public override void DoWindowContents(Rect inRect)
         {
+            UiCameraControls.HandlePanZoom();
             if (Event.current.type == EventType.MouseDown)
             {
                 ClearInventoryDragState();

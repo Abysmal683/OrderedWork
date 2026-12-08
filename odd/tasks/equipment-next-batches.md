@@ -2589,4 +2589,6 @@ Rules:
 
 - L276: Weapon detail follow-up: ranged tooltip now uses real range (base range × range multiplier), warmup with decimals, and weapon cooldown stat; CaC AP uses the vanilla `-1` damage fallback. Labels split Blindaje/CaC and show projectile damage type/tool capacities. Build 0/0, tests pass, localization 0/0.
 
+- L277: Equipment editor camera now uses shared `UiCameraControls` for map pan and MapZoom keys; Work Control uses the same helper. Addable tooltip now lists T/S/M/L accuracy bands. Build 0/0, tests pass, localization 0/0.
+
 - L271: Clothing module `+` picker can create and assign a new set in one flow. Name base is `pawn.LabelShort-RoleLabel`, suffixed with `-2`, `-3` until unique; save failure keeps the picker open. Build 0/0, tests pass, localization 0/0.

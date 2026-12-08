@@ -106,7 +106,7 @@ namespace OrderedWork.UI
         public override void DoWindowContents(Rect inRect)
         {
             HandleTimeHotkeys();
-            HandleCameraHotkeys();
+            UiCameraControls.HandlePanZoom();
             EnforceMinimumWindowSize();
             windowDragBlocked = false;
             draggable = false;
@@ -288,36 +288,6 @@ namespace OrderedWork.UI
             detailTabScroll = Vector2.zero;
             Find.Selector.ClearSelection();
             Find.Selector.Select(pawn, true, false);
-        }
-        private static readonly FieldInfo? CameraRootPosField =
-            typeof(CameraDriver).GetField("rootPos", BindingFlags.Instance | BindingFlags.NonPublic);
-
-        private static void HandleCameraHotkeys()
-        {
-            if (Find.CameraDriver == null || !string.IsNullOrEmpty(GUI.GetNameOfFocusedControl())
-                || CameraRootPosField == null)
-            {
-                return;
-            }
-            object? cameraPosition = CameraRootPosField.GetValue(Find.CameraDriver);
-            if (cameraPosition is not Vector3 position)
-            {
-                return;
-            }
-            float speed = Find.CameraDriver.RootSize * 0.9f * Time.unscaledDeltaTime;
-            bool moved = false;
-            if (UiKeyBindings.IsDown(KeyBindingDefOf.MapDolly_Up))
-            { position += Vector3.forward * speed; moved = true; }
-            if (UiKeyBindings.IsDown(KeyBindingDefOf.MapDolly_Down))
-            { position += Vector3.back * speed; moved = true; }
-            if (UiKeyBindings.IsDown(KeyBindingDefOf.MapDolly_Left))
-            { position += Vector3.left * speed; moved = true; }
-            if (UiKeyBindings.IsDown(KeyBindingDefOf.MapDolly_Right))
-            { position += Vector3.right * speed; moved = true; }
-            if (moved)
-            {
-                Find.CameraDriver.SetRootPosAndSize(position, Find.CameraDriver.RootSize);
-            }
         }
         private static void HandleTimeHotkeys()
         {
