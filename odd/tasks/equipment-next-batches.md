@@ -11,6 +11,11 @@ analysis. B6 implementation is intentionally paused until B8 is complete.
 
 ### Anchor model
 
+> **Revision 2026-12-07:** B6.1.1 is simplified to one local search area
+> around the pawn/current search origin. The automatic path does not select a
+> storage or scan storage contents. B6.2 explicit anchors are the precision
+> tool: they are checked by WorkType and radius/path, not by item content.
+
 - Anchors are global map data, not per-pawn.
 - Method 1 (automatic): derive a work anchor from the job.
   - `newJob.targetA/targetB` building with `InteractionCell` -> that cell.
@@ -2575,5 +2580,7 @@ Rules:
 - L270: Weapon AP follow-up: projectile detection now accepts any verb with a default projectile (not only `verb.Ranged`), covering short bows and modded verbs. Melee preview AP clamps -1 to 0. Build 0/0, tests pass, localization 0/0.
 
 - L272: AP fallback: if projectile AP returns 0, the preview uses damage*0.015 and the instance path also falls back to null-weapon/base AP. This should cover short-bow/modded projectile defs that report 0 through the normal stat path. Build 0/0, tests pass, localization 0/0.
+
+- L273: B6.1.1/B6.2 re-scoped after review: automatic B6.1.1 is a single local radius around the pawn/current origin with no storage-content scan; explicit B6.2 anchors are checked by WorkType and radius/path, not by item content. This avoids the 32+32 double-area/64 reach confusion and keeps per-pre-work cost to local item filtering plus a small anchor list.
 
 - L271: Clothing module `+` picker can create and assign a new set in one flow. Name base is `pawn.LabelShort-RoleLabel`, suffixed with `-2`, `-3` until unique; save failure keeps the picker open. Build 0/0, tests pass, localization 0/0.

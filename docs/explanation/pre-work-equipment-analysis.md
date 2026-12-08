@@ -6,7 +6,9 @@ Last reviewed: **2026-11-24**.
 > `odd/tasks/equipment-next-batches.md` under "B6 approved design".
 > The current design uses a two-radius automatic search plus an optional explicit
 > storage/zone dressing anchor, reuses the existing pre-work planner, and does not
-> add a new dressing building or custom danger detection. The older “whole-map
+> add a new dressing building or custom danger detection. Revision 2026-12-07:
+> B6.1.1 uses one local search area and does not select storage by content;
+> explicit B6.2 anchors are checked by WorkType/range only. The older “whole-map
 > anchor” and “no storage gizmo” recommendations below are historical analysis,
 > not the approved runtime plan.
 
