@@ -462,6 +462,8 @@
   <OrderedWork.Config.General.EquipmentSection>Sistema de equipo</OrderedWork.Config.General.EquipmentSection>
   <OrderedWork.Config.General.EquipmentEnabled>Activar sistema de equipo</OrderedWork.Config.General.EquipmentEnabled>
   <OrderedWork.Config.General.EquipmentEnabledTip>Apagado: oculta la UI de equipo y no crea jobs de equipo. Úsalo para evitar conflictos con otros mods de ropa/loadout.</OrderedWork.Config.General.EquipmentEnabledTip>
+  <OrderedWork.Config.General.EquipmentIdleWholeMap>Buscar en todo el mapa fuera de trabajo</OrderedWork.Config.General.EquipmentIdleWholeMap>
+  <OrderedWork.Config.General.EquipmentIdleWholeMapTip>Activado: la búsqueda inactiva/autónoma de equipo puede usar todo el mapa. Desactivado: se limita al área local configurada. El trabajo y las anclas siempre usan sus áreas locales.</OrderedWork.Config.General.EquipmentIdleWholeMapTip>
   <OrderedWork.Config.General.EquipmentSearchArea>Limitar búsqueda al área de mesa de trabajo</OrderedWork.Config.General.EquipmentSearchArea>
   <OrderedWork.Config.General.EquipmentSearchAreaTip>Activado: busca alrededor del área de trabajo actual. Desactivado: busca en todo el mapa.</OrderedWork.Config.General.EquipmentSearchAreaTip>
   <OrderedWork.Config.General.EquipmentDragGap>Mostrar hueco al arrastrar ropa</OrderedWork.Config.General.EquipmentDragGap>

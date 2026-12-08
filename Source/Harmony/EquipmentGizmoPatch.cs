@@ -61,15 +61,13 @@ namespace OrderedWork.Harmony
                 icon = EquipmentGizmoIcon(),
                 onHover = delegate
                 {
-                    bool area = OrderedWorkMod.Settings?.equipmentSearchAreaEnabled ?? true;
                     PreviewSticky = false;
-                    PreviewRadius = area ? DefaultRadius() : 0f;
+                    PreviewRadius = DefaultRadius();
                     PreviewExpireFrame = Time.frameCount + 2;
                 },
                 action = delegate
                 {
-                    bool area = OrderedWorkMod.Settings?.equipmentSearchAreaEnabled ?? true;
-                    Run(__instance, area ? DefaultRadius() : null, !area, UiKeyBindings.QueueOrder);
+                    Run(__instance, DefaultRadius(), false, UiKeyBindings.QueueOrder);
                 },
                 MenuFactory = delegate { return BuildMenu(__instance); }
             });

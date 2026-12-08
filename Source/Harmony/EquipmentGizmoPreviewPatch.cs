@@ -36,6 +36,11 @@ namespace OrderedWork.Harmony
                         }
                         GenDraw.DrawRadiusRing(entry.equipmentDebugCenter,
                             entry.equipmentDebugRadius, workColor);
+                        if (entry.equipmentDebugSecondValid)
+                        {
+                            GenDraw.DrawRadiusRing(entry.equipmentDebugSecondCenter,
+                                entry.equipmentDebugRadius, workColor);
+                        }
                     }
                 }
             }

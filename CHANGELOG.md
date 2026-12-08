@@ -20,6 +20,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The primary module is labeled **Primary hand** / **Mano primaria**, and its search button is **Equip** / **Equipar**. It builds only primary jobs, respects the forced primary, and leaves apparel/inventory untouched. It builds only primary jobs, respects the forced primary, and leaves apparel/inventory untouched; queued intents keep the primary-only scope. The button shrinks with the panel instead of escaping left.
 
 ### Changed
+- B6.2.2 search scope: work/pre-work and anchors always use local pawn/target areas; the old global switch now controls only outside-work/idle search as `Search whole map outside work`. Work does not fall back to a map-wide scan when that option is disabled.
 - Equipment metadata uses a shared value column with extra spacing after labels, so values align and stay readable across sections.
 - Health cleanup: `Dialog_EquipmentEditor.Added` is split into core, global, local and drag partials; drag state remains in the core partial and call order is unchanged.
 - Health cleanup: `EquipmentExecutionService` is split into shared core, equip, inventory and wear partials without behavior changes.

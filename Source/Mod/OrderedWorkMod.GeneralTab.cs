@@ -65,9 +65,11 @@ namespace OrderedWork
                 if (Settings.equipmentEnabled)
                 {
                     list.CheckboxLabeled(
-                        ConfigText("OrderedWork.Config.General.EquipmentSearchArea", "Limit search to workbench area"),
-                        ref Settings.equipmentSearchAreaEnabled,
-                        ConfigText("OrderedWork.Config.General.EquipmentSearchAreaTip", "When enabled, searches around the active workbench/job area. When disabled, searches the map."));
+                        ConfigText("OrderedWork.Config.General.EquipmentIdleWholeMap",
+                            "Search whole map outside work"),
+                        ref Settings.equipmentIdleWholeMap,
+                        ConfigText("OrderedWork.Config.General.EquipmentIdleWholeMapTip",
+                            "On: idle/autonomous equipment search may use the whole map. Off: it stays in the configured local area. Work and anchors always use their local search areas."));
                     Rect radiusRect = list.GetRect(24f);
                     Settings.equipmentSearchRadius = Mathf.RoundToInt(Widgets.HorizontalSlider(
                         radiusRect,

@@ -2599,4 +2599,6 @@ Rules:
 
 - L281: B6.2.1 started: `DressingAnchorSettings` persisted in the game component; player storage buildings can be toggled as anchors via a gizmo; pre-work chooses the nearest compatible anchor for the active WorkType (empty filter means all). Current limitation: no anchor WorkType editor, no zones, no post-work pending/deposit yet. Build 0/0, tests pass, localization 0/0.
 
+- L282: B6.2.2: replaced the global `equipmentSearchAreaEnabled` with `equipmentIdleWholeMap` (migrated and versioned). `InSearchArea` now only honors explicit whole-map/idle context; pre-work and anchors always search local pawn/target centers. Added two-center SearchOrigin (pawn + work target) and debug draws both. Build 0/0, tests pass, localization 0/0.
+
 - L271: Clothing module `+` picker can create and assign a new set in one flow. Name base is `pawn.LabelShort-RoleLabel`, suffixed with `-2`, `-3` until unique; save failure keeps the picker open. Build 0/0, tests pass, localization 0/0.

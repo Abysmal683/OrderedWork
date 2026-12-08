@@ -13,8 +13,9 @@ namespace OrderedWork
         public bool prioritizeLowSkillPassion = true;
         public bool verboseLogging;
         public bool equipmentEnabled = true;
-        public bool equipmentSearchAreaEnabled = true;
+        public bool equipmentIdleWholeMap;
         public int equipmentSearchRadius = 30;
+        public int equipmentSearchSettingsVersion;
         public bool equipmentDebugSearchAreas;
         public bool equipmentApparelDragGap = true;
         public bool lockManualPrimary;
@@ -37,7 +38,16 @@ namespace OrderedWork
             Scribe_Values.Look(ref prioritizeLowSkillPassion, "prioritizeLowSkillPassion", true);
             Scribe_Values.Look(ref verboseLogging, "verboseLogging", false);
             Scribe_Values.Look(ref equipmentEnabled, "equipmentEnabled", true);
-            Scribe_Values.Look(ref equipmentSearchAreaEnabled, "equipmentSearchAreaEnabled", true);
+            Scribe_Values.Look(ref equipmentSearchSettingsVersion, "equipmentSearchSettingsVersion", 0);
+            Scribe_Values.Look(ref equipmentIdleWholeMap, "equipmentIdleWholeMap", false);
+            bool legacySearchAreaEnabled = true;
+            Scribe_Values.Look(ref legacySearchAreaEnabled, "equipmentSearchAreaEnabled", true);
+            if (Scribe.mode == LoadSaveMode.LoadingVars
+                && equipmentSearchSettingsVersion < 1)
+            {
+                equipmentIdleWholeMap = !legacySearchAreaEnabled;
+                equipmentSearchSettingsVersion = 1;
+            }
             Scribe_Values.Look(ref equipmentSearchRadius, "equipmentSearchRadius", 30);
             Scribe_Values.Look(ref equipmentDebugSearchAreas, "equipmentDebugSearchAreas", false);
             Scribe_Values.Look(ref equipmentApparelDragGap, "equipmentApparelDragGap", true);

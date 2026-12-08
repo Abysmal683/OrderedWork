@@ -59,8 +59,8 @@ namespace OrderedWork.Services
                     || !candidateStand.Spawned
                     || !((IApparelSource)candidateStand).ApparelSourceEnabled
                     || (origin != null && !origin.WholeMap
-                        && candidateStand.Position.DistanceTo(origin.Center)
-                            > origin.Radius)
+                        && !origin.Centers.Any(center =>
+                            candidateStand.Position.DistanceTo(center) <= origin.Radius))
                     || !pawn.CanReach(candidateStand, PathEndMode.InteractionCell,
                         Danger.Deadly))
                 {
@@ -344,16 +344,20 @@ namespace OrderedWork.Services
         private static bool InSearchArea(Pawn pawn, Thing thing, int? searchRadiusOverride,
             bool wholeMap, EquipmentSearchOrigin? origin = null)
         {
-            if (wholeMap || OrderedWorkMod.Settings == null || !OrderedWorkMod.Settings.equipmentSearchAreaEnabled)
+            if (wholeMap || OrderedWorkMod.Settings == null)
             {
                 return true;
             }
 
-            IntVec3 center = origin?.Center ?? SearchCenter(pawn);
             int radius = origin?.Radius
                 ?? searchRadiusOverride
                 ?? OrderedWorkMod.Settings.equipmentSearchRadius;
-            return thing.Position.DistanceTo(center) <= radius;
+            if (origin != null)
+            {
+                return origin.Centers.Any(center =>
+                    thing.Position.DistanceTo(center) <= radius);
+            }
+            return thing.Position.DistanceTo(SearchCenter(pawn)) <= radius;
         }
 
         private static IntVec3 SearchCenter(Pawn pawn)

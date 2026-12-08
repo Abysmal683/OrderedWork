@@ -32,12 +32,15 @@ namespace OrderedWork.Services
             // Capture the active WorkType before interrupting or queueing: the
             // current job is the only source for the WorkType set in Equip now.
             WorkTypeDef? activeWork = ActiveWorkService.GetActiveWorkType(pawn);
+            bool effectiveWholeMap = wholeMap
+                || (activeWork == null
+                    && OrderedWorkMod.Settings?.equipmentIdleWholeMap == true);
             if (queue)
             {
                 Job intent = EquipmentJobFactory.Intent();
                 intent.count = searchRadiusOverride.HasValue
                     ? searchRadiusOverride.Value + 1 : 0;
-                intent.playerForced = wholeMap;
+                intent.playerForced = effectiveWholeMap;
                 if (entry != null)
                 {
                     entry.equipmentActiveWorkType = activeWork;

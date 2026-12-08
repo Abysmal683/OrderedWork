@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using OrderedWork.Data;
 using RimWorld;
 using Verse;
@@ -12,15 +13,22 @@ namespace OrderedWork.Services
     /// </summary>
     internal sealed class EquipmentSearchOrigin
     {
-        public IntVec3 Center { get; }
+        public IntVec3 PawnCenter { get; }
+        public IntVec3 TargetCenter { get; }
+        public IReadOnlyList<IntVec3> Centers { get; }
         public int Radius { get; }
         public bool WholeMap { get; }
 
-        private EquipmentSearchOrigin(IntVec3 center, int radius, bool wholeMap)
+        private EquipmentSearchOrigin(IntVec3 pawnCenter, IntVec3 targetCenter,
+            int radius, bool wholeMap)
         {
-            Center = center;
+            PawnCenter = pawnCenter;
+            TargetCenter = targetCenter;
             Radius = Math.Max(1, radius);
             WholeMap = wholeMap;
+            Centers = ReferenceEquals(pawnCenter, targetCenter) || pawnCenter == targetCenter
+                ? new[] { pawnCenter }
+                : new[] { pawnCenter, targetCenter };
         }
 
         internal static EquipmentSearchOrigin? FromCenter(Pawn pawn, IntVec3 center,
@@ -32,7 +40,7 @@ namespace OrderedWork.Services
             }
             int radius = searchRadiusOverride
                 ?? OrderedWorkMod.Settings?.equipmentSearchRadius ?? 30;
-            return Record(pawn, center, radius, wholeMap);
+            return Record(pawn, pawn.Position, center, radius, wholeMap);
         }
 
         internal static EquipmentSearchOrigin? FromJob(Pawn pawn, Job? sourceJob,
@@ -45,20 +53,22 @@ namespace OrderedWork.Services
             IntVec3 center = WorkCenterFor(pawn, sourceJob);
             int radius = searchRadiusOverride
                 ?? OrderedWorkMod.Settings?.equipmentSearchRadius ?? 30;
-            return Record(pawn, center, radius, wholeMap);
+            return Record(pawn, pawn.Position, center, radius, wholeMap);
         }
 
-        private static EquipmentSearchOrigin Record(Pawn pawn, IntVec3 center,
-            int radius, bool wholeMap)
+        private static EquipmentSearchOrigin Record(Pawn pawn, IntVec3 pawnCenter,
+            IntVec3 targetCenter, int radius, bool wholeMap)
         {
-            EquipmentSearchOrigin origin = new EquipmentSearchOrigin(center, radius,
-                wholeMap);
+            EquipmentSearchOrigin origin = new EquipmentSearchOrigin(pawnCenter,
+                targetCenter, radius, wholeMap);
             PawnWorkOrder? entry = OrderedWorkGameComponent.GetOrCreate()?.GetEntry(pawn);
             if (entry != null)
             {
-                entry.equipmentDebugCenter = center;
+                entry.equipmentDebugCenter = pawnCenter;
+                entry.equipmentDebugSecondCenter = targetCenter;
                 entry.equipmentDebugRadius = radius;
                 entry.equipmentDebugValid = true;
+                entry.equipmentDebugSecondValid = pawnCenter != targetCenter;
             }
             return origin;
         }

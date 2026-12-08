@@ -81,7 +81,9 @@ namespace OrderedWork.Services
                 List<EquipmentSet> sets = EquipmentSetStore.LoadCached();
                 EquipmentPlan plan;
                 List<Job> jobs = EquipmentExecutionService.BuildDressJobs(
-                    pawn, entry, catalog, sets, null, null, wholeMap: true, out plan);
+                    pawn, entry, catalog, sets, null, null,
+                    wholeMap: OrderedWorkMod.Settings?.equipmentIdleWholeMap == true,
+                    out plan);
                 if (jobs.Count == 0)
                 {
                     state.NextAllowedTick = now + FailureCooldownTicks;
