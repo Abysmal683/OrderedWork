@@ -60,7 +60,13 @@ namespace OrderedWork.UI
                 }
                 parts.Add(T("OrderedWork.Equipment.WeaponRangedArmorPen", "Blindaje")
                     + " " + WeaponComparer.Penetration(weapon).ToStringPercent());
-                parts.Add("Range " + WeaponComparer.Range(weapon).ToString("0.00"));
+                parts.Add(T("OrderedWork.Equipment.WeaponWarmup", "Warmup")
+                    + " " + RangedWarmup(weapon).ToString("0.00") + "s");
+                parts.Add(T("OrderedWork.Equipment.WeaponCooldown", "Cooldown")
+                    + " " + weapon.GetStatValue(StatDefOf.RangedWeapon_Cooldown, true)
+                        .ToString("0.00") + "s");
+                parts.Add(T("OrderedWork.Equipment.WeaponRange", "Range")
+                    + " " + WeaponComparer.Range(weapon).ToString("0.0"));
             }
             else if (thing is ThingWithComps melee && melee.def.IsMeleeWeapon)
             {
@@ -72,6 +78,16 @@ namespace OrderedWork.UI
                 parts.Add(thing.HitPoints + "/" + thing.MaxHitPoints);
             }
             return string.Join(" · ", parts);
+        }
+
+        private static float RangedWarmup(ThingWithComps weapon)
+        {
+            VerbProperties? ranged = weapon?.def?.Verbs?
+                .FirstOrDefault(verb => verb?.defaultProjectile?.projectile != null);
+            return ranged == null
+                ? 0f
+                : ranged.warmupTime * (weapon?.GetStatValue(
+                    StatDefOf.RangedWeapon_WarmupMultiplier, true) ?? 1f);
         }
 
         private static ProjectileProperties? RangedProjectile(ThingDef def)

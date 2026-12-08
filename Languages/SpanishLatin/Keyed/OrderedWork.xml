@@ -561,6 +561,9 @@
   <OrderedWork.Equipment.Editor.WeaponDamage>Daño </OrderedWork.Equipment.Editor.WeaponDamage>
   <OrderedWork.Equipment.WeaponRangedArmorPen>Blindaje</OrderedWork.Equipment.WeaponRangedArmorPen>
   <OrderedWork.Equipment.WeaponCaC>CaC</OrderedWork.Equipment.WeaponCaC>
+  <OrderedWork.Equipment.WeaponWarmup>Tiempo de puntería</OrderedWork.Equipment.WeaponWarmup>
+  <OrderedWork.Equipment.WeaponCooldown>Enfriamiento</OrderedWork.Equipment.WeaponCooldown>
+  <OrderedWork.Equipment.WeaponRange>Rango</OrderedWork.Equipment.WeaponRange>
   <OrderedWork.Equipment.WeaponCaCArmorPen>Pen. CaC</OrderedWork.Equipment.WeaponCaCArmorPen>
   <OrderedWork.Equipment.Editor.WeaponPenetration>Penetración </OrderedWork.Equipment.Editor.WeaponPenetration>
   <OrderedWork.Equipment.Editor.WeaponAccuracy>Precisión T </OrderedWork.Equipment.Editor.WeaponAccuracy>

@@ -561,6 +561,9 @@
   <OrderedWork.Equipment.Editor.WeaponDamage>Damage </OrderedWork.Equipment.Editor.WeaponDamage>
   <OrderedWork.Equipment.WeaponRangedArmorPen>Ranged armor pen</OrderedWork.Equipment.WeaponRangedArmorPen>
   <OrderedWork.Equipment.WeaponCaC>CaC</OrderedWork.Equipment.WeaponCaC>
+  <OrderedWork.Equipment.WeaponWarmup>Warmup</OrderedWork.Equipment.WeaponWarmup>
+  <OrderedWork.Equipment.WeaponCooldown>Cooldown</OrderedWork.Equipment.WeaponCooldown>
+  <OrderedWork.Equipment.WeaponRange>Range</OrderedWork.Equipment.WeaponRange>
   <OrderedWork.Equipment.WeaponCaCArmorPen>CaC armor pen</OrderedWork.Equipment.WeaponCaCArmorPen>
   <OrderedWork.Equipment.Editor.WeaponPenetration>Penetration </OrderedWork.Equipment.Editor.WeaponPenetration>
   <OrderedWork.Equipment.Editor.WeaponAccuracy>Accuracy T </OrderedWork.Equipment.Editor.WeaponAccuracy>

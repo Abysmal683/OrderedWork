@@ -70,11 +70,16 @@ namespace OrderedWork.UI
             if (ranged != null)
             {
                 lines.Add(T("OrderedWork.Equipment.Editor.WeaponRanged", "Ranged"));
-                lines.Add(T("OrderedWork.Equipment.Editor.WeaponRange", "Range ") + ranged.range.ToString("0.#")
+                float rangeMultiplier = def.GetStatValueAbstract(
+                    StatDefOf.RangedWeapon_RangeMultiplier);
+                lines.Add(T("OrderedWork.Equipment.Editor.WeaponRange", "Range ")
+                    + (ranged.range * rangeMultiplier).ToString("0.#")
                     + " · " + T("OrderedWork.Equipment.Editor.WeaponWarmup", "Warmup ")
-                    + ranged.warmupTime.ToString("0.00") + "s · "
+                    + (ranged.warmupTime * def.GetStatValueAbstract(
+                        StatDefOf.RangedWeapon_WarmupMultiplier)).ToString("0.00") + "s · "
                     + T("OrderedWork.Equipment.Editor.WeaponCooldown", "Cooldown ")
-                    + ranged.defaultCooldownTime.ToString("0.00") + "s");
+                    + def.GetStatValueAbstract(StatDefOf.RangedWeapon_Cooldown)
+                        .ToString("0.00") + "s");
                 lines.Add(T("OrderedWork.Equipment.Editor.WeaponBurst", "Burst ") + ranged.burstShotCount
                     + " / " + (ranged.ticksBetweenBurstShots / 60f).ToString("0.00") + "s");
                 ProjectileProperties? projectile = ranged.defaultProjectile?.projectile;

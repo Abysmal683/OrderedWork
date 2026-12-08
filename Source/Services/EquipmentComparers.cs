@@ -160,9 +160,16 @@ namespace OrderedWork.Services
 
         internal static float Range(ThingWithComps weapon)
         {
-            return weapon?.def == null || weapon.def.IsMeleeWeapon ? 0f
-                : Mathf.Max(0.01f,
-                    weapon.GetStatValue(StatDefOf.RangedWeapon_RangeMultiplier, true));
+            if (weapon?.def == null || weapon.def.IsMeleeWeapon)
+            {
+                return 0f;
+            }
+            VerbProperties? ranged = weapon.def.Verbs?
+                .FirstOrDefault(verb => verb?.defaultProjectile?.projectile != null);
+            return ranged == null
+                ? 0f
+                : ranged.range * weapon.GetStatValue(
+                    StatDefOf.RangedWeapon_RangeMultiplier, true);
         }
 
         internal static float Score(ThingWithComps weapon)

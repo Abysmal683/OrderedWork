@@ -6,7 +6,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased] - 2026-11-25
 
 ### Added
-- B6.1.1 simplified automatic search to one local radius centered on the work target (or the pawn for moving/no-target jobs); no storage/content selection and no second dressing radius. Weapon tooltips now distinguish ranged armor penetration (blindaje) from CaC armor penetration and show projectile/tool damage types.
+- B6.1.1 automatic search is one local radius centered on the work target/building interaction cell (or the pawn for moving/no-target jobs); no storage/content selection and no second radius. Weapon tooltips now use real range, cooldown, warmup and damage-derived CaC penetration, with separate blindaje/CaC labels.
 - B6.1 automatic dressing anchors: pre-work derives the work target from the new job, picks the nearest player storage inside the work radius, then searches clothing around that storage within the second radius. Storage selection uses path cost; no storage falls back to the pawn/work target. A second configurable dressing radius was added.
 - Added an optional debug overlay in Mod Settings that draws green work-search and dressing-search radii only for selected pawns with a current automatic anchor.
 - The clothing module’s `+` set picker can now create a new set and assign it in one action. Default names use `pawn-role-number` and avoid overwriting existing sets.
