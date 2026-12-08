@@ -442,7 +442,7 @@ namespace OrderedWork.UI
             }
             if (Widgets.ButtonInvisible(rect))
             {
-                bool additive = UiKeyBindings.Shift || UiKeyBindings.Control;
+                bool additive = UiKeyBindings.SelectMultiple;
                 if (additive)
                 {
                     if (!selectedPawnCells.Add(cell))

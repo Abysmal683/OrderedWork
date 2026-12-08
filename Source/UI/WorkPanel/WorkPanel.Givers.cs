@@ -44,7 +44,9 @@ namespace OrderedWork.UI
             {
                 resetAllArmed = false;
             }
-            bool hasOverrides = WorkGiverOrderService.HasAnyOverride(pawn);
+            bool hasOverrides = giverDrafts.Any(pair =>
+                giverBaselines.TryGetValue(pair.Key, out List<string>? baseline)
+                && !SameOrder(pair.Value, baseline));
             string resetAllLabel = resetAllArmed ? OrderedWork.Localization.OrderedWorkText.T("OrderedWork.Common.ConfirmReset", "Confirm reset") : OrderedWork.Localization.OrderedWorkText.T("OrderedWork.Common.ResetAll", "Reset all");
             Color? resetTint = resetAllArmed ? new Color(0.86f, 0.30f, 0.26f, 1f) : (Color?)null;
             if (UiButtonBar.Button(new Rect(header.xMax - 138f, header.y, 132f, 22f), resetAllLabel,

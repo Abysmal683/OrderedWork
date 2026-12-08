@@ -94,31 +94,6 @@ namespace OrderedWork.Services
             return result;
         }
 
-        public static bool HasAnyOverride(Pawn pawn)
-        {
-            OrderedWorkGameComponent component = OrderedWorkGameComponent.GetOrCreate();
-            PawnWorkOrder? entry = component != null ? component.GetEntry(pawn) : null;
-            if (entry?.workGiverOrders == null)
-            {
-                return false;
-            }
-            foreach (PawnWorkGiverOrder? value in entry.workGiverOrders)
-            {
-                if (value?.giverDefNames == null || string.IsNullOrEmpty(value.workTypeDefName))
-                {
-                    continue;
-                }
-                WorkTypeDef? type = DefDatabase<WorkTypeDef>.GetNamedSilentFail(value.workTypeDefName);
-                if (type != null
-                    && !value.giverDefNames.SequenceEqual(
-                        GetGlobalOrder(pawn, type), StringComparer.Ordinal))
-                {
-                    return true;
-                }
-            }
-            return false;
-        }
-
         public static bool HasOverride(Pawn pawn, WorkTypeDef workType)
         {
             return GetStoredOrder(pawn, workType) != null;

@@ -288,7 +288,7 @@ namespace OrderedWork.UI
 
             if (Widgets.ButtonInvisible(rect))
             {
-                bool additive = UiKeyBindings.Shift || selectedCells.Contains(cell);
+                bool additive = UiKeyBindings.SelectMultiple || selectedCells.Contains(cell);
                 if (additive)
                 {
                     if (!selectedCells.Remove(cell))

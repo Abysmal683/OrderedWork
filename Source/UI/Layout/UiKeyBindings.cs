@@ -29,9 +29,9 @@ namespace OrderedWork.UI.Layout
 
         internal static bool QueueOrder => IsDown(KeyBindingDefOf.QueueOrder);
 
-        internal static bool Shift => IsDown(KeyBindingDefOf.ModifierIncrement_10x);
+        internal static bool Increment10x => IsDown(KeyBindingDefOf.ModifierIncrement_10x);
 
-        internal static bool Control => IsDown(KeyBindingDefOf.ModifierIncrement_100x);
+        internal static bool Increment100x => IsDown(KeyBindingDefOf.ModifierIncrement_100x);
 
         /// <summary>Actual Shift modifier used by vanilla multi-selection.</summary>
         internal static bool SelectMultiple => Event.current != null && Event.current.shift;

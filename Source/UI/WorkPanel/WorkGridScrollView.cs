@@ -43,19 +43,19 @@ namespace OrderedWork.UI
                 return false;
             }
 
-            // Shift+wheel is the quick horizontal access; normal wheel remains vertical.
-            bool ctrl = UiKeyBindings.Control;
-            if (ctrlOnly && !ctrl)
+            // The configured 10x modifier switches the wheel to horizontal.
+            bool increment100x = UiKeyBindings.Increment100x;
+            if (ctrlOnly && !increment100x)
             {
                 return false;
             }
 
-            bool shift = UiKeyBindings.Shift;
+            bool increment10x = UiKeyBindings.Increment10x;
             float delta = Mathf.Abs(Event.current.delta.y) > 0.001f
                 ? Event.current.delta.y
                 : Event.current.delta.x;
 
-            if (shift)
+            if (increment10x)
             {
                 float maxX = Mathf.Max(0f, content.width - viewport.width);
                 if (maxX <= 0f || Mathf.Abs(delta) <= 0.001f)
