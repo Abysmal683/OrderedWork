@@ -470,6 +470,7 @@
   <OrderedWork.Config.General.EquipmentDragGapTip>On: reserve an empty slot while dragging. Off: show an insertion line only.</OrderedWork.Config.General.EquipmentDragGapTip>
   <OrderedWork.Config.General.LockManualPrimary>Lock manually equipped primary</OrderedWork.Config.General.LockManualPrimary>
   <OrderedWork.Config.General.LockManualPrimaryTip>On: manually equipping a primary from Addable or direct equip locks that weapon against automatic primary changes. Off: manual equip leaves the current primary plan unchanged.</OrderedWork.Config.General.LockManualPrimaryTip>
+  <OrderedWork.Config.General.EquipmentAnchorSearchCount>Anchors explored: {0}</OrderedWork.Config.General.EquipmentAnchorSearchCount>
   <OrderedWork.Config.General.EquipmentAnchorOverlapWarning>Warn about overlapping dressing anchors</OrderedWork.Config.General.EquipmentAnchorOverlapWarning>
   <OrderedWork.Config.General.EquipmentAnchorOverlapWarningTip>Shows a persistent alert when two anchors share a WorkType and are close enough to compete. Turn off to hide the alert.</OrderedWork.Config.General.EquipmentAnchorOverlapWarningTip>
   <OrderedWork.Config.General.EquipmentDebugSearchAreas>Show dressing search areas</OrderedWork.Config.General.EquipmentDebugSearchAreas>
@@ -573,8 +574,11 @@
   <OrderedWork.Equipment.DressingAnchorWorkTypes>WorkTypes: {0}</OrderedWork.Equipment.DressingAnchorWorkTypes>
   <OrderedWork.Equipment.DressingAnchorArea>Area: orbital trade beacon model. Walls and closed doors block the search.</OrderedWork.Equipment.DressingAnchorArea>
   <OrderedWork.Equipment.DressingAnchorOverlaps>Overlaps with: {0}</OrderedWork.Equipment.DressingAnchorOverlaps>
+  <OrderedWork.Equipment.DressingAnchorAdjustRadius>Adjust search radius...</OrderedWork.Equipment.DressingAnchorAdjustRadius>
+  <OrderedWork.Equipment.DressingAnchorRadiusSlider>Search radius: {0}</OrderedWork.Equipment.DressingAnchorRadiusSlider>
   <OrderedWork.Equipment.DressingAnchorUseDefaultRadius>Use default radius ({0})</OrderedWork.Equipment.DressingAnchorUseDefaultRadius>
-  <OrderedWork.Equipment.DressingAnchorRadiusOption>Radius: {0}</OrderedWork.Equipment.DressingAnchorRadiusOption>
+  <OrderedWork.Equipment.DressingAnchorNextActive>Next active anchor</OrderedWork.Equipment.DressingAnchorNextActive>
+  <OrderedWork.Equipment.DressingAnchorGoTo>Go to {0}</OrderedWork.Equipment.DressingAnchorGoTo>
   <OrderedWork.Equipment.AnchorAdded>Dressing anchor added.</OrderedWork.Equipment.AnchorAdded>
   <OrderedWork.Equipment.AnchorRemoved>Dressing anchor removed.</OrderedWork.Equipment.AnchorRemoved>
   <OrderedWork.Alert.DressingAnchorOverlap.Label>Overlapping dressing anchors</OrderedWork.Alert.DressingAnchorOverlap.Label>

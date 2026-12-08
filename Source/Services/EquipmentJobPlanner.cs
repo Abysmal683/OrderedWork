@@ -36,19 +36,19 @@ namespace OrderedWork.Services
                 return jobs;
             }
 
-            Thing? anchor = DressingAnchorService.FindNearest(pawn, activeWorkOverride);
-            int? anchorRadius = anchor != null
-                ? searchRadiusOverride ?? DressingAnchorService.RadiusFor(anchor)
-                : searchRadiusOverride;
-            EquipmentSearchOrigin? searchOrigin = anchor != null
-                ? EquipmentSearchOrigin.FromCenter(pawn,
-                    anchor.InteractionCell.IsValid ? anchor.InteractionCell : anchor.Position,
-                    anchorRadius, wholeMap)
-                : EquipmentSearchOrigin.FromJob(pawn, sourceJob, anchorRadius,
+            PathCostCache pathCosts = new PathCostCache();
+            int count = Math.Max(1, OrderedWorkMod.Settings?.equipmentAnchorSearchCount ?? 3);
+            IntVec3 workCenter = EquipmentSearchOrigin.WorkCenterFor(pawn, sourceJob);
+            List<Thing> anchors = DressingAnchorService.FindBest(pawn,
+                activeWorkOverride, count, pathCosts, workCenter);
+            EquipmentSearchOrigin? searchOrigin = anchors.Count > 0
+                ? EquipmentSearchOrigin.FromAnchors(pawn, anchors,
+                    searchRadiusOverride, wholeMap)
+                : EquipmentSearchOrigin.FromJob(pawn, sourceJob, searchRadiusOverride,
                     wholeMap);
             Func<string, bool> available = defName =>
                 EquipmentStockService.IsApparelAvailable(pawn, defName,
-                    anchorRadius, wholeMap, searchOrigin);
+                    searchRadiusOverride, wholeMap, searchOrigin);
             EquipmentPlanBuild build = EquipmentPlanBuilder.Build(
                 pawn, entry!, catalog, sets, available, activeWorkOverride);
             plan = build.Plan;
@@ -59,11 +59,11 @@ namespace OrderedWork.Services
                 return jobs;
             }
 
-            PathCostCache pathCosts = new PathCostCache();
             if (!primaryOnly)
             {
                 EquipmentApparelPlanner.BuildApparelJobs(pawn, plan, build.ActiveSets,
-                    catalog, anchorRadius, wholeMap, pathCosts, jobs, searchOrigin);
+                    catalog, searchRadiusOverride, wholeMap, pathCosts, jobs,
+                    searchOrigin);
                 Job? vanillaApparel = EquipmentApparelPlanner.TryBuildVanillaApparelJob(
                     pawn, plan, catalog);
                 if (vanillaApparel != null)

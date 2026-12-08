@@ -64,9 +64,16 @@ Search radius setting:
 
 The gizmo applies to all selected colonists; downed pawns are ignored.
 
-Dressing anchor radius:
+Dressing anchor radius and navigation:
 
-- right-click an active anchor gizmo;
-- choose `Use default radius` to follow the global setting;
-- or pick 8, 12, 16, 20, 24, 30 or 40 cells for that anchor;
-- the per-anchor radius is saved with the anchor and drives its search area, overlay and gizmo description.
+- right-click an anchor gizmo;
+- `Adjust search radius...` opens a 5–80 slider;
+- `Use default radius` follows the global setting;
+- the per-anchor radius is saved with the anchor and drives its search area, overlay and gizmo description;
+- the same right-click menu lists active anchors and offers `Next active anchor`, which cycles and wraps to the first.
+
+Anchor exploration:
+
+- `Anchors explored` is a 1–10 slider, default 3;
+- anchors are ranked by path cost, proximity to the current work target, and the number of distinct apparel defs stored in the anchor (def presence, not quality);
+- the top N anchors contribute their wall-aware areas to the same search, so more anchors can be kept without a hard anchor-count limit.

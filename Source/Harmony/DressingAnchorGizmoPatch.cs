@@ -19,8 +19,6 @@ namespace OrderedWork.Harmony
                 MenuFactory?.Invoke() ?? Enumerable.Empty<FloatMenuOption>();
         }
 
-        private static readonly int[] RadiusOptions = { 8, 12, 16, 20, 24, 30, 40 };
-
         [HarmonyLib.HarmonyPostfix]
         private static IEnumerable<Gizmo> Postfix(IEnumerable<Gizmo> __result,
             Thing __instance)
@@ -46,34 +44,86 @@ namespace OrderedWork.Harmony
                 icon = TexButton.Info,
                 isActive = () => DressingAnchorService.IsAnchor(building),
                 toggleAction = delegate { DressingAnchorService.Toggle(building); },
-                MenuFactory = active
-                    ? () => BuildRadiusMenu(building)
-                    : null
+                MenuFactory = () => BuildAnchorMenu(building)
             });
             return result;
         }
 
-        private static IEnumerable<FloatMenuOption> BuildRadiusMenu(Thing anchor)
+        private static IEnumerable<FloatMenuOption> BuildAnchorMenu(Thing anchor)
         {
-            int defaultRadius = OrderedWorkMod.Settings?.equipmentSearchRadius
-                ?? OrderedWorkSettings.DefaultEquipmentSearchRadius;
-            yield return new FloatMenuOption(
-                string.Format(
+            if (DressingAnchorService.IsAnchor(anchor))
+            {
+                yield return new FloatMenuOption(
                     OrderedWorkText.T(
-                        "OrderedWork.Equipment.DressingAnchorUseDefaultRadius",
-                        "Use default radius ({0})"),
-                    defaultRadius),
-                delegate { DressingAnchorService.SetRadius(anchor, 0); });
-            foreach (int radius in RadiusOptions)
+                        "OrderedWork.Equipment.DressingAnchorAdjustRadius",
+                        "Adjust search radius..."),
+                    delegate
+                    {
+                        int current = DressingAnchorService.RadiusFor(anchor);
+                        Find.WindowStack.Add(new Dialog_Slider(
+                            value => string.Format(
+                                OrderedWorkText.T(
+                                    "OrderedWork.Equipment.DressingAnchorRadiusSlider",
+                                    "Search radius: {0}"),
+                                value),
+                            5,
+                            80,
+                            value => DressingAnchorService.SetRadius(anchor, value),
+                            current,
+                            1f));
+                    });
+                yield return new FloatMenuOption(
+                    string.Format(
+                        OrderedWorkText.T(
+                            "OrderedWork.Equipment.DressingAnchorUseDefaultRadius",
+                            "Use default radius ({0})"),
+                        OrderedWorkMod.Settings?.equipmentSearchRadius
+                            ?? OrderedWorkSettings.DefaultEquipmentSearchRadius),
+                    delegate { DressingAnchorService.SetRadius(anchor, 0); });
+            }
+
+            List<Thing> anchors = DressingAnchorService.FindAnchors(anchor.Map);
+            if (anchors.Count == 0)
+            {
+                yield break;
+            }
+            yield return new FloatMenuOption(
+                OrderedWorkText.T(
+                    "OrderedWork.Equipment.DressingAnchorNextActive",
+                    "Next active anchor"),
+                delegate { JumpToAnchor(NextAnchor(anchor)); });
+            foreach (Thing active in anchors)
             {
                 yield return new FloatMenuOption(
                     string.Format(
                         OrderedWorkText.T(
-                            "OrderedWork.Equipment.DressingAnchorRadiusOption",
-                            "Radius: {0}"),
-                        radius),
-                    delegate { DressingAnchorService.SetRadius(anchor, radius); });
+                            "OrderedWork.Equipment.DressingAnchorGoTo",
+                            "Go to {0}"),
+                        active.LabelCap),
+                    delegate { JumpToAnchor(active); });
             }
+        }
+
+        private static Thing? NextAnchor(Thing current)
+        {
+            List<Thing> anchors = DressingAnchorService.FindAnchors(current.Map);
+            if (anchors.Count == 0)
+            {
+                return null;
+            }
+            int index = anchors.IndexOf(current);
+            return anchors[(index + 1) % anchors.Count];
+        }
+
+        private static void JumpToAnchor(Thing? anchor)
+        {
+            if (anchor?.Map == null)
+            {
+                return;
+            }
+            Find.Selector.ClearSelection();
+            Find.Selector.Select(anchor, true, false);
+            CameraJumper.TryJump(anchor.Position, anchor.Map);
         }
 
         private static string Description(Thing anchor)

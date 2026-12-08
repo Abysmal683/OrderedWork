@@ -33,6 +33,32 @@ namespace OrderedWork.Services
             areaCells = wholeMap ? null : WallAwareArea.Build(map, Centers, Radius);
         }
 
+        private EquipmentSearchOrigin(Map map, IReadOnlyList<IntVec3> centers,
+            IReadOnlyList<int> radii, IntVec3 pawnCenter, IntVec3 targetCenter,
+            bool wholeMap)
+        {
+            PawnCenter = pawnCenter;
+            TargetCenter = targetCenter;
+            Centers = centers;
+            Radius = radii.Count > 0 ? Math.Max(1, radii[0]) : 1;
+            WholeMap = wholeMap;
+            if (wholeMap)
+            {
+                areaCells = null;
+                return;
+            }
+            List<AreaCenter> points =
+                new List<AreaCenter>(centers.Count);
+            for (int i = 0; i < centers.Count; i++)
+            {
+                int radius = i < radii.Count
+                    ? Math.Max(1, radii[i])
+                    : Radius;
+                points.Add(new AreaCenter(centers[i], radius));
+            }
+            areaCells = WallAwareArea.Build(map, points);
+        }
+
         internal bool Contains(IntVec3 cell)
         {
             return areaCells == null || areaCells.Contains(cell);
@@ -49,6 +75,51 @@ namespace OrderedWork.Services
                 ?? OrderedWorkMod.Settings?.equipmentSearchRadius
                 ?? OrderedWorkSettings.DefaultEquipmentSearchRadius;
             return Record(pawn, pawn.Position, center, radius, wholeMap);
+        }
+
+        internal static EquipmentSearchOrigin? FromAnchors(Pawn pawn,
+            IReadOnlyList<Thing> anchors, int? searchRadiusOverride, bool wholeMap)
+        {
+            if (pawn?.Map == null || anchors == null || anchors.Count == 0)
+            {
+                return null;
+            }
+            int pawnRadius = searchRadiusOverride
+                ?? OrderedWorkMod.Settings?.equipmentSearchRadius
+                ?? OrderedWorkSettings.DefaultEquipmentSearchRadius;
+            List<IntVec3> centers = new List<IntVec3>(anchors.Count + 1)
+            {
+                pawn.Position
+            };
+            List<int> radii = new List<int>(anchors.Count + 1)
+            {
+                Math.Max(1, pawnRadius)
+            };
+            foreach (Thing anchor in anchors)
+            {
+                if (anchor?.Spawned != true)
+                {
+                    continue;
+                }
+                centers.Add(anchor.InteractionCell.IsValid
+                    ? anchor.InteractionCell
+                    : anchor.Position);
+                radii.Add(searchRadiusOverride
+                    ?? DressingAnchorService.RadiusFor(anchor));
+            }
+            IntVec3 target = centers.Count > 1 ? centers[1] : pawn.Position;
+            EquipmentSearchOrigin origin = new EquipmentSearchOrigin(pawn.Map,
+                centers, radii, pawn.Position, target, wholeMap);
+            PawnWorkOrder? entry = OrderedWorkGameComponent.GetOrCreate()?.GetEntry(pawn);
+            if (entry != null)
+            {
+                entry.equipmentDebugCenter = pawn.Position;
+                entry.equipmentDebugSecondCenter = target;
+                entry.equipmentDebugRadius = Math.Max(1, pawnRadius);
+                entry.equipmentDebugValid = true;
+                entry.equipmentDebugSecondValid = target != pawn.Position;
+            }
+            return origin;
         }
 
         internal static EquipmentSearchOrigin? FromJob(Pawn pawn, Job? sourceJob,
@@ -82,7 +153,7 @@ namespace OrderedWork.Services
             return origin;
         }
 
-        private static IntVec3 WorkCenterFor(Pawn pawn, Job? job)
+        internal static IntVec3 WorkCenterFor(Pawn pawn, Job? job)
         {
             Thing? targetA = job?.targetA.Thing;
             Thing? targetB = job?.targetB.Thing;

@@ -87,6 +87,93 @@ namespace OrderedWork.Services
                 || thing is Building_Bookcase;
         }
 
+        internal static List<Thing> FindBest(Pawn pawn, WorkTypeDef? workType,
+            int max, PathCostCache costs, IntVec3 workCenter)
+        {
+            List<Thing> result = new List<Thing>();
+            if (pawn?.Map == null || max <= 0)
+            {
+                return result;
+            }
+            if (!workCenter.IsValid)
+            {
+                workCenter = pawn.Position;
+            }
+            List<Thing> candidates = FindAnchors(pawn.Map)
+                .Where(anchor => MatchesWorkType(Get(anchor), workType))
+                .Where(anchor => pawn.CanReach(anchor, PathEndMode.ClosestTouch,
+                    Danger.Deadly))
+                .ToList();
+            return candidates
+                .Select(anchor => new
+                {
+                    Anchor = anchor,
+                    Cost = costs.Cost(pawn, anchor),
+                    Score = ScoreAnchor(pawn, anchor, costs, workCenter)
+                })
+                .OrderByDescending(value => value.Score)
+                .ThenBy(value => value.Cost)
+                .Take(max)
+                .Select(value => value.Anchor)
+                .ToList();
+        }
+
+        private static bool MatchesWorkType(DressingAnchorSettings? settings,
+            WorkTypeDef? workType)
+        {
+            return workType == null
+                || settings?.workTypes == null
+                || settings.workTypes.Count == 0
+                || settings.workTypes.Contains(workType.defName);
+        }
+
+        private static float ScoreAnchor(Pawn pawn, Thing anchor,
+            PathCostCache costs, IntVec3 workCenter)
+        {
+            float cost = costs.Cost(pawn, anchor);
+            if (cost >= float.MaxValue)
+            {
+                return float.MinValue;
+            }
+            float pathScore = 1f / (1f + cost / 20f);
+            float routeScore = 1f / (1f
+                + anchor.Position.DistanceTo(workCenter) / 15f);
+            int storedDefs = CountDistinctApparelDefs(anchor);
+            float stockScore = Math.Min(storedDefs, 6) / 6f;
+            return pathScore * 2.5f + routeScore * 2f + stockScore * 1.5f;
+        }
+
+        private static int CountDistinctApparelDefs(Thing anchor)
+        {
+            HashSet<string> defs = new HashSet<string>(StringComparer.Ordinal);
+            if (anchor is Building_OutfitStand stand)
+            {
+                foreach (Thing thing in stand.HeldItems)
+                {
+                    AddApparelDef(defs, thing);
+                }
+            }
+            foreach (IntVec3 cell in anchor.OccupiedRect().Cells)
+            {
+                foreach (Thing thing in anchor.Map.thingGrid.ThingsListAt(cell))
+                {
+                    if (thing != anchor)
+                    {
+                        AddApparelDef(defs, thing);
+                    }
+                }
+            }
+            return defs.Count;
+        }
+
+        private static void AddApparelDef(HashSet<string> defs, Thing thing)
+        {
+            if (thing is Apparel apparel)
+            {
+                defs.Add(apparel.def.defName);
+            }
+        }
+
         internal static Thing? FindNearest(Pawn pawn, WorkTypeDef? workType)
         {
             if (pawn?.Map == null)

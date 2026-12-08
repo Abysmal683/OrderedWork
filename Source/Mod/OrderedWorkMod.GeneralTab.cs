@@ -78,6 +78,18 @@ namespace OrderedWork
                         80f,
                         true,
                         string.Format(ConfigText("OrderedWork.Config.General.EquipmentRadius", "Search radius: {0}"), Settings.equipmentSearchRadius)));
+                    Rect anchorCountRect = list.GetRect(24f);
+                    Settings.equipmentAnchorSearchCount = Mathf.RoundToInt(
+                        Widgets.HorizontalSlider(
+                            anchorCountRect,
+                            Settings.equipmentAnchorSearchCount,
+                            1f,
+                            10f,
+                            true,
+                            string.Format(ConfigText(
+                                "OrderedWork.Config.General.EquipmentAnchorSearchCount",
+                                "Anchors explored: {0}"),
+                                Settings.equipmentAnchorSearchCount)));
                     list.CheckboxLabeled(
                         ConfigText("OrderedWork.Config.General.EquipmentAnchorOverlapWarning",
                             "Warn about overlapping dressing anchors"),
