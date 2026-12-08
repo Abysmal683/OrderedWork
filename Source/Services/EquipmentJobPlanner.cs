@@ -25,7 +25,8 @@ namespace OrderedWork.Services
             WorkTypeDef? activeWorkOverride,
             int? searchRadiusOverride,
             bool wholeMap,
-            out EquipmentPlan plan)
+            out EquipmentPlan plan,
+            bool primaryOnly = false)
         {
             List<Job> jobs = new List<Job>();
             plan = new EquipmentPlan();
@@ -48,18 +49,24 @@ namespace OrderedWork.Services
             }
 
             PathCostCache pathCosts = new PathCostCache();
-            EquipmentApparelPlanner.BuildApparelJobs(pawn, plan, build.ActiveSets,
-                catalog, searchRadiusOverride, wholeMap, pathCosts, jobs);
-            Job? vanillaApparel = EquipmentApparelPlanner.TryBuildVanillaApparelJob(
-                pawn, plan, catalog);
-            if (vanillaApparel != null)
+            if (!primaryOnly)
             {
-                jobs.Add(vanillaApparel);
+                EquipmentApparelPlanner.BuildApparelJobs(pawn, plan, build.ActiveSets,
+                    catalog, searchRadiusOverride, wholeMap, pathCosts, jobs);
+                Job? vanillaApparel = EquipmentApparelPlanner.TryBuildVanillaApparelJob(
+                    pawn, plan, catalog);
+                if (vanillaApparel != null)
+                {
+                    jobs.Add(vanillaApparel);
+                }
             }
             EquipmentPrimaryPlanner.BuildPrimaryJobs(pawn, entry!, plan,
                 build.ActiveSets, searchRadiusOverride, wholeMap, pathCosts, jobs);
-            EquipmentInventoryPlanner.AddInventoryJobs(pawn, plan,
-                searchRadiusOverride, wholeMap, pathCosts, jobs);
+            if (!primaryOnly)
+            {
+                EquipmentInventoryPlanner.AddInventoryJobs(pawn, plan,
+                    searchRadiusOverride, wholeMap, pathCosts, jobs);
+            }
             return EquipmentJobOrderer.OrderGroundByDistance(pawn,
                 EquipmentJobOrderer.OrderJobs(plan, jobs), pathCosts);
         }

@@ -453,6 +453,9 @@
   <OrderedWork.Equipment.Metadata.PinFirst>Fija un ítem primero.</OrderedWork.Equipment.Metadata.PinFirst>
   <OrderedWork.Equipment.Metadata.NoPin>No hay ítem fijado.</OrderedWork.Equipment.Metadata.NoPin>
   <OrderedWork.Equipment.Metadata.Inventory>Inventario</OrderedWork.Equipment.Metadata.Inventory>
+  <OrderedWork.Equipment.EquipPrimary>Equipar primaria</OrderedWork.Equipment.EquipPrimary>
+  <OrderedWork.Equipment.EquipPrimaryTip>Genera solo trabajos de arma primaria. La ropa y el inventario no se tocan.</OrderedWork.Equipment.EquipPrimaryTip>
+  <OrderedWork.Equipment.PrimaryEquipNothing>No hay cambios de equipo primario.</OrderedWork.Equipment.PrimaryEquipNothing>
   <OrderedWork.Equipment.EquipNow>Equipar ahora</OrderedWork.Equipment.EquipNow>
   <OrderedWork.Config.General.EquipmentSection>Sistema de equipo</OrderedWork.Config.General.EquipmentSection>
   <OrderedWork.Config.General.EquipmentEnabled>Activar sistema de equipo</OrderedWork.Config.General.EquipmentEnabled>

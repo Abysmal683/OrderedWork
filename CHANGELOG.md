@@ -10,6 +10,9 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Work Control pawn rows now support session-only Copy/Paste of WorkTypes, givers or both. Paste targets the clicked pawn, or the whole 2+ pawn selection when the clicked pawn is selected; messages name source and destination. WorkTypes filter incapable targets; givers apply only to compatible existing WorkTypes.
 - The pawn Work panel now has a two-level clipboard: copy/paste WorkTypes, giver order, or both independently. WorkType paste filters incapable types; giver paste applies only to compatible WorkTypes already present on the target, preserves mod/runtime givers from the target effective order, and never creates an override when the resulting order matches the global order.
 
+### Added
+- Weapons & equipables now has an **Equip primary** search button. It builds only primary jobs, respects the forced primary, and leaves apparel/inventory untouched; queued intents keep the primary-only scope.
+
 ### Changed
 - Health cleanup: `Dialog_EquipmentEditor.Added` is split into core, global, local and drag partials; drag state remains in the core partial and call order is unchanged.
 - Health cleanup: `EquipmentExecutionService` is split into shared core, equip, inventory and wear partials without behavior changes.

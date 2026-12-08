@@ -14,21 +14,52 @@ using Verse.AI;
 namespace OrderedWork.UI
 {
     public partial class Dialog_WorkControlDetails
-    {        private void DrawPawnWeapons(Rect area)
+    {        private void DrawPawnWeapons(Rect area, EquipmentCatalogSnapshot catalog,
+            List<EquipmentSet> sets)
         {
             UiRows rows = new UiRows(area, 22f, 4f);
-            Widgets.Label(rows.Next(22f),
+            Rect header = rows.Next(22f);
+            float equipWidth = Mathf.Min(118f, Mathf.Max(76f, header.width * 0.38f));
+            Widgets.LabelEllipses(new Rect(header.x, header.y,
+                Mathf.Max(20f, header.width - equipWidth - 4f), header.height),
                 T("OrderedWork.Equipment.WeaponsEquipables", "Weapons & equipables"));
+            PawnWorkOrder? weaponOrder = OrderedWorkGameComponent.GetOrCreate()?.GetEntry(pawn);
 
             ThingWithComps? primary = pawn.equipment?.Primary;
             ThingWithComps? pending = EquipmentDressTracker.PendingEquip(pawn).FirstOrDefault();
             ThingWithComps? display = primary ?? pending;
-            PawnWorkOrder? weaponOrder = OrderedWorkGameComponent.GetOrCreate()?.GetEntry(pawn);
             string? forcedDef = PrimaryEquipmentPolicy.LockedDefName(weaponOrder);
             bool primaryForced = forcedDef != null
                 && display != null
                 && string.Equals(forcedDef, display.def.defName, StringComparison.Ordinal);
             bool primaryMismatch = forcedDef != null && !primaryForced;
+            Rect primaryEquip = new Rect(header.xMax - equipWidth, header.y,
+                equipWidth, 20f);
+            if (UiButtonBar.ButtonEllipsis(primaryEquip,
+                T("OrderedWork.Equipment.EquipPrimary", "Equip primary"),
+                weaponOrder != null,
+                T("OrderedWork.Equipment.EquipPrimaryTip",
+                    "Builds only primary weapon jobs. Apparel and inventory are untouched.")))
+            {
+                int result = EquipmentExecutionService.EquipNow(pawn, weaponOrder,
+                    catalog, sets, queue: UiKeyBindings.QueueOrder, primaryOnly: true);
+                if (result > 0)
+                {
+                    Messages.Message(string.Format(
+                        T("OrderedWork.Equipment.EquipQueued", "Queued {0} equipment job(s)."),
+                        result), MessageTypeDefOf.TaskCompletion, false);
+                }
+                else if (result == 0)
+                {
+                    Messages.Message(T("OrderedWork.Equipment.PrimaryEquipNothing",
+                        "No primary equipment change."), MessageTypeDefOf.RejectInput, false);
+                }
+                else
+                {
+                    Messages.Message(T("OrderedWork.Equipment.EquipNothing",
+                        "No active equipment plan."), MessageTypeDefOf.RejectInput, false);
+                }
+            }
             Rect card = rows.Next(Mathf.Min(UiCard.RowHeight(true), Mathf.Max(44f, rows.Remaining.height)));
             Widgets.DrawBoxSolid(card, UiColors.Card);
             Widgets.DrawBox(card, 1);

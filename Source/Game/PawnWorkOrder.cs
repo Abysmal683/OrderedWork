@@ -48,6 +48,9 @@ namespace OrderedWork.Data
         /// <summary>Runtime-only WorkType captured when a queued Equip now intent is created.</summary>
         public WorkTypeDef? equipmentActiveWorkType;
 
+        /// <summary>Runtime flag for a queued Equip now intent limited to the primary.</summary>
+        public bool equipmentPrimaryOnlyIntent;
+
         public void ExposeData()
         {
             Scribe_References.Look(ref pawn, "pawn");

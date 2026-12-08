@@ -21,7 +21,8 @@ namespace OrderedWork.Services
             List<EquipmentSet> sets,
             int? searchRadiusOverride = null,
             bool wholeMap = false,
-            bool queue = false)
+            bool queue = false,
+            bool primaryOnly = false)
         {
             if (!CanExecute(pawn, entry))
             {
@@ -67,7 +68,8 @@ namespace OrderedWork.Services
                     activeWork,
                     searchRadiusOverride,
                     wholeMap,
-                    out plan);
+                    out plan,
+                    primaryOnly);
                 if (jobs.Count == 0)
                 {
                     if (plan.Selections.Count == 0 && string.IsNullOrWhiteSpace(plan.PrimaryEquipmentDefName)
