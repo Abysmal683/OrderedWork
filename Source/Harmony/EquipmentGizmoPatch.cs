@@ -14,6 +14,7 @@ using Verse;
 
 namespace OrderedWork.Harmony
 {
+    [StaticConstructorOnStartup]
     [HarmonyLib.HarmonyPatch(typeof(Pawn), nameof(Pawn.GetGizmos))]
     internal static class EquipmentGizmoPatch
     {
