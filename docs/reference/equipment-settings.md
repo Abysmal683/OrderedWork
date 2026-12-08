@@ -64,15 +64,23 @@ Search radius setting:
 
 The gizmo applies to all selected colonists; downed pawns are ignored.
 
-Dressing anchor radius, WorkTypes and navigation:
+Dressing anchor configuration and navigation:
 
-- right-click an anchor gizmo;
-- `Adjust search radius...` opens a live 5–80 slider; the selected anchor area updates while moving it;
-- `Use default radius` follows the global setting;
-- `Configure WorkTypes...` opens a searchable checklist; every row toggles one WorkType for that anchor, and no checked entries means all WorkTypes;
-- the per-anchor radius and WorkTypes are saved with the anchor and drive its search, overlay and gizmo description;
-- `Search anchors...` opens a searchable panel using the anchor label, storage group name, WorkTypes and position; selecting a row jumps to it;
+- activating an inactive anchor opens a non-pausing combined configuration dialog;
+- the dialog has a live 5–80 radius slider, a searchable WorkType checklist, `Accept`, `Default` and `Cancel`;
+- moving the slider previews the selected anchor area; `Cancel` or closing the window restores the previous radius and WorkTypes, and cancels a just-activated anchor;
+- `Default` applies the global default radius and all WorkTypes, then closes;
+- WorkType rows support click-and-drag painting; at least one must remain selected, with a temporary rejection message;
+- right-click an active anchor → `Configure anchor...` reopens the same dialog;
+- `Search anchors...` opens a searchable panel using the anchor label, storage group name, WorkTypes and position; rows show the live building icon, a tooltip and a border, and selecting one jumps to it;
 - `Next active anchor` cycles through active anchors and wraps to the first.
+
+Simple Sidearms compatibility:
+
+- optional API bridge, no hard dependency;
+- when Simple Sidearms is loaded and the setting is on, Ordered Work leaves non-tool primaries (bows, guns, etc.) to Simple Sidearms;
+- real work tools still use the Ordered Work primary path;
+- an explicit Simple Sidearms forced weapon/unarmed intent always suppresses Ordered Work primary changes.
 
 Anchor overlap:
 

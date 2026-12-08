@@ -18,6 +18,7 @@ namespace OrderedWork
         public bool equipmentIdleWholeMap;
         public int equipmentSearchRadius = DefaultEquipmentSearchRadius;
         public int equipmentAnchorSearchCount = 3;
+        public bool equipmentDeferWeaponsToSidearms = true;
         public int equipmentSearchSettingsVersion;
         public bool equipmentAnchorOverlapWarning = true;
         public bool equipmentDebugSearchAreas;
@@ -56,6 +57,8 @@ namespace OrderedWork
                 DefaultEquipmentSearchRadius);
             Scribe_Values.Look(ref equipmentAnchorSearchCount,
                 "equipmentAnchorSearchCount", 3);
+            Scribe_Values.Look(ref equipmentDeferWeaponsToSidearms,
+                "equipmentDeferWeaponsToSidearms", true);
             Scribe_Values.Look(ref equipmentAnchorOverlapWarning, "equipmentAnchorOverlapWarning", true);
             Scribe_Values.Look(ref equipmentDebugSearchAreas, "equipmentDebugSearchAreas", false);
             Scribe_Values.Look(ref equipmentApparelDragGap, "equipmentApparelDragGap", true);

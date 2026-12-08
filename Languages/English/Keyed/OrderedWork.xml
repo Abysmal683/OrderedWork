@@ -471,6 +471,8 @@
   <OrderedWork.Config.General.LockManualPrimary>Lock manually equipped primary</OrderedWork.Config.General.LockManualPrimary>
   <OrderedWork.Config.General.LockManualPrimaryTip>On: manually equipping a primary from Addable or direct equip locks that weapon against automatic primary changes. Off: manual equip leaves the current primary plan unchanged.</OrderedWork.Config.General.LockManualPrimaryTip>
   <OrderedWork.Config.General.EquipmentAnchorSearchCount>Anchors explored: {0}</OrderedWork.Config.General.EquipmentAnchorSearchCount>
+  <OrderedWork.Config.General.EquipmentDeferWeaponsToSidearms>Defer non-tool primaries to Simple Sidearms</OrderedWork.Config.General.EquipmentDeferWeaponsToSidearms>
+  <OrderedWork.Config.General.EquipmentDeferWeaponsToSidearmsTip>When Simple Sidearms is loaded, leave bows, guns and other non-tool primaries to it. Ordered Work still equips real work tools.</OrderedWork.Config.General.EquipmentDeferWeaponsToSidearmsTip>
   <OrderedWork.Config.General.EquipmentAnchorOverlapWarning>Warn about overlapping dressing anchors</OrderedWork.Config.General.EquipmentAnchorOverlapWarning>
   <OrderedWork.Config.General.EquipmentAnchorOverlapWarningTip>Shows a persistent alert when two anchors share a WorkType and are close enough to compete. Turn off to hide the alert.</OrderedWork.Config.General.EquipmentAnchorOverlapWarningTip>
   <OrderedWork.Config.General.EquipmentDebugSearchAreas>Show dressing search areas</OrderedWork.Config.General.EquipmentDebugSearchAreas>
@@ -577,18 +579,24 @@
   <OrderedWork.Equipment.DressingAnchorRadiusTitle>Dressing anchor radius</OrderedWork.Equipment.DressingAnchorRadiusTitle>
   <OrderedWork.Equipment.DressingAnchorLivePreview>Changes apply immediately and are saved with the anchor.</OrderedWork.Equipment.DressingAnchorLivePreview>
   <OrderedWork.Equipment.DressingAnchorOverlaps>Overlaps with: {0}</OrderedWork.Equipment.DressingAnchorOverlaps>
+  <OrderedWork.Equipment.DressingAnchorConfigure>Configure anchor...</OrderedWork.Equipment.DressingAnchorConfigure>
+  <OrderedWork.Equipment.DressingAnchorConfigTitle>Dressing anchor configuration</OrderedWork.Equipment.DressingAnchorConfigTitle>
+  <OrderedWork.Equipment.DressingAnchorAccept>Accept</OrderedWork.Equipment.DressingAnchorAccept>
+  <OrderedWork.Equipment.DressingAnchorDefault>Default</OrderedWork.Equipment.DressingAnchorDefault>
+  <OrderedWork.Equipment.DressingAnchorCancel>Cancel</OrderedWork.Equipment.DressingAnchorCancel>
   <OrderedWork.Equipment.DressingAnchorAdjustRadius>Adjust search radius...</OrderedWork.Equipment.DressingAnchorAdjustRadius>
   <OrderedWork.Equipment.DressingAnchorRadiusSlider>Search radius: {0}</OrderedWork.Equipment.DressingAnchorRadiusSlider>
   <OrderedWork.Equipment.DressingAnchorUseDefaultRadius>Use default radius ({0})</OrderedWork.Equipment.DressingAnchorUseDefaultRadius>
   <OrderedWork.Equipment.DressingAnchorNextActive>Next active anchor</OrderedWork.Equipment.DressingAnchorNextActive>
   <OrderedWork.Equipment.DressingAnchorSearchTitle>Dressing anchors</OrderedWork.Equipment.DressingAnchorSearchTitle>
   <OrderedWork.Equipment.DressingAnchorSearch>Search anchors.</OrderedWork.Equipment.DressingAnchorSearch>
-  <OrderedWork.Equipment.DressingAnchorSearchDetail>{0} cells  ·  {1}  ·  ({2}, {3})</OrderedWork.Equipment.DressingAnchorSearchDetail>
+  <OrderedWork.Equipment.DressingAnchorSearchDetail>{0} cells  ·  {1}</OrderedWork.Equipment.DressingAnchorSearchDetail>
   <OrderedWork.Equipment.DressingAnchorNoMatches>No active anchors match.</OrderedWork.Equipment.DressingAnchorNoMatches>
   <OrderedWork.Equipment.DressingAnchorConfigureWorkTypes>Configure WorkTypes...</OrderedWork.Equipment.DressingAnchorConfigureWorkTypes>
   <OrderedWork.Equipment.DressingAnchorWorkTypesTitle>Dressing anchor WorkTypes</OrderedWork.Equipment.DressingAnchorWorkTypesTitle>
   <OrderedWork.Equipment.DressingAnchorWorkTypesSearch>Search WorkTypes.</OrderedWork.Equipment.DressingAnchorWorkTypesSearch>
   <OrderedWork.Equipment.DressingAnchorWorkTypesNoMatches>No WorkTypes match.</OrderedWork.Equipment.DressingAnchorWorkTypesNoMatches>
+  <OrderedWork.Equipment.DressingAnchorAtLeastOne>At least one WorkType must remain selected.</OrderedWork.Equipment.DressingAnchorAtLeastOne>
   <OrderedWork.Equipment.AnchorAdded>Dressing anchor added.</OrderedWork.Equipment.AnchorAdded>
   <OrderedWork.Equipment.AnchorRemoved>Dressing anchor removed.</OrderedWork.Equipment.AnchorRemoved>
   <OrderedWork.Alert.DressingAnchorOverlap.Label>Overlapping dressing anchors</OrderedWork.Alert.DressingAnchorOverlap.Label>

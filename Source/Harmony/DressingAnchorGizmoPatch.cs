@@ -44,7 +44,15 @@ namespace OrderedWork.Harmony
                 defaultDesc = Description(building),
                 icon = TexButton.Info,
                 isActive = () => DressingAnchorService.IsAnchor(building),
-                toggleAction = delegate { DressingAnchorService.Toggle(building); },
+                toggleAction = delegate
+                {
+                    bool wasActive = DressingAnchorService.IsAnchor(building);
+                    DressingAnchorService.Toggle(building);
+                    if (!wasActive && DressingAnchorService.IsAnchor(building))
+                    {
+                        Find.WindowStack.Add(new Dialog_AnchorConfig(building, true));
+                    }
+                },
                 MenuFactory = () => BuildAnchorMenu(building)
             });
             return result;
@@ -56,27 +64,11 @@ namespace OrderedWork.Harmony
             {
                 yield return new FloatMenuOption(
                     OrderedWorkText.T(
-                        "OrderedWork.Equipment.DressingAnchorAdjustRadius",
-                        "Adjust search radius..."),
+                        "OrderedWork.Equipment.DressingAnchorConfigure",
+                        "Configure anchor..."),
                     delegate
                     {
-                        Find.WindowStack.Add(new Dialog_AnchorRadius(anchor));
-                    });
-                yield return new FloatMenuOption(
-                    string.Format(
-                        OrderedWorkText.T(
-                            "OrderedWork.Equipment.DressingAnchorUseDefaultRadius",
-                            "Use default radius ({0})"),
-                        OrderedWorkMod.Settings?.equipmentSearchRadius
-                            ?? OrderedWorkSettings.DefaultEquipmentSearchRadius),
-                    delegate { DressingAnchorService.SetRadius(anchor, 0); });
-                yield return new FloatMenuOption(
-                    OrderedWorkText.T(
-                        "OrderedWork.Equipment.DressingAnchorConfigureWorkTypes",
-                        "Configure WorkTypes..."),
-                    delegate
-                    {
-                        Find.WindowStack.Add(new Dialog_AnchorWorkTypes(anchor));
+                        Find.WindowStack.Add(new Dialog_AnchorConfig(anchor, false));
                     });
             }
 

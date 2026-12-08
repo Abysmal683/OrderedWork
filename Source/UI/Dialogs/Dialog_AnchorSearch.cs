@@ -53,10 +53,10 @@ namespace OrderedWork.UI
                 return;
             }
 
-            float contentHeight = matches.Count * 48f + 8f;
+            float contentHeight = matches.Count * 56f + 8f;
             UiScrollPane.Draw(list, ref scroll, contentHeight, this, delegate(Rect view)
             {
-                UiRows rows = new UiRows(view, 48f, 0f);
+                UiRows rows = new UiRows(view, 56f, 0f);
                 bool zebra = false;
                 foreach (Thing anchor in matches)
                 {
@@ -66,24 +66,26 @@ namespace OrderedWork.UI
                         Widgets.DrawBoxSolid(row, UiColors.RowZebra);
                     }
                     zebra = !zebra;
+                    Widgets.DrawBox(row, 1);
                     if (Mouse.IsOver(row))
                     {
                         Widgets.DrawHighlight(row);
                     }
 
                     string group = DressingAnchorService.AnchorGroupLabel(anchor);
-                    Widgets.Label(new Rect(row.x + 4f, row.y + 2f,
-                        Mathf.Max(0f, row.width - 8f), 22f),
+                    Widgets.ThingIcon(new Rect(row.x + 4f, row.y + 8f, 40f, 40f),
+                        anchor);
+                    Widgets.Label(new Rect(row.x + 50f, row.y + 4f,
+                        Mathf.Max(0f, row.width - 54f), 22f),
                         anchor.LabelCap + "  ·  " + group);
-                    Widgets.Label(new Rect(row.x + 4f, row.y + 24f,
-                        Mathf.Max(0f, row.width - 8f), 20f),
+                    Widgets.Label(new Rect(row.x + 50f, row.y + 28f,
+                        Mathf.Max(0f, row.width - 54f), 20f),
                         string.Format(
                             T("OrderedWork.Equipment.DressingAnchorSearchDetail",
-                                "{0} cells  ·  {1}  ·  ({2}, {3})"),
+                                "{0} cells  ·  {1}"),
                             DressingAnchorService.RadiusFor(anchor),
-                            DressingAnchorService.WorkTypeSummary(anchor),
-                            anchor.Position.x,
-                            anchor.Position.z));
+                            DressingAnchorService.WorkTypeSummary(anchor)));
+                    TooltipHandler.TipRegion(row, BuildTooltip(anchor, group));
                     if (Widgets.ButtonInvisible(row))
                     {
                         onSelect?.Invoke(anchor);
@@ -92,6 +94,22 @@ namespace OrderedWork.UI
                     }
                 }
             }, true, 0f, false);
+        }
+
+        private static string BuildTooltip(Thing anchor, string group)
+        {
+            return anchor.LabelCap
+                + "\n" + string.Format(
+                    T("OrderedWork.Equipment.DressingAnchorGroup", "Group: {0}"),
+                    group)
+                + "\n" + string.Format(
+                    T("OrderedWork.Equipment.DressingAnchorRadius",
+                        "Search radius: {0}"),
+                    DressingAnchorService.RadiusFor(anchor))
+                + "\n" + string.Format(
+                    T("OrderedWork.Equipment.DressingAnchorWorkTypes",
+                        "WorkTypes: {0}"),
+                    DressingAnchorService.WorkTypeSummary(anchor));
         }
 
         private static bool Matches(Thing anchor, string term)
