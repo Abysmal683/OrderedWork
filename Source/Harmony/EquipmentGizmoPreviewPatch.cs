@@ -95,7 +95,7 @@ namespace OrderedWork.Harmony
             int radius = OrderedWorkMod.Settings?.equipmentSearchRadius ?? 30;
             foreach (Thing anchor in anchors)
             {
-                if (anchor?.Map != map)
+                if (anchor?.Map != map || !Find.Selector.IsSelected(anchor))
                 {
                     continue;
                 }
@@ -114,13 +114,9 @@ namespace OrderedWork.Harmony
                     continue;
                 }
 
-                bool selected = Find.Selector.IsSelected(anchor);
-                bool conflict = conflictingAnchors.Contains(anchor);
-                Color color = conflict
-                    ? new Color(1f, 0.35f, 0.15f, selected ? 0.7f : 0.4f)
-                    : selected
-                        ? new Color(0.35f, 1f, 0.55f, 0.55f)
-                        : new Color(0.25f, 0.8f, 0.45f, 0.18f);
+                Color color = conflictingAnchors.Contains(anchor)
+                    ? new Color(1f, 0.35f, 0.15f, 0.7f)
+                    : new Color(0.35f, 1f, 0.55f, 0.55f);
                 GenDraw.DrawFieldEdges(cache.Cells, color, null, null, 2900);
             }
         }
