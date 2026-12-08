@@ -2571,3 +2571,7 @@ Rules:
 - L268: Future Work Control QoL: when a WorkType filter is active, offer sorting pawns by competency for that WorkType (best first), independent of current lane position. Not implemented; backlog after B6.
 
 - L269: Weapon penetration preview fixed: `WeaponComparer.Penetration` now reads actual projectile AP with a Thing; editor preview clamps unset melee tool AP (-1) to 0. Addable no longer shows multiplier/`-100%`. Build 0/0, tests pass, localization 0/0.
+
+- L270: Weapon AP follow-up: projectile detection now accepts any verb with a default projectile (not only `verb.Ranged`), covering short bows and modded verbs. Melee preview AP clamps -1 to 0. Build 0/0, tests pass, localization 0/0.
+
+- L271: Clothing module `+` picker can create and assign a new set in one flow. Name base is `pawn.LabelShort-RoleLabel`, suffixed with `-2`, `-3` until unique; save failure keeps the picker open. Build 0/0, tests pass, localization 0/0.

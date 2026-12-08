@@ -284,11 +284,11 @@ namespace OrderedWork.UI
                 .Where(value => assignedIds == null || !assignedIds.Contains(value.Id))
                 .OrderBy(value => value.Name, StringComparer.OrdinalIgnoreCase)
                 .ToList();
-            if (unassigned.Count > 0)
+            if (entry != null)
             {
                 Rect add = new Rect(header.xMax - 22f, header.y, 22f, 20f);
                 if (UiButtonBar.Button(add, "+", true,
-                    OrderedWorkText.T("OrderedWork.Equipment.AddSetHint", "Assign a set to this role.")))
+                    OrderedWorkText.T("OrderedWork.Equipment.AddSetHint", "Assign or create a set for this role.")))
                 {
                     Find.WindowStack.Add(new Dialog_EquipmentSetPicker(
                         OrderedWorkText.T("OrderedWork.Equipment.AssignSetTitle", "Assign a set"),
@@ -297,7 +297,8 @@ namespace OrderedWork.UI
                         {
                             ToggleAssignment(entry, role, item.Id);
                             selectedEquipmentSetId = item.Id;
-                        }));
+                        },
+                        delegate { return CreateSetForRole(entry, role); }));
                 }
             }
 
@@ -324,6 +325,31 @@ namespace OrderedWork.UI
                     tagStates.TryGetValue(assigned[i].Id, out EquipmentTagState? state)
                         ? state : null);
             }
+        }
+
+        private EquipmentSet? CreateSetForRole(PawnWorkOrder entry, EquipmentSetRole role)
+        {
+            string root = pawn.LabelShort + "-" + RoleLabel(role);
+            HashSet<string> existing = new HashSet<string>(
+                EquipmentSetStore.LoadAll().Select(value => value.Name),
+                StringComparer.OrdinalIgnoreCase);
+            string name = root;
+            for (int i = 2; existing.Contains(name) && i < 1000; i++)
+            {
+                name = root + "-" + i;
+            }
+            EquipmentSet created = new EquipmentSet
+            {
+                Name = name,
+                Role = role
+            };
+            if (!EquipmentSetStore.Save(created))
+            {
+                Messages.Message(OrderedWorkText.T("OrderedWork.Equipment.Editor.SaveFailed",
+                    "The equipment set could not be saved."), MessageTypeDefOf.RejectInput, false);
+                return null;
+            }
+            return created;
         }
 
         private void DrawAssignedSetRow(UiRows rows, PawnWorkOrder? entry, EquipmentSetRole role,

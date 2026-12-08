@@ -64,7 +64,8 @@ namespace OrderedWork.UI
         public static List<string> WeaponLines(ThingDef def)
         {
             List<string> lines = new List<string>();
-            VerbProperties? ranged = def.Verbs?.FirstOrDefault(verb => verb != null && verb.Ranged);
+            VerbProperties? ranged = def.Verbs?.FirstOrDefault(verb =>
+                verb?.defaultProjectile?.projectile != null);
             if (ranged != null)
             {
                 lines.Add(T("OrderedWork.Equipment.Editor.WeaponRanged", "Ranged"));

@@ -318,6 +318,8 @@
   <OrderedWork.Equipment.CopyUnavailable>That copy is no longer available.</OrderedWork.Equipment.CopyUnavailable>
   <OrderedWork.Equipment.AddSetHint>Assign a set to this role.</OrderedWork.Equipment.AddSetHint>
   <OrderedWork.Equipment.AssignedHint>Drag to reorder. Right-click to remove this assignment.</OrderedWork.Equipment.AssignedHint>
+  <OrderedWork.Equipment.NewSet>New set</OrderedWork.Equipment.NewSet>
+  <OrderedWork.Equipment.NewSetHint>Create and assign a new set here.</OrderedWork.Equipment.NewSetHint>
   <OrderedWork.Equipment.AssignSetTitle>Assign a set</OrderedWork.Equipment.AssignSetTitle>
   <OrderedWork.Equipment.AssignSetHint>Assign this set to the role.</OrderedWork.Equipment.AssignSetHint>
   <OrderedWork.Equipment.SearchSets>Search saved sets.</OrderedWork.Equipment.SearchSets>

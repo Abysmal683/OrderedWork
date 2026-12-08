@@ -129,8 +129,8 @@ namespace OrderedWork.Services
                 return 0f;
             }
             ProjectileProperties? projectile = weapon.def.Verbs?
-                .FirstOrDefault(verb => verb != null && verb.Ranged)
-                ?.defaultProjectile?.projectile;
+                .Select(verb => verb?.defaultProjectile?.projectile)
+                .FirstOrDefault(value => value != null);
             return projectile == null
                 ? 0f
                 : Mathf.Max(0f, projectile.GetArmorPenetration(weapon));

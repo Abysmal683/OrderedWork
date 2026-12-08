@@ -318,6 +318,8 @@
   <OrderedWork.Equipment.CopyUnavailable>Esa copia ya no está disponible.</OrderedWork.Equipment.CopyUnavailable>
   <OrderedWork.Equipment.AddSetHint>Asignar un conjunto a este rol.</OrderedWork.Equipment.AddSetHint>
   <OrderedWork.Equipment.AssignedHint>Arrastra para reordenar. Clic derecho para quitar esta asignación.</OrderedWork.Equipment.AssignedHint>
+  <OrderedWork.Equipment.NewSet>Nuevo conjunto</OrderedWork.Equipment.NewSet>
+  <OrderedWork.Equipment.NewSetHint>Crea y asigna un conjunto nuevo aquí.</OrderedWork.Equipment.NewSetHint>
   <OrderedWork.Equipment.AssignSetTitle>Asignar un conjunto</OrderedWork.Equipment.AssignSetTitle>
   <OrderedWork.Equipment.AssignSetHint>Asignar este conjunto al rol.</OrderedWork.Equipment.AssignSetHint>
   <OrderedWork.Equipment.SearchSets>Buscar conjuntos guardados.</OrderedWork.Equipment.SearchSets>

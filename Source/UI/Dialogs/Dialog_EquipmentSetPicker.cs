@@ -15,13 +15,15 @@ namespace OrderedWork.UI
     {
         private readonly List<EquipmentSet> sets;
         private readonly Action<EquipmentSet> onPick;
+        private readonly Func<EquipmentSet?>? create;
         private readonly string title;
         private string search = "";
         private Vector2 scroll;
 
         public Dialog_EquipmentSetPicker(string title, IEnumerable<EquipmentSet> sets,
-            Action<EquipmentSet> onPick)
+            Action<EquipmentSet> onPick, Func<EquipmentSet?>? create = null)
         {
+            this.create = create;
             this.title = title;
             this.sets = sets?.Where(value => value != null).ToList() ?? new List<EquipmentSet>();
             this.onPick = onPick;
@@ -45,6 +47,23 @@ namespace OrderedWork.UI
 
             search = UiSearchField.Draw(rows.Next(24f), search,
                 OrderedWorkText.T("OrderedWork.Equipment.SearchSets", "Search saved sets."));
+            if (create != null)
+            {
+                Rect createRect = rows.Next(24f);
+                if (UiButtonBar.Button(createRect,
+                    OrderedWorkText.T("OrderedWork.Equipment.NewSet", "New set"), true,
+                    OrderedWorkText.T("OrderedWork.Equipment.NewSetHint",
+                        "Create and assign a new set here.")))
+                {
+                    EquipmentSet? created = create();
+                    if (created != null)
+                    {
+                        onPick?.Invoke(created);
+                        Close();
+                        return;
+                    }
+                }
+            }
 
             string term = (search ?? "").Trim();
             List<EquipmentSet> filtered = sets
