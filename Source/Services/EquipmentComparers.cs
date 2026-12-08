@@ -124,10 +124,16 @@ namespace OrderedWork.Services
 
         internal static float Penetration(ThingWithComps weapon)
         {
-            return weapon?.def == null || weapon.def.IsMeleeWeapon ? 0f
-                : Mathf.Max(0.01f,
-                    weapon.GetStatValue(
-                        StatDefOf.RangedWeapon_ArmorPenetrationMultiplier, true));
+            if (weapon?.def == null || weapon.def.IsMeleeWeapon)
+            {
+                return 0f;
+            }
+            ProjectileProperties? projectile = weapon.def.Verbs?
+                .FirstOrDefault(verb => verb != null && verb.Ranged)
+                ?.defaultProjectile?.projectile;
+            return projectile == null
+                ? 0f
+                : Mathf.Max(0f, projectile.GetArmorPenetration(weapon));
         }
 
         internal static float Range(ThingWithComps weapon)

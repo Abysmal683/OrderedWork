@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using OrderedWork.Localization;
 using RimWorld;
+using UnityEngine;
 using Verse;
 
 namespace OrderedWork.UI
@@ -81,7 +82,7 @@ namespace OrderedWork.UI
                     lines.Add(T("OrderedWork.Equipment.Editor.WeaponDamage", "Damage ")
                         + projectile.GetDamageAmount(weapon!, null) + " · "
                         + T("OrderedWork.Equipment.Editor.WeaponPenetration", "Penetration ")
-                        + projectile.GetArmorPenetration(null).ToStringPercent() + " · "
+                        + Mathf.Max(0f, projectile.GetArmorPenetration(null)).ToStringPercent() + " · "
                         + (projectile.damageDef?.LabelCap.ToString() ?? ""));
                 }
                 lines.Add(T("OrderedWork.Equipment.Editor.WeaponAccuracy", "Accuracy T ")
@@ -96,7 +97,7 @@ namespace OrderedWork.UI
                     lines.Add(T("OrderedWork.Equipment.Editor.WeaponMelee", "Melee ") + tool.LabelCap
                         + " · " + T("OrderedWork.Equipment.Editor.WeaponDamage", "Damage ") + tool.power.ToString("0.#")
                         + " · " + T("OrderedWork.Equipment.Editor.WeaponPenetration", "Penetration ")
-                        + tool.armorPenetration.ToStringPercent() + " · "
+                        + Mathf.Max(0f, tool.armorPenetration).ToStringPercent() + " · "
                         + T("OrderedWork.Equipment.Editor.WeaponCooldown", "Cooldown ")
                         + tool.cooldownTime.ToString("0.00") + "s");
                 }

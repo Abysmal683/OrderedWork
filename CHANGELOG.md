@@ -23,6 +23,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Health cleanup: quantity modifiers are named by their actual 10x/100x role, cell multi-select uses the real Shift modifier, and the giver Reset all check compares loaded drafts instead of recomputing global orders during draw.
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - Hidden WorkType cache refresh no longer runs while a freshly generated pawn's work settings are uninitialized, avoiding the “did not have work settings initialized” error during debug spawning.
 
 - Equipment probes and row-drag diagnostics now obey the existing log categories instead of writing unconditionally; temporary manual-primary/equip-start trace logs were removed.
@@ -2437,32 +2438,38 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Remaining legacy: `splits`, `giverOrder`, `originalGiverOrder`, `workTypeOrder` pending their profile-backed replacements.
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - Re-added `ReturnSurplusGivers` in the restore path; it had been lost in a refactor. Givers present in the restored target but absent from its reference now move to their reference WorkType, appended at the end.
 - Reconcile live/profile before reset, so the live Firefighter extra is represented in the profile before Restore.
 - Delete split remains target-only.
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - Added live-profile reconciliation: givers that exist only in live WorkGiverDefs (the Firefighter extra) are returned to their reference WorkType in the profile before Merge/Reset is rendered or saved.
 - Reset and Merge now operate on reconciled profile state, eliminating the one-step-behind UI.
 - This targets the order-dependent Restore Firefighter/Patient failure.
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - Active profile name is initialized at Mod Settings entry and by Order/Merge/Reset, not only when General was opened. This was why reset/merge logged profile=default while test_1 was selected and changes landed in the wrong profile.
 - Merge editor and SaveMerge use the active profile/pending; live giver ownership is reconciled from profile + reference.
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - Merge editor now reads the profile/pending giver lists instead of live WorkGiverDefs.
 - SaveMerge now moves givers in the canonical profile, saves active+pending and applies immediately; it no longer relies on legacy MergeEntry application.
 - ApplyProfile now reconciles every live WorkGiverDef: profile ownership wins; givers absent from the profile return to their reference owner.
 - This addresses the live Firefighter extra giver that Order/Reset could not see.
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - Split/Merge now capture and apply the resulting profile live, so Merge Patient→Firefighter updates Patient immediately rather than only pending.
 - Reset refresh and selected-WorkType fallback apply after live profile changes.
 - Delete split remains target-only; no reciprocal cleanup.
 - Version label remains single in General.
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - Removed the last fallback writes to `active-profile.txt`; selecting test_1 no longer silently reverts to vanilla after restart.
 - Split/Merge Cancel dirty is cleared on Apply and on mode reset.
 - Reset saves active+pending, refreshes Order, clears the draft and falls back if the selected WorkType disappeared.
@@ -2470,6 +2477,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Version label appears once, in General.
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - Removed the duplicate version label from the main window; General is the single source.
 - Split/Merge Cancel dirty is cleared after Apply as well as Cancel.
 - Reset now saves active+pending, clears the Order draft baseline and refreshes the selected WorkType.
@@ -2477,17 +2485,20 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Build/install verification now compares source and installed DLL SHA256.
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - Mod version is drawn from the main settings window, not the partial Settings file, and is now present in the compiled DLL.
 - Verified source before build; the installed DLL is compared by SHA256 with the project DLL after copy.
 - Delete split source no longer calls `RemoveGiverFromOtherTypes` on its own list.
 - Profile fallback no longer overwrites `active-profile.txt`.
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - Verified source before build: the old `RemoveGiverFromOtherTypes` Delete-split call was still present in the compiled file. Removed from source and confirmed by grep before build.
 - Restore/delete reset enumeration should no longer throw; Delete split only affects its objective.
 - Added `Mod version` to General; the installed DLL hash is verified against the project DLL after install.
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - Profile fallback no longer overwrites `active-profile.txt`. A missing/invalid profile is resolved for the session but the requested selection is preserved, preventing “test switched back to vanilla”.
 - Added the mod version to the General settings panel.
 - Order reset now writes active + pending and refreshes the draft; reset logs and pending status are explicit.
@@ -2497,6 +2508,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.63] - 2026-11-16
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - Log diagnosis: reset threw `Collection was modified; enumeration operation may not execute` at `OrderedWorkMod.Order.cs:247` during Delete split. Delete was calling `RemoveGiverFromOtherTypes` while iterating the split's own giver list, and the helper removed entries from that same list.
 - Delete split now removes only the selected split, appends its givers to the base, reassigns live ownership, and never calls reciprocal cleanup.
 - Restore keeps the reciprocal cleanup and surplus-return behavior.
@@ -2506,6 +2518,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.62] - 2026-11-16
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - After Restore/Delete, Order now writes both active and pending, clears the giver-order draft baseline, and reloads the selected WorkType so the Order editor reflects the reset immediately.
 - If the reset removes/hides the selected WorkType, Order falls back to the first visible WorkType.
 - Apply now logs `profileSaved` and `pendingSaved` separately, making a pending write failure visible.
@@ -2514,6 +2527,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.61] - 2026-11-16
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - Delete split now affects only the selected split: it removes that split, returns its givers to its base at the end, and does not touch other splits/givers.
 - Restore now returns surplus givers (present in the target but absent from its reference) to their reference WorkType, appended at the end of that WorkType's list.
 - Removing a giver from a split during restore deletes the split if it becomes empty, with a `[Reset] removed empty split` log.
@@ -2522,6 +2536,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.60] - 2026-11-16
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - Order left side now truly uses `giverOrderInitial` (last applied), not the reference profile; Apply refreshes it to the new order.
 - Order dirty is the sequence comparison itself; buttons enable/disable as the draft differs from the last applied order.
 - Restore now removes the reference giver from all other profile WorkTypes, reassigns the live WorkGiverDef, and restores the source in reference order.
@@ -2535,6 +2550,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.59] - 2026-11-16
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - Order source still had the conditional `changed && Widgets.ButtonText`; replaced with the same unconditional `DrawActionButton` used by Split/Merge. Buttons are now visible dark-disabled and hard non-clickable.
 - Order dirty is recomputed as `!draft.SequenceEqual(lastApplied)`, so returning to the last saved order disables Apply/Cancel again.
 - Order left side now uses the last-applied baseline; after Apply it refreshes to the new order.
@@ -2545,12 +2561,14 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.58] - 2026-11-16
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - Split and Merge now set their dirty flag when a giver is added, removed, or reordered in the destination. Cancel draft therefore enables together with Merge selected/all and disables again after cancel/save.
 - No change to Order buttons; those were handled in alpha.57.
 
 ## [0.3.0-alpha.57] - 2026-11-16
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - Order Apply/Cancel finally use the same unconditional `DrawActionButton` pattern that Split/Merge already use. The previous conditional `changed && Widgets.ButtonText` removed the buttons entirely when unchanged.
 - Order buttons are now visible as dark disabled controls and are not clickable; dragging enables them.
 - Split/Merge disable behavior is unchanged and confirmed working by the user.
@@ -2558,6 +2576,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.56] - 2026-11-16
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - Order now draws the same visible dark disabled button shape as Split/Merge via `DrawActionButton`; Apply/Cancel never disappear when unchanged and never steal clicks.
 - Order origin side now shows `Origin (last applied)` from the last confirmed baseline; after Apply it updates to the new order while Reset still compares `reference.json`.
 - Split and Merge Cancel draft now use the same visible disabled button and hard guard; no `GUI.enabled`-only controls remain in these actions.
@@ -2566,6 +2585,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.55] - 2026-11-16
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - The previous installed build still contained the old `GUI.enabled` button code; the source file was not the edited version despite the refactor. Order now calls `DrawActionButton(..., changed)` so Apply/Cancel are hard-disabled and cannot consume clicks.
 - Giver drag now sets `giverOrderDirty`; Apply/Cancel reset it after use.
 - Added `[OrderedWork][Order]` logs for drag and apply, including active profile and pending path.
@@ -2574,6 +2594,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.54] - 2026-11-16
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - Order Apply/Cancel are now guarded by `dirty && Widgets.ButtonText`, so they are hard-disabled, not just grey.
 - Giver drag sets `giverOrderDirty`; Apply/Cancel reset it.
 - Split/Merge Cancel uses an explicit dirty guard and no longer accepts clicks with an empty draft.
@@ -2607,6 +2628,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.51] - 2026-11-16
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - Apply/Cancel giver order now depend on an explicit dirty flag set only by a drag, not on reference/current differences. They stay disabled until the user changes the draft.
 - Cancel restores the initial draft and clears dirty.
 - Removed the unused WorkType-order diff implementation and its draft state.
@@ -2618,6 +2640,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.50] - 2026-11-16
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - Order now renders only the giver reference/current two-column editor; the old WorkType diff call and duplicate giver list were removed.
 - Apply/Cancel giver order are disabled until the draft changes.
 - Restore reassigns the live giver owner as well as the profile entry.
@@ -2638,6 +2661,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - Order mode now actually calls the two-column reference/current editor; the previous call was missing, so the old giver-only screen remained.
 - Order has separate Apply and Cancel actions; Apply saves active + pending and applies live.
 - Restore now removes reference givers from other profile WorkTypes before restoring the source, so a Patient←Medic merge cannot leave the giver only in Medic.
@@ -2659,6 +2683,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.46] - 2026-11-16
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - Split defName generation now checks hidden `DefDatabase` defs too, so reusing a name after delete cannot silently skip creating the new split.
 - Delete split returns givers to the base in the reference's original giver order, avoiding the “base remains changed” false reset.
 - Added an explicit Rules-wide `Confirm WorkType order and write pending` action for order edits.
@@ -2670,6 +2695,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.45] - 2026-11-16
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - Delete split now returns its givers to the base WorkType in the profile, so the base's related diff disappears instead of leaving two coupled reset entries.
 - Hot profile apply after reset now hides `OrderedWork_*` defs removed from the profile.
 - Active-profile fallback now persists `default`/`vanilla` selection when the requested profile is missing.
@@ -2682,6 +2708,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.44] - 2026-11-16
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - Reset Restore/Delete now applies the changed profile to live defs immediately via `ApplyProfileNow`, so the effect is visible in-session; pending remains the restart-safe record.
 - `ApplyProfile` hides stale `OrderedWork_*` defs removed from the active profile.
 - Moved the test `reference.json` to `reference.old.json`; a fresh reference will be captured on the next RimWorld start before the active profile is applied.
@@ -2692,6 +2719,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.43] - 2026-11-16
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - Split, Merge, WorkType reorder, giver-order commit, and Reset order now persist the live state to the active profile's pending JSON. Reset changes therefore see edits instead of a stale profile.
 - Saving a profile also refreshes its pending snapshot.
 - Reset list reads pending when present; after Restore/Delete it reflects the pending file on the next frame.
@@ -2714,6 +2742,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.40] - 2026-11-16
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - Reset list reads the pending profile when it exists, so Restore/Delete feedback is visible next frame instead of looking inert.
 - `WorkConfigStore.LoadPending` added.
 - Profile reset writes pending and reflects it in the reset list; activation still requires restart.
@@ -2791,6 +2820,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.32] - 2026-11-16
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - Split and Merge now have an explicit `Allow empty origin` checkbox. Without it, the action is blocked and the inline warning explains why.
 - `Merge selected` is back; `Merge all` is still available.
 - `Reset order` restores the captured original `priorityInType` values and re-applies the config immediately.
@@ -2800,6 +2830,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.31] - 2026-11-16
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - Restored `Merge selected` alongside `Merge all` and `Cancel draft`.
 - Order mode now has a saved-split metadata editor: select a live split, edit name and description, and apply them to both `SplitEntry` and the live `WorkTypeDef`.
 - Stale split/giver selections are cleared when a reset hides/removes a WorkType, so selectors no longer point at ghost types.
@@ -2812,6 +2843,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.30] - 2026-11-16
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - Stale split WorkTypes are removed from the WorkType order on settings open; old `OrderedWork_*` defs with no valid saved split are hidden and dropped. Empty saved splits are no longer created and show an inline warning.
 - Merge-selected was removed: Merge now has **Merge all** and **Cancel draft**. Origin givers dropped on the destination now honor the insertion position; previously only destination rows could set the drop index.
 - Split now has an optional description field, persisted in `SplitEntry.description` and applied to the WorkTypeDef; the draft fields clear after save/cancel.
@@ -2820,6 +2852,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.29] - 2026-11-16
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - Mod Settings no longer jumps to the top when switching tab/mode or applying a draft: the outer scroll and measured content height are preserved.
 - New splits are appended to `workTypeOrder` immediately; WorkType selectors and the palette see them after the hot apply/restart.
 - Split/Merge saving now applies the pending changes immediately (hot) for UI feedback; `Reset split` restores its givers to the base WorkType and hides the split def live.
@@ -2829,6 +2862,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.28] - 2026-11-16
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - Mod Settings showed only the first column and no scrollbar because `Listing_Standard` automatically starts a second column when content exceeds its provisional first-frame height. Set `maxOneColumn = true` so the whole Rules tab is vertical and the measured outer scroll can reach it.
 
 ### Added
@@ -2855,6 +2889,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.25] - 2026-11-16
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - Shift+wheel now uses `laneViewport` (not the full grid viewport) for its horizontal maximum. The old call subtracted the pawn-column width from the available space, so it stopped that exact amount before the manual bar.
 - Resize drag now polls `Input.GetMouseButton(0)` and the screen mouse position, so it continues after the cursor leaves the tab/window and stops only when the physical button is released.
 - Reset config confirms on restart; the general reset does not touch pawn 1..N priorities.
@@ -2865,6 +2900,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.24] - 2026-11-16
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - Resize drag now uses the screen mouse position instead of the window-local mouse position, eliminating the feedback where the content origin moved while dragging.
 - Lane content width is `(maxLane + 1)` slots instead of `(maxLane + 2)`, removing the extra ghost slot after the last card and `+`.
 - Added a 6 px right gutter inside the pawn column so age/health no longer touch the lane divider; the divider itself stays at the column boundary.
@@ -2873,6 +2909,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.23] - 2026-11-16
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - Resize now starts from the actual window height instead of the inner content height; this removes the 36 px margin mismatch and should make the grip move the panel. Drag/up logs include the requested height.
 - Removed the search-row Pawn/Work separator; the separator is now the vertical divider between the pawn column and the lane area, spanning header + body.
 - Shift-wheel diagnostics now log `maxLane`, content width, lane viewport and `scrollX` to distinguish a content-width issue from a wheel issue. The previous log already reached `maxX`; the remaining cut is being treated as lane padding.
@@ -2899,6 +2936,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.20] - 2026-11-16
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - The resize grip now actually resizes the tab: the tab override re-runs `SetInitialSizeAndPosition()` every frame, so changing the saved height updates the bottom-anchored window.
 - Mod Settings WorkType selector now uses the same compact 10-row dropdown method as Work Control (`Work type: ... ▼`), with the selected type excluded.
 - Added a thin vertical separator and extra gap between the Pawn filter and the Work combo.
@@ -2925,6 +2963,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.17] - 2026-11-16
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - Palette order now follows the user's saved `workTypeOrder` (the same order used by the Work tab), so the first column starts Patient, Doctor, Firefighter instead of naturalPriority order; column-major fill is unchanged.
 - Shift+wheel now reads both `Event.current.shift` and the physical left/right Shift keys, and accepts `delta.x` as well as `delta.y`, so horizontal scrolling works on systems where Unity does not report the shift modifier.
 - Keeping the mouse over either scrollbar now keeps both bars visible; auto-hide no longer drops the vertical bar when moving from the body to the horizontal bar (or the reverse).
@@ -2934,6 +2973,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.16] - 2026-11-16
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - Palette chips now fill **top-to-bottom, then left-to-right** (column-major) instead of row-major.
 - Added **Shift+wheel** horizontal scrolling for both the matrix and the palette; normal wheel remains vertical for the matrix.
 - Added a `Palette stress test (debug)` Mod Setting that appends 60 visual-only WorkTypes to test the palette's own horizontal scrollbar. These entries are not in `DefDatabase`, cannot be dragged and are not assignable.
@@ -2945,6 +2985,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.15] - 2026-11-16
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - The matrix horizontal bar now keeps its drag when the palette bar has no overflow: palette and matrix horizontal drags use separate owners, so the palette no longer cancels the matrix drag every frame.
 - The Work combo opens 6 px below its button with a `Filter Work` title; `Any` is shown only while a Work filter is active, and the selected WorkType remains excluded.
 - The `Filter: Line/Palette/Both` button is disabled until a Work filter is active; added a `Clear` button that resets Pawn search, Work filter, `Not`, and the filter scope.
@@ -2954,6 +2995,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.14] - 2026-11-16
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - Work Control now requests the full screen above the 35 px main-tab bar instead of the default centered size.
 - The Work combo opens directly under its button (clamped to the screen; flips above the button when it would overflow the bottom), keeps `Any` first, and excludes the currently selected WorkType from the list while still showing at most 10 rows with a thin scrollbar.
 - Added a three-state `Filter: Line` / `Filter: Palette` / `Filter: Both` control (default **Line**). `Line` filters pawn rows only and keeps the palette complete; `Palette` filters palette chips only; `Both` filters both. `Not` inverts the Work filter wherever it applies. Pawn search always filters only pawn rows.
@@ -2971,6 +3013,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.13] - 2026-11-16
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - Work search is now a single combo (the separate Work label/text and search field are gone). The dropdown shows at most 10 WorkTypes plus `Any` with an integrated thin scrollbar; the selected WorkType filters palette chips and pawn rows. `Not` is a real checkbox with tooltip “Show pawns without the selected work”.
 - Horizontal and vertical scrollbars are independent: separate drag state and show flags, both gutters reserved, so the vertical bar no longer blocks the horizontal one. The horizontal bar stays fixed above the matrix; names scroll only vertically, lanes share the horizontal offset, auto-hide remains, and the last row stays complete.
 - Lane cards are 20% tighter (~117 px); ghost, remove button, ellipsis and tooltips use the new width.
@@ -2982,6 +3025,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.12] - 2026-11-16
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - Horizontal lane scrollbar now works with many rows: it is fixed above the matrix (outside the rows), 12 px thick, draggable/clickable, with auto-hide kept. The vertical bar stays in the right gutter; names scroll only vertically, lanes share the horizontal offset, and the last row remains fully visible.
 - Restored the visible Work text filter beside the WorkType selector; selector options show the plain WorkType name (no `Work:` prefix); the inverse button is `Not`; an `N match(es)` count is shown next to `No pawns match`.
 - Drag/drop targets now follow the actual hover: an unselected hovered row gets the drop alone; with 2+ selected rows the whole group updates only when the drop is inside the selection; otherwise only the hovered row updates.
@@ -3004,6 +3048,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Reduced portrait/name gap and ellipsis padding; age/health stay compact on the right with a full row tooltip.
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - Resurrection/faction change now always checks for a stored order first and reapplies it; only a pawn with no stored order is treated as new. Clear `Reapplied stored order` / `Recommended new pawn` logs; dead-but-not-destroyed entries are kept.
 
 ### Kept
@@ -3012,6 +3057,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.10] - 2026-11-16
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - Simple Work-tab mode (`Find.PlaySettings.useWorkPriorities == false`) now defers to vanilla: checkboxes work and no numeric cells appear. Manual mode keeps the 0..max numeric cells.
 - Removed "Trying to set work to invalid priority" log spam: `SetPriority` above 4 is intercepted, written straight into the private priorities map, notified and captured; the original method (and its log) is skipped. Simple-mode 0–4 still uses vanilla.
 - `View: Draw` return button postfix now uses the real `DoWindowContents(Rect rect)` parameter name (the old `inRect` caused a Harmony initialization failure). Compact Work Tab uses the same `MainTabWindow_Work`, so the button appears there too.
@@ -3101,6 +3147,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.4] - 2026-11-16
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - Compact card height (~64) and row height (~86) so each card is exactly two lines with no empty line below the skill line.
 - Resurrection/partial-order oscillation: the vanilla capture now ignores `EnableAndInitialize` (`IsInitializing`), spawning (`IsSpawning`), our own writes (`IsApplying`) and a 120-tick window after spawn/resurrection, so a partially initialized vanilla Work tab can no longer overwrite a stored order and low-skill 0/1 entries are preserved.
 
@@ -3116,6 +3163,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.3] - 2026-11-14
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - WorkType cards are now exactly two visual lines: an ellipsized name (full name in the tooltip) and the best relevant skill level plus passion marker. The name no longer wraps into a third line.
 
 ### Changed
@@ -3133,6 +3181,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.2] - 2026-11-14
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - `OrderedWorkGameComponent` now exposes a `(Game game)` constructor so RimWorld can instantiate it; the parameterless constructor caused `MissingMethodException: Constructor on type ... not found` in `Player.log`. The `GetOrCreate` fallback also uses `new OrderedWorkGameComponent(Current.Game)`.
 
 ### Changed
@@ -3163,6 +3212,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.2.0-alpha.2] - 2026-11-13
 
 ### Fixed
+- Weapon AP in the Addable/editor preview now uses the actual projectile penetration; melee tools with unset `-1` penetration display 0% instead of -100%.
 - Removed the `Pawn_WorkSettings.LowestPriority` reflection write; that field is `const`, so `FieldInfo.SetValue` threw `FieldAccessException: Cannot set a constant field` and broke the Mod Settings window.
 - The dense-rank test now writes ranks directly into the private `Pawn_WorkSettings.priorities` `DefMap<WorkTypeDef,int>`, bypassing the `SetPriority` clamp; it falls back to `SetPriority` when the field is unavailable.
 - The test button is hidden and replaced with `Load a colony to run the dense-rank test.` when `Find.CurrentMap == null`.

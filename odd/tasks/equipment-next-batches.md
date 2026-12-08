@@ -2569,3 +2569,5 @@ Rules:
 - L267: Debug overlay narrowed to selected pawns only. Latest Player.log rows came from the previously installed DLL because the new one was locked; RowDrag logs are already gated in source. HiddenWorkType init guard remains pending install. Build 0/0, tests pass, localization 0/0.
 
 - L268: Future Work Control QoL: when a WorkType filter is active, offer sorting pawns by competency for that WorkType (best first), independent of current lane position. Not implemented; backlog after B6.
+
+- L269: Weapon penetration preview fixed: `WeaponComparer.Penetration` now reads actual projectile AP with a Thing; editor preview clamps unset melee tool AP (-1) to 0. Addable no longer shows multiplier/`-100%`. Build 0/0, tests pass, localization 0/0.
