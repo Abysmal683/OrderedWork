@@ -19,6 +19,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The primary module is labeled **Primary hand** / **Mano primaria**, and its search button is **Equip** / **Equipar**. It builds only primary jobs, respects the forced primary, and leaves apparel/inventory untouched. It builds only primary jobs, respects the forced primary, and leaves apparel/inventory untouched; queued intents keep the primary-only scope. The button shrinks with the panel instead of escaping left.
 
 ### Changed
+- Equipment metadata uses a shared value column with extra spacing after labels, so values align and stay readable across sections.
 - Health cleanup: `Dialog_EquipmentEditor.Added` is split into core, global, local and drag partials; drag state remains in the core partial and call order is unchanged.
 - Health cleanup: `EquipmentExecutionService` is split into shared core, equip, inventory and wear partials without behavior changes.
 - Health cleanup: `EquipmentResolver` is split into core, set-resolution and override/inventory partials without behavior changes.
@@ -58,6 +59,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The pawn Equipment tab portrait is compact and sits beside the current-gear header, and the carried item moved into that header instead of the list.
 
 ### Changed
+- Equipment metadata uses a shared value column with extra spacing after labels, so values align and stay readable across sections.
 - Equipment panel labels now ellipsize instead of overlapping at narrow widths; action buttons keep full-text tooltips and show `...` when their label is compressed. The Cells header uses a 20/60/20 mode/layer/actions split with minimums, and Addable context turns yellow while cell filtering is active. Addable title/context, job strip and gear summary keep their controls inside the panel; the Cells/Worn toggle uses one adaptive button and the layer selector is 10% narrower.
 - Added the Cells/Worn toggle: the Worn view lists equipped apparel, row clicks select its cells, and Addable filters by those cells. Addable now scans player-owned buildings instead of every map thing; loose ground and storage contents remain available.
 - Added optional manual primary lock (off by default): manually equipping a primary from Addable, the inventory menu or a direct player Equip order marks that weapon as the pawn's primary and shows a confirmation message. Autonomous planning, Equip now and the gizmo respect an existing lock but never create one. The shared `PrimaryEquipmentPolicy` keeps the planner and weapon UI on the same rule.
@@ -2424,6 +2426,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Remaining legacy: `Settings.workTypeOrder` only.
 
 ### Changed
+- Equipment metadata uses a shared value column with extra spacing after labels, so values align and stay readable across sections.
 - Confirmed Reset order duplicates the selected WorkType Restore already shown in Reset changes; removed the large Reset order button and its confirmation state. Use Restore in the unified list.
 - Legacy giver-order structures remain removed from alpha.75.
 
@@ -2587,6 +2590,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.53] - 2026-11-16
 
 ### Changed
+- Equipment metadata uses a shared value column with extra spacing after labels, so values align and stay readable across sections.
 - Order Apply/Cancel use a real edit-dirty flag set by dragging; disabled until the draft changes and reset after Apply/Cancel.
 - Split/Merge drafts track dirty state; Cancel draft stays disabled until a giver is added/removed.
 - Refactor remains behavior-preserving; no claim yet on restore/pending fixes.
@@ -2597,6 +2601,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 
 ### Changed
+- Equipment metadata uses a shared value column with extra spacing after labels, so values align and stay readable across sections.
 - Refactored `OrderedWorkMod.cs` from 1978 lines into partial-class files:
   - `OrderedWorkMod.cs` — core lifecycle/tabs/state (241 lines)
   - `OrderedWorkMod.SplitMerge.cs` — Split/Merge/Order UI and drag helpers (943 lines)
@@ -2633,6 +2638,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 
 ### Changed
+- Equipment metadata uses a shared value column with extra spacing after labels, so values align and stay readable across sections.
 - Order mode now compares givers of the selected WorkType (origin = reference, destination = draft), not WorkType order. Apply/Cancel added.
 - WorkType order remains in Rules.
 - Restore removes a reference giver from every other profile WorkType before restoring the source.
@@ -2704,11 +2710,13 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.42] - 2026-11-16
 
 ### Changed
+- Equipment metadata uses a shared value column with extra spacing after labels, so values align and stay readable across sections.
 - `Allow empty origin` is now a single Rules-wide checkbox in the Rules tab, persisted in settings; the Split/Merge-local duplicates were removed. Both validators use the same setting.
 
 
 
 ### Changed
+- Equipment metadata uses a shared value column with extra spacing after labels, so values align and stay readable across sections.
 - Removed the old informational saved-split/saved-merge lists from the Split and Merge sheets. Reset/change management lives only in Order.
 - Test files confirm `reset_test` active, `reference`/`reset_test`/`reset_test.pending` aligned after reset; `default` keeps its split independently.
 
@@ -2728,6 +2736,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.39] - 2026-11-16
 
 ### Changed
+- Equipment metadata uses a shared value column with extra spacing after labels, so values align and stay readable across sections.
 - Order reset now uses `WorkConfigDiff` against `reference.json`: modified WorkTypes are listed; vanilla entries use Restore, split entries use Delete. Reset writes the active profile to pending for the next restart.
 - Removed the legacy per-split/per-merge reset methods and their confirmation fields from the UI.
 - Created a `reset_test` profile and a `reference.json` generated from the closest available no-split capture for manual reset testing. The test profile is not selected automatically.
@@ -2759,6 +2768,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 
 ### Changed
+- Equipment metadata uses a shared value column with extra spacing after labels, so values align and stay readable across sections.
 - Split/Merge saved-entry lists are now informational only; their reset buttons were removed.
 - Reset changed WorkTypes moved to the Order tab: split entries use **Delete**, merge entries use **Restore**, each with confirmation. Split delete restores givers to the base and hides the split; merge restore uses `MergeEntry.origins` when available.
 - The reset section remains separate from profile JSON application; profile promotion/apply is still the next integration step.
@@ -2853,6 +2863,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `Reset config mod all` also clears unsaved drafts; pawn 1..N priorities remain untouched.
 
 ### Changed
+- Equipment metadata uses a shared value column with extra spacing after labels, so values align and stay readable across sections.
 - Split/Merge drafts are UI-only and not scribed; saved `SplitEntry` / `MergeEntry` entries keep applying on restart. No hot split/merge.
 - `Add split` still produces the existing `SplitEntry` shape and safe sanitized defName (`OrderedWork_<name>_<n>`), with collision-safe suffixing.
 
@@ -2888,6 +2899,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.22] - 2026-11-16
 
 ### Changed
+- Equipment metadata uses a shared value column with extra spacing after labels, so values align and stay readable across sections.
 - Removed the clipped `resize` text; the grip is only the 12 px bar. Added drag/up diagnostics to identify why the setting does not reach the window.
 - Pawn/Work separator is now 2 px with a brighter color and a wider gap.
 - Split/Merge design updated: left origin / right destination, explicit action label, `Merge selected` vs `Merge all`, two settings panels with local reset, and `Reset config mod all` in the general panel.
@@ -2896,6 +2908,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.21] - 2026-11-16
 
 ### Changed
+- Equipment metadata uses a shared value column with extra spacing after labels, so values align and stay readable across sections.
 - Resize grip is now a 12 px bar labelled `resize`, with a `[OrderedWork][Resize]` MouseDown diagnostic.
 - Shift+wheel logs `scrollX/maxX/delta` for the remaining end-of-scroll report.
 - Added `SPLIT_MERGE_DESIGN.md` defining the unified two-column Split/Merge editor, validation, cancel-vs-delete rules, aggressive `Merge all`, and the restart/hot-apply question.
@@ -2911,6 +2924,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.19] - 2026-11-16
 
 ### Changed
+- Equipment metadata uses a shared value column with extra spacing after labels, so values align and stay readable across sections.
 - Mod Settings drag rows now show a distinct dragged row, a green drop-target row, a hover highlight and a `≡` handle. Hover tooltips show the WorkType description plus its WorkGiverDef list; giver rows show their WorkType. Tooltips are suppressed while dragging.
 - The WorkType selector is now a real dropdown (`Work type: ... ▼`) instead of cycling through options.
 - Work Control now opens at half of the available height by default, with a top grip to resize it. The minimum height keeps the top UI plus four pawn rows, and the chosen height is saved.
@@ -2922,6 +2936,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.18] - 2026-11-16
 
 ### Changed
+- Equipment metadata uses a shared value column with extra spacing after labels, so values align and stay readable across sections.
 - Work combo now uses RimWorld's natural centered `Window` position instead of a custom anchor; the `Filter Work` title remains. Removed the temporary `[OrderedWork][Combo]` placement log.
 - Mod Settings work-type order and per-work-type WorkGiver order are now **vertical drag-and-drop stacks** with a `≡` handle; the old Up/Down buttons are gone. Reordering givers rewrites `priorityInType` and the saved `giverOrder` entries.
 - Shared values with multiple dependents are centralized: `PassionIconSize` (lane/drag/Details), the three passion fallback tints, the dropdown bar width (same as the matrix scrollbar), and the debug palette count. Debug palette defs are cached instead of being rebuilt every frame.
@@ -2999,6 +3014,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.11] - 2026-11-16
 
 ### Changed
+- Equipment metadata uses a shared value column with extra spacing after labels, so values align and stay readable across sections.
 - Pawn rows now follow `Find.ColonistBar.GetColonistsInOrder()` filtered to visible free colonists, with `Find.CurrentMap.mapPawns.FreeColonists` as fallback. Revived pawns return to their bar position instead of jumping to the end.
 - Replaced the built-in scrollbars with thin custom scrollbars outside the content (right gutter and below the lane), so the last row is not cut. Wheel works over names and lanes; names only scroll vertically; `Auto-hide scrollbars` Mod Settings option (default true).
 - Palette is now a 3-row grid in natural `naturalPriority` order with horizontal slide and compact ellipsized chips.
@@ -3035,6 +3051,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.9] - 2026-11-16
 
 ### Changed
+- Equipment metadata uses a shared value column with extra spacing after labels, so values align and stay readable across sections.
 - Vanilla Work-tab right-click now jumps from priority `0` to `max`; otherwise it decrements by 1. Left-click still cycles `0 → 1 → … → max → 0`.
 - Renamed the top-bar `R` button to **Recommend**; it now applies the recommendation to **all selected free colonists**.
 - The fixed pawn column now draws each pawn's portrait (~32×32, scaled to row height) alongside name and title.
@@ -3052,6 +3069,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.8] - 2026-11-16
 
 ### Changed
+- Equipment metadata uses a shared value column with extra spacing after labels, so values align and stay readable across sections.
 - Removed the per-row `R` button. The recommendation is now a top-bar **R** button that acts only on the selected Work Control row/pawn; it is disabled when nothing is selected and never guesses a pawn.
 - Added a top-bar **Details** button, enabled only with a selected row. It opens `Dialog_WorkControlDetails`, a read-only `Window` (`doCloseX`, `resizeable = false`, `absorbInputAroundWindow`, with a Close button) showing the pawn name/title, top skills with levels and passion icons, and the WorkType order with rank, WorkType name, best skill/passion and status (active/off/incapable).
 
@@ -3066,6 +3084,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `>4` cells draw a distinct blue box, cyan number and border, with a higher-priority tooltip `Priority N of max (above vanilla 4)`.
 
 ### Changed
+- Equipment metadata uses a shared value column with extra spacing after labels, so values align and stay readable across sections.
 - `Pawn_WorkSettings.SetPriority` is normalised to `0..max` and its postfix calls `Notify_UseWorkPrioritiesChanged` once (skipped while `IsApplying`); the existing capture rebuilds the stored order with no recursion.
 - Priorities 0–4 keep vanilla priority colours; `0` stays an empty cell.
 - Incapable cells and non-free-colonist pawns are left to vanilla.
@@ -3077,6 +3096,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.6] - 2026-11-16
 
 ### Changed
+- Equipment metadata uses a shared value column with extra spacing after labels, so values align and stay readable across sections.
 - **Flat single-line cards**: card height ~30 and row height ~42. Fixed order on one line: passion icon → best skill level → WorkType name (ellipsized, full name in tooltip) → `×`. When the WorkType has no relevant skill, only the name and `×` are drawn (no level/passion placeholders). Subtle background with hover/drag highlight and no card border.
 - **Search now filters**: a non-empty pawn search draws only matching rows and shows a centered `No pawns match` when empty. It no longer highlights; it never selects pawns, changes orders or changes priorities. Matching is flexible across `LabelShort`, full/short name, colored name, title and first/nick/last name components.
 
@@ -3090,6 +3110,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.3.0-alpha.5] - 2026-11-16
 
 ### Changed
+- Equipment metadata uses a shared value column with extra spacing after labels, so values align and stay readable across sections.
 - Reduced outer/internal margins to ~4 px, card height to ~60 and row height to ~78 while keeping the two-line card (ellipsized name + skill line).
 - Passion `*`/`**` text markers replaced by the vanilla `WidgetsWork.PassionWorkboxMinorIcon` / `PassionWorkboxMajorIcon` 12×12 textures next to the skill level.
 - View mode is now a persisted per-save `WorkViewMode` (`Draw`, `Manual`, `Both`, default `Both`) with a header control cycling Draw → Manual → Both → Draw. Manual mode copies the vanilla order at initialization instead of auto-recommending.
@@ -3109,6 +3130,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Resurrection/partial-order oscillation: the vanilla capture now ignores `EnableAndInitialize` (`IsInitializing`), spawning (`IsSpawning`), our own writes (`IsApplying`) and a 120-tick window after spawn/resurrection, so a partially initialized vanilla Work tab can no longer overwrite a stored order and low-skill 0/1 entries are preserved.
 
 ### Changed
+- Equipment metadata uses a shared value column with extra spacing after labels, so values align and stay readable across sections.
 - `+` picker now lists the remaining visible WorkTypes with their best relevant skill level (`-` when none) and shows incapable types greyed out as `Incapaz` (disabled, not addable).
 - Recommendation scoring: `Patient`, `PatientBedRest` and `Firefighter` are pinned first (when capable, in that order), then capable types are scored (no relevant skill `0`; level 0 no/minor/major passion `-3`/`1`/`3`; level ≥1 `level*2 + 2/4`), tie-broken by `naturalPriority` descending. Existing-colony copy is untouched.
 - Colony initialization moved from tab-open to `GameComponentTick` once a map exists, so opening the vanilla Work tab first no longer prevents initialization; the tab call remains idempotent.
@@ -3123,6 +3145,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - WorkType cards are now exactly two visual lines: an ellipsized name (full name in the tooltip) and the best relevant skill level plus passion marker. The name no longer wraps into a third line.
 
 ### Changed
+- Equipment metadata uses a shared value column with extra spacing after labels, so values align and stay readable across sections.
 - Incapable WorkTypes are filtered out of the lane, the default order, stored-order reads/writes and the `+` picker, so they never appear as grey cards and cannot be dragged or added.
 - `OrderedWorkGameComponent` now persists a one-time `initialized` flag.
 - `Cleanup` keeps entries for dead (but not destroyed) pawns so resurrections can reapply.
@@ -3140,6 +3163,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `OrderedWorkGameComponent` now exposes a `(Game game)` constructor so RimWorld can instantiate it; the parameterless constructor caused `MissingMethodException: Constructor on type ... not found` in `Player.log`. The `GetOrCreate` fallback also uses `new OrderedWorkGameComponent(Current.Game)`.
 
 ### Changed
+- Equipment metadata uses a shared value column with extra spacing after labels, so values align and stay readable across sections.
 - Work Control layout now mirrors the vanilla Work tab: one row per free colonist, a fixed pawn name column on the left and a WorkType card lane on the right.
 - Replaced the single-pawn selector with all free colonists shown as rows.
 - One shared horizontal scroll moves every row's lane together; one outer vertical scroll covers all rows. Compact cards (~190×80) with full wrapped WorkType names.
@@ -3182,6 +3206,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Version metadata (`About.xml`) and changelog tracking.
 
 ### Changed
+- Equipment metadata uses a shared value column with extra spacing after labels, so values align and stay readable across sections.
 - `OrderedWork.Core` targets `net10.0` to match the mod and test projects (offline build without `NETStandard.Library`).
 - README documents the spike and warns not to use it in a main save.
 

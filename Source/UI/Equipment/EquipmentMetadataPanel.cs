@@ -375,13 +375,17 @@ namespace OrderedWork.UI
             Rect body = rows.Remaining;
             float contentHeight = 6f;
             float contentWidth = Mathf.Max(body.width, 120f);
+            float valueColumn = 0f;
             foreach (EquipmentItemDetails.Section section in sections)
             {
                 contentHeight += 22f + section.Lines.Count * 24f + 10f;
                 contentWidth = Mathf.Max(contentWidth, Text.CalcSize(section.Title).x + 12f);
                 foreach (EquipmentItemDetails.Line line in section.Lines)
                 {
-                    contentWidth = Mathf.Max(contentWidth, Text.CalcSize(line.Label + ": " + line.Value).x + 16f);
+                    valueColumn = Mathf.Max(valueColumn,
+                        Text.CalcSize(line.Label + ":  ").x);
+                    contentWidth = Mathf.Max(contentWidth,
+                        Text.CalcSize(line.Label + ":  " + line.Value).x + 16f);
                 }
             }
 
@@ -402,7 +406,7 @@ namespace OrderedWork.UI
                                 Widgets.DrawBoxSolid(row, UiColors.RowZebra);
                             }
                             zebra = !zebra;
-                            DrawLine(row, line, valueColor);
+                            DrawLine(row, line, valueColor, valueColumn);
                             if (!string.IsNullOrWhiteSpace(line.Tooltip))
                             {
                                 TooltipHandler.TipRegion(row, line.Tooltip);
@@ -413,10 +417,12 @@ namespace OrderedWork.UI
                 }, true, contentWidth, false);
         }
 
-        private static void DrawLine(Rect row, EquipmentItemDetails.Line line, Func<string, Color?>? valueColor)
+        private static void DrawLine(Rect row, EquipmentItemDetails.Line line,
+            Func<string, Color?>? valueColor, float valueColumn)
         {
-            string label = line.Label + ": ";
-            float labelWidth = Mathf.Min(Text.CalcSize(label).x, row.width);
+            string label = line.Label + ":  ";
+            float labelWidth = Mathf.Min(Mathf.Max(valueColumn,
+                Text.CalcSize(label).x), row.width);
             Widgets.Label(new Rect(row.x, row.y, labelWidth, row.height), label);
             Color? color = valueColor?.Invoke(line.Label);
             Color previous = GUI.color;

@@ -2593,4 +2593,6 @@ Rules:
 
 - L278: Camera follow-up: `UiCameraControls` consumes only one window per frame, supports mouse-wheel zoom outside scroll views, and is used by both editor and pawn panel. Accuracy tooltip now reads `AccuracyTouch/Short/Medium/Long` stats instead of verb defaults. Build 0/0, tests pass, localization 0/0.
 
+- L279: Metadata readability: draw metadata values in a shared computed column with two spaces after the label colon, instead of a per-line jagged value start. Build 0/0, tests pass, localization 0/0.
+
 - L271: Clothing module `+` picker can create and assign a new set in one flow. Name base is `pawn.LabelShort-RoleLabel`, suffixed with `-2`, `-3` until unique; save failure keeps the picker open. Build 0/0, tests pass, localization 0/0.
