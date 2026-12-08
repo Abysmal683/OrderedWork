@@ -2585,4 +2585,6 @@ Rules:
 
 - L274: B6.1.1 implemented: `EquipmentSearchOrigin` now holds one pawn-centered radius; second dressing radius/setting removed; debug is one selected-pawn ring. Weapon tooltips now label ranged AP as Blindaje and CaC tool AP separately, and include projectile/tool damage type/capacities. Build 0/0, tests pass, localization 0/0.
 
+- L275: B6.1.1 center corrected to the new job target/building InteractionCell (or pawn for moving/no-target jobs) while keeping one radius. CaC AP now uses vanilla fallback `tool.power * 0.015` when `tool.armorPenetration` is unset (-1), matching the 13% short-bow tooltip. Build 0/0, tests pass, localization 0/0.
+
 - L271: Clothing module `+` picker can create and assign a new set in one flow. Name base is `pawn.LabelShort-RoleLabel`, suffixed with `-2`, `-3` until unique; save failure keeps the picker open. Build 0/0, tests pass, localization 0/0.

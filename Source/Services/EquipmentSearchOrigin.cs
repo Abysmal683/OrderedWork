@@ -1,6 +1,8 @@
 using System;
 using OrderedWork.Data;
+using RimWorld;
 using Verse;
+using Verse.AI;
 
 namespace OrderedWork.Services
 {
@@ -21,14 +23,14 @@ namespace OrderedWork.Services
             WholeMap = wholeMap;
         }
 
-        internal static EquipmentSearchOrigin? FromJob(Pawn pawn,
+        internal static EquipmentSearchOrigin? FromJob(Pawn pawn, Job? sourceJob,
             int? searchRadiusOverride, bool wholeMap)
         {
             if (pawn?.Map == null)
             {
                 return null;
             }
-            IntVec3 center = pawn.Position;
+            IntVec3 center = WorkCenterFor(pawn, sourceJob);
             int radius = searchRadiusOverride
                 ?? OrderedWorkMod.Settings?.equipmentSearchRadius ?? 30;
             EquipmentSearchOrigin origin = new EquipmentSearchOrigin(center, radius,
@@ -41,6 +43,41 @@ namespace OrderedWork.Services
                 entry.equipmentDebugValid = true;
             }
             return origin;
+        }
+
+        private static IntVec3 WorkCenterFor(Pawn pawn, Job? job)
+        {
+            Thing? targetA = job?.targetA.Thing;
+            Thing? targetB = job?.targetB.Thing;
+            if (targetB is Building buildingB && buildingB.InteractionCell.IsValid)
+            {
+                return buildingB.InteractionCell;
+            }
+            if (targetA is Building buildingA && buildingA.InteractionCell.IsValid)
+            {
+                return buildingA.InteractionCell;
+            }
+            if (targetA is Pawn || targetB is Pawn)
+            {
+                return pawn.Position;
+            }
+            if (targetB != null && targetB.Spawned)
+            {
+                return targetB.Position;
+            }
+            if (targetA != null && targetA.Spawned)
+            {
+                return targetA.Position;
+            }
+            if (job?.targetA.Cell.IsValid == true)
+            {
+                return job.targetA.Cell;
+            }
+            if (job?.targetB.Cell.IsValid == true)
+            {
+                return job.targetB.Cell;
+            }
+            return pawn.Position;
         }
     }
 }
