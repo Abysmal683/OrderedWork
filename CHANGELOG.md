@@ -11,6 +11,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The pawn Work panel now has a two-level clipboard: copy/paste WorkTypes, giver order, or both independently. WorkType paste filters incapable types; giver paste applies only to compatible WorkTypes already present on the target, preserves mod/runtime givers from the target effective order, and never creates an override when the resulting order matches the global order.
 
 ### Changed
+- Health cleanup: `EquipmentResolver` is split into core, set-resolution and override/inventory partials without behavior changes.
 - Health cleanup: `WorkControlRows` is split into core/lane, render and clipboard partials without behavior changes.
 - Health cleanup: quantity modifiers are named by their actual 10x/100x role, cell multi-select uses the real Shift modifier, and the giver Reset all check compares loaded drafts instead of recomputing global orders during draw.
 
