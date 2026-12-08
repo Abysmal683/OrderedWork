@@ -470,6 +470,8 @@
   <OrderedWork.Config.General.EquipmentDragGapTip>On: reserve an empty slot while dragging. Off: show an insertion line only.</OrderedWork.Config.General.EquipmentDragGapTip>
   <OrderedWork.Config.General.LockManualPrimary>Lock manually equipped primary</OrderedWork.Config.General.LockManualPrimary>
   <OrderedWork.Config.General.LockManualPrimaryTip>On: manually equipping a primary from Addable or direct equip locks that weapon against automatic primary changes. Off: manual equip leaves the current primary plan unchanged.</OrderedWork.Config.General.LockManualPrimaryTip>
+  <OrderedWork.Config.General.EquipmentAnchorOverlapWarning>Warn about overlapping dressing anchors</OrderedWork.Config.General.EquipmentAnchorOverlapWarning>
+  <OrderedWork.Config.General.EquipmentAnchorOverlapWarningTip>Shows a persistent alert when two anchors share a WorkType and are close enough to compete. Turn off to hide the alert.</OrderedWork.Config.General.EquipmentAnchorOverlapWarningTip>
   <OrderedWork.Config.General.EquipmentDebugSearchAreas>Show dressing search areas</OrderedWork.Config.General.EquipmentDebugSearchAreas>
   <OrderedWork.Config.General.EquipmentDebugSearchAreasTip>Draw the work and dressing search radii for debugging.</OrderedWork.Config.General.EquipmentDebugSearchAreasTip>
   <OrderedWork.Config.General.EquipmentRadius>Search radius: {0}</OrderedWork.Config.General.EquipmentRadius>
@@ -567,6 +569,10 @@
   <OrderedWork.Equipment.DressingAnchorTip>Use this storage as the preferred place to dress and leave work clothing.</OrderedWork.Equipment.DressingAnchorTip>
   <OrderedWork.Equipment.AnchorAdded>Dressing anchor added.</OrderedWork.Equipment.AnchorAdded>
   <OrderedWork.Equipment.AnchorRemoved>Dressing anchor removed.</OrderedWork.Equipment.AnchorRemoved>
+  <OrderedWork.Alert.DressingAnchorOverlap.Label>Overlapping dressing anchors</OrderedWork.Alert.DressingAnchorOverlap.Label>
+  <OrderedWork.Alert.DressingAnchorOverlap.Explanation>These anchors share a WorkType and are close enough to compete:&#10;{0}&#10;&#10;Only one anchor is used for a search. Move one, remove it, or change its WorkTypes.</OrderedWork.Alert.DressingAnchorOverlap.Explanation>
+  <OrderedWork.Alert.DressingAnchorOverlap.Line>{0} at {1} — {2}</OrderedWork.Alert.DressingAnchorOverlap.Line>
+  <OrderedWork.Alert.DressingAnchorOverlap.AllWorkTypes>all WorkTypes</OrderedWork.Alert.DressingAnchorOverlap.AllWorkTypes>
   <OrderedWork.Equipment.WeaponWarmup>Warmup</OrderedWork.Equipment.WeaponWarmup>
   <OrderedWork.Equipment.WeaponCooldown>Cooldown</OrderedWork.Equipment.WeaponCooldown>
   <OrderedWork.Equipment.WeaponRange>Range</OrderedWork.Equipment.WeaponRange>

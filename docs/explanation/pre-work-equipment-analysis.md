@@ -11,6 +11,13 @@ Last reviewed: **2026-11-24**.
 > explicit B6.2 anchors are checked by WorkType/range only. The older “whole-map
 > anchor” and “no storage gizmo” recommendations below are historical analysis,
 > not the approved runtime plan.
+>
+> **Implementation note 2026-12-08:** explicit anchors are scoped by
+> `mapUniqueId`. Their search area follows the orbital trade beacon model:
+> traverse passable regions from the center, never enter a door region, and keep
+> only cells inside the configured radius. This handles open rooms and outdoors
+> while walls still block the area. Competing anchors raise a persistent,
+> opt-out alert instead of a temporary message.
 
 
 ## Goal

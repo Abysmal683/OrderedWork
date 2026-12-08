@@ -79,6 +79,12 @@ namespace OrderedWork
                         true,
                         string.Format(ConfigText("OrderedWork.Config.General.EquipmentRadius", "Search radius: {0}"), Settings.equipmentSearchRadius)));
                     list.CheckboxLabeled(
+                        ConfigText("OrderedWork.Config.General.EquipmentAnchorOverlapWarning",
+                            "Warn about overlapping dressing anchors"),
+                        ref Settings.equipmentAnchorOverlapWarning,
+                        ConfigText("OrderedWork.Config.General.EquipmentAnchorOverlapWarningTip",
+                            "Shows a persistent alert when two anchors share a WorkType and are close enough to compete. Turn off to hide the alert."));
+                    list.CheckboxLabeled(
                         ConfigText("OrderedWork.Config.General.EquipmentDebugSearchAreas",
                             "Show dressing search areas"),
                         ref Settings.equipmentDebugSearchAreas,

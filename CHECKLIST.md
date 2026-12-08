@@ -1,8 +1,8 @@
 # Ordered Work — Current Checklist
 
-Last updated: **2026-11-28**
-Version: `0.3.0-alpha.338`
-Automated state: build **0/0**, tests **79/79**, localization **0/0**.
+Last updated: **2026-12-08**
+Version: `0.3.0-alpha.339`
+Automated state: build **0/0**, tests **91/91**, localization **0/0**.
 
 This checklist is current scope only. Historical alpha-by-alpha checklists are archived at [archive/checklist-through-alpha338.md](docs/explanation/archive/checklist-through-alpha338.md).
 
@@ -60,6 +60,9 @@ This checklist is current scope only. Historical alpha-by-alpha checklists are a
 Use [validate-equipment-runtime.md](docs/how-to/validate-equipment-runtime.md) for the full protocol.
 
 - [ ] In-game smoke test after the clothing/Overview cleanup.
+- [ ] Old save anchor without `mapUniqueId` binds once on load; a destroyed/missing anchor is pruned.
+- [ ] Wall-aware anchor/work search stops at walls and closed doors, but works outdoors and in open rooms.
+- [ ] Two incompatible anchors raise a persistent alert naming both; clicking it jumps to a culprit; the General setting hides it.
 - [ ] Pre-work dressing before an allowlisted job.
 - [ ] Interrupt a dress job and confirm remaining dress jobs are removed.
 - [ ] `TakeInventory` final-step behavior.

@@ -18,17 +18,24 @@ namespace OrderedWork.Services
         public IReadOnlyList<IntVec3> Centers { get; }
         public int Radius { get; }
         public bool WholeMap { get; }
+        private readonly HashSet<IntVec3>? areaCells;
 
-        private EquipmentSearchOrigin(IntVec3 pawnCenter, IntVec3 targetCenter,
+        private EquipmentSearchOrigin(Map map, IntVec3 pawnCenter, IntVec3 targetCenter,
             int radius, bool wholeMap)
         {
             PawnCenter = pawnCenter;
             TargetCenter = targetCenter;
             Radius = Math.Max(1, radius);
             WholeMap = wholeMap;
-            Centers = ReferenceEquals(pawnCenter, targetCenter) || pawnCenter == targetCenter
+            Centers = pawnCenter == targetCenter
                 ? new[] { pawnCenter }
                 : new[] { pawnCenter, targetCenter };
+            areaCells = wholeMap ? null : BuildAreaCells(map, Centers, Radius);
+        }
+
+        internal bool Contains(IntVec3 cell)
+        {
+            return areaCells == null || areaCells.Contains(cell);
         }
 
         internal static EquipmentSearchOrigin? FromCenter(Pawn pawn, IntVec3 center,
@@ -59,8 +66,8 @@ namespace OrderedWork.Services
         private static EquipmentSearchOrigin Record(Pawn pawn, IntVec3 pawnCenter,
             IntVec3 targetCenter, int radius, bool wholeMap)
         {
-            EquipmentSearchOrigin origin = new EquipmentSearchOrigin(pawnCenter,
-                targetCenter, radius, wholeMap);
+            EquipmentSearchOrigin origin = new EquipmentSearchOrigin(pawn.Map,
+                pawnCenter, targetCenter, radius, wholeMap);
             PawnWorkOrder? entry = OrderedWorkGameComponent.GetOrCreate()?.GetEntry(pawn);
             if (entry != null)
             {
@@ -71,6 +78,36 @@ namespace OrderedWork.Services
                 entry.equipmentDebugSecondValid = pawnCenter != targetCenter;
             }
             return origin;
+        }
+
+        private static HashSet<IntVec3> BuildAreaCells(Map map,
+            IReadOnlyList<IntVec3> centers, int radius)
+        {
+            HashSet<IntVec3> cells = new HashSet<IntVec3>();
+            foreach (IntVec3 center in centers)
+            {
+                Region? root = center.GetRegion(map, RegionType.Set_Passable);
+                if (root == null)
+                {
+                    continue;
+                }
+                RegionTraverser.BreadthFirstTraverse(root,
+                    (from, region) => !region.IsDoorway,
+                    region =>
+                    {
+                        foreach (IntVec3 cell in region.Cells)
+                        {
+                            if (cell.InHorDistOf(center, radius))
+                            {
+                                cells.Add(cell);
+                            }
+                        }
+                        return false;
+                    },
+                    256,
+                    RegionType.Set_Passable);
+            }
+            return cells;
         }
 
         private static IntVec3 WorkCenterFor(Pawn pawn, Job? job)

@@ -29,6 +29,7 @@ namespace OrderedWork.Data
         {
             base.LoadedGame();
             EquipmentCatalogBuilder.Invalidate();
+            DressingAnchorService.Reconcile(this);
             RevalidateHiddenLayer();
         }
 
@@ -93,6 +94,7 @@ namespace OrderedWork.Data
             if (Find.TickManager != null && Find.TickManager.TicksGame % 2500 == 0)
             {
                 HourFocusService.OnHourBoundary();
+                DressingAnchorService.PruneMissingMaps();
             }
             EquipmentTransferTracker.Tick();
         }
@@ -164,6 +166,7 @@ namespace OrderedWork.Data
             HourFocusService.Reset();
             ActiveWorkService.Reset();
             EquipmentCatalogBuilder.Invalidate();
+            DressingAnchorService.Reconcile(this);
             if (entries == null)
             {
                 return;

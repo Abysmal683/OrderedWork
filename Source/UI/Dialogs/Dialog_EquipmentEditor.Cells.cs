@@ -8,7 +8,6 @@ using OrderedWork.UI.Layout;
 using RimWorld;
 using UnityEngine;
 using Verse;
-using OrderedWork.UI.Layout;
 
 namespace OrderedWork.UI
 {

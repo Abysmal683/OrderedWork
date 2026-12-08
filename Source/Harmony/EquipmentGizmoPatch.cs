@@ -86,7 +86,6 @@ namespace OrderedWork.Harmony
             return equipmentGizmoIcon;
         }
 
-        internal static IntVec3 PreviewCenter;
         internal static float PreviewRadius = -1f;
         internal static bool PreviewSticky;
         internal static int PreviewExpireFrame;

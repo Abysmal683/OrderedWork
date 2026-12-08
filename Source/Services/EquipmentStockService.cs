@@ -59,8 +59,9 @@ namespace OrderedWork.Services
                     || !candidateStand.Spawned
                     || !((IApparelSource)candidateStand).ApparelSourceEnabled
                     || (origin != null && !origin.WholeMap
-                        && !origin.Centers.Any(center =>
-                            candidateStand.Position.DistanceTo(center) <= origin.Radius))
+                        && !origin.Contains(candidateStand.InteractionCell.IsValid
+                            ? candidateStand.InteractionCell
+                            : candidateStand.Position))
                     || !pawn.CanReach(candidateStand, PathEndMode.InteractionCell,
                         Danger.Deadly))
                 {
@@ -354,8 +355,7 @@ namespace OrderedWork.Services
                 ?? OrderedWorkMod.Settings.equipmentSearchRadius;
             if (origin != null)
             {
-                return origin.Centers.Any(center =>
-                    thing.Position.DistanceTo(center) <= radius);
+                return origin.Contains(thing.Position);
             }
             return thing.Position.DistanceTo(SearchCenter(pawn)) <= radius;
         }

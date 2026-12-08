@@ -16,6 +16,7 @@ namespace OrderedWork
         public bool equipmentIdleWholeMap;
         public int equipmentSearchRadius = 30;
         public int equipmentSearchSettingsVersion;
+        public bool equipmentAnchorOverlapWarning = true;
         public bool equipmentDebugSearchAreas;
         public bool equipmentApparelDragGap = true;
         public bool lockManualPrimary;
@@ -49,6 +50,7 @@ namespace OrderedWork
                 equipmentSearchSettingsVersion = 1;
             }
             Scribe_Values.Look(ref equipmentSearchRadius, "equipmentSearchRadius", 30);
+            Scribe_Values.Look(ref equipmentAnchorOverlapWarning, "equipmentAnchorOverlapWarning", true);
             Scribe_Values.Look(ref equipmentDebugSearchAreas, "equipmentDebugSearchAreas", false);
             Scribe_Values.Look(ref equipmentApparelDragGap, "equipmentApparelDragGap", true);
             Scribe_Values.Look(ref lockManualPrimary, "lockManualPrimary", false);

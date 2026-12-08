@@ -470,6 +470,8 @@
   <OrderedWork.Config.General.EquipmentDragGapTip>Activado: reserva un hueco vacío al arrastrar. Desactivado: muestra solo una línea de inserción.</OrderedWork.Config.General.EquipmentDragGapTip>
   <OrderedWork.Config.General.LockManualPrimary>Bloquear primaria equipada manualmente</OrderedWork.Config.General.LockManualPrimary>
   <OrderedWork.Config.General.LockManualPrimaryTip>Activado: equipar manualmente una primaria desde Addable o equipo directo bloquea esa arma contra cambios automáticos de primaria. Desactivado: el equipo manual no cambia el plan de primaria actual.</OrderedWork.Config.General.LockManualPrimaryTip>
+  <OrderedWork.Config.General.EquipmentAnchorOverlapWarning>Avisar sobre anclas de vestir superpuestas</OrderedWork.Config.General.EquipmentAnchorOverlapWarning>
+  <OrderedWork.Config.General.EquipmentAnchorOverlapWarningTip>Muestra una alerta persistente cuando dos anclas comparten un WorkType y están lo bastante cerca para competir. Desactívalo para ocultar la alerta.</OrderedWork.Config.General.EquipmentAnchorOverlapWarningTip>
   <OrderedWork.Config.General.EquipmentDebugSearchAreas>Mostrar áreas de búsqueda al vestir</OrderedWork.Config.General.EquipmentDebugSearchAreas>
   <OrderedWork.Config.General.EquipmentDebugSearchAreasTip>Dibuja los radios de búsqueda de trabajo y vestir para depuración.</OrderedWork.Config.General.EquipmentDebugSearchAreasTip>
   <OrderedWork.Config.General.EquipmentRadius>Radio de búsqueda: {0}</OrderedWork.Config.General.EquipmentRadius>
@@ -567,6 +569,10 @@
   <OrderedWork.Equipment.DressingAnchorTip>Usa este almacén como lugar preferido para vestirse y dejar ropa de trabajo.</OrderedWork.Equipment.DressingAnchorTip>
   <OrderedWork.Equipment.AnchorAdded>Ancla de vestir añadida.</OrderedWork.Equipment.AnchorAdded>
   <OrderedWork.Equipment.AnchorRemoved>Ancla de vestir eliminada.</OrderedWork.Equipment.AnchorRemoved>
+  <OrderedWork.Alert.DressingAnchorOverlap.Label>Anclas de vestir superpuestas</OrderedWork.Alert.DressingAnchorOverlap.Label>
+  <OrderedWork.Alert.DressingAnchorOverlap.Explanation>Estas anclas comparten un WorkType y están lo bastante cerca para competir:&#10;{0}&#10;&#10;Solo se usa un ancla por búsqueda. Mueve una, elimínala o cambia sus WorkTypes.</OrderedWork.Alert.DressingAnchorOverlap.Explanation>
+  <OrderedWork.Alert.DressingAnchorOverlap.Line>{0} en {1} — {2}</OrderedWork.Alert.DressingAnchorOverlap.Line>
+  <OrderedWork.Alert.DressingAnchorOverlap.AllWorkTypes>todos los WorkTypes</OrderedWork.Alert.DressingAnchorOverlap.AllWorkTypes>
   <OrderedWork.Equipment.WeaponWarmup>Tiempo de puntería</OrderedWork.Equipment.WeaponWarmup>
   <OrderedWork.Equipment.WeaponCooldown>Enfriamiento</OrderedWork.Equipment.WeaponCooldown>
   <OrderedWork.Equipment.WeaponRange>Rango</OrderedWork.Equipment.WeaponRange>

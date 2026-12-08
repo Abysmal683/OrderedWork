@@ -1,8 +1,8 @@
 # Equipment next batches
 
-Last updated: **2026-12-07**
+Last updated: **2026-12-08**
 Branch: `feat/equipment-drag-reset`
-Status: **B2-B5, B7, B8 and B10 complete**; B6 design consolidated but implementation paused.
+Status: **B2-B5, B7, B8 and B10 complete**; B6.2.3 anchor lifecycle, wall-aware area and overlap alert complete; post-work and PUAH cleanup pending.
 
 ## B6 approved design (2026-12-07)
 
@@ -16,7 +16,13 @@ analysis. B6 implementation is intentionally paused until B8 is complete.
 > storage or scan storage contents. B6.2 explicit anchors are the precision
 > tool: they are checked by WorkType and radius/path, not by item content.
 
-- Anchors are global map data, not per-pawn.
+- Anchors are per-map storage data, not per-pawn. Each anchor stores
+  `mapUniqueId`; legacy anchors without it are bound once on load when exactly
+  one live eligible building matches, and are dropped when missing or ambiguous.
+- Anchor areas use the trade-beacon wall model: traverse passable regions from
+  the search center, never enter a door region, and keep only cells inside the
+  configured radius. Open rooms and outdoors still work; walls and closed doors
+  stop the search. No `Room` instance is persisted.
 - Method 1 (automatic): derive a work anchor from the job.
   - `newJob.targetA/targetB` building with `InteractionCell` -> that cell.
   - Fixed cell target (mine/fish/construction) -> target cell.
@@ -31,6 +37,10 @@ analysis. B6 implementation is intentionally paused until B8 is complete.
     the pawn/ground.
 - No new building is approved for B6 v1. A gizmo on existing storage/zone is the
   preferred implementation.
+- Two anchors that share a WorkType and compete in the same wall-aware area
+  produce a persistent alert listing both anchors. Clicking the alert jumps to a
+  culprit. The alert has a General setting to disable it; no temporary message
+  is used.
 - Pre-work uses the work/dressing anchor for search; explicit anchors are the
   safe-staging tool for dangerous work such as radiation. There is no custom
   danger detection: only vanilla `Drafted`, `Downed` and `InMentalState` gates.
@@ -2602,3 +2612,5 @@ Rules:
 - L282: B6.2.2: replaced the global `equipmentSearchAreaEnabled` with `equipmentIdleWholeMap` (migrated and versioned). `InSearchArea` now only honors explicit whole-map/idle context; pre-work and anchors always search local pawn/target centers. Added two-center SearchOrigin (pawn + work target) and debug draws both. Build 0/0, tests pass, localization 0/0.
 
 - L271: Clothing module `+` picker can create and assign a new set in one flow. Name base is `pawn.LabelShort-RoleLabel`, suffixed with `-2`, `-3` until unique; save failure keeps the picker open. Build 0/0, tests pass, localization 0/0.
+
+- L283: B6.2.3 anchor lifecycle and area: `DressingAnchorSettings` now stores `mapUniqueId`; old anchors are bound once on load when a single live eligible building matches, stale map anchors are pruned, and nearest-anchor lookup is map-scoped. Search areas now follow `Building_OrbitalTradeBeacon`: passable region traversal from each center, door regions excluded, cells limited by the configured radius; open rooms/outdoors work and walls stop the search. Added `Alert_DressingAnchorOverlap`, a persistent opt-out alert listing both competing anchors and their WorkTypes, with culprit jump targets. Build 0/0, tests 91/91, localization 0/0. Installed `DDB8D39489539430AC8A848303006793E260CB64850959BF507E0F5850F2DCF2`.

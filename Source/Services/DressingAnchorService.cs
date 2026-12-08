@@ -13,13 +13,15 @@ namespace OrderedWork.Services
     {
         internal static DressingAnchorSettings? Get(Thing? thing)
         {
-            if (thing == null)
+            if (thing?.Map == null)
             {
                 return null;
             }
             OrderedWorkGameComponent? component = OrderedWorkGameComponent.GetOrCreate();
             return component?.dressingAnchors?.FirstOrDefault(value =>
-                value != null && value.thingId == thing.thingIDNumber);
+                value != null
+                && value.thingId == thing.thingIDNumber
+                && value.mapUniqueId == thing.Map.uniqueID);
         }
 
         internal static bool IsAnchor(Thing? thing)
@@ -29,7 +31,7 @@ namespace OrderedWork.Services
 
         internal static void Toggle(Thing thing)
         {
-            if (thing == null)
+            if (thing?.Map == null)
             {
                 return;
             }
@@ -50,6 +52,7 @@ namespace OrderedWork.Services
             }
             component.dressingAnchors.Add(new DressingAnchorSettings
             {
+                mapUniqueId = thing.Map.uniqueID,
                 thingId = thing.thingIDNumber
             });
             Messages.Message(OrderedWorkText.T(
@@ -75,7 +78,7 @@ namespace OrderedWork.Services
                 return null;
             }
             HashSet<int> ids = new HashSet<int>(component.dressingAnchors
-                .Where(value => value != null)
+                .Where(value => value != null && value.mapUniqueId == pawn.Map.uniqueID)
                 .Where(value => workType == null || value.workTypes == null
                     || value.workTypes.Count == 0
                     || value.workTypes.Contains(workType.defName))
@@ -93,6 +96,180 @@ namespace OrderedWork.Services
                         Danger.Deadly))
                 .OrderBy(building => costs.Cost(pawn, building))
                 .FirstOrDefault();
+        }
+
+        internal static List<Thing> FindOverlappingAnchors()
+        {
+            List<Thing> anchors = LiveAnchors();
+            HashSet<Thing> overlapping = new HashSet<Thing>();
+            for (int i = 0; i < anchors.Count; i++)
+            {
+                for (int j = i + 1; j < anchors.Count; j++)
+                {
+                    Thing left = anchors[i];
+                    Thing right = anchors[j];
+                    if (left.Map != right.Map
+                        || !SharesWorkType(left, right)
+                        || !IsCloseEnough(left, right))
+                    {
+                        continue;
+                    }
+                    overlapping.Add(left);
+                    overlapping.Add(right);
+                }
+            }
+            return overlapping
+                .OrderBy(thing => thing.Map?.uniqueID ?? 0)
+                .ThenBy(thing => thing.thingIDNumber)
+                .ToList();
+        }
+
+        private static List<Thing> LiveAnchors()
+        {
+            List<Thing> result = new List<Thing>();
+            OrderedWorkGameComponent? component = OrderedWorkGameComponent.GetOrCreate();
+            if (component?.dressingAnchors == null || Find.Maps == null)
+            {
+                return result;
+            }
+            foreach (DressingAnchorSettings settings in component.dressingAnchors)
+            {
+                if (settings == null || settings.thingId <= 0)
+                {
+                    continue;
+                }
+                Map? map = Find.Maps.FirstOrDefault(value =>
+                    value != null && value.uniqueID == settings.mapUniqueId);
+                if (map?.listerBuildings == null)
+                {
+                    continue;
+                }
+                Building? anchor = map.listerBuildings.allBuildingsColonist
+                    .FirstOrDefault(value =>
+                        value != null
+                        && value.thingIDNumber == settings.thingId
+                        && IsEligible(value));
+                if (anchor != null)
+                {
+                    result.Add(anchor);
+                }
+            }
+            return result;
+        }
+
+        private static bool SharesWorkType(Thing left, Thing right)
+        {
+            DressingAnchorSettings? leftSettings = Get(left);
+            DressingAnchorSettings? rightSettings = Get(right);
+            List<string>? leftTypes = leftSettings?.workTypes;
+            List<string>? rightTypes = rightSettings?.workTypes;
+            if (leftTypes == null || leftTypes.Count == 0
+                || rightTypes == null || rightTypes.Count == 0)
+            {
+                return true;
+            }
+            return leftTypes.Any(rightTypes.Contains);
+        }
+
+        private static bool IsCloseEnough(Thing left, Thing right)
+        {
+            Region? leftRegion = left.Map != null
+                ? left.Position.GetRegion(left.Map, RegionType.Set_Passable)
+                : null;
+            Region? rightRegion = right.Map != null
+                ? right.Position.GetRegion(right.Map, RegionType.Set_Passable)
+                : null;
+            if (leftRegion != null && leftRegion == rightRegion)
+            {
+                return true;
+            }
+            return left.Position.DistanceTo(right.Position) <= 12f;
+        }
+
+        internal static void Reconcile(OrderedWorkGameComponent? component = null)
+        {
+            component ??= OrderedWorkGameComponent.GetOrCreate();
+            if (component?.dressingAnchors == null
+                || Find.Maps == null
+                || Find.Maps.Count == 0)
+            {
+                return;
+            }
+
+            component.dressingAnchors.RemoveAll(value => value == null || value.thingId <= 0);
+            HashSet<int> liveMaps = new HashSet<int>(Find.Maps
+                .Where(map => map != null)
+                .Select(map => map.uniqueID));
+            component.dressingAnchors.RemoveAll(value =>
+                value.mapUniqueId != DressingAnchorSettings.UnknownMapId
+                && !liveMaps.Contains(value.mapUniqueId));
+
+            List<DressingAnchorSettings> legacy = component.dressingAnchors
+                .Where(value => value.mapUniqueId == DressingAnchorSettings.UnknownMapId)
+                .ToList();
+            foreach (DressingAnchorSettings anchor in legacy)
+            {
+                Map? matchedMap = null;
+                bool ambiguous = false;
+                foreach (Map map in Find.Maps)
+                {
+                    if (map?.listerBuildings == null)
+                    {
+                        continue;
+                    }
+                    if (!map.listerBuildings.allBuildingsColonist.Any(building =>
+                        building != null
+                        && building.thingIDNumber == anchor.thingId
+                        && IsEligible(building)))
+                    {
+                        continue;
+                    }
+                    if (matchedMap != null)
+                    {
+                        ambiguous = true;
+                        break;
+                    }
+                    matchedMap = map;
+                }
+
+                if (!ambiguous && matchedMap != null)
+                {
+                    anchor.mapUniqueId = matchedMap.uniqueID;
+                }
+                else
+                {
+                    component.dressingAnchors.Remove(anchor);
+                }
+            }
+
+            HashSet<long> seen = new HashSet<long>();
+            component.dressingAnchors.RemoveAll(value =>
+                !seen.Add(AnchorKey(value.mapUniqueId, value.thingId)));
+        }
+
+        internal static void PruneMissingMaps()
+        {
+            OrderedWorkGameComponent? component = OrderedWorkGameComponent.GetOrCreate();
+            if (component?.dressingAnchors == null
+                || Find.Maps == null
+                || Find.Maps.Count == 0)
+            {
+                return;
+            }
+
+            HashSet<int> liveMaps = new HashSet<int>(Find.Maps
+                .Where(map => map != null)
+                .Select(map => map.uniqueID));
+            component.dressingAnchors.RemoveAll(value =>
+                value == null
+                || value.thingId <= 0
+                || (value.mapUniqueId != DressingAnchorSettings.UnknownMapId
+                    && !liveMaps.Contains(value.mapUniqueId)));
+        }
+
+        private static long AnchorKey(int mapUniqueId, int thingId)
+        {
+            return ((long)mapUniqueId << 32) ^ (uint)thingId;
         }
     }
 }

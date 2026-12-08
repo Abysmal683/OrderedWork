@@ -3,9 +3,11 @@
 All notable changes to Ordered Work are documented here.
 This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased] - 2026-11-25
+## [Unreleased] - 2026-12-08
 
 ### Added
+- B6.2.3 dressing anchors are map-scoped with legacy save migration and stale-map pruning. Anchor/work search now follows the orbital trade beacon wall model: passable regions are traversed from each center, door regions are skipped, and cells are capped by the configured radius, so walls block search while open rooms and outdoors still work.
+- Added a persistent overlap alert for dressing anchors that share a WorkType and compete in the same area. It lists both anchors, supports culprit jumps, and can be disabled in General settings.
 - B6.2.1 adds explicit dressing anchors on player storage buildings via a gizmo. Pre-work prefers the nearest compatible anchor; work-type filtering and post-work deposition are the next slice.
 - Equipment editor now shares the map camera pan/zoom controls used by Work Control, with base pan speed and a once-per-frame guard so open panels do not double the movement. Mouse-wheel zoom was removed. Weapon tooltips use the weapon accuracy stats for all four bands.
 - B6.1.1 automatic search is one local radius centered on the work target/building interaction cell (or the pawn for moving/no-target jobs); no storage/content selection and no second radius. Weapon tooltips now use real range, cooldown, warmup and damage-derived CaC penetration, with separate blindaje/CaC labels.
