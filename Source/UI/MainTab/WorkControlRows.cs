@@ -223,21 +223,21 @@ namespace OrderedWork.UI
                         "OrderedWork.WorkControl.CopyWork", "Copy work assignments"),
                     delegate
                     {
-                        WorkControlClipboard.Copy(pawn);
+                        WorkClipboard.CopyWorkTypes(pawn);
                         Messages.Message(OrderedWork.Localization.OrderedWorkText.T(
                             "OrderedWork.WorkControl.WorkCopied", "Work assignments copied."),
                             MessageTypeDefOf.TaskCompletion, false);
                     })
             };
-            if (WorkControlClipboard.HasData)
+            if (WorkClipboard.HasWorkTypes)
             {
                 options.Add(new FloatMenuOption(
                     string.Format(OrderedWork.Localization.OrderedWorkText.T(
                         "OrderedWork.WorkControl.PasteWork", "Paste work assignments from {0}"),
-                        WorkControlClipboard.SourceLabel),
+                        WorkClipboard.SourceLabel),
                     delegate
                     {
-                        List<string>? paste = WorkControlClipboard.BuildPaste(pawn);
+                        List<string>? paste = WorkClipboard.BuildPasteWorkTypes(pawn);
                         if (paste == null || paste.Count == 0)
                         {
                             Messages.Message(OrderedWork.Localization.OrderedWorkText.T(

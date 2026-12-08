@@ -8,6 +8,18 @@
   <OrderedWork.Profile.NoTimetable>Sin horario.</OrderedWork.Profile.NoTimetable>
   <OrderedWork.Profile.Open>Abrir detalles</OrderedWork.Profile.Open>
   <OrderedWork.Profile.OpenTip>Abrir el editor completo de Ordered Work.</OrderedWork.Profile.OpenTip>
+  <OrderedWork.Common.Clipboard>Portapapeles</OrderedWork.Common.Clipboard>
+  <OrderedWork.Common.ClipboardTip>Copia o pega WorkTypes y orden de givers de forma independiente.</OrderedWork.Common.ClipboardTip>
+  <OrderedWork.Common.CopyWorkTypes>Copiar WorkTypes</OrderedWork.Common.CopyWorkTypes>
+  <OrderedWork.Common.CopyGivers>Copiar givers</OrderedWork.Common.CopyGivers>
+  <OrderedWork.Common.CopyBoth>Copiar WorkTypes + givers</OrderedWork.Common.CopyBoth>
+  <OrderedWork.Common.PasteWorkTypes>Pegar WorkTypes</OrderedWork.Common.PasteWorkTypes>
+  <OrderedWork.Common.PasteGivers>Pegar givers</OrderedWork.Common.PasteGivers>
+  <OrderedWork.Common.PasteBoth>Pegar WorkTypes + givers</OrderedWork.Common.PasteBoth>
+  <OrderedWork.Common.ClipboardCopied>Portapapeles de trabajo actualizado.</OrderedWork.Common.ClipboardCopied>
+  <OrderedWork.Common.PasteCompatibleNone>No hay WorkTypes compatibles para pegar.</OrderedWork.Common.PasteCompatibleNone>
+  <OrderedWork.Common.PasteGiversNone>No hay órdenes de givers compatibles para pegar.</OrderedWork.Common.PasteGiversNone>
+  <OrderedWork.Common.ClipboardPasted>Portapapeles de trabajo pegado.</OrderedWork.Common.ClipboardPasted>
   <OrderedWork.Common.Load>Cargar</OrderedWork.Common.Load>
   <OrderedWork.Common.Save>Guardar</OrderedWork.Common.Save>
   <OrderedWork.Common.Delete>Eliminar</OrderedWork.Common.Delete>

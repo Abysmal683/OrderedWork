@@ -8,6 +8,18 @@
   <OrderedWork.Profile.NoTimetable>No timetable.</OrderedWork.Profile.NoTimetable>
   <OrderedWork.Profile.Open>Open details</OrderedWork.Profile.Open>
   <OrderedWork.Profile.OpenTip>Open the full Ordered Work editor.</OrderedWork.Profile.OpenTip>
+  <OrderedWork.Common.Clipboard>Clipboard</OrderedWork.Common.Clipboard>
+  <OrderedWork.Common.ClipboardTip>Copy or paste WorkTypes and giver order independently.</OrderedWork.Common.ClipboardTip>
+  <OrderedWork.Common.CopyWorkTypes>Copy WorkTypes</OrderedWork.Common.CopyWorkTypes>
+  <OrderedWork.Common.CopyGivers>Copy givers</OrderedWork.Common.CopyGivers>
+  <OrderedWork.Common.CopyBoth>Copy WorkTypes + givers</OrderedWork.Common.CopyBoth>
+  <OrderedWork.Common.PasteWorkTypes>Paste WorkTypes</OrderedWork.Common.PasteWorkTypes>
+  <OrderedWork.Common.PasteGivers>Paste givers</OrderedWork.Common.PasteGivers>
+  <OrderedWork.Common.PasteBoth>Paste WorkTypes + givers</OrderedWork.Common.PasteBoth>
+  <OrderedWork.Common.ClipboardCopied>Work clipboard updated.</OrderedWork.Common.ClipboardCopied>
+  <OrderedWork.Common.PasteCompatibleNone>No compatible WorkTypes to paste.</OrderedWork.Common.PasteCompatibleNone>
+  <OrderedWork.Common.PasteGiversNone>No compatible giver orders to paste.</OrderedWork.Common.PasteGiversNone>
+  <OrderedWork.Common.ClipboardPasted>Work clipboard pasted.</OrderedWork.Common.ClipboardPasted>
   <OrderedWork.Common.Load>Load</OrderedWork.Common.Load>
   <OrderedWork.Common.Save>Save</OrderedWork.Common.Save>
   <OrderedWork.Common.Delete>Delete</OrderedWork.Common.Delete>

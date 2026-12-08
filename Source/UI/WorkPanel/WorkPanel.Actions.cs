@@ -20,6 +20,15 @@ namespace OrderedWork.UI
 
             Rect load = new Rect(rect.xMax - 136f, rect.y + 2f, 64f, 24f);
             Rect save = new Rect(rect.xMax - 68f, rect.y + 2f, 64f, 24f);
+            Rect clipboard = new Rect(rect.xMax - 206f, rect.y + 2f, 64f, 24f);
+            if (UiButtonBar.ButtonEllipsis(clipboard,
+                OrderedWork.Localization.OrderedWorkText.T("OrderedWork.Common.Clipboard", "Clipboard"),
+                true,
+                OrderedWork.Localization.OrderedWorkText.T("OrderedWork.Common.ClipboardTip",
+                    "Copy or paste WorkType order and giver order independently.")))
+            {
+                OpenClipboardMenu();
+            }
             if (UiButtonBar.Button(load, OrderedWork.Localization.OrderedWorkText.T("OrderedWork.Common.Load", "Load"), true, "Load a named Work preset and replace this pawn's Work policy."))
             {
                 Find.WindowStack.Add(new Dialog_WorkPreset(true, null, ApplyPreset));
@@ -28,6 +37,92 @@ namespace OrderedWork.UI
             {
                 Find.WindowStack.Add(new Dialog_WorkPreset(false, CapturePreset, null, pawn.LabelShort));
             }
+        }
+
+        private void OpenClipboardMenu()
+        {
+            List<FloatMenuOption> options = new List<FloatMenuOption>
+            {
+                new FloatMenuOption(OrderedWork.Localization.OrderedWorkText.T("OrderedWork.Common.CopyWorkTypes", "Copy WorkTypes"),
+                    delegate { CopyClipboard(true, false); }),
+                new FloatMenuOption(OrderedWork.Localization.OrderedWorkText.T("OrderedWork.Common.CopyGivers", "Copy givers"),
+                    delegate { CopyClipboard(false, true); }),
+                new FloatMenuOption(OrderedWork.Localization.OrderedWorkText.T("OrderedWork.Common.CopyBoth", "Copy WorkTypes + givers"),
+                    delegate { CopyClipboard(true, true); })
+            };
+            if (WorkClipboard.HasWorkTypes)
+            {
+                options.Add(new FloatMenuOption(OrderedWork.Localization.OrderedWorkText.T("OrderedWork.Common.PasteWorkTypes", "Paste WorkTypes"),
+                    delegate { PasteClipboard(true, false); }));
+            }
+            if (WorkClipboard.HasGivers)
+            {
+                options.Add(new FloatMenuOption(OrderedWork.Localization.OrderedWorkText.T("OrderedWork.Common.PasteGivers", "Paste givers"),
+                    delegate { PasteClipboard(false, true); }));
+            }
+            if (WorkClipboard.HasWorkTypes && WorkClipboard.HasGivers)
+            {
+                options.Add(new FloatMenuOption(OrderedWork.Localization.OrderedWorkText.T("OrderedWork.Common.PasteBoth", "Paste WorkTypes + givers"),
+                    delegate { PasteClipboard(true, true); }));
+            }
+            Find.WindowStack.Add(new FloatMenu(options));
+        }
+
+        private Dictionary<string, List<string>> CaptureGiverClipboard()
+        {
+            Dictionary<string, List<string>> result =
+                new Dictionary<string, List<string>>(StringComparer.Ordinal);
+            foreach (string workType in workDraft)
+            {
+                if (giverDrafts.TryGetValue(workType, out List<string>? order)
+                    && order != null)
+                {
+                    result[workType] = new List<string>(order);
+                }
+            }
+            return result;
+        }
+
+        private void CopyClipboard(bool workTypes, bool givers)
+        {
+            WorkClipboard.Store(pawn,
+                workTypes ? workDraft : new List<string>(),
+                givers ? CaptureGiverClipboard() : new Dictionary<string, List<string>>());
+            Messages.Message(OrderedWork.Localization.OrderedWorkText.T("OrderedWork.Common.ClipboardCopied", "Work clipboard updated."),
+                MessageTypeDefOf.TaskCompletion, false);
+        }
+
+        private void PasteClipboard(bool workTypes, bool givers)
+        {
+            if (workTypes)
+            {
+                List<string>? paste = WorkClipboard.BuildPasteWorkTypes(pawn);
+                if (paste == null || paste.Count == 0)
+                {
+                    Messages.Message(OrderedWork.Localization.OrderedWorkText.T("OrderedWork.Common.PasteCompatibleNone",
+                        "No compatible WorkTypes to paste."), MessageTypeDefOf.RejectInput, false);
+                    return;
+                }
+                WorkOrderService.SaveAndApply(pawn, paste);
+            }
+            if (givers)
+            {
+                List<string> targetTypes = WorkOrderService.GetOrder(pawn);
+                int count = WorkClipboard.PasteGivers(pawn, targetTypes);
+                if (count == 0)
+                {
+                    Messages.Message(OrderedWork.Localization.OrderedWorkText.T("OrderedWork.Common.PasteGiversNone",
+                        "No compatible giver orders to paste."), MessageTypeDefOf.RejectInput, false);
+                }
+            }
+            workDraft = WorkOrderService.GetOrder(pawn) ?? new List<string>();
+            selectedWorkType = workDraft.FirstOrDefault();
+            giverDrafts.Clear();
+            giverBaselines.Clear();
+            LoadAllGiverDrafts();
+            InvalidateTooltips();
+            Messages.Message(OrderedWork.Localization.OrderedWorkText.T("OrderedWork.Common.ClipboardPasted", "Work clipboard pasted."),
+                MessageTypeDefOf.TaskCompletion, false);
         }
 
         private WorkPreset CapturePreset()
