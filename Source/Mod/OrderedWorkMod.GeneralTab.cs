@@ -76,15 +76,6 @@ namespace OrderedWork
                         80f,
                         true,
                         string.Format(ConfigText("OrderedWork.Config.General.EquipmentRadius", "Search radius: {0}"), Settings.equipmentSearchRadius)));
-                    Rect dressingRadiusRect = list.GetRect(24f);
-                    Settings.equipmentDressingRadius = Mathf.RoundToInt(Widgets.HorizontalSlider(
-                        dressingRadiusRect,
-                        Settings.equipmentDressingRadius,
-                        5f,
-                        80f,
-                        true,
-                        string.Format(ConfigText("OrderedWork.Config.General.EquipmentDressingRadius",
-                            "Dressing search radius: {0}"), Settings.equipmentDressingRadius)));
                     list.CheckboxLabeled(
                         ConfigText("OrderedWork.Config.General.EquipmentDebugSearchAreas",
                             "Show dressing search areas"),

@@ -52,10 +52,8 @@ namespace OrderedWork.Data
         public bool equipmentPrimaryOnlyIntent;
 
         // Runtime-only B6 debug overlay; never scribed.
-        public IntVec3 equipmentDebugWorkCenter;
-        public IntVec3 equipmentDebugApparelCenter;
-        public int equipmentDebugWorkRadius;
-        public int equipmentDebugDressingRadius;
+        public IntVec3 equipmentDebugCenter;
+        public int equipmentDebugRadius;
         public bool equipmentDebugValid;
 
         public void ExposeData()

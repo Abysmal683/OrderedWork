@@ -2583,4 +2583,6 @@ Rules:
 
 - L273: B6.1.1/B6.2 re-scoped after review: automatic B6.1.1 is a single local radius around the pawn/current origin with no storage-content scan; explicit B6.2 anchors are checked by WorkType and radius/path, not by item content. This avoids the 32+32 double-area/64 reach confusion and keeps per-pre-work cost to local item filtering plus a small anchor list.
 
+- L274: B6.1.1 implemented: `EquipmentSearchOrigin` now holds one pawn-centered radius; second dressing radius/setting removed; debug is one selected-pawn ring. Weapon tooltips now label ranged AP as Blindaje and CaC tool AP separately, and include projectile/tool damage type/capacities. Build 0/0, tests pass, localization 0/0.
+
 - L271: Clothing module `+` picker can create and assign a new set in one flow. Name base is `pawn.LabelShort-RoleLabel`, suffixed with `-2`, `-3` until unique; save failure keeps the picker open. Build 0/0, tests pass, localization 0/0.

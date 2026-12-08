@@ -28,7 +28,7 @@ namespace OrderedWork.Services
         {
             return EquipmentJobPlanner.BuildDressJobs(pawn, entry, catalog, sets,
                 activeWorkOverride, searchRadiusOverride, wholeMap, out plan,
-                primaryOnly, sourceJob);
+                primaryOnly);
         }
         internal static bool CanExecute(Pawn? pawn, PawnWorkOrder? entry)
         {

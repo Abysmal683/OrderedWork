@@ -470,7 +470,6 @@
   <OrderedWork.Config.General.LockManualPrimaryTip>Activado: equipar manualmente una primaria desde Addable o equipo directo bloquea esa arma contra cambios automáticos de primaria. Desactivado: el equipo manual no cambia el plan de primaria actual.</OrderedWork.Config.General.LockManualPrimaryTip>
   <OrderedWork.Config.General.EquipmentDebugSearchAreas>Mostrar áreas de búsqueda al vestir</OrderedWork.Config.General.EquipmentDebugSearchAreas>
   <OrderedWork.Config.General.EquipmentDebugSearchAreasTip>Dibuja los radios de búsqueda de trabajo y vestir para depuración.</OrderedWork.Config.General.EquipmentDebugSearchAreasTip>
-  <OrderedWork.Config.General.EquipmentDressingRadius>Radio de búsqueda al vestir: {0}</OrderedWork.Config.General.EquipmentDressingRadius>
   <OrderedWork.Config.General.EquipmentRadius>Radio de búsqueda: {0}</OrderedWork.Config.General.EquipmentRadius>
   <OrderedWork.Config.General.EquipmentSearchDisabled>El área de búsqueda está inactiva mientras el sistema de equipo está desactivado.</OrderedWork.Config.General.EquipmentSearchDisabled>
   <OrderedWork.Equipment.CurrentJob>Trabajo</OrderedWork.Equipment.CurrentJob>
@@ -560,6 +559,9 @@
   <OrderedWork.Equipment.Editor.WeaponCooldown>Enfriamiento </OrderedWork.Equipment.Editor.WeaponCooldown>
   <OrderedWork.Equipment.Editor.WeaponBurst>Ráfaga </OrderedWork.Equipment.Editor.WeaponBurst>
   <OrderedWork.Equipment.Editor.WeaponDamage>Daño </OrderedWork.Equipment.Editor.WeaponDamage>
+  <OrderedWork.Equipment.WeaponRangedArmorPen>Blindaje</OrderedWork.Equipment.WeaponRangedArmorPen>
+  <OrderedWork.Equipment.WeaponCaC>CaC</OrderedWork.Equipment.WeaponCaC>
+  <OrderedWork.Equipment.WeaponCaCArmorPen>Pen. CaC</OrderedWork.Equipment.WeaponCaCArmorPen>
   <OrderedWork.Equipment.Editor.WeaponPenetration>Penetración </OrderedWork.Equipment.Editor.WeaponPenetration>
   <OrderedWork.Equipment.Editor.WeaponAccuracy>Precisión T </OrderedWork.Equipment.Editor.WeaponAccuracy>
   <OrderedWork.Equipment.Editor.InventoryTitle>Inventario</OrderedWork.Equipment.Editor.InventoryTitle>

@@ -79,12 +79,11 @@ namespace OrderedWork.UI
                 ProjectileProperties? projectile = ranged.defaultProjectile?.projectile;
                 if (projectile != null && projectile.damageDef != null)
                 {
-                    Thing? weapon = null;
                     lines.Add(T("OrderedWork.Equipment.Editor.WeaponDamage", "Damage ")
-                        + projectile.GetDamageAmount(weapon!, null) + " · "
-                        + T("OrderedWork.Equipment.Editor.WeaponPenetration", "Penetration ")
-                        + Mathf.Max(0f, projectile.GetArmorPenetration(null)).ToStringPercent() + " · "
-                        + (projectile.damageDef?.LabelCap.ToString() ?? ""));
+                        + projectile.GetDamageAmount(null, null) + " ("
+                        + (projectile.damageDef?.LabelCap.ToString() ?? "—") + ") · "
+                        + T("OrderedWork.Equipment.WeaponRangedArmorPen", "Blindaje") + " "
+                        + PreviewPenetration(projectile).ToStringPercent());
                 }
                 lines.Add(T("OrderedWork.Equipment.Editor.WeaponAccuracy", "Accuracy T ")
                     + ranged.accuracyTouch.ToStringPercent() + " · S " + ranged.accuracyShort.ToStringPercent()
@@ -95,9 +94,13 @@ namespace OrderedWork.UI
             {
                 foreach (Tool tool in def.tools)
                 {
-                    lines.Add(T("OrderedWork.Equipment.Editor.WeaponMelee", "Melee ") + tool.LabelCap
-                        + " · " + T("OrderedWork.Equipment.Editor.WeaponDamage", "Damage ") + tool.power.ToString("0.#")
-                        + " · " + T("OrderedWork.Equipment.Editor.WeaponPenetration", "Penetration ")
+                    string capacities = string.Join("/", tool.capacities
+                        .Select(capacity => capacity.LabelCap.ToString()));
+                    lines.Add(T("OrderedWork.Equipment.Editor.WeaponMelee", "Melee ")
+                        + tool.LabelCap + " (" + capacities + ")"
+                        + " · " + T("OrderedWork.Equipment.Editor.WeaponDamage", "Damage ")
+                        + tool.power.ToString("0.#")
+                        + " · " + T("OrderedWork.Equipment.WeaponCaCArmorPen", "Pen. CaC") + " "
                         + Mathf.Max(0f, tool.armorPenetration).ToStringPercent() + " · "
                         + T("OrderedWork.Equipment.Editor.WeaponCooldown", "Cooldown ")
                         + tool.cooldownTime.ToString("0.00") + "s");

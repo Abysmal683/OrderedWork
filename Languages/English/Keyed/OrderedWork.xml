@@ -470,7 +470,6 @@
   <OrderedWork.Config.General.LockManualPrimaryTip>On: manually equipping a primary from Addable or direct equip locks that weapon against automatic primary changes. Off: manual equip leaves the current primary plan unchanged.</OrderedWork.Config.General.LockManualPrimaryTip>
   <OrderedWork.Config.General.EquipmentDebugSearchAreas>Show dressing search areas</OrderedWork.Config.General.EquipmentDebugSearchAreas>
   <OrderedWork.Config.General.EquipmentDebugSearchAreasTip>Draw the work and dressing search radii for debugging.</OrderedWork.Config.General.EquipmentDebugSearchAreasTip>
-  <OrderedWork.Config.General.EquipmentDressingRadius>Dressing search radius: {0}</OrderedWork.Config.General.EquipmentDressingRadius>
   <OrderedWork.Config.General.EquipmentRadius>Search radius: {0}</OrderedWork.Config.General.EquipmentRadius>
   <OrderedWork.Config.General.EquipmentSearchDisabled>Search area is inactive while the equipment system is disabled.</OrderedWork.Config.General.EquipmentSearchDisabled>
   <OrderedWork.Equipment.CurrentJob>Job</OrderedWork.Equipment.CurrentJob>
@@ -560,6 +559,9 @@
   <OrderedWork.Equipment.Editor.WeaponCooldown>Cooldown </OrderedWork.Equipment.Editor.WeaponCooldown>
   <OrderedWork.Equipment.Editor.WeaponBurst>Burst </OrderedWork.Equipment.Editor.WeaponBurst>
   <OrderedWork.Equipment.Editor.WeaponDamage>Damage </OrderedWork.Equipment.Editor.WeaponDamage>
+  <OrderedWork.Equipment.WeaponRangedArmorPen>Ranged armor pen</OrderedWork.Equipment.WeaponRangedArmorPen>
+  <OrderedWork.Equipment.WeaponCaC>CaC</OrderedWork.Equipment.WeaponCaC>
+  <OrderedWork.Equipment.WeaponCaCArmorPen>CaC armor pen</OrderedWork.Equipment.WeaponCaCArmorPen>
   <OrderedWork.Equipment.Editor.WeaponPenetration>Penetration </OrderedWork.Equipment.Editor.WeaponPenetration>
   <OrderedWork.Equipment.Editor.WeaponAccuracy>Accuracy T </OrderedWork.Equipment.Editor.WeaponAccuracy>
   <OrderedWork.Equipment.Editor.InventoryTitle>Inventory</OrderedWork.Equipment.Editor.InventoryTitle>

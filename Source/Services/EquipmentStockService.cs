@@ -59,8 +59,8 @@ namespace OrderedWork.Services
                     || !candidateStand.Spawned
                     || !((IApparelSource)candidateStand).ApparelSourceEnabled
                     || (origin != null && !origin.WholeMap
-                        && candidateStand.Position.DistanceTo(origin.ApparelCenter)
-                            > origin.DressingRadius)
+                        && candidateStand.Position.DistanceTo(origin.Center)
+                            > origin.Radius)
                     || !pawn.CanReach(candidateStand, PathEndMode.InteractionCell,
                         Danger.Deadly))
                 {
@@ -349,10 +349,10 @@ namespace OrderedWork.Services
                 return true;
             }
 
-            IntVec3 center = origin?.ApparelCenter ?? SearchCenter(pawn);
-            int radius = origin?.DressingRadius
+            IntVec3 center = origin?.Center ?? SearchCenter(pawn);
+            int radius = origin?.Radius
                 ?? searchRadiusOverride
-                ?? OrderedWorkMod.Settings.equipmentDressingRadius;
+                ?? OrderedWorkMod.Settings.equipmentSearchRadius;
             return thing.Position.DistanceTo(center) <= radius;
         }
 

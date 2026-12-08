@@ -50,20 +50,51 @@ namespace OrderedWork.UI
             }
             if (thing is ThingWithComps weapon && weapon.def.IsRangedWeapon)
             {
+                ProjectileProperties? projectile = RangedProjectile(weapon.def);
                 parts.Add("DPS " + WeaponComparer.Dps(weapon).ToString("0.0"));
                 parts.Add("Acc " + WeaponComparer.Accuracy(weapon).ToString("0.00"));
-                parts.Add("AP " + WeaponComparer.Penetration(weapon).ToString("0.00"));
+                if (projectile != null)
+                {
+                    parts.Add("Dmg " + projectile.GetDamageAmount(weapon, null)
+                        + " (" + (projectile.damageDef?.LabelCap.ToString() ?? "—") + ")");
+                }
+                parts.Add(T("OrderedWork.Equipment.WeaponRangedArmorPen", "Blindaje")
+                    + " " + WeaponComparer.Penetration(weapon).ToStringPercent());
                 parts.Add("Range " + WeaponComparer.Range(weapon).ToString("0.00"));
             }
             else if (thing is ThingWithComps melee && melee.def.IsMeleeWeapon)
             {
                 parts.Add("DPS " + WeaponComparer.Dps(melee).ToString("0.0"));
             }
+            AddMeleeToolParts(parts, thing.def);
             if (thing.def.useHitPoints && thing.MaxHitPoints > 0)
             {
                 parts.Add(thing.HitPoints + "/" + thing.MaxHitPoints);
             }
             return string.Join(" · ", parts);
+        }
+
+        private static ProjectileProperties? RangedProjectile(ThingDef def)
+        {
+            return def?.Verbs?.Select(verb => verb?.defaultProjectile?.projectile)
+                .FirstOrDefault(value => value != null);
+        }
+
+        private static void AddMeleeToolParts(List<string> parts, ThingDef def)
+        {
+            if (def?.tools == null)
+            {
+                return;
+            }
+            foreach (Tool tool in def.tools)
+            {
+                string capacities = string.Join("/", tool.capacities
+                    .Select(capacity => capacity.LabelCap.ToString()));
+                parts.Add(T("OrderedWork.Equipment.WeaponCaC", "CaC") + " " + tool.LabelCap
+                    + " " + tool.power.ToString("0.#") + " (" + capacities + ")");
+                parts.Add(T("OrderedWork.Equipment.WeaponCaCArmorPen", "Pen. CaC") + " "
+                    + Mathf.Max(0f, tool.armorPenetration).ToStringPercent());
+            }
         }
 
         private static string SummarySectionLabel(string section)

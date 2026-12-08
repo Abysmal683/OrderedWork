@@ -34,10 +34,8 @@ namespace OrderedWork.Harmony
                         {
                             continue;
                         }
-                        GenDraw.DrawRadiusRing(entry.equipmentDebugWorkCenter,
-                            entry.equipmentDebugWorkRadius, workColor);
-                        GenDraw.DrawRadiusRing(entry.equipmentDebugApparelCenter,
-                            entry.equipmentDebugDressingRadius, dressingColor);
+                        GenDraw.DrawRadiusRing(entry.equipmentDebugCenter,
+                            entry.equipmentDebugRadius, workColor);
                     }
                 }
             }
