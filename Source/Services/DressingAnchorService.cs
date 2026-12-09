@@ -157,28 +157,8 @@ namespace OrderedWork.Services
         private static bool IsOnRoute(IReadOnlyList<IntVec3>? route,
             IntVec3 start, IntVec3 end, Thing anchor, int radius)
         {
-            if (route != null && route.Count > 0 && anchor.Map != null)
-            {
-                HashSet<IntVec3> area = WallAwareArea.Build(anchor.Map,
-                    new[] { AnchorSearchCenter(anchor) }, radius);
-                foreach (IntVec3 cell in route)
-                {
-                    if (area.Contains(cell))
-                    {
-                        return true;
-                    }
-                }
-                return false;
-            }
             return RouteDistance(route, start, end, anchor.Position)
                 <= Math.Max(12f, radius);
-        }
-
-        private static IntVec3 AnchorSearchCenter(Thing anchor)
-        {
-            return anchor.InteractionCell.IsValid
-                ? anchor.InteractionCell
-                : anchor.Position;
         }
 
         private static float RouteDistance(IReadOnlyList<IntVec3>? route,

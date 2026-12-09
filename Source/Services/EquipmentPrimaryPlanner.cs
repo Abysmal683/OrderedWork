@@ -33,6 +33,11 @@ namespace OrderedWork.Services
                 + " alternatives=" + string.Join(",", primaryAlternatives)
                 + " forced=" + (forcedDef ?? "none"));
 
+            if (TryBuildWorkToolJob(pawn, activeWork, jobs))
+            {
+                return;
+            }
+
             // A manual lock is authoritative even when the equipped Def is not
             // part of the current WorkType set. Otherwise the fallback tag
             // planner replaces the locked weapon with the next tag primary.
@@ -53,11 +58,6 @@ namespace OrderedWork.Services
                 }
                 TryBuildPrimaryJob(pawn, forcedDef, searchRadiusOverride, wholeMap,
                     pathCosts, jobs, qualityFirst: true);
-                return;
-            }
-
-            if (TryBuildWorkToolJob(pawn, activeWork, jobs))
-            {
                 return;
             }
 
@@ -129,15 +129,10 @@ namespace OrderedWork.Services
             }
             HashSet<StatDef> relevant = RelevantStats(workType);
             ThingWithComps? current = pawn.equipment?.Primary;
-            if (current?.def != null && ToolScore(current.def, relevant) > 0f)
-            {
-                // Keep the tool already in hand: this avoids tag/tool swapping
-                // between consecutive work actions.
-                return true;
-            }
-
-            ThingWithComps? best = null;
-            float bestScore = 0f;
+            ThingWithComps? best = current;
+            float bestScore = current?.def != null
+                ? ToolScore(current.def, relevant)
+                : 0f;
             foreach (Thing thing in pawn.inventory.innerContainer)
             {
                 if (thing is not ThingWithComps weapon || weapon.def == null)
@@ -156,9 +151,13 @@ namespace OrderedWork.Services
                     bestScore = score;
                 }
             }
-            if (best == null)
+            if (best == null || bestScore <= 0f)
             {
                 return false;
+            }
+            if (ReferenceEquals(best, current))
+            {
+                return true;
             }
             jobs.Add(EquipmentJobFactory.Equip(best, true, autonomous: true));
             return true;
@@ -192,10 +191,12 @@ namespace OrderedWork.Services
             {
                 case "Mining":
                     stats.Add(StatDefOf.MiningSpeed);
+                    stats.Add(StatDefOf.MiningYield);
                     break;
                 case "PlantCutting":
                 case "Growing":
                     stats.Add(StatDefOf.PlantWorkSpeed);
+                    stats.Add(StatDefOf.PlantHarvestYield);
                     break;
                 case "Construct":
                     stats.Add(StatDefOf.ConstructionSpeed);
