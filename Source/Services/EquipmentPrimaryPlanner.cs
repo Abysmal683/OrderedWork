@@ -140,7 +140,11 @@ namespace OrderedWork.Services
                     + " stats=" + string.Join("|", relevant.Select(value =>
                         value.defName))
                     + " current=" + (current?.def?.defName ?? "none")
-                    + " currentScore=" + bestScore.ToString("0.###"));
+                    + " currentScore=" + bestScore.ToString("0.###")
+                    + " actualInventory=" + string.Join("|",
+                        pawn.inventory.innerContainer
+                            .OfType<ThingWithComps>()
+                            .Select(value => value.def.defName)));
             }
             foreach (Thing thing in pawn.inventory.innerContainer)
             {
@@ -209,40 +213,14 @@ namespace OrderedWork.Services
 
         private static HashSet<StatDef> RelevantStats(WorkTypeDef workType)
         {
-            HashSet<StatDef> stats = new HashSet<StatDef>
+            // WorkPanel uses this same index; it discovers stats from each
+            // StatDef's skill metadata instead of a hardcoded WorkType switch.
+            HashSet<StatDef> stats = new HashSet<StatDef>(
+                StatIndex.GetFor(workType));
+            stats.Add(StatDefOf.WorkSpeedGlobal);
+            if (stats.Count == 0)
             {
-                StatDefOf.WorkSpeedGlobal
-            };
-            switch (workType.defName)
-            {
-                case "Mining":
-                    stats.Add(StatDefOf.MiningSpeed);
-                    stats.Add(StatDefOf.MiningYield);
-                    break;
-                case "PlantCutting":
-                case "Growing":
-                    stats.Add(StatDefOf.PlantWorkSpeed);
-                    stats.Add(StatDefOf.PlantHarvestYield);
-                    break;
-                case "Construct":
-                    stats.Add(StatDefOf.ConstructionSpeed);
-                    break;
-                case "Cooking":
-                case "Crafting":
-                    stats.Add(StatDefOf.GeneralLaborSpeed);
-                    break;
-                case "Research":
-                    stats.Add(StatDefOf.ResearchSpeed);
-                    break;
-                case "Doctor":
-                    stats.Add(StatDefOf.MedicalTendSpeed);
-                    break;
-                case "Cleaning":
-                    stats.Add(StatDefOf.CleaningSpeed);
-                    break;
-                default:
-                    stats.Add(StatDefOf.GeneralLaborSpeed);
-                    break;
+                stats.Add(StatDefOf.GeneralLaborSpeed);
             }
             return stats;
         }

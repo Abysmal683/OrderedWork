@@ -31,8 +31,17 @@ namespace OrderedWork.Services
                 int remaining = entry.Target - current;
                 if (remaining <= 0) continue;
 
-                foreach (Thing thing in EquipmentStockService.FindMapItemsForInventory(
-                    pawn, def, searchRadiusOverride, wholeMap, pathCosts))
+                List<Thing> found = EquipmentStockService.FindMapItemsForInventory(
+                    pawn, def, searchRadiusOverride, wholeMap, pathCosts);
+                if (EquipmentDiagnostics.Enabled)
+                {
+                    EquipmentDiagnostics.Log("[InventoryPlan] pawn="
+                        + pawn.LabelShort + " def=" + def.defName
+                        + " target=" + entry.Target + " current=" + current
+                        + " remaining=" + remaining
+                        + " candidates=" + found.Count);
+                }
+                foreach (Thing thing in found)
                 {
                     if (remaining <= 0) break;
                     int count = Math.Min(remaining, thing.stackCount);

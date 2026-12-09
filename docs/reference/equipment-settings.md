@@ -81,7 +81,7 @@ Simple Sidearms compatibility:
 - when Simple Sidearms is loaded and the setting is on, Ordered Work leaves **all hand/primary weapon and tool choice** to Simple Sidearms; Ordered Work still records and displays the requirement, but does not fight it with equip jobs;
 - an explicit Simple Sidearms forced weapon/unarmed intent also suppresses Ordered Work primary changes;
 - without Simple Sidearms, the normal Ordered Work primary rules apply;
-- without Sidearms, the work-tool pass runs before forced/mandatory/tag primary, checks inventory-only items for positive equipped offsets in the current WorkType's relevant stats, keeps a qualifying tool already in hand, and otherwise equips the highest relevant score;
+- without Sidearms, the work-tool pass runs before forced/mandatory/tag primary, checks inventory-only items for positive equipped offsets using the same dynamic `StatIndex` as Work Control, keeps a qualifying tool already in hand, and otherwise equips the highest relevant score;
 - when no work tool applies, forced/mandatory/tag primary resumes; after work, the normal non-work primary path restores the forced choice;
 - the Sidearms guard Harmony patch also yields when the setting is on, so it cannot keep blocking Sidearms' automatic switch.
 
@@ -103,4 +103,4 @@ Diagnostics:
 - enable `Diagnostics → Equipment / anchors` in Mod Settings to write candidate, selected-anchor, route, work-tool and autonomy lines to `Player.log`;
 - every candidate logs work-type match, reachability, route distance, score and acceptance;
 - every selected set logs the final anchor list, so a full-candidate count mismatching the debug rings is obvious;
-- work tools log relevant stats, current tool, inventory scores, keep/equip decisions; autonomy logs why it skipped an active work job.
+- work tools log relevant stats, current tool, actual carried inventory, inventory scores and keep/equip decisions; inventory planning logs target/current/remaining and candidate counts; autonomy logs why it skipped an active or queued work job.
