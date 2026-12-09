@@ -13,8 +13,8 @@ namespace OrderedWork.Services
     {
         internal static void BuildPrimaryJobs(Pawn pawn, PawnWorkOrder entry,
             EquipmentPlan plan, IReadOnlyList<EquipmentSet> activeSets,
-            WorkTypeDef? activeWork, int? searchRadiusOverride, bool wholeMap,
-            PathCostCache pathCosts, List<Job> jobs)
+            WorkTypeDef? activeWork, Job? sourceJob, int? searchRadiusOverride,
+            bool wholeMap, PathCostCache pathCosts, List<Job> jobs)
         {
             if (SimpleSidearmsCompat.ShouldYieldPrimaryToSidearms(pawn)
                 || SimpleSidearmsCompat.HasExplicitWeaponIntent(pawn))
@@ -33,7 +33,7 @@ namespace OrderedWork.Services
                 + " alternatives=" + string.Join(",", primaryAlternatives)
                 + " forced=" + (forcedDef ?? "none"));
 
-            if (TryBuildWorkToolJob(pawn, activeWork, jobs))
+            if (TryBuildWorkToolJob(pawn, activeWork, sourceJob, jobs))
             {
                 return;
             }
@@ -121,13 +121,14 @@ namespace OrderedWork.Services
         }
 
         private static bool TryBuildWorkToolJob(Pawn pawn, WorkTypeDef? workType,
-            List<Job> jobs)
+            Job? sourceJob, List<Job> jobs)
         {
             if (workType == null || pawn.inventory?.innerContainer == null)
             {
                 return false;
             }
-            HashSet<StatDef> relevant = RelevantStats(workType);
+            bool butcherJob = IsButcherJob(sourceJob);
+            HashSet<StatDef> relevant = RelevantStats(workType, butcherJob);
             ThingWithComps? current = pawn.equipment?.Primary;
             ThingWithComps? best = current;
             float bestScore = current?.def != null
@@ -137,6 +138,7 @@ namespace OrderedWork.Services
             {
                 EquipmentDiagnostics.Log("[WorkTool] pawn=" + pawn.LabelShort
                     + " workType=" + workType.defName
+                    + " butcherJob=" + butcherJob
                     + " stats=" + string.Join("|", relevant.Select(value =>
                         value.defName))
                     + " current=" + (current?.def?.defName ?? "none")
@@ -211,7 +213,8 @@ namespace OrderedWork.Services
             return score;
         }
 
-        private static HashSet<StatDef> RelevantStats(WorkTypeDef workType)
+        private static HashSet<StatDef> RelevantStats(WorkTypeDef workType,
+            bool butcherJob)
         {
             // WorkPanel uses this same index; it discovers stats from each
             // StatDef's skill metadata instead of a hardcoded WorkType switch.
@@ -222,7 +225,20 @@ namespace OrderedWork.Services
             {
                 stats.Add(StatDefOf.GeneralLaborSpeed);
             }
+            if (!butcherJob && workType.defName == "Cooking")
+            {
+                stats.RemoveWhere(stat => stat != null
+                    && (stat.defName.IndexOf("Butcher", StringComparison.OrdinalIgnoreCase) >= 0
+                        || stat.defName.IndexOf("Meat", StringComparison.OrdinalIgnoreCase) >= 0));
+            }
             return stats;
+        }
+
+        private static bool IsButcherJob(Job? job)
+        {
+            return job?.workGiverDef?.defName != null
+                && job.workGiverDef.defName.IndexOf("Butcher",
+                    StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         private static bool TryBuildPrimaryUpgrade(Pawn pawn, ThingWithComps current,

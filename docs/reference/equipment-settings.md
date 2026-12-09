@@ -82,6 +82,7 @@ Simple Sidearms compatibility:
 - an explicit Simple Sidearms forced weapon/unarmed intent also suppresses Ordered Work primary changes;
 - without Simple Sidearms, the normal Ordered Work primary rules apply;
 - without Sidearms, the work-tool pass runs before forced/mandatory/tag primary, checks inventory-only items for positive equipped offsets using the same dynamic `StatIndex` as Work Control, keeps a qualifying tool already in hand, and otherwise equips the highest relevant score;
+- normal cooking removes `Butcher*`/`Meat*` stats from the scoring set, while `DoBillsButcher*` jobs keep them, so a butcher cleaver is not chosen for ordinary meals;
 - when no work tool applies, forced/mandatory/tag primary resumes; after work, the normal non-work primary path restores the forced choice;
 - the Sidearms guard Harmony patch also yields when the setting is on, so it cannot keep blocking Sidearms' automatic switch.
 
