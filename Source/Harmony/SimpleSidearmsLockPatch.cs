@@ -43,6 +43,12 @@ namespace OrderedWork.Harmony
             {
                 return true;
             }
+            if (SimpleSidearmsCompat.ShouldYieldPrimaryToSidearms(pawn))
+            {
+                // Sidearms owns the hand while compatibility is enabled, even
+                // when Ordered Work still displays a primary requirement.
+                return true;
+            }
             PawnWorkOrder? entry = OrderedWorkGameComponent.GetOrCreate()?.GetEntry(pawn);
             string? locked = PrimaryEquipmentPolicy.LockedDefName(entry);
             if (locked == null)

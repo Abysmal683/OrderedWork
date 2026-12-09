@@ -72,7 +72,8 @@ namespace OrderedWork.Services
                 }
             }
             EquipmentPrimaryPlanner.BuildPrimaryJobs(pawn, entry!, plan,
-                build.ActiveSets, searchRadiusOverride, wholeMap, pathCosts, jobs);
+                build.ActiveSets, activeWorkOverride, searchRadiusOverride,
+                wholeMap, pathCosts, jobs);
             if (!primaryOnly)
             {
                 EquipmentInventoryPlanner.AddInventoryJobs(pawn, plan,

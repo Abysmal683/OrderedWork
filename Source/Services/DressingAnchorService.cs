@@ -100,19 +100,21 @@ namespace OrderedWork.Services
                 workCenter = pawn.Position;
             }
             bool hasRoute = workCenter.IsValid && workCenter != pawn.Position;
+            List<IntVec3>? route = hasRoute ? RouteNodes(pawn, workCenter) : null;
             List<Thing> candidates = FindAnchors(pawn.Map)
                 .Where(anchor => MatchesWorkType(Get(anchor), workType))
                 .Where(anchor => pawn.CanReach(anchor, PathEndMode.ClosestTouch,
                     Danger.Deadly))
-                .Where(anchor => !hasRoute || IsOnRoute(pawn.Position, workCenter,
-                    anchor.Position, RadiusFor(anchor)))
+                .Where(anchor => !hasRoute || IsOnRoute(route, pawn.Position,
+                    workCenter, anchor.Position, RadiusFor(anchor)))
                 .ToList();
             return candidates
                 .Select(anchor => new
                 {
                     Anchor = anchor,
                     Cost = costs.Cost(pawn, anchor),
-                    Score = ScoreAnchor(pawn, anchor, costs, workCenter, hasRoute)
+                    Score = ScoreAnchor(pawn, anchor, costs, workCenter, hasRoute,
+                        route)
                 })
                 .OrderByDescending(value => value.Score)
                 .ThenBy(value => value.Cost)
@@ -131,7 +133,8 @@ namespace OrderedWork.Services
         }
 
         private static float ScoreAnchor(Pawn pawn, Thing anchor,
-            PathCostCache costs, IntVec3 workCenter, bool hasRoute)
+            PathCostCache costs, IntVec3 workCenter, bool hasRoute,
+            IReadOnlyList<IntVec3>? route)
         {
             float cost = costs.Cost(pawn, anchor);
             if (cost >= float.MaxValue)
@@ -140,7 +143,7 @@ namespace OrderedWork.Services
             }
             float pathScore = 1f / (1f + cost / 20f);
             float routeScore = hasRoute
-                ? 1f / (1f + RouteDistance(pawn.Position, workCenter,
+                ? 1f / (1f + RouteDistance(route, pawn.Position, workCenter,
                     anchor.Position) / 12f)
                 : 1f;
             float targetScore = 1f / (1f
@@ -151,13 +154,54 @@ namespace OrderedWork.Services
                 + stockScore * 1.5f;
         }
 
-        private static bool IsOnRoute(IntVec3 start, IntVec3 end,
-            IntVec3 anchor, int radius)
+        private static bool IsOnRoute(IReadOnlyList<IntVec3>? route,
+            IntVec3 start, IntVec3 end, IntVec3 anchor, int radius)
         {
-            return RouteDistance(start, end, anchor) <= Math.Max(12f, radius);
+            return RouteDistance(route, start, end, anchor)
+                <= Math.Max(12f, radius);
         }
 
-        private static float RouteDistance(IntVec3 start, IntVec3 end,
+        private static float RouteDistance(IReadOnlyList<IntVec3>? route,
+            IntVec3 start, IntVec3 end, IntVec3 point)
+        {
+            if (route != null && route.Count > 0)
+            {
+                float best = float.MaxValue;
+                foreach (IntVec3 cell in route)
+                {
+                    float distance = point.DistanceTo(cell);
+                    if (distance < best)
+                    {
+                        best = distance;
+                    }
+                }
+                return best;
+            }
+            return SegmentDistance(start, end, point);
+        }
+
+        private static List<IntVec3>? RouteNodes(Pawn pawn, IntVec3 target)
+        {
+            if (pawn?.Map == null || !target.IsValid)
+            {
+                return null;
+            }
+            PawnPath path = pawn.Map.pathFinder.FindPathNow(
+                pawn.Position, new LocalTargetInfo(target), pawn, null,
+                PathEndMode.ClosestTouch);
+            try
+            {
+                return path.Found
+                    ? new List<IntVec3>(path.NodesReversed)
+                    : null;
+            }
+            finally
+            {
+                path.ReleaseToPool();
+            }
+        }
+
+        private static float SegmentDistance(IntVec3 start, IntVec3 end,
             IntVec3 point)
         {
             float sx = start.x;

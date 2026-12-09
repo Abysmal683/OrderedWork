@@ -13,8 +13,8 @@ namespace OrderedWork.Services
     {
         internal static void BuildPrimaryJobs(Pawn pawn, PawnWorkOrder entry,
             EquipmentPlan plan, IReadOnlyList<EquipmentSet> activeSets,
-            int? searchRadiusOverride, bool wholeMap, PathCostCache pathCosts,
-            List<Job> jobs)
+            WorkTypeDef? activeWork, int? searchRadiusOverride, bool wholeMap,
+            PathCostCache pathCosts, List<Job> jobs)
         {
             if (SimpleSidearmsCompat.ShouldYieldPrimaryToSidearms(pawn)
                 || SimpleSidearmsCompat.HasExplicitWeaponIntent(pawn))
@@ -53,6 +53,11 @@ namespace OrderedWork.Services
                 }
                 TryBuildPrimaryJob(pawn, forcedDef, searchRadiusOverride, wholeMap,
                     pathCosts, jobs, qualityFirst: true);
+                return;
+            }
+
+            if (TryBuildWorkToolJob(pawn, activeWork, currentPrimary, jobs))
+            {
                 return;
             }
 
@@ -113,6 +118,96 @@ namespace OrderedWork.Services
                     }
                 }
             }
+        }
+
+        private static bool TryBuildWorkToolJob(Pawn pawn, WorkTypeDef? workType,
+            string? currentPrimary, List<Job> jobs)
+        {
+            if (workType == null || pawn.inventory?.innerContainer == null)
+            {
+                return false;
+            }
+            HashSet<StatDef> relevant = RelevantStats(workType);
+            foreach (Thing thing in pawn.inventory.innerContainer)
+            {
+                if (thing is not ThingWithComps weapon || weapon.def == null)
+                {
+                    continue;
+                }
+                if (!weapon.def.IsWeapon
+                    && (weapon.def.tools == null || weapon.def.tools.Count == 0))
+                {
+                    continue;
+                }
+                if (!HasPositiveStat(weapon.def, relevant))
+                {
+                    continue;
+                }
+                if (string.Equals(currentPrimary, weapon.def.defName,
+                    StringComparison.Ordinal))
+                {
+                    return true;
+                }
+                jobs.Add(EquipmentJobFactory.Equip(weapon, true, autonomous: true));
+                return true;
+            }
+            return false;
+        }
+
+        private static HashSet<StatDef> RelevantStats(WorkTypeDef workType)
+        {
+            HashSet<StatDef> stats = new HashSet<StatDef>
+            {
+                StatDefOf.WorkSpeedGlobal
+            };
+            switch (workType.defName)
+            {
+                case "Mining":
+                    stats.Add(StatDefOf.MiningSpeed);
+                    break;
+                case "PlantCutting":
+                case "Growing":
+                    stats.Add(StatDefOf.PlantWorkSpeed);
+                    break;
+                case "Construct":
+                    stats.Add(StatDefOf.ConstructionSpeed);
+                    break;
+                case "Cooking":
+                case "Crafting":
+                    stats.Add(StatDefOf.GeneralLaborSpeed);
+                    break;
+                case "Research":
+                    stats.Add(StatDefOf.ResearchSpeed);
+                    break;
+                case "Doctor":
+                    stats.Add(StatDefOf.MedicalTendSpeed);
+                    break;
+                case "Cleaning":
+                    stats.Add(StatDefOf.CleaningSpeed);
+                    break;
+                default:
+                    stats.Add(StatDefOf.GeneralLaborSpeed);
+                    break;
+            }
+            return stats;
+        }
+
+        private static bool HasPositiveStat(ThingDef def,
+            HashSet<StatDef> relevant)
+        {
+            if (def.equippedStatOffsets == null)
+            {
+                return false;
+            }
+            foreach (StatModifier modifier in def.equippedStatOffsets)
+            {
+                if (modifier != null && modifier.value > 0f
+                    && modifier.stat != null && relevant.Contains(modifier.stat))
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         private static bool TryBuildPrimaryUpgrade(Pawn pawn, ThingWithComps current,
