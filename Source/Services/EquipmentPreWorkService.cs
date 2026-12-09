@@ -46,18 +46,18 @@ namespace OrderedWork.Services
             EquipmentDiagnostics.Log("[OrderedWork][PreWork] allowed pawn=" + pawn.LabelShort
                 + " work=" + newJob.workGiverDef.defName
                 + " workType=" + (newJob.workGiverDef.workType?.defName ?? "-"));
-            if (EquipmentDressTracker.HasQueued(pawn))
-            {
-                EquipmentDiagnostics.Log("[OrderedWork][PreWork] skip pawn=" + pawn.LabelShort
-                    + " equipment already queued");
-                return false;
-            }
-            if (newJob.targetA.HasThing
-                && !pawn.CanReserve(newJob.targetA, 1, -1, null, false))
+            if (!TryReserveWorkTargets(pawn, newJob))
             {
                 EquipmentDiagnostics.Log("[OrderedWork][PreWork] skip pawn="
                     + pawn.LabelShort + " work=" + newJob.workGiverDef.defName
                     + " target already reserved");
+                return false;
+            }
+            if (EquipmentDressTracker.HasQueued(pawn))
+            {
+                ReleaseWorkTargets(pawn, newJob);
+                EquipmentDiagnostics.Log("[OrderedWork][PreWork] skip pawn=" + pawn.LabelShort
+                    + " equipment already queued");
                 return false;
             }
 
@@ -66,6 +66,7 @@ namespace OrderedWork.Services
                 PawnWorkOrder? entry = OrderedWorkGameComponent.GetOrCreate()?.GetEntry(pawn);
                 if (entry == null)
                 {
+                    ReleaseWorkTargets(pawn, newJob);
                     return false;
                 }
 
@@ -97,6 +98,7 @@ namespace OrderedWork.Services
                         + " defs=" + string.Join(",", plan.Selections.Select(value => value.DefName))
                         + " inventory=" + string.Join(",", plan.InventoryEntries.Select(value =>
                             value.DefName + ":" + value.Missing + "/" + value.Target)));
+                    ReleaseWorkTargets(pawn, newJob);
                     return false;
                 }
 
@@ -128,10 +130,50 @@ namespace OrderedWork.Services
             catch (Exception exception)
             {
                 EquipmentJobScheduler.CancelQueued(pawn);
+                ReleaseWorkTargets(pawn, newJob);
                 pawn.jobs?.jobQueue?.RemoveAll(pawn, job => ReferenceEquals(job, newJob));
                 Log.ErrorOnce("[Ordered Work] Pre-work dressing failed: " + exception, 817239);
                 return false;
             }
+        }
+
+        private static bool TryReserveWorkTargets(Pawn pawn, Job job)
+        {
+            foreach (LocalTargetInfo target in WorkTargets(job))
+            {
+                if (!target.HasThing)
+                {
+                    continue;
+                }
+                if (!pawn.Reserve(target, job, 1, -1, null, false))
+                {
+                    ReleaseWorkTargets(pawn, job);
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        private static void ReleaseWorkTargets(Pawn pawn, Job job)
+        {
+            if (pawn.Map == null)
+            {
+                return;
+            }
+            foreach (LocalTargetInfo target in WorkTargets(job))
+            {
+                if (target.HasThing)
+                {
+                    pawn.Map.reservationManager.Release(target, pawn, job);
+                }
+            }
+        }
+
+        private static IEnumerable<LocalTargetInfo> WorkTargets(Job job)
+        {
+            yield return job.targetA;
+            yield return job.targetB;
+            yield return job.targetC;
         }
     }
 }

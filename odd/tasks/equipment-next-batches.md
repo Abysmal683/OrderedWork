@@ -2673,3 +2673,5 @@ Rules:
 - L312: Added cleanup safety limits after observed FPS/job churn: one attempt per pawn per 2500 ticks, max 16 items per pass, and only target worn pieces when a removal job is already queued. Stale PUAH type without the pawn comp falls back to own cleanup. Build 0/0, tests 91/91, localization 0/0. Installed `D764B3C05FF7FAB50B5418ED1C89500EE724EC13EDC9F80640B02CE3FA53C55B`.
 
 - L313: Replaced the drop-first cleanup with direct walk-and-place into reserved destination cells; pre-work now skips if the work target is already reserved. Cleanup remains capped/throttled, only targets worn pieces with queued removal, and uses buckets per destination. Build 0/0, tests 91/91, localization 0/0. Installed `70910CEEB2294160BC6592E71C967B4E8E6AF79CB57C21367B8503E2E6E47F77`.
+
+- L314: Pre-work now reserves all thing targets (A/B/C) before dressing and releases them on failure, preventing two pawns from dressing for the same table/job. Cleanup is direct walk-and-place into reserved storage cells, capped 16 items per 2500 ticks. Build 0/0, tests 91/91, localization 0/0. Installed `82F5499D1C4E218D529D16A285F3E86514303E8AD2041E858CCAB1FC12B3EF05`.

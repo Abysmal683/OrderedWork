@@ -114,7 +114,7 @@ Dressing anchor configuration and navigation:
 
 Pre-work timing:
 
-- direct and queued work jobs both run the dressing/equip plan before the work job starts;
+- direct and queued work jobs both reserve their thing targets before dressing, so two pawns cannot dress for the same table/job;
 - the equipment jobs are inserted before the work job in the queue, so the first work tick already has the primary/tool that the plan selected;
 - this is what lets force/mandatory primary choices take effect before hunting, mining, construction or bills begin.
 
