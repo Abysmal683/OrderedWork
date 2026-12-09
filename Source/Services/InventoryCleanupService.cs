@@ -94,10 +94,12 @@ namespace OrderedWork.Services
                 .FindNearestReleaseAnchor(pawn);
             Dictionary<IntVec3, List<Thing>> groups =
                 new Dictionary<IntVec3, List<Thing>>();
+            HashSet<IntVec3> assignedCells = new HashSet<IntVec3>();
             int keptWorkItems = 0;
             foreach (Thing item in items)
             {
                 bool workTypeItem = workTypeDefs.Contains(item.def.defName);
+                IntVec3? storageCell;
                 IntVec3 destination;
                 if (workTypeItem)
                 {
@@ -107,20 +109,27 @@ namespace OrderedWork.Services
                         keptWorkItems++;
                         continue;
                     }
-                    destination = FindStorageCell(pawn, item, workAnchor,
-                        DressingAnchorService.RadiusFor(workAnchor), costs)
-                        ?? AnchorCell(workAnchor);
+                    storageCell = FindStorageCell(pawn, item, workAnchor,
+                        DressingAnchorService.RadiusFor(workAnchor), costs,
+                        assignedCells);
+                    destination = storageCell ?? AnchorCell(workAnchor);
                 }
                 else if (releaseAnchor != null)
                 {
-                    destination = FindStorageCell(pawn, item, releaseAnchor,
-                        DressingAnchorService.RadiusFor(releaseAnchor), costs)
-                        ?? AnchorCell(releaseAnchor);
+                    storageCell = FindStorageCell(pawn, item, releaseAnchor,
+                        DressingAnchorService.RadiusFor(releaseAnchor), costs,
+                        assignedCells);
+                    destination = storageCell ?? AnchorCell(releaseAnchor);
                 }
                 else
                 {
-                    destination = FindStorageCell(pawn, item, null, 0f, costs)
-                        ?? pawn.Position;
+                    storageCell = FindStorageCell(pawn, item, null, 0f, costs,
+                        assignedCells);
+                    destination = storageCell ?? pawn.Position;
+                }
+                if (storageCell.HasValue)
+                {
+                    assignedCells.Add(storageCell.Value);
                 }
                 if (!groups.TryGetValue(destination, out List<Thing>? group))
                 {
@@ -151,7 +160,8 @@ namespace OrderedWork.Services
         }
 
         private static IntVec3? FindStorageCell(Pawn pawn, Thing item,
-            Thing? centerAnchor, float radius, PathCostCache? costs)
+            Thing? centerAnchor, float radius, PathCostCache? costs,
+            ISet<IntVec3> assigned)
         {
             if (pawn?.Map == null || item == null)
             {
@@ -179,7 +189,8 @@ namespace OrderedWork.Services
                 }
                 foreach (IntVec3 cell in group.CellsList)
                 {
-                    if (CellCanAccept(pawn.Map, storage, item, cell))
+                    if (!assigned.Contains(cell)
+                        && CellCanAccept(pawn.Map, storage, item, cell))
                     {
                         return cell;
                     }

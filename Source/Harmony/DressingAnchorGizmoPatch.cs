@@ -70,6 +70,47 @@ namespace OrderedWork.Harmony
                     {
                         Find.WindowStack.Add(new Dialog_AnchorConfig(anchor, false));
                     });
+                yield return new FloatMenuOption(
+                    OrderedWorkText.T(
+                        "OrderedWork.Equipment.DressingAnchorCopyPage",
+                        "Copy anchor page"),
+                    delegate { DressingAnchorConfigClipboard.Copy(anchor); });
+            }
+            else
+            {
+                yield return new FloatMenuOption(
+                    OrderedWorkText.T(
+                        "OrderedWork.Equipment.DressingAnchorConfigure",
+                        "Configure anchor..."),
+                    delegate
+                    {
+                        DressingAnchorService.Toggle(anchor);
+                        if (DressingAnchorService.IsAnchor(anchor))
+                        {
+                            Find.WindowStack.Add(new Dialog_AnchorConfig(anchor, true));
+                        }
+                    });
+            }
+            if (DressingAnchorConfigClipboard.HasValue)
+            {
+                yield return new FloatMenuOption(
+                    OrderedWorkText.T(
+                        "OrderedWork.Equipment.DressingAnchorPastePage",
+                        "Paste anchor page"),
+                    delegate
+                    {
+                        if (!DressingAnchorService.IsAnchor(anchor))
+                        {
+                            DressingAnchorService.Toggle(anchor);
+                        }
+                        if (!DressingAnchorConfigClipboard.TryPaste(anchor))
+                        {
+                            Messages.Message(OrderedWorkText.T(
+                                "OrderedWork.Equipment.DressingAnchorPasteFailed",
+                                "Could not paste the anchor page."),
+                                MessageTypeDefOf.RejectInput, false);
+                        }
+                    });
             }
 
             List<Thing> anchors = DressingAnchorService.FindAnchors(anchor.Map);

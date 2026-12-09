@@ -585,6 +585,9 @@
   <OrderedWork.Equipment.DressingAnchorLivePreview>Los cambios se aplican al instante y se guardan con el ancla.</OrderedWork.Equipment.DressingAnchorLivePreview>
   <OrderedWork.Equipment.DressingAnchorOverlaps>Se superpone con: {0}</OrderedWork.Equipment.DressingAnchorOverlaps>
   <OrderedWork.Equipment.DressingAnchorConfigure>Configurar ancla...</OrderedWork.Equipment.DressingAnchorConfigure>
+  <OrderedWork.Equipment.DressingAnchorCopyPage>Copiar página del ancla</OrderedWork.Equipment.DressingAnchorCopyPage>
+  <OrderedWork.Equipment.DressingAnchorPastePage>Pegar página del ancla</OrderedWork.Equipment.DressingAnchorPastePage>
+  <OrderedWork.Equipment.DressingAnchorPasteFailed>No se pudo pegar la página del ancla.</OrderedWork.Equipment.DressingAnchorPasteFailed>
   <OrderedWork.Equipment.DressingAnchorConfigTitle>Configuración del ancla de vestir</OrderedWork.Equipment.DressingAnchorConfigTitle>
   <OrderedWork.Equipment.DressingAnchorAccept>Aceptar</OrderedWork.Equipment.DressingAnchorAccept>
   <OrderedWork.Equipment.DressingAnchorDefault>Default</OrderedWork.Equipment.DressingAnchorDefault>

@@ -585,6 +585,9 @@
   <OrderedWork.Equipment.DressingAnchorLivePreview>Changes apply immediately and are saved with the anchor.</OrderedWork.Equipment.DressingAnchorLivePreview>
   <OrderedWork.Equipment.DressingAnchorOverlaps>Overlaps with: {0}</OrderedWork.Equipment.DressingAnchorOverlaps>
   <OrderedWork.Equipment.DressingAnchorConfigure>Configure anchor...</OrderedWork.Equipment.DressingAnchorConfigure>
+  <OrderedWork.Equipment.DressingAnchorCopyPage>Copy anchor page</OrderedWork.Equipment.DressingAnchorCopyPage>
+  <OrderedWork.Equipment.DressingAnchorPastePage>Paste anchor page</OrderedWork.Equipment.DressingAnchorPastePage>
+  <OrderedWork.Equipment.DressingAnchorPasteFailed>Could not paste the anchor page.</OrderedWork.Equipment.DressingAnchorPasteFailed>
   <OrderedWork.Equipment.DressingAnchorConfigTitle>Dressing anchor configuration</OrderedWork.Equipment.DressingAnchorConfigTitle>
   <OrderedWork.Equipment.DressingAnchorAccept>Accept</OrderedWork.Equipment.DressingAnchorAccept>
   <OrderedWork.Equipment.DressingAnchorDefault>Default</OrderedWork.Equipment.DressingAnchorDefault>

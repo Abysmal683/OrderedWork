@@ -57,11 +57,12 @@ equipment plan does not require.
 - No configuration toggle: PUAH is auto-detected.
 - With PUAH: items are registered as PUAH-hauled and PUAH queues its unload job.
 - Without PUAH: one grouped `OrderedWork_CleanInventory` job is created per
-  destination.
-- WorkType-sourced items go to the nearest compatible anchor; if none exists
-  they are kept.
-- Other items go to the nearest anchor with `Allow cleanup drops at this anchor`;
-  otherwise to the nearest storage accepting the item; only then to the ground.
+  accepted destination cell; items are distributed across free accepting cells.
+- WorkType-sourced items go to the nearest compatible anchor and are placed in
+  accepting storage inside its radius; if none exists they are kept.
+- Other items go to the nearest anchor with `Allow cleanup drops at this anchor`,
+  then to accepted storage inside its radius, then map-wide accepting storage;
+  only then to the ground.
 - Cleanup runs after dress jobs; with PUAH the unload request is queued after
   those jobs.
 - Cleanup is skipped while working, with queued work, drafted, downed, in a
@@ -102,7 +103,8 @@ Dressing anchor configuration and navigation:
 - `Accept` validates the final combination: at least one WorkType or the cleanup switch must be active; otherwise a rejection message appears and the dialog stays open;
 - `Default` applies the global default radius and an explicit standard all-WorkTypes set, then closes;
 - X/Esc discards the draft and restores the previous configuration;
-- right-click an active anchor → `Configure anchor...` reopens the same dialog;
+- right-click any anchor → `Configure anchor...`; on an inactive anchor it activates and opens the dialog;
+- right-click an active anchor → `Copy anchor page`; `Paste anchor page` applies radius, cleanup switch and WorkTypes to another anchor;
 - `Search anchors...` opens a searchable panel using the anchor label, storage group name, WorkTypes and position; rows show the live building icon, a tooltip and a border, and selecting one jumps to it;
 - `Next active anchor` cycles through active anchors and wraps to the first.
 
