@@ -16,6 +16,7 @@ namespace OrderedWork.UI
         private readonly Thing anchor;
         private readonly bool wasActivated;
         private readonly int originalRadius;
+        private readonly bool originalAllowCleanupDrop;
         private readonly List<string> originalWorkTypes;
         private int draftRadius;
         private List<string> draftWorkTypes;
@@ -33,6 +34,7 @@ namespace OrderedWork.UI
             this.wasActivated = wasActivated;
             DressingAnchorSettings? settings = DressingAnchorService.Get(anchor);
             originalRadius = settings?.radius ?? 0;
+            originalAllowCleanupDrop = settings?.allowCleanupDrop ?? false;
             originalWorkTypes = settings?.workTypes != null
                 ? new List<string>(settings.workTypes)
                 : new List<string>();
@@ -85,7 +87,15 @@ namespace OrderedWork.UI
             // Live preview while the draft is open; PostClose restores on cancel.
             settings.radius = draftRadius;
 
-            Rect searchRect = new Rect(inRect.x, sliderRect.yMax + 6f,
+            bool allowCleanupDrop = settings.allowCleanupDrop;
+            Widgets.CheckboxLabeled(
+                new Rect(inRect.x, sliderRect.yMax + 2f, inRect.width, 24f),
+                T("OrderedWork.Equipment.DressingAnchorCleanupDrop",
+                    "Allow cleanup drops at this anchor"),
+                ref allowCleanupDrop);
+            settings.allowCleanupDrop = allowCleanupDrop;
+
+            Rect searchRect = new Rect(inRect.x, sliderRect.yMax + 30f,
                 inRect.width, 26f);
             search = UiSearchField.Draw(searchRect, search,
                 T("OrderedWork.Equipment.DressingAnchorWorkTypesSearch",
@@ -112,6 +122,7 @@ namespace OrderedWork.UI
                 draftRadius = 0;
                 draftWorkTypes.Clear();
                 settings.radius = 0;
+                settings.allowCleanupDrop = false;
                 settings.workTypes = new List<string>();
                 applied = true;
                 Close();
@@ -128,6 +139,7 @@ namespace OrderedWork.UI
             if (settings != null)
             {
                 settings.radius = originalRadius;
+                settings.allowCleanupDrop = originalAllowCleanupDrop;
                 settings.workTypes = new List<string>(originalWorkTypes);
             }
             if (wasActivated && DressingAnchorService.IsAnchor(anchor))

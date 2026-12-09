@@ -89,7 +89,10 @@ Use [validate-equipment-runtime.md](docs/how-to/validate-equipment-runtime.md) f
 - [ ] Interrupt a dress job and confirm remaining dress jobs are removed.
 - [ ] Equip Now / autonomous Equip Now releases non-required inventory; required plan entries remain.
 - [ ] With PUAH installed, non-required items are marked and unloaded by PUAH without duplicate haul jobs.
-- [ ] Without PUAH, the clean-inventory job walks to the anchor for WorkType items and drops other items at the pawn; busy/drafted/forced states skip.
+- [ ] Without PUAH, the clean-inventory job returns WorkType items to a compatible anchor, sends other items to a release anchor or accepting storage, and drops at the pawn only as a final fallback.
+- [ ] WorkType items are never thrown when no compatible anchor exists; busy/drafted/forced states skip.
+- [ ] `Allow cleanup drops at this anchor` persists and is used only for non-WorkType items.
+- [ ] PUAH unload is queued after the dress jobs, not before.
 - [ ] `TakeInventory` final-step behavior.
 - [ ] Equipment gizmo left-click equips now; right-click radius/whole-map and the pawn Equipment tab.
 - [ ] Pawn inspect-pane `Profile` tab is visible and opens the per-pawn details.

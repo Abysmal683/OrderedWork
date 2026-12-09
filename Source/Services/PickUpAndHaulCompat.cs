@@ -18,13 +18,12 @@ namespace OrderedWork.Services
         private static MethodInfo? registerHauledItem;
         private static MethodInfo? checkUnload;
 
-        internal static bool TryMarkForUnload(Pawn pawn,
+        internal static bool TryMarkItems(Pawn pawn,
             IReadOnlyList<Thing> items)
         {
             Initialize();
             if (pawn == null || items == null || items.Count == 0
-                || compType == null || checkerType == null
-                || registerHauledItem == null || checkUnload == null)
+                || compType == null || registerHauledItem == null)
             {
                 return false;
             }
@@ -43,6 +42,23 @@ namespace OrderedWork.Services
                         registerHauledItem.Invoke(comp, new object[] { item });
                     }
                 }
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        internal static bool TryQueueUnload(Pawn pawn)
+        {
+            Initialize();
+            if (pawn == null || checkerType == null || checkUnload == null)
+            {
+                return false;
+            }
+            try
+            {
                 checkUnload.Invoke(null, new object[] { pawn, false });
                 return true;
             }

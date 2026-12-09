@@ -84,6 +84,7 @@ namespace OrderedWork.Services
                             + "; vanilla behavior remains in control.", OrderedWorkLogCategory.Equipment);
                         return -1;
                     }
+                    PickUpAndHaulCompat.TryQueueUnload(pawn);
                     return 0;
                 }
 
@@ -93,6 +94,7 @@ namespace OrderedWork.Services
                     EquipmentJobScheduler.Queue(pawn, job, ref first, true);
                 }
                 EquipmentDressTracker.Register(pawn, jobs);
+                PickUpAndHaulCompat.TryQueueUnload(pawn);
 
                 if (plan.MandatoryUncovered.Count > 0)
                 {

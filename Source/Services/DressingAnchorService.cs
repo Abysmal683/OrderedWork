@@ -87,6 +87,21 @@ namespace OrderedWork.Services
                 || thing is Building_Bookcase;
         }
 
+        internal static Thing? FindNearestReleaseAnchor(Pawn pawn)
+        {
+            if (pawn?.Map == null)
+            {
+                return null;
+            }
+            PathCostCache costs = new PathCostCache();
+            return FindAnchors(pawn.Map)
+                .Where(anchor => Get(anchor)?.allowCleanupDrop == true)
+                .Where(anchor => pawn.CanReach(anchor, PathEndMode.ClosestTouch,
+                    Danger.Deadly))
+                .OrderBy(anchor => costs.Cost(pawn, anchor))
+                .FirstOrDefault();
+        }
+
         internal static Thing? FindNearestAnchor(Pawn pawn,
             WorkTypeDef? workType)
         {
@@ -123,6 +138,8 @@ namespace OrderedWork.Services
             int marginPercent = Math.Max(0, Math.Min(100,
                 OrderedWorkMod.Settings?.equipmentAnchorSearchMarginPercent ?? 0));
             float visionRange = baseVisionRange * (100 + marginPercent) / 100f;
+            bool verboseCandidates = EquipmentDiagnostics.Enabled
+                && OrderedWorkMod.Settings?.equipmentDebugSearchAreas == true;
             List<Thing> anchors = FindAnchors(pawn.Map);
             if (EquipmentDiagnostics.Enabled)
             {
@@ -154,7 +171,7 @@ namespace OrderedWork.Services
                     : -1f;
                 float score = ScoreAnchor(pawn, anchor, costs, workCenter,
                     hasRoute, route);
-                if (EquipmentDiagnostics.Enabled)
+                if (verboseCandidates)
                 {
                     EquipmentDiagnostics.Log("[AnchorCandidate] pawn="
                         + pawn.LabelShort

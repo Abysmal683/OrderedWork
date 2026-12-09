@@ -51,8 +51,12 @@ equipment plan does not require.
 - With PUAH: items are registered as PUAH-hauled and PUAH queues its unload job.
 - Without PUAH: one grouped `OrderedWork_CleanInventory` job is created per
   destination.
-- WorkType-sourced items go to the nearest compatible anchor; other items drop
-  at the pawn's position.
+- WorkType-sourced items go to the nearest compatible anchor; if none exists
+  they are kept.
+- Other items go to the nearest anchor with `Allow cleanup drops at this anchor`;
+  otherwise to the nearest storage accepting the item; only then to the ground.
+- Cleanup runs after dress jobs; with PUAH the unload request is queued after
+  those jobs.
 - Cleanup is skipped while working, with queued work, drafted, downed, in a
   mental state, or under a player-forced job.
 - Post-work/session-end cleanup is not implemented yet; see
@@ -84,7 +88,8 @@ Dressing anchor configuration and navigation:
 
 - activating an inactive anchor opens a non-pausing combined configuration dialog;
 - the dialog has a live 5–80 radius slider and a searchable WorkType checklist, with bottom `Accept` and `Default`; the X/Esc is the cancel;
-- moving the slider previews the selected anchor area; X/Esc restores the previous radius and WorkTypes, and cancels a just-activated anchor;
+- moving the slider previews the selected anchor area; X/Esc restores the previous radius/WorkTypes and the cleanup-drop switch, and cancels a just-activated anchor;
+- `Allow cleanup drops at this anchor` makes it a release point for non-WorkType cleanup items; compatible WorkType items can use it regardless;
 - `Default` applies the global default radius and all WorkTypes, then closes;
 - WorkType rows support click-and-drag painting; at least one must remain selected, with a temporary rejection message;
 - right-click an active anchor → `Configure anchor...` reopens the same dialog;

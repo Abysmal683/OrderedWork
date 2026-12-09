@@ -80,25 +80,45 @@ namespace OrderedWork.Services
                 return result;
             }
 
-            if (PickUpAndHaulCompat.TryMarkForUnload(pawn, items))
+            if (PickUpAndHaulCompat.TryMarkItems(pawn, items))
             {
                 EquipmentDiagnostics.Log("[InventoryCleanup] pawn="
                     + pawn.LabelShort + " mode=PUAH items=" + items.Count);
                 return result;
             }
 
-            Thing? anchor = workTypeDefs.Count > 0
+            Thing? workAnchor = workTypeDefs.Count > 0
                 ? DressingAnchorService.FindNearestAnchor(pawn, activeWork)
                 : null;
+            Thing? releaseAnchor = DressingAnchorService
+                .FindNearestReleaseAnchor(pawn);
             Dictionary<IntVec3, List<Thing>> groups =
                 new Dictionary<IntVec3, List<Thing>>();
+            int keptWorkItems = 0;
             foreach (Thing item in items)
             {
                 bool workTypeItem = workTypeDefs.Contains(item.def.defName);
-                IntVec3 destination = workTypeItem && anchor != null
-                    ? (anchor.InteractionCell.IsValid
-                        ? anchor.InteractionCell : anchor.Position)
-                    : pawn.Position;
+                IntVec3 destination;
+                if (workTypeItem)
+                {
+                    if (workAnchor == null)
+                    {
+                        // WorkType defs are never thrown on the ground.
+                        keptWorkItems++;
+                        continue;
+                    }
+                    destination = AnchorCell(workAnchor);
+                }
+                else if (releaseAnchor != null)
+                {
+                    destination = AnchorCell(releaseAnchor);
+                }
+                else
+                {
+                    Building_Storage? storage = FindNearestStorage(pawn, item,
+                        costs);
+                    destination = storage?.Position ?? pawn.Position;
+                }
                 if (!groups.TryGetValue(destination, out List<Thing>? group))
                 {
                     group = new List<Thing>();
@@ -115,8 +135,34 @@ namespace OrderedWork.Services
                 + " mode=OrderedWork items=" + items.Count
                 + " destinations=" + groups.Count
                 + " workTypeItems=" + items.Count(item =>
-                    workTypeDefs.Contains(item.def.defName)));
+                    workTypeDefs.Contains(item.def.defName))
+                + " keptWorkItems=" + keptWorkItems);
             return result;
+        }
+
+        private static IntVec3 AnchorCell(Thing anchor)
+        {
+            return anchor.InteractionCell.IsValid
+                ? anchor.InteractionCell
+                : anchor.Position;
+        }
+
+        private static Building_Storage? FindNearestStorage(Pawn pawn,
+            Thing item, PathCostCache? costs)
+        {
+            if (pawn?.Map == null || item == null)
+            {
+                return null;
+            }
+            PathCostCache pathCosts = costs ?? new PathCostCache();
+            return pawn.Map.listerBuildings.allBuildingsColonist
+                .OfType<Building_Storage>()
+                .Where(storage => storage != null && storage.Spawned
+                    && storage.Accepts(item)
+                    && pawn.CanReach(storage, PathEndMode.ClosestTouch,
+                        Danger.Deadly))
+                .OrderBy(storage => pathCosts.Cost(pawn, storage))
+                .FirstOrDefault();
         }
 
         private static bool CanRun(Pawn pawn)

@@ -88,6 +88,7 @@ namespace OrderedWork.Services
                     null));
                 if (jobs.Count == 0)
                 {
+                    PickUpAndHaulCompat.TryQueueUnload(pawn);
                     state.NextAllowedTick = now + FailureCooldownTicks;
                     EquipmentDiagnostics.Log("[OrderedWork][Autonomy] idle "
                         + pawn.LabelShort + ": no jobs, retry in "
@@ -97,6 +98,7 @@ namespace OrderedWork.Services
 
                 EquipmentDressTracker.Register(pawn, jobs, manual: false);
                 EquipmentJobScheduler.EnqueueAutonomous(pawn, jobs);
+                PickUpAndHaulCompat.TryQueueUnload(pawn);
                 state.NextAllowedTick = now + SuccessCooldownTicks;
                 EquipmentDiagnostics.Log("[OrderedWork][Autonomy] queued "
                     + jobs.Count + " job(s) for " + pawn.LabelShort

@@ -66,18 +66,21 @@ It ignores items that are still required by:
 - a primary alternative.
 
 When PUAH is detected at runtime, those non-required items are registered with
-`CompHauledToInventory` and `PawnUnloadChecker.CheckIfPawnShouldUnloadInventory`
-is asked to queue its own unload job. Ordered Work does not call PUAH internals
-beyond this bridge and does not duplicate the hauling.
+`CompHauledToInventory`; the unload request is queued only after the dress jobs,
+so PUAH cannot unload before the outfit is worn. Ordered Work does not duplicate
+the hauling.
 
 Without PUAH, one grouped `OrderedWork_CleanInventory` job is created per
 destination:
-- WorkType-sourced items go to the nearest compatible anchor;
-- other items are dropped at the pawn's current position;
+- WorkType-sourced items go to the nearest compatible anchor; if no compatible
+  anchor exists they are kept, never thrown;
+- other items go to the nearest anchor with `Allow cleanup drops at this anchor`;
+- if no release anchor exists they go to the nearest storage accepting the item;
+- only when no storage accepts them are they dropped at the pawn's position;
 - the job walks to the destination and drops the selected inventory stacks.
 
-Cleanup is skipped while working, with queued work, drafted, downed, in a
-mental state, or under a player-forced job.
+Cleanup runs after the dress jobs and is skipped while working, with queued
+work, drafted, downed, in a mental state, or under a player-forced job.
 
 ## Session-end inventory rules (pending)
 

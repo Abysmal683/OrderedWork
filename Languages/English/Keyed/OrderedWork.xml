@@ -579,6 +579,7 @@
   <OrderedWork.Equipment.DressingAnchorWorkTypes>WorkTypes: {0}</OrderedWork.Equipment.DressingAnchorWorkTypes>
   <OrderedWork.Equipment.DressingAnchorArea>Area: orbital trade beacon model. Walls and closed doors block the search.</OrderedWork.Equipment.DressingAnchorArea>
   <OrderedWork.Equipment.DressingAnchorGroup>Group: {0}</OrderedWork.Equipment.DressingAnchorGroup>
+  <OrderedWork.Equipment.DressingAnchorCleanupDrop>Allow cleanup drops at this anchor</OrderedWork.Equipment.DressingAnchorCleanupDrop>
   <OrderedWork.Equipment.DressingAnchorRadiusTitle>Dressing anchor radius</OrderedWork.Equipment.DressingAnchorRadiusTitle>
   <OrderedWork.Equipment.DressingAnchorLivePreview>Changes apply immediately and are saved with the anchor.</OrderedWork.Equipment.DressingAnchorLivePreview>
   <OrderedWork.Equipment.DressingAnchorOverlaps>Overlaps with: {0}</OrderedWork.Equipment.DressingAnchorOverlaps>
