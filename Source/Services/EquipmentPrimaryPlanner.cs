@@ -28,11 +28,28 @@ namespace OrderedWork.Services
                     : new List<string> { plan.PrimaryEquipmentDefName });
             string? currentPrimary = pawn.equipment?.Primary?.def.defName;
             string? forcedDef = PrimaryEquipmentPolicy.LockedDefName(entry);
+            List<string> huntingAlternatives = activeWork?.defName == "Hunting"
+                ? WorkTypePrimaryAlternatives(activeSets, activeWork)
+                : new List<string>();
+            if (huntingAlternatives.Count > 0)
+            {
+                primaryAlternatives = huntingAlternatives
+                    .Concat(primaryAlternatives.Where(value =>
+                        !huntingAlternatives.Contains(value, StringComparer.Ordinal)))
+                    .ToList();
+            }
             EquipmentDiagnostics.Log("[OrderedWork][PrimaryProbe] " + pawn.LabelShort
                 + " current=" + (currentPrimary ?? "none")
                 + " alternatives=" + string.Join(",", primaryAlternatives)
+                + " huntingAlternatives=" + string.Join(",", huntingAlternatives)
                 + " forced=" + (forcedDef ?? "none"));
 
+            if (activeWork?.defName == "Hunting"
+                && TryBuildHuntingWeaponJob(pawn, huntingAlternatives,
+                    currentPrimary, searchRadiusOverride, wholeMap, pathCosts, jobs))
+            {
+                return;
+            }
             if (TryBuildWorkToolJob(pawn, activeWork, sourceJob, jobs))
             {
                 return;
@@ -118,6 +135,70 @@ namespace OrderedWork.Services
                     }
                 }
             }
+        }
+
+        private static List<string> WorkTypePrimaryAlternatives(
+            IReadOnlyList<EquipmentSet> sets, WorkTypeDef workType)
+        {
+            EquipmentSet? set = sets.FirstOrDefault(value =>
+                value != null
+                && value.Role == EquipmentSetRole.WorkType
+                && string.Equals(value.WorkTypeDefName, workType.defName,
+                    StringComparison.Ordinal));
+            return set?.PrimaryEquipmentAlternatives != null
+                ? new List<string>(set.PrimaryEquipmentAlternatives)
+                : new List<string>();
+        }
+
+        private static bool TryBuildHuntingWeaponJob(Pawn pawn,
+            IReadOnlyList<string> workTypeAlternatives, string? currentPrimary,
+            int? searchRadiusOverride, bool wholeMap, PathCostCache pathCosts,
+            List<Job> jobs)
+        {
+            ThingWithComps? current = pawn.equipment?.Primary;
+            bool currentRanged = current?.def?.IsRangedWeapon == true;
+            bool currentMatches = currentRanged
+                && (workTypeAlternatives.Count == 0
+                    || workTypeAlternatives.Contains(current!.def.defName,
+                        StringComparer.Ordinal));
+            if (currentMatches)
+            {
+                return true;
+            }
+
+            foreach (string defName in workTypeAlternatives)
+            {
+                ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail(defName);
+                if (def?.IsRangedWeapon != true)
+                {
+                    continue;
+                }
+                if (TryBuildPrimaryJob(pawn, defName, searchRadiusOverride,
+                    wholeMap, pathCosts, jobs))
+                {
+                    return true;
+                }
+            }
+
+            foreach (Thing thing in pawn.inventory.innerContainer)
+            {
+                if (thing is not ThingWithComps weapon
+                    || weapon.def?.IsRangedWeapon != true)
+                {
+                    continue;
+                }
+                if (string.Equals(currentPrimary, weapon.def.defName,
+                    StringComparison.Ordinal))
+                {
+                    return true;
+                }
+                jobs.Add(EquipmentJobFactory.Equip(weapon, true, autonomous: true));
+                EquipmentDiagnostics.Log("[OrderedWork][HuntWeapon] pawn="
+                    + pawn.LabelShort + " def=" + weapon.def.defName
+                    + " source=inventory");
+                return true;
+            }
+            return currentRanged;
         }
 
         private static bool TryBuildWorkToolJob(Pawn pawn, WorkTypeDef? workType,

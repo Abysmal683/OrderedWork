@@ -101,9 +101,12 @@ namespace OrderedWork.Services
             }
             bool hasRoute = workCenter.IsValid && workCenter != pawn.Position;
             List<IntVec3>? route = hasRoute ? RouteNodes(pawn, workCenter) : null;
-            int visionRange = Math.Max(1,
+            int baseVisionRange = Math.Max(1,
                 OrderedWorkMod.Settings?.equipmentSearchRadius
                 ?? OrderedWorkSettings.DefaultEquipmentSearchRadius);
+            int marginPercent = Math.Max(0, Math.Min(100,
+                OrderedWorkMod.Settings?.equipmentAnchorSearchMarginPercent ?? 0));
+            float visionRange = baseVisionRange * (100 + marginPercent) / 100f;
             List<Thing> anchors = FindAnchors(pawn.Map);
             if (EquipmentDiagnostics.Enabled)
             {
@@ -112,7 +115,9 @@ namespace OrderedWork.Services
                     + " max=" + max
                     + " pawnPos=" + pawn.Position
                     + " workCenter=" + workCenter
-                    + " visionRange=" + visionRange
+                    + " baseVision=" + baseVisionRange
+                    + " margin=" + marginPercent + "%"
+                    + " visionRange=" + visionRange.ToString("0.##")
                     + " localOnly=" + !wholeMap
                     + " routeNodes=" + (route?.Count ?? 0)
                     + " hasRoute=" + hasRoute);

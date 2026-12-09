@@ -78,6 +78,22 @@ namespace OrderedWork
                         80f,
                         true,
                         string.Format(ConfigText("OrderedWork.Config.General.EquipmentRadius", "Search radius: {0}"), Settings.equipmentSearchRadius)));
+                    Rect anchorMarginRect = list.GetRect(24f);
+                    Settings.equipmentAnchorSearchMarginPercent =
+                        Mathf.RoundToInt(Widgets.HorizontalSlider(
+                            anchorMarginRect,
+                            Settings.equipmentAnchorSearchMarginPercent,
+                            0f,
+                            100f,
+                            true,
+                            string.Format(ConfigText(
+                                "OrderedWork.Config.General.EquipmentAnchorSearchMargin",
+                                "Anchor search margin: +{0}% (range {1})"),
+                                Settings.equipmentAnchorSearchMarginPercent,
+                                Mathf.RoundToInt(
+                                    Settings.equipmentSearchRadius
+                                    * (100 + Settings.equipmentAnchorSearchMarginPercent)
+                                    / 100f))));
                     Rect anchorCountRect = list.GetRect(24f);
                     Settings.equipmentAnchorSearchCount = Mathf.RoundToInt(
                         Widgets.HorizontalSlider(

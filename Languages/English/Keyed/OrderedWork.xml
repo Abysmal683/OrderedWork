@@ -470,6 +470,7 @@
   <OrderedWork.Config.General.EquipmentDragGapTip>On: reserve an empty slot while dragging. Off: show an insertion line only.</OrderedWork.Config.General.EquipmentDragGapTip>
   <OrderedWork.Config.General.LockManualPrimary>Lock manually equipped primary</OrderedWork.Config.General.LockManualPrimary>
   <OrderedWork.Config.General.LockManualPrimaryTip>On: manually equipping a primary from Addable or direct equip locks that weapon against automatic primary changes. Off: manual equip leaves the current primary plan unchanged.</OrderedWork.Config.General.LockManualPrimaryTip>
+  <OrderedWork.Config.General.EquipmentAnchorSearchMargin>Anchor search margin: +{0}% (range {1})</OrderedWork.Config.General.EquipmentAnchorSearchMargin>
   <OrderedWork.Config.General.EquipmentAnchorSearchCount>Anchors explored: {0}</OrderedWork.Config.General.EquipmentAnchorSearchCount>
   <OrderedWork.Config.General.AllowMeleeUnarmedHunting>Allow melee/unarmed hunting</OrderedWork.Config.General.AllowMeleeUnarmedHunting>
   <OrderedWork.Config.General.AllowMeleeUnarmedHuntingTip>Lets hunters without a valid ranged weapon accept hunt jobs so pre-work can equip the WorkType hunting weapon, or hunt empty-handed if none exists.</OrderedWork.Config.General.AllowMeleeUnarmedHuntingTip>

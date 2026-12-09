@@ -17,6 +17,7 @@ namespace OrderedWork
         public bool equipmentEnabled = true;
         public bool equipmentIdleWholeMap;
         public int equipmentSearchRadius = DefaultEquipmentSearchRadius;
+        public int equipmentAnchorSearchMarginPercent;
         public int equipmentAnchorSearchCount = 3;
         public bool equipmentDeferWeaponsToSidearms = true;
         public bool allowMeleeUnarmedHunting;
@@ -56,6 +57,8 @@ namespace OrderedWork
             }
             Scribe_Values.Look(ref equipmentSearchRadius, "equipmentSearchRadius",
                 DefaultEquipmentSearchRadius);
+            Scribe_Values.Look(ref equipmentAnchorSearchMarginPercent,
+                "equipmentAnchorSearchMarginPercent", 0);
             Scribe_Values.Look(ref equipmentAnchorSearchCount,
                 "equipmentAnchorSearchCount", 3);
             Scribe_Values.Look(ref equipmentDeferWeaponsToSidearms,

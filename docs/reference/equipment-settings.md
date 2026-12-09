@@ -85,6 +85,7 @@ Hunting compatibility:
 
 - `Allow melee/unarmed hunting` is opt-in and off by default;
 - a designated hunt can then start without a valid ranged weapon so pre-work can equip the WorkType hunting weapon;
+- the WorkType Hunting set's primary ranged alternative is promoted ahead of the normal primary plan; if it is unavailable, a valid ranged weapon already in inventory is used;
 - if no hunting weapon exists, the pawn may hunt with melee or unarmed, depending on the vanilla job driver.
 
 Simple Sidearms compatibility:
@@ -106,7 +107,8 @@ Anchor overlap:
 Anchor exploration and debug:
 
 - `Anchors explored` is a 1–10 slider, default 3;
-- anchor centers must be within the pawn's current search/vision radius before ranking; this is the pawn-centered selection range, while each anchor's own radius still controls its search area;
+- anchor centers must be within the pawn's current search/vision radius plus the anchor search margin before ranking; this only moves the candidate range, while each anchor's own radius still controls its search area;
+- `Anchor search margin` is 0–100%: 0 keeps the base range (16), 100 doubles it (32); it does not enlarge the pawn area or any anchor area;
 - route proximity, target proximity, path cost and stored apparel defs then rank those visible anchors;
 - with `wholeMap` explicitly enabled, the pawn-local selection filter is skipped;
 - anchors are ranked by path cost, route proximity, target proximity and the number of distinct apparel defs stored in the anchor (def presence, not quality);
