@@ -76,8 +76,8 @@ When PUAH is detected at runtime, those non-required items are registered with
 so PUAH cannot unload before the outfit is worn. Ordered Work does not duplicate
 the hauling.
 
-Without PUAH, a drop job releases selected stacks at the pawn, then vanilla
-`HaulToCell` jobs carry each stack to a distinct accepted destination:
+Without PUAH, one cleanup job per accepted destination cell walks there,
+reserves the cell, and places the inventory stack directly:
 - WorkType-sourced items go to the nearest compatible anchor storage; if no
   compatible anchor exists they are kept, never thrown;
 - other items go to the nearest anchor with `Allow cleanup drops at this anchor`;

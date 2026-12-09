@@ -123,10 +123,8 @@ namespace OrderedWork.Services
                 : null;
             Thing? releaseAnchor = DressingAnchorService
                 .FindNearestReleaseAnchor(pawn);
-            Dictionary<IntVec3, List<Thing>> groundGroups =
+            Dictionary<IntVec3, List<Thing>> groups =
                 new Dictionary<IntVec3, List<Thing>>();
-            List<Thing> transferItems = new List<Thing>();
-            List<Job> haulJobs = new List<Job>();
             HashSet<IntVec3> assignedCells = new HashSet<IntVec3>();
             int keptWorkItems = 0;
             foreach (Thing item in items)
@@ -166,37 +164,23 @@ namespace OrderedWork.Services
                 }
                 if (storageCell.HasValue)
                 {
-                    transferItems.Add(item);
-                    haulJobs.Add(EquipmentJobFactory.HaulToCell(item,
-                        storageCell.Value));
                     assignedCells.Add(storageCell.Value);
                 }
-                else
+                if (!groups.TryGetValue(destination, out List<Thing>? group))
                 {
-                    if (!groundGroups.TryGetValue(destination,
-                        out List<Thing>? group))
-                    {
-                        group = new List<Thing>();
-                        groundGroups[destination] = group;
-                    }
-                    group.Add(item);
+                    group = new List<Thing>();
+                    groups[destination] = group;
                 }
+                group.Add(item);
             }
-            if (transferItems.Count > 0)
-            {
-                result.Add(EquipmentJobFactory.CleanInventory(pawn.Position,
-                    transferItems));
-                result.AddRange(haulJobs);
-            }
-            foreach (KeyValuePair<IntVec3, List<Thing>> group in groundGroups)
+            foreach (KeyValuePair<IntVec3, List<Thing>> group in groups)
             {
                 result.Add(EquipmentJobFactory.CleanInventory(group.Key,
                     group.Value));
             }
             EquipmentDiagnostics.Log("[InventoryCleanup] pawn=" + pawn.LabelShort
                 + " mode=OrderedWork items=" + items.Count
-                + " transfer=" + transferItems.Count
-                + " groundGroups=" + groundGroups.Count
+                + " destinations=" + groups.Count
                 + " workTypeItems=" + items.Count(item =>
                     workTypeDefs.Contains(item.def.defName))
                 + " keptWorkItems=" + keptWorkItems);

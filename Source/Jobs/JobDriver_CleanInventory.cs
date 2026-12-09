@@ -14,7 +14,8 @@ namespace OrderedWork.Jobs
 
         public override bool TryMakePreToilReservations(bool errorOnFailed)
         {
-            return true;
+            return job.targetA.IsValid
+                && pawn.Reserve(job.targetA, job, 1, -1, null, errorOnFailed);
         }
 
         protected override IEnumerable<Toil> MakeNewToils()

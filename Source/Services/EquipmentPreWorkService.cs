@@ -52,6 +52,14 @@ namespace OrderedWork.Services
                     + " equipment already queued");
                 return false;
             }
+            if (newJob.targetA.HasThing
+                && !pawn.CanReserve(newJob.targetA, 1, -1, null, false))
+            {
+                EquipmentDiagnostics.Log("[OrderedWork][PreWork] skip pawn="
+                    + pawn.LabelShort + " work=" + newJob.workGiverDef.defName
+                    + " target already reserved");
+                return false;
+            }
 
             try
             {
