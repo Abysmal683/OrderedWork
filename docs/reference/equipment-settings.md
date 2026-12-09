@@ -107,7 +107,8 @@ Anchor overlap:
 Anchor exploration and debug:
 
 - `Anchors explored` is a 1–10 slider, default 3;
-- anchor centers must be within the pawn's current search/vision radius plus the anchor search margin before ranking; this only moves the candidate range, while each anchor's own radius still controls its search area;
+- anchor centers must be within the pawn's current search/vision radius plus the anchor search margin before ranking; the distance is measured by the actual pawn path, not Euclidean distance;
+- this only moves the candidate range, while each anchor's own radius still controls its search area;
 - `Anchor search margin` is 0–100%: 0 keeps the base range (16), 100 doubles it (32); it does not enlarge the pawn area or any anchor area;
 - route proximity, target proximity, path cost and stored apparel defs then rank those visible anchors;
 - with `wholeMap` explicitly enabled, the pawn-local selection filter is skipped;

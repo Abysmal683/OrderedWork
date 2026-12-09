@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using RimWorld;
 using Verse;
@@ -34,6 +35,24 @@ namespace OrderedWork.Services
         internal float Cost(Pawn pawn, Thing thing)
         {
             return Cost(pawn, thing, pawn?.Position ?? IntVec3.Invalid);
+        }
+
+        internal float Distance(Pawn pawn, Thing thing)
+        {
+            if (pawn?.Map == null || thing == null) return float.MaxValue;
+            PawnPath path = pawn.Map.pathFinder.FindPathNow(
+                pawn.Position, new LocalTargetInfo(thing), pawn, null,
+                PathEndMode.ClosestTouch);
+            try
+            {
+                return path.Found
+                    ? Math.Max(0, path.NodesReversed.Count - 1)
+                    : float.MaxValue;
+            }
+            finally
+            {
+                path.ReleaseToPool();
+            }
         }
 
         internal float Cost(Pawn pawn, Thing thing, IntVec3 from)

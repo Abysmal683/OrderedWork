@@ -130,7 +130,7 @@ namespace OrderedWork.Services
                 bool reachable = pawn.CanReach(anchor, PathEndMode.ClosestTouch,
                     Danger.Deadly);
                 int anchorRadius = RadiusFor(anchor);
-                float pawnDistance = pawn.Position.DistanceTo(anchor.Position);
+                float pawnDistance = costs.Distance(pawn, anchor);
                 bool withinVision = wholeMap || pawnDistance <= visionRange;
                 float routeDistance = hasRoute && route != null
                     ? RouteDistance(route, pawn.Position, workCenter,
@@ -145,7 +145,7 @@ namespace OrderedWork.Services
                         + " anchor=" + anchor.LabelShort
                         + " pos=" + anchor.Position
                         + " radius=" + anchorRadius
-                        + " pawnDistance=" + pawnDistance.ToString("0.##")
+                        + " pawnPathDistance=" + pawnDistance.ToString("0.##")
                         + " withinVision=" + withinVision
                         + " workTypes=" + (settings?.workTypes == null
                             || settings.workTypes.Count == 0
