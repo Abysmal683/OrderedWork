@@ -27,19 +27,25 @@ cleanup remain pending.
 `PendingWorkRestore` is persisted in `PawnWorkOrder`, scoped to the pawn and
 work type. It is not a static `Pawn`/`Thing` cache.
 
-On work end:
+On work end, the intended flow is:
 
 1. Record the ended WorkType, session map, and the equipment session identity.
-2. Do not mutate equipment while sleeping, downed, drafted, in a mental state,
+2. Run Equip Now with the WorkType tag excluded, so the normal/casual outfit and
+   primary are restored.
+3. Run inventory cleanup: required items stay, work-only items go to the chosen
+   anchor, and a cleanup basket may receive non-WorkType leftovers.
+4. Do not undress while sleeping in v1; use the eating grace and retry on wake or
+   the next safe idle window.
+5. Do not mutate equipment while sleeping, downed, drafted, in a mental state,
    or during a short need job.
-3. On the next work job:
+6. On the next work job:
    - same WorkType: cancel the pending restore and keep the work setup;
    - different WorkType: cancel the pending restore and let the new pre-work
      plan replace it;
    - no work: process the restore after a short idle grace.
-4. Eating has a 300-tick grace; sleeping does not trigger automatic undressing
+7. Eating has a 300-tick grace; sleeping does not trigger automatic undressing
    in v1. Restore after waking.
-5. If the pawn changes map or the anchor/map disappears, discard the session;
+8. If the pawn changes map or the anchor/map disappears, discard the session;
    do not carry work clothes across maps.
 
 Restore order:
