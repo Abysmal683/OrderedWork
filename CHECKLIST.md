@@ -80,11 +80,12 @@ Use [validate-equipment-runtime.md](docs/how-to/validate-equipment-runtime.md) f
 - [x] Normal cooking does not select a butcher cleaver for butchery-only stats; butcher jobs still do.
 - [ ] Autonomy does not replace a work tool while mining/crafting/building; work-tool and anchor diagnostics appear in `Equipment / anchors`.
 - [x] Anchor centers outside the pawn's search/vision radius are not selected unless whole-map is explicit.
-- [ ] The anchor search margin grows only the candidate range (16→32 at 100%), measured by actual path distance, without changing pawn or anchor areas.
-- [ ] Pre-work runs for queued work jobs and inserts equipment before the work job, so the first work tick has the planned tool/weapon.
-- [ ] Opt-in melee/unarmed hunting starts a designated hunt, promotes the WorkType Hunting primary, and falls back to an inventory ranged weapon.
+- [ ] Casual/other set dressing skips anchors and uses pawn-local vision or whole-map per the setting; WorkType dressing still uses anchors.
+- [x] The anchor search margin grows only the candidate range (16→32 at 100%), measured by actual path distance, without changing pawn or anchor areas.
+- [x] Pre-work runs for queued work jobs and inserts equipment before the work job, so the first work tick has the planned tool/weapon.
+- [x] Opt-in melee/unarmed hunting starts a designated hunt, promotes the WorkType Hunting primary, and falls back to an inventory ranged weapon.
 - [x] Tool-in-hand rendering: discarded as a visual limitation; equipment.Primary changes correctly but no clean render hook exists.
-- [ ] Pre-work dressing before an allowlisted job.
+- [x] Pre-work dressing before an allowlisted job.
 - [ ] Interrupt a dress job and confirm remaining dress jobs are removed.
 - [ ] `TakeInventory` final-step behavior.
 - [ ] Equipment gizmo left-click equips now; right-click radius/whole-map and the pawn Equipment tab.

@@ -314,38 +314,6 @@ namespace OrderedWork.Services
             }
         }
 
-        internal static Thing? FindNearest(Pawn pawn, WorkTypeDef? workType)
-        {
-            if (pawn?.Map == null)
-            {
-                return null;
-            }
-            OrderedWorkGameComponent? component = OrderedWorkGameComponent.GetOrCreate();
-            if (component?.dressingAnchors == null)
-            {
-                return null;
-            }
-            HashSet<int> ids = new HashSet<int>(component.dressingAnchors
-                .Where(value => value != null && value.mapUniqueId == pawn.Map.uniqueID)
-                .Where(value => workType == null || value.workTypes == null
-                    || value.workTypes.Count == 0
-                    || value.workTypes.Contains(workType.defName))
-                .Select(value => value.thingId));
-            if (ids.Count == 0)
-            {
-                return null;
-            }
-            PathCostCache costs = new PathCostCache();
-            return pawn.Map.listerBuildings.allBuildingsColonist
-                .Where(building => building != null && building.Spawned
-                    && ids.Contains(building.thingIDNumber)
-                    && IsEligible(building)
-                    && pawn.CanReach(building, PathEndMode.ClosestTouch,
-                        Danger.Deadly))
-                .OrderBy(building => costs.Cost(pawn, building))
-                .FirstOrDefault();
-        }
-
         internal static List<Thing> FindOverlappingAnchors()
         {
             List<Thing> anchors = FindAnchors();

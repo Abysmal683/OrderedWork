@@ -99,6 +99,12 @@ Simple Sidearms compatibility:
 - when no work tool applies, forced/mandatory/tag primary resumes; after work, the normal non-work primary path restores the forced choice;
 - the Sidearms guard Harmony patch also yields when the setting is on, so it cannot keep blocking Sidearms' automatic switch.
 
+Missing mods and Defs:
+
+- saved assignments keep the Def name untouched when a mod is unloaded;
+- runtime lookups use `DefDatabase.GetNamedSilentFail`, so the missing item is skipped instead of creating a broken job;
+- when the mod and Def are loaded again, the saved name resolves and the normal equipment plan can use it.
+
 Anchor overlap:
 
 - warning requires the same passable region;
@@ -115,6 +121,7 @@ Anchor exploration and debug:
 - anchors are ranked by path cost, route proximity, target proximity and the number of distinct apparel defs stored in the anchor (def presence, not quality);
 - the top N anchors contribute their wall-aware areas to the same search, so more anchors can be kept without a hard anchor-count limit;
 - if fewer anchors are relevant, fewer are selected and drawn; debug shows the actual centers used by the current top-N plan.
+- anchors are a WorkType dressing/undressing feature only; casual/other set dressing skips anchors and uses the pawn's local search radius, or the whole map when `Search whole map outside work` is enabled.
 
 Diagnostics:
 

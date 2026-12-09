@@ -27,6 +27,7 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Pre-work now also runs for jobs coming from the pawn queue and inserts equipment jobs before the queued work job, so tools/weapons are equipped before the first work action instead of after starting.
 - Anchor candidate selection now filters anchor centers by the pawn's search/vision radius (unless whole-map is explicit), then ranks only those visible anchors; the anchor's own radius remains its search-area size.
 - Added an anchor search margin slider (0–100%): the candidate range can grow from 16 to 32 without changing the pawn area or any anchor's search radius; candidate distance is measured through the actual path.
+- Anchors now apply only to WorkType dressing/undressing. Casual and other set dressing skip anchors and use the pawn-local search radius, or the whole map when `Search whole map outside work` is enabled.
 - Hunting now prioritizes the WorkType set's primary ranged weapon and falls back to a ranged weapon already in inventory; the exact path is logged with `[HuntWeapon]`.
 - Autonomy now skips while a work job is active, preventing the idle/tag primary from replacing the work tool between individual mining, crafting or construction jobs.
 - B6.2.1 adds explicit dressing anchors on player storage buildings via a gizmo. Pre-work prefers the nearest compatible anchor; work-type filtering and post-work deposition are the next slice.
