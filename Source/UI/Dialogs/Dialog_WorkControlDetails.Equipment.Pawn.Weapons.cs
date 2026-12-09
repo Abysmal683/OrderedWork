@@ -132,7 +132,10 @@ namespace OrderedWork.UI
                     + "\n" + T("OrderedWork.Equipment.Metadata.Material", "Material") + ": "
                     + (primary.Stuff?.LabelCap.ToString() ?? "—")
                     + "\n" + T("OrderedWork.Equipment.Durability", "Durability") + ": "
-                    + primary.HitPoints + "/" + primary.MaxHitPoints;
+                    + primary.HitPoints + "/" + primary.MaxHitPoints
+                    + (string.IsNullOrEmpty(BiocodedLine(primary))
+                        ? ""
+                        : "\n" + BiocodedLine(primary));
             }
             if (pending != null)
             {

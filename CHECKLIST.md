@@ -93,6 +93,7 @@ Use [validate-equipment-runtime.md](docs/how-to/validate-equipment-runtime.md) f
 - [ ] WorkType items are never thrown when no compatible anchor exists; busy/drafted/forced states skip.
 - [ ] `Allow cleanup drops at this anchor` persists and is used only for non-WorkType items.
 - [ ] PUAH unload is queued after the dress jobs, not before.
+- [ ] Biocoded items do not satisfy Required/stock for another pawn; their owner appears in Actual/Primary/Required tooltips.
 - [ ] `TakeInventory` final-step behavior.
 - [ ] Equipment gizmo left-click equips now; right-click radius/whole-map and the pawn Equipment tab.
 - [ ] Pawn inspect-pane `Profile` tab is visible and opens the per-pawn details.

@@ -42,6 +42,13 @@ Do not invent a worktable mapping.
 ## Debug
 
 `OrderedWorkLogCategory.Equipment` logs plan and assignment summaries.
+## Biocoded items
+
+- `CompBiocodable` is checked for apparel, equipped primary and inventory stock.
+- A biocoded item only counts as available for its coded pawn; other pawns see it
+  as unavailable and do not satisfy Required targets with it.
+- Actual Inventory, Primary and Required tooltips show the coded owner.
+
 ## Inventory cleanup
 
 Equip Now and autonomous Equip Now release inventory items that the current

@@ -356,6 +356,7 @@
   <OrderedWork.Equipment.Active>Activo</OrderedWork.Equipment.Active>
   <OrderedWork.Equipment.Incoming>Entrando</OrderedWork.Equipment.Incoming>
   <OrderedWork.Equipment.Quality>Calidad</OrderedWork.Equipment.Quality>
+  <OrderedWork.Equipment.Biocoded>Biocodificado</OrderedWork.Equipment.Biocoded>
   <OrderedWork.Equipment.Durability>Durabilidad</OrderedWork.Equipment.Durability>
   <OrderedWork.Equipment.Use>Usar</OrderedWork.Equipment.Use>
   <OrderedWork.Equipment.UseFailed>No se pudo usar ese objeto.</OrderedWork.Equipment.UseFailed>

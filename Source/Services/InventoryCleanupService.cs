@@ -107,17 +107,20 @@ namespace OrderedWork.Services
                         keptWorkItems++;
                         continue;
                     }
-                    destination = AnchorCell(workAnchor);
+                    destination = FindStorageCell(pawn, item, workAnchor,
+                        DressingAnchorService.RadiusFor(workAnchor), costs)
+                        ?? AnchorCell(workAnchor);
                 }
                 else if (releaseAnchor != null)
                 {
-                    destination = AnchorCell(releaseAnchor);
+                    destination = FindStorageCell(pawn, item, releaseAnchor,
+                        DressingAnchorService.RadiusFor(releaseAnchor), costs)
+                        ?? AnchorCell(releaseAnchor);
                 }
                 else
                 {
-                    Building_Storage? storage = FindNearestStorage(pawn, item,
-                        costs);
-                    destination = storage?.Position ?? pawn.Position;
+                    destination = FindStorageCell(pawn, item, null, 0f, costs)
+                        ?? pawn.Position;
                 }
                 if (!groups.TryGetValue(destination, out List<Thing>? group))
                 {
@@ -147,22 +150,64 @@ namespace OrderedWork.Services
                 : anchor.Position;
         }
 
-        private static Building_Storage? FindNearestStorage(Pawn pawn,
-            Thing item, PathCostCache? costs)
+        private static IntVec3? FindStorageCell(Pawn pawn, Thing item,
+            Thing? centerAnchor, float radius, PathCostCache? costs)
         {
             if (pawn?.Map == null || item == null)
             {
                 return null;
             }
             PathCostCache pathCosts = costs ?? new PathCostCache();
-            return pawn.Map.listerBuildings.allBuildingsColonist
+            foreach (Building_Storage storage in pawn.Map.listerBuildings
+                .allBuildingsColonist
                 .OfType<Building_Storage>()
                 .Where(storage => storage != null && storage.Spawned
                     && storage.Accepts(item)
                     && pawn.CanReach(storage, PathEndMode.ClosestTouch,
                         Danger.Deadly))
-                .OrderBy(storage => pathCosts.Cost(pawn, storage))
-                .FirstOrDefault();
+                .OrderBy(storage => pathCosts.Cost(pawn, storage)))
+            {
+                if (centerAnchor != null
+                    && centerAnchor.Position.DistanceTo(storage.Position) > radius)
+                {
+                    continue;
+                }
+                SlotGroup? group = storage.GetSlotGroup();
+                if (group?.CellsList == null)
+                {
+                    continue;
+                }
+                foreach (IntVec3 cell in group.CellsList)
+                {
+                    if (CellCanAccept(pawn.Map, storage, item, cell))
+                    {
+                        return cell;
+                    }
+                }
+            }
+            return null;
+        }
+
+        private static bool CellCanAccept(Map map, Building_Storage storage,
+            Thing item, IntVec3 cell)
+        {
+            if (!storage.Accepts(item))
+            {
+                return false;
+            }
+            foreach (Thing occupant in map.thingGrid.ThingsListAt(cell))
+            {
+                if (occupant == null || occupant == item)
+                {
+                    continue;
+                }
+                if (!occupant.CanStackWith(item)
+                    || occupant.stackCount >= occupant.def.stackLimit)
+                {
+                    return false;
+                }
+            }
+            return true;
         }
 
         private static bool CanRun(Pawn pawn)

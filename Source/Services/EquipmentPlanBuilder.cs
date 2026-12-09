@@ -168,8 +168,15 @@ namespace OrderedWork.Services
                     continue;
                 }
                 ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail(entry.DefName);
-                entry.Carried = pawn?.inventory?.innerContainer?.TotalStackCountOfDef(def) ?? 0;
-                entry.Equipped = string.Equals(primary, entry.DefName, StringComparison.Ordinal) ? 1 : 0;
+                entry.Carried = pawn == null
+                    ? 0
+                    : EquipmentStockService.CountUsableInventory(pawn, def);
+                entry.Equipped = pawn != null
+                    && pawn.equipment?.Primary is Thing equipped
+                    && string.Equals(primary, entry.DefName,
+                        StringComparison.Ordinal)
+                    && EquipmentStockService.CanUseByBiocode(pawn, equipped)
+                    ? 1 : 0;
             }
         }
 

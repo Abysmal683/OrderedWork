@@ -81,7 +81,54 @@ namespace OrderedWork.UI
             {
                 parts.Add(thing.HitPoints + "/" + thing.MaxHitPoints);
             }
+            string biocode = BiocodedLine(thing);
+            if (!string.IsNullOrEmpty(biocode))
+            {
+                parts.Add(biocode);
+            }
             return string.Join(" · ", parts);
+        }
+
+        private static string BiocodedLine(Thing? thing)
+        {
+            CompBiocodable? biocode = thing?.TryGetComp<CompBiocodable>();
+            if (biocode?.Biocoded != true)
+            {
+                return "";
+            }
+            return T("OrderedWork.Equipment.Biocoded", "Biocoded")
+                + ": " + (biocode.CodedPawnLabel ?? "?");
+        }
+
+        private string BiocodedForDef(ThingDef? def)
+        {
+            if (def == null || pawn == null)
+            {
+                return "";
+            }
+            List<string> labels = new List<string>();
+            if (pawn.equipment?.Primary?.def == def)
+            {
+                string primary = BiocodedLine(pawn.equipment.Primary);
+                if (!string.IsNullOrEmpty(primary))
+                {
+                    labels.Add(primary);
+                }
+            }
+            foreach (Thing thing in pawn.inventory?.innerContainer
+                ?? Enumerable.Empty<Thing>())
+            {
+                if (thing?.def != def)
+                {
+                    continue;
+                }
+                string line = BiocodedLine(thing);
+                if (!string.IsNullOrEmpty(line) && !labels.Contains(line))
+                {
+                    labels.Add(line);
+                }
+            }
+            return labels.Count == 0 ? "" : "\n" + string.Join("\n", labels);
         }
 
         private static float RangedWarmup(ThingWithComps weapon)

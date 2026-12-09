@@ -221,10 +221,22 @@ namespace OrderedWork.Services
         private static bool MatchesWorkType(DressingAnchorSettings? settings,
             WorkTypeDef? workType)
         {
-            return workType == null
-                || settings?.workTypes == null
-                || settings.workTypes.Count == 0
-                || settings.workTypes.Contains(workType.defName);
+            if (workType == null)
+            {
+                return true;
+            }
+            if (settings == null)
+            {
+                return true;
+            }
+            if (settings.workTypes == null || settings.workTypes.Count == 0)
+            {
+                // Empty work-type list means "all" only for a normal anchor.
+                // A cleanup-only anchor with no WorkTypes is a basket, not a
+                // dressing anchor.
+                return !settings.allowCleanupDrop;
+            }
+            return settings.workTypes.Contains(workType.defName);
         }
 
         private static float ScoreAnchor(Pawn pawn, Thing anchor,
@@ -438,9 +450,13 @@ namespace OrderedWork.Services
             List<string>? workTypes = settings?.workTypes;
             if (workTypes == null || workTypes.Count == 0)
             {
-                return OrderedWorkText.T(
-                    "OrderedWork.Alert.DressingAnchorOverlap.AllWorkTypes",
-                    "all WorkTypes");
+                return settings?.allowCleanupDrop == true
+                    ? OrderedWorkText.T(
+                        "OrderedWork.Alert.DressingAnchorOverlap.CleanupOnly",
+                        "cleanup only")
+                    : OrderedWorkText.T(
+                        "OrderedWork.Alert.DressingAnchorOverlap.AllWorkTypes",
+                        "all WorkTypes");
             }
             return string.Join(", ", workTypes.Select(WorkTypeLabel));
         }

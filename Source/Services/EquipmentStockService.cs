@@ -34,6 +34,7 @@ namespace OrderedWork.Services
                 .OfType<Apparel>()
                 .Where(value => value.Wearer == null)
                 .Where(value => PolicyAllows(pawn, value))
+                .Where(value => CanUseByBiocode(pawn, value))
                 .OrderByDescending(ApparelArmor)
                 .ThenByDescending(ApparelComfort)
                 .ThenByDescending(ThingQuality)
@@ -70,7 +71,8 @@ namespace OrderedWork.Services
                 foreach (Apparel apparel in (candidateStand.HeldItems?.OfType<Apparel>() ?? Enumerable.Empty<Apparel>()))
                 {
                     if (apparel == null || apparel.Destroyed || apparel.def != def
-                        || apparel.Wearer != null || !PolicyAllows(pawn, apparel))
+                        || apparel.Wearer != null || !PolicyAllows(pawn, apparel)
+                        || !CanUseByBiocode(pawn, apparel))
                     {
                         continue;
                     }
@@ -96,6 +98,7 @@ namespace OrderedWork.Services
                 // Inventory content is already held by the pawn; the map
                 // forbidden flag is irrelevant here and must not block wearing.
                 .Where(value => PolicyAllows(pawn, value))
+                .Where(value => CanUseByBiocode(pawn, value))
                 .Where(value => excluded == null || !excluded.Contains(value.thingIDNumber))
                 .OrderByDescending(ApparelArmor)
                 .ThenByDescending(ApparelComfort)
@@ -205,6 +208,7 @@ namespace OrderedWork.Services
 
             return GroundThings(pawn, def, searchRadiusOverride, wholeMap, origin)
                 .Where(value => value.stackCount > 0)
+                .Where(value => CanUseByBiocode(pawn, value))
                 .Where(value => pawn.inventory.innerContainer.CanAcceptAnyOf(value, true))
                 .Where(value => pawn.CanReach(value, PathEndMode.ClosestTouch, Danger.Deadly))
                 .OrderByDescending(InventoryArmor)
@@ -332,8 +336,24 @@ namespace OrderedWork.Services
 
         internal static bool CanEquipByBiocode(Pawn pawn, ThingWithComps thing)
         {
-            CompBiocodable? biocode = thing.TryGetComp<CompBiocodable>();
+            return CanUseByBiocode(pawn, thing);
+        }
+
+        internal static bool CanUseByBiocode(Pawn pawn, Thing thing)
+        {
+            CompBiocodable? biocode = thing?.TryGetComp<CompBiocodable>();
             return biocode == null || !biocode.Biocoded || biocode.CodedPawn == pawn;
+        }
+
+        internal static int CountUsableInventory(Pawn pawn, ThingDef def)
+        {
+            if (pawn?.inventory?.innerContainer == null || def == null)
+            {
+                return 0;
+            }
+            return pawn.inventory.innerContainer
+                .Where(thing => thing?.def == def && CanUseByBiocode(pawn, thing))
+                .Sum(thing => thing.stackCount);
         }
 
         private static bool PolicyAllows(Pawn pawn, Thing thing)

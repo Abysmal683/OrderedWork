@@ -39,8 +39,14 @@ namespace OrderedWork.Jobs
                 {
                     continue;
                 }
-                pawn.inventory.innerContainer.TryDrop(thing, ThingPlaceMode.Near,
-                    thing.stackCount, out _);
+                if (!pawn.inventory.innerContainer.TryDrop(thing,
+                    job.targetA.Cell, pawn.Map, ThingPlaceMode.Direct,
+                    out _, null, null, false))
+                {
+                    pawn.inventory.innerContainer.TryDrop(thing,
+                        job.targetA.Cell, pawn.Map, ThingPlaceMode.Near,
+                        out _, null, null, false);
+                }
             }
         }
     }

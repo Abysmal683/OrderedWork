@@ -26,7 +26,7 @@ namespace OrderedWork.Services
                             StringComparison.Ordinal) && entry.Target <= 1)) continue;
                 ThingDef? def = DefDatabase<ThingDef>.GetNamedSilentFail(entry.DefName);
                 if (def == null) continue;
-                int current = pawn.inventory.innerContainer.TotalStackCountOfDef(def)
+                int current = EquipmentStockService.CountUsableInventory(pawn, def)
                     + entry.Equipped;
                 int remaining = entry.Target - current;
                 if (remaining <= 0) continue;

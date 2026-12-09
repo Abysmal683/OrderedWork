@@ -94,7 +94,10 @@ namespace OrderedWork.UI
                             + (entry.Thing.def.useHitPoints
                                 ? "\n" + T("OrderedWork.Equipment.Durability", "Durability") + ": "
                                     + entry.Thing.HitPoints + "/" + entry.Thing.MaxHitPoints
-                                : "");
+                                : "")
+                            + (string.IsNullOrEmpty(BiocodedLine(entry.Thing))
+                                ? ""
+                                : "\n" + BiocodedLine(entry.Thing));
                         if (Event.current.type == EventType.MouseDown && Event.current.button == 1
                             && (Mouse.IsOver(card) || card.Contains(Event.current.mousePosition)))
                         {

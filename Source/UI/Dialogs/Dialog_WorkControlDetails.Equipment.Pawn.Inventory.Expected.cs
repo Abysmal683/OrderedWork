@@ -237,7 +237,8 @@ namespace OrderedWork.UI
                     ? T("OrderedWork.Equipment.InventoryPrimaryMarker",
                         "G: primary ghost with a zero target. The equipped primary counts toward the target.")
                     : T("OrderedWork.Equipment.InventoryMode.FixedTip",
-                        "Fixed: keeps the exact target while undrafted and trims surplus.")));
+                        "Fixed: keeps the exact target while undrafted and trims surplus."))
+                + BiocodedForDef(item.Def));
             }
 
             Rect modeRect = new Rect(card.x + 2f, card.y + 2f, 18f, 14f);
