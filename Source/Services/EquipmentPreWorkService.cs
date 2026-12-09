@@ -137,40 +137,56 @@ namespace OrderedWork.Services
             }
         }
 
-        private static bool TryReserveWorkTargets(Pawn pawn, Job job)
+        private static bool TryReserveWorkTargets(Pawn? pawn, Job? job)
         {
-            foreach (LocalTargetInfo target in WorkTargets(job))
+            if (pawn?.Map?.reservationManager == null || job == null)
             {
-                if (!target.HasThing)
-                {
-                    continue;
-                }
-                if (!pawn.Reserve(target, job, 1, -1, null, false))
-                {
-                    ReleaseWorkTargets(pawn, job);
-                    return false;
-                }
+                return false;
             }
-            return true;
+            try
+            {
+                foreach (LocalTargetInfo target in WorkTargets(job))
+                {
+                    if (!target.HasThing || target.Thing == null)
+                    {
+                        continue;
+                    }
+                    if (!pawn.Reserve(target, job, 1, -1, null, false))
+                    {
+                        ReleaseWorkTargets(pawn, job);
+                        return false;
+                    }
+                }
+                return true;
+            }
+            catch
+            {
+                ReleaseWorkTargets(pawn, job);
+                return false;
+            }
         }
 
-        private static void ReleaseWorkTargets(Pawn pawn, Job job)
+        private static void ReleaseWorkTargets(Pawn? pawn, Job? job)
         {
-            if (pawn.Map == null)
+            if (pawn?.Map?.reservationManager == null || job == null)
             {
                 return;
             }
             foreach (LocalTargetInfo target in WorkTargets(job))
             {
-                if (target.HasThing)
+                if (target.HasThing && target.Thing != null)
                 {
                     pawn.Map.reservationManager.Release(target, pawn, job);
                 }
             }
         }
 
-        private static IEnumerable<LocalTargetInfo> WorkTargets(Job job)
+        private static IEnumerable<LocalTargetInfo> WorkTargets(Job? job)
         {
+            if (job == null)
+            {
+                yield break;
+            }
             yield return job.targetA;
             yield return job.targetB;
             yield return job.targetC;

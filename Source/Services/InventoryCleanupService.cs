@@ -166,6 +166,16 @@ namespace OrderedWork.Services
                 {
                     assignedCells.Add(storageCell.Value);
                 }
+                if (EquipmentDiagnostics.Enabled)
+                {
+                    EquipmentDiagnostics.Log("[CleanupDestination] pawn="
+                        + pawn.LabelShort + " item=" + item.def.defName
+                        + " workType=" + workTypeItem
+                        + " storage=" + (storageCell.HasValue
+                            ? storageCell.Value.ToString()
+                            : "ground")
+                        + " dest=" + destination);
+                }
                 if (!groups.TryGetValue(destination, out List<Thing>? group))
                 {
                     group = new List<Thing>();
