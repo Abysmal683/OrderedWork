@@ -602,6 +602,7 @@
   <OrderedWork.Equipment.DressingAnchorWorkTypesSearch>Buscar WorkTypes.</OrderedWork.Equipment.DressingAnchorWorkTypesSearch>
   <OrderedWork.Equipment.DressingAnchorWorkTypesNoMatches>Ningún WorkType coincide.</OrderedWork.Equipment.DressingAnchorWorkTypesNoMatches>
   <OrderedWork.Equipment.DressingAnchorAtLeastOne>Debe quedar al menos un WorkType seleccionado.</OrderedWork.Equipment.DressingAnchorAtLeastOne>
+  <OrderedWork.Equipment.DressingAnchorRequireConfig>Selecciona al menos un WorkType o activa la limpieza en esta ancla.</OrderedWork.Equipment.DressingAnchorRequireConfig>
   <OrderedWork.Equipment.AnchorAdded>Ancla de vestir añadida.</OrderedWork.Equipment.AnchorAdded>
   <OrderedWork.Equipment.AnchorRemoved>Ancla de vestir eliminada.</OrderedWork.Equipment.AnchorRemoved>
   <OrderedWork.Alert.DressingAnchorOverlap.Label>Anclas de vestir superpuestas</OrderedWork.Alert.DressingAnchorOverlap.Label>

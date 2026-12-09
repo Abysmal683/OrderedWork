@@ -90,8 +90,10 @@ Use [validate-equipment-runtime.md](docs/how-to/validate-equipment-runtime.md) f
 - [ ] Equip Now / autonomous Equip Now releases non-required inventory; required plan entries remain.
 - [ ] With PUAH installed, non-required items are marked and unloaded by PUAH without duplicate haul jobs.
 - [ ] Without PUAH, the clean-inventory job returns WorkType items to a compatible anchor, sends other items to a release anchor or accepting storage, and drops at the pawn only as a final fallback.
+- [ ] Items are placed in accepted storage cells, not merely dropped beside the anchor/storage.
 - [ ] WorkType items are never thrown when no compatible anchor exists; busy/drafted/forced states skip.
 - [ ] `Allow cleanup drops at this anchor` persists and is used only for non-WorkType items.
+- [ ] Anchor Accept rejects an empty WorkType list when cleanup drops is off; Default saves all WorkTypes; X/Esc discards.
 - [ ] PUAH unload is queued after the dress jobs, not before.
 - [ ] Biocoded items do not satisfy Required/stock for another pawn; their owner appears in Actual/Primary/Required tooltips.
 - [ ] `TakeInventory` final-step behavior.

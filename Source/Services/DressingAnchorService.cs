@@ -458,6 +458,13 @@ namespace OrderedWork.Services
                         "OrderedWork.Alert.DressingAnchorOverlap.AllWorkTypes",
                         "all WorkTypes");
             }
+            if (workTypes.Count >= DefDatabase<WorkTypeDef>
+                .AllDefsListForReading.Count)
+            {
+                return OrderedWorkText.T(
+                    "OrderedWork.Alert.DressingAnchorOverlap.AllWorkTypes",
+                    "all WorkTypes");
+            }
             return string.Join(", ", workTypes.Select(WorkTypeLabel));
         }
 

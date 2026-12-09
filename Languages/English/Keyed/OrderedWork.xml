@@ -602,6 +602,7 @@
   <OrderedWork.Equipment.DressingAnchorWorkTypesSearch>Search WorkTypes.</OrderedWork.Equipment.DressingAnchorWorkTypesSearch>
   <OrderedWork.Equipment.DressingAnchorWorkTypesNoMatches>No WorkTypes match.</OrderedWork.Equipment.DressingAnchorWorkTypesNoMatches>
   <OrderedWork.Equipment.DressingAnchorAtLeastOne>At least one WorkType must remain selected.</OrderedWork.Equipment.DressingAnchorAtLeastOne>
+  <OrderedWork.Equipment.DressingAnchorRequireConfig>Select at least one WorkType or enable cleanup drops.</OrderedWork.Equipment.DressingAnchorRequireConfig>
   <OrderedWork.Equipment.AnchorAdded>Dressing anchor added.</OrderedWork.Equipment.AnchorAdded>
   <OrderedWork.Equipment.AnchorRemoved>Dressing anchor removed.</OrderedWork.Equipment.AnchorRemoved>
   <OrderedWork.Alert.DressingAnchorOverlap.Label>Overlapping dressing anchors</OrderedWork.Alert.DressingAnchorOverlap.Label>

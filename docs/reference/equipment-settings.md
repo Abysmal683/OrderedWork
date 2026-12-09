@@ -97,8 +97,11 @@ Dressing anchor configuration and navigation:
 - the dialog has a live 5–80 radius slider and a searchable WorkType checklist, with bottom `Accept` and `Default`; the X/Esc is the cancel;
 - moving the slider previews the selected anchor area; X/Esc restores the previous radius/WorkTypes and the cleanup-drop switch, and cancels a just-activated anchor;
 - `Allow cleanup drops at this anchor` makes it a release point for non-WorkType cleanup items; compatible WorkType items can use it regardless;
-- `Default` applies the global default radius and all WorkTypes, then closes;
-- WorkType rows support click-and-drag painting; at least one must remain selected, with a temporary rejection message;
+- anchor states are: cleanup-only (switch on, no WorkTypes), hybrid (switch on + WorkTypes), or normal WorkTypes (switch off);
+- WorkType rows support click-and-drag painting; the editor allows an empty list as a draft;
+- `Accept` validates the final combination: at least one WorkType or the cleanup switch must be active; otherwise a rejection message appears and the dialog stays open;
+- `Default` applies the global default radius and an explicit standard all-WorkTypes set, then closes;
+- X/Esc discards the draft and restores the previous configuration;
 - right-click an active anchor → `Configure anchor...` reopens the same dialog;
 - `Search anchors...` opens a searchable panel using the anchor label, storage group name, WorkTypes and position; rows show the live building icon, a tooltip and a border, and selecting one jumps to it;
 - `Next active anchor` cycles through active anchors and wraps to the first.

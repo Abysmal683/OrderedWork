@@ -26,7 +26,6 @@ namespace OrderedWork.UI
         private bool dragging;
         private bool dragValue;
         private string? lastDragDef;
-        private bool warnedEmpty;
 
         public Dialog_AnchorConfig(Thing anchor, bool wasActivated)
         {
@@ -38,8 +37,12 @@ namespace OrderedWork.UI
             originalWorkTypes = settings?.workTypes != null
                 ? new List<string>(settings.workTypes)
                 : new List<string>();
+            bool legacyAll = settings != null && !settings.allowCleanupDrop
+                && (settings.workTypes == null || settings.workTypes.Count == 0);
             draftRadius = originalRadius;
-            draftWorkTypes = new List<string>(originalWorkTypes);
+            draftWorkTypes = legacyAll
+                ? AllWorkTypeNames()
+                : new List<string>(originalWorkTypes);
             doCloseX = true;
             absorbInputAroundWindow = true;
             forcePause = false;
@@ -112,7 +115,19 @@ namespace OrderedWork.UI
                 new Rect(buttons.x, buttons.y, buttonWidth, 30f),
                 T("OrderedWork.Equipment.DressingAnchorAccept", "Accept")))
             {
-                Apply(settings);
+                if (draftWorkTypes.Count == 0
+                    && !settings.allowCleanupDrop)
+                {
+                    Messages.Message(
+                        T("OrderedWork.Equipment.DressingAnchorRequireConfig",
+                            "Select at least one WorkType or enable cleanup drops."),
+                        MessageTypeDefOf.RejectInput,
+                        false);
+                }
+                else
+                {
+                    Apply(settings);
+                }
             }
             if (Widgets.ButtonText(
                 new Rect(buttons.x + buttonWidth + 6f, buttons.y,
@@ -120,10 +135,10 @@ namespace OrderedWork.UI
                 T("OrderedWork.Equipment.DressingAnchorDefault", "Default")))
             {
                 draftRadius = 0;
-                draftWorkTypes.Clear();
+                draftWorkTypes = AllWorkTypeNames();
                 settings.radius = 0;
                 settings.allowCleanupDrop = false;
-                settings.workTypes = new List<string>();
+                settings.workTypes = new List<string>(draftWorkTypes);
                 applied = true;
                 Close();
             }
@@ -174,8 +189,7 @@ namespace OrderedWork.UI
                     foreach (WorkTypeDef def in matches)
                     {
                         Rect row = rows.Next();
-                        bool selected = draftWorkTypes.Count == 0
-                            || draftWorkTypes.Contains(def.defName);
+                        bool selected = draftWorkTypes.Contains(def.defName);
                         if (zebra)
                         {
                             Widgets.DrawBoxSolid(row, UiColors.RowZebra);
@@ -218,11 +232,8 @@ namespace OrderedWork.UI
         private void SetDraftSelected(List<WorkTypeDef> all, string defName,
             bool selected)
         {
-            bool allSelected = draftWorkTypes.Count == 0;
-            HashSet<string> selectedNames = allSelected
-                ? new HashSet<string>(all.Select(def => def.defName),
-                    StringComparer.Ordinal)
-                : new HashSet<string>(draftWorkTypes, StringComparer.Ordinal);
+            HashSet<string> selectedNames = new HashSet<string>(
+                draftWorkTypes, StringComparer.Ordinal);
             if (selected)
             {
                 selectedNames.Add(defName);
@@ -231,39 +242,24 @@ namespace OrderedWork.UI
             {
                 selectedNames.Remove(defName);
             }
-            if (selectedNames.Count == 0)
-            {
-                selectedNames.Add(defName);
-                if (!warnedEmpty)
-                {
-                    warnedEmpty = true;
-                    Messages.Message(
-                        T("OrderedWork.Equipment.DressingAnchorAtLeastOne",
-                            "At least one WorkType must remain selected."),
-                        MessageTypeDefOf.RejectInput,
-                        false);
-                }
-            }
-            else
-            {
-                warnedEmpty = false;
-            }
-            draftWorkTypes = selectedNames.Count >= all.Count
-                ? new List<string>()
-                : all.Where(def => selectedNames.Contains(def.defName))
-                    .Select(def => def.defName)
-                    .ToList();
+            draftWorkTypes = all.Where(def => selectedNames.Contains(def.defName))
+                .Select(def => def.defName)
+                .ToList();
         }
 
         private void Apply(DressingAnchorSettings settings)
         {
             settings.radius = draftRadius;
-            settings.workTypes = draftWorkTypes.Count
-                >= DefDatabase<WorkTypeDef>.AllDefsListForReading.Count
-                ? new List<string>()
-                : new List<string>(draftWorkTypes);
+            settings.workTypes = new List<string>(draftWorkTypes);
             applied = true;
             Close();
+        }
+
+        private static List<string> AllWorkTypeNames()
+        {
+            return DefDatabase<WorkTypeDef>.AllDefsListForReading
+                .Select(def => def.defName)
+                .ToList();
         }
 
         private static bool Matches(WorkTypeDef def, string term)
