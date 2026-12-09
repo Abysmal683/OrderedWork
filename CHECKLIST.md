@@ -89,10 +89,10 @@ Use [validate-equipment-runtime.md](docs/how-to/validate-equipment-runtime.md) f
 - [ ] Interrupt a dress job and confirm remaining dress jobs are removed.
 - [ ] Equip Now / autonomous Equip Now releases non-required inventory; required plan entries remain.
 - [ ] With PUAH installed, non-required items are marked and unloaded by PUAH without duplicate haul jobs.
-- [ ] Without PUAH, cleanup drops selected stacks then vanilla haul jobs carry each to compatible anchor/storage; no-storage falls back to ground.
+- [ ] Without PUAH, cleanup walks to a compatible anchor/storage cell and places the stack directly; no-storage falls back to ground.
 - [ ] Items are distributed across free accepted storage cells; anchor exhaustion falls back map-wide.
 - [ ] Pre-work cleanup runs without PUAH and leaves required items; PUAH pre-work remains a plain handoff.
-- [ ] Pre-work skips dressing when the work target is already reserved; cleanup walks into reserved stockpile-zone or storage-building cells and places directly, not at the pawn's feet.
+- [ ] Pre-work skips dressing when the work target is already reserved; cleanup walks into reserved stockpile zones, storage buildings, or compatible mannequin/bookcase containers and places directly, not at the pawn's feet.
 - [ ] Reservation release does not throw when a target/map is missing.
 - [ ] Replaced worn pieces are released after dressing; a stale PUAH type without the pawn comp falls back to the own cleanup path.
 - [ ] Cleanup is limited to one attempt per pawn per 2500 ticks and at most 16 items per pass; no cleanup loop or FPS collapse.

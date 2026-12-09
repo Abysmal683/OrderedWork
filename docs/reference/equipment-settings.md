@@ -62,8 +62,9 @@ equipment plan does not require.
   inside its radius; if no compatible anchor exists they are kept.
 - Other items go to the nearest anchor with `Allow cleanup drops at this anchor`,
   then to accepted storage inside its radius, then map-wide accepting storage;
-  storage includes stockpile zones and storage buildings/shelves; only then to
-  the ground.
+  storage includes stockpile zones, storage buildings/shelves, and compatible
+  `IHaulDestination` containers such as mannequins and bookcases; only then to
+  the ground. Items transferred to a container use its `ThingOwner`.
 - Pre-work cleanup runs only when PUAH is absent; with PUAH the handoff remains
   PUAH-only. A stale PUAH type is ignored unless the pawn actually has the comp.
 - Worn pieces are targeted only when a queued removal job exists, preventing

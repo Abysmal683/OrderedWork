@@ -14,8 +14,13 @@ namespace OrderedWork.Jobs
 
         public override bool TryMakePreToilReservations(bool errorOnFailed)
         {
-            return job.targetA.IsValid
-                && pawn.Reserve(job.targetA, job, 1, -1, null, errorOnFailed);
+            if (!job.targetA.IsValid
+                || !pawn.Reserve(job.targetA, job, 1, -1, null, errorOnFailed))
+            {
+                return false;
+            }
+            return !job.targetB.IsValid
+                || pawn.Reserve(job.targetB, job, 1, -1, null, errorOnFailed);
         }
 
         protected override IEnumerable<Toil> MakeNewToils()
@@ -39,6 +44,16 @@ namespace OrderedWork.Jobs
                     || !pawn.inventory.innerContainer.Contains(thing))
                 {
                     continue;
+                }
+                if (job.targetB.Thing is IThingHolder holder)
+                {
+                    ThingOwner? destination = holder.GetDirectlyHeldThings();
+                    if (destination != null
+                        && pawn.inventory.innerContainer.TryTransferToContainer(
+                            thing, destination, false))
+                    {
+                        continue;
+                    }
                 }
                 if (!pawn.inventory.innerContainer.TryDrop(thing,
                     job.targetA.Cell, pawn.Map, ThingPlaceMode.Direct,

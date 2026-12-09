@@ -123,15 +123,15 @@ namespace OrderedWork.Services
                 : null;
             Thing? releaseAnchor = DressingAnchorService
                 .FindNearestReleaseAnchor(pawn);
-            Dictionary<IntVec3, List<Thing>> groups =
-                new Dictionary<IntVec3, List<Thing>>();
+            Dictionary<CleanupDestination, List<Thing>> groups =
+                new Dictionary<CleanupDestination, List<Thing>>();
             HashSet<IntVec3> assignedCells = new HashSet<IntVec3>();
             int keptWorkItems = 0;
             foreach (Thing item in items)
             {
                 bool workTypeItem = workTypeDefs.Contains(item.def.defName);
-                IntVec3? storageCell;
-                IntVec3 destination;
+                CleanupDestination? storageDestination;
+                CleanupDestination destination;
                 if (workTypeItem)
                 {
                     if (workAnchor == null)
@@ -140,41 +140,47 @@ namespace OrderedWork.Services
                         keptWorkItems++;
                         continue;
                     }
-                    storageCell = FindStorageCell(pawn, item, workAnchor,
-                        DressingAnchorService.RadiusFor(workAnchor), costs,
-                        assignedCells)
-                        ?? FindStorageCell(pawn, item, null, 0f, costs,
+                    storageDestination = FindStorageDestination(pawn, item,
+                        workAnchor, DressingAnchorService.RadiusFor(workAnchor),
+                        costs, assignedCells)
+                        ?? FindStorageDestination(pawn, item, null, 0f, costs,
                             assignedCells);
-                    destination = storageCell ?? AnchorCell(workAnchor);
+                    destination = storageDestination
+                        ?? new CleanupDestination(AnchorCell(workAnchor), null);
                 }
                 else if (releaseAnchor != null)
                 {
-                    storageCell = FindStorageCell(pawn, item, releaseAnchor,
+                    storageDestination = FindStorageDestination(pawn, item,
+                        releaseAnchor,
                         DressingAnchorService.RadiusFor(releaseAnchor), costs,
                         assignedCells)
-                        ?? FindStorageCell(pawn, item, null, 0f, costs,
+                        ?? FindStorageDestination(pawn, item, null, 0f, costs,
                             assignedCells);
-                    destination = storageCell ?? AnchorCell(releaseAnchor);
+                    destination = storageDestination
+                        ?? new CleanupDestination(AnchorCell(releaseAnchor), null);
                 }
                 else
                 {
-                    storageCell = FindStorageCell(pawn, item, null, 0f, costs,
-                        assignedCells);
-                    destination = storageCell ?? pawn.Position;
+                    storageDestination = FindStorageDestination(pawn, item,
+                        null, 0f, costs, assignedCells);
+                    destination = storageDestination
+                        ?? new CleanupDestination(pawn.Position, null);
                 }
-                if (storageCell.HasValue)
+                if (storageDestination.HasValue)
                 {
-                    assignedCells.Add(storageCell.Value);
+                    assignedCells.Add(storageDestination.Value.Cell);
                 }
                 if (EquipmentDiagnostics.Enabled)
                 {
                     EquipmentDiagnostics.Log("[CleanupDestination] pawn="
                         + pawn.LabelShort + " item=" + item.def.defName
                         + " workType=" + workTypeItem
-                        + " storage=" + (storageCell.HasValue
-                            ? storageCell.Value.ToString()
+                        + " storage=" + (storageDestination.HasValue
+                            ? storageDestination.Value.Cell.ToString()
                             : "ground")
-                        + " dest=" + destination);
+                        + " container=" + (storageDestination?.Container?.LabelShort
+                            ?? "none")
+                        + " dest=" + destination.Cell);
                 }
                 if (!groups.TryGetValue(destination, out List<Thing>? group))
                 {
@@ -183,7 +189,7 @@ namespace OrderedWork.Services
                 }
                 group.Add(item);
             }
-            foreach (KeyValuePair<IntVec3, List<Thing>> group in groups)
+            foreach (KeyValuePair<CleanupDestination, List<Thing>> group in groups)
             {
                 result.Add(EquipmentJobFactory.CleanInventory(group.Key,
                     group.Value));
@@ -204,8 +210,8 @@ namespace OrderedWork.Services
                 : anchor.Position;
         }
 
-        private static IntVec3? FindStorageCell(Pawn pawn, Thing item,
-            Thing? centerAnchor, float radius, PathCostCache? costs,
+        private static CleanupDestination? FindStorageDestination(Pawn pawn,
+            Thing item, Thing? centerAnchor, float radius, PathCostCache? costs,
             ISet<IntVec3> assigned)
         {
             if (pawn?.Map == null || item == null)
@@ -213,27 +219,52 @@ namespace OrderedWork.Services
                 return null;
             }
             PathCostCache pathCosts = costs ?? new PathCostCache();
-            foreach (SlotGroup group in pawn.Map.haulDestinationManager
-                .AllGroupsListForReading
-                .Where(group => group?.Settings != null
-                    && group.Settings.AllowedToAccept(item)
-                    && group.CellsList != null
-                    && group.CellsList.Count > 0)
-                .OrderBy(group => group.CellsList.Min(cell =>
-                    pathCosts.Cost(pawn, cell))))
+            foreach (IHaulDestination destination in pawn.Map.haulDestinationManager
+                .AllHaulDestinationsListForReading
+                .Where(value => value != null && value.Accepts(item))
+                .OrderBy(value => pathCosts.Cost(pawn, value.Position)))
             {
-                foreach (IntVec3 cell in group.CellsList)
+                if (destination is ISlotGroupParent parent)
                 {
-                    if (assigned.Contains(cell)
-                        || (centerAnchor != null
-                            && centerAnchor.Position.DistanceTo(cell) > radius)
-                        || !pawn.CanReach(cell, PathEndMode.OnCell,
-                            Danger.Deadly)
-                        || !CellCanAccept(pawn.Map, group, item, cell))
+                    SlotGroup? group = parent.GetSlotGroup();
+                    if (group?.Settings == null || group.CellsList == null)
                     {
                         continue;
                     }
-                    return cell;
+                    foreach (IntVec3 cell in group.CellsList)
+                    {
+                        if (assigned.Contains(cell)
+                            || (centerAnchor != null
+                                && centerAnchor.Position.DistanceTo(cell) > radius)
+                            || !pawn.CanReach(cell, PathEndMode.OnCell,
+                                Danger.Deadly)
+                            || !CellCanAccept(pawn.Map, group, item, cell))
+                        {
+                            continue;
+                        }
+                        return new CleanupDestination(cell, null);
+                    }
+                }
+                else if (destination is Thing thing
+                    && thing is IThingHolder holder)
+                {
+                    ThingOwner? owner = holder.GetDirectlyHeldThings();
+                    if (owner == null || !owner.CanAcceptAnyOf(item, false))
+                    {
+                        continue;
+                    }
+                    IntVec3 cell = thing is Building building
+                        && building.InteractionCell.IsValid
+                        ? building.InteractionCell
+                        : thing.Position;
+                    if (assigned.Contains(cell)
+                        || (centerAnchor != null
+                            && thing.Position.DistanceTo(centerAnchor.Position) > radius)
+                        || !pawn.CanReach(cell, PathEndMode.OnCell, Danger.Deadly))
+                    {
+                        continue;
+                    }
+                    return new CleanupDestination(cell, thing);
                 }
             }
             return null;
