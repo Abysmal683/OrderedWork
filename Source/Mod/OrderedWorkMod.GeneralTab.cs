@@ -91,6 +91,12 @@ namespace OrderedWork
                                 "Anchors explored: {0}"),
                                 Settings.equipmentAnchorSearchCount)));
                     list.CheckboxLabeled(
+                        ConfigText("OrderedWork.Config.General.AllowMeleeUnarmedHunting",
+                            "Allow melee/unarmed hunting"),
+                        ref Settings.allowMeleeUnarmedHunting,
+                        ConfigText("OrderedWork.Config.General.AllowMeleeUnarmedHuntingTip",
+                            "Lets hunters without a valid ranged weapon accept hunt jobs so pre-work can equip the WorkType hunting weapon, or hunt empty-handed if none exists."));
+                    list.CheckboxLabeled(
                         ConfigText("OrderedWork.Config.General.EquipmentDeferWeaponsToSidearms",
                             "Let Simple Sidearms choose primary weapon/tool"),
                         ref Settings.equipmentDeferWeaponsToSidearms,

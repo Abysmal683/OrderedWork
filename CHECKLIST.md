@@ -68,18 +68,20 @@ Use [validate-equipment-runtime.md](docs/how-to/validate-equipment-runtime.md) f
 - [x] Default search radius is 16 and the area/beacon-style drawing is visible.
 - [ ] Wall-aware anchor/work search stops at walls and closed doors, but works outdoors and in open rooms.
 - [ ] Anchors in separate/enclosed rooms do not trigger the overlap alert.
-- [ ] Activating an anchor opens the combined config; X/Esc restores prior values and cancels a just-activated anchor.
-- [ ] The combined radius slider previews live; Accept saves, Default applies defaults, and WorkType drag-painting works with a rejection message for empty.
-- [ ] `Search anchors...` shows icon, group, WorkTypes, tooltip and border; selecting a row jumps; coordinates are absent.
-- [ ] `Next active anchor` cycles/wraps, and the debug rings show every top-N center.
-- [ ] `Anchors explored` changes the top-N ranked anchor search without limiting how many anchors exist.
-- [ ] Overlap warnings use the effective radii and still ignore separate rooms.
-- [ ] With Simple Sidearms and the setting on, Ordered Work stops all primary hand jobs; Sidearms chooses weapon/tool; explicit Sidearms intent wins.
+- [x] Activating an anchor opens the combined config; X/Esc restores prior values and cancels a just-activated anchor.
+- [x] The combined radius slider previews live; Accept saves, Default applies defaults, and WorkType drag-painting works with a rejection message for empty.
+- [x] `Search anchors...` shows icon, group, WorkTypes, tooltip and border; selecting a row jumps; coordinates are absent.
+- [x] `Next active anchor` cycles/wraps, and the debug rings show every top-N center.
+- [x] `Anchors explored` changes the top-N ranked anchor search without limiting how many anchors exist.
+- [x] Overlap warnings use the effective radii and still ignore separate rooms.
+- [x] With Simple Sidearms and the setting on, Ordered Work stops all primary hand jobs; Sidearms chooses weapon/tool; explicit Sidearms intent wins.
 - [x] With Simple Sidearms disabled, the base Ordered Work equipment behavior loads and runs.
-- [ ] Without Sidearms, the work-tool pass wins before forced/mandatory/tag during work, keeps a qualifying tool, upgrades to a better relevant-stat tool, and uses the dynamic `StatIndex` stats; forced primary resumes after work.
+- [x] Without Sidearms, the work-tool pass wins before forced/mandatory/tag during work, keeps a qualifying tool, upgrades to a better relevant-stat tool, and uses the dynamic `StatIndex` stats; forced primary resumes after work.
 - [ ] Normal cooking does not select a butcher cleaver for butchery-only stats; butcher jobs still do.
 - [ ] Autonomy does not replace a work tool while mining/crafting/building; work-tool and anchor diagnostics appear in `Equipment / anchors`.
-- [ ] Far off-route anchors are not selected or drawn just to reach the configured top-N count; the actual path corridor uses reachability for doors/walls.
+- [x] Far off-route anchors are not selected or drawn just to reach the configured top-N count; the actual path corridor uses reachability for doors/walls.
+- [ ] Opt-in melee/unarmed hunting starts a designated hunt and pre-work equips the WorkType hunting weapon.
+- [ ] Tool-in-hand rendering: discarded as a visual limitation if no clean render hook exists.
 - [ ] Pre-work dressing before an allowlisted job.
 - [ ] Interrupt a dress job and confirm remaining dress jobs are removed.
 - [ ] `TakeInventory` final-step behavior.

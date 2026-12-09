@@ -209,7 +209,7 @@ namespace OrderedWork.Services
             IntVec3 start, IntVec3 end, Thing anchor, int radius)
         {
             return RouteDistance(route, start, end, anchor.Position)
-                <= Math.Max(12f, radius);
+                <= Math.Max(1f, radius);
         }
 
         private static float RouteDistance(IReadOnlyList<IntVec3>? route,

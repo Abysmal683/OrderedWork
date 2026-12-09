@@ -22,6 +22,8 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Added `Equipment / anchors` diagnostics: anchor candidate route/match/reach/score/accepted lines, selected top-N, work-tool inventory scores and keep/equip decisions, autonomy skips, actual carried inventory, and per-entry inventory demand/candidate counts.
 - Work-tool stat selection now reuses `StatIndex` (the same dynamic skill-metadata index as Work Control) instead of the fixed WorkType switch.
 - Cooking now distinguishes `DoBillsCook` from `DoBillsButcher*`: butchery stats are removed for normal cooking, so a butcher cleaver is not selected only because Cooking and Butchering share a WorkType.
+- Anchor route corridor now uses exactly the anchor's effective radius instead of a hidden 12-cell minimum, making distance behavior predictable.
+- Added opt-in `Allow melee/unarmed hunting`: designated hunts can start without a ranged weapon so pre-work can equip the WorkType hunting weapon; vanilla behavior remains the default.
 - Autonomy now skips while a work job is active, preventing the idle/tag primary from replacing the work tool between individual mining, crafting or construction jobs.
 - B6.2.1 adds explicit dressing anchors on player storage buildings via a gizmo. Pre-work prefers the nearest compatible anchor; work-type filtering and post-work deposition are the next slice.
 - Equipment editor now shares the map camera pan/zoom controls used by Work Control, with base pan speed and a once-per-frame guard so open panels do not double the movement. Mouse-wheel zoom was removed. Weapon tooltips use the weapon accuracy stats for all four bands.

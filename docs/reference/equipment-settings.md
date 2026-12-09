@@ -75,6 +75,12 @@ Dressing anchor configuration and navigation:
 - `Search anchors...` opens a searchable panel using the anchor label, storage group name, WorkTypes and position; rows show the live building icon, a tooltip and a border, and selecting one jumps to it;
 - `Next active anchor` cycles through active anchors and wraps to the first.
 
+Hunting compatibility:
+
+- `Allow melee/unarmed hunting` is opt-in and off by default;
+- a designated hunt can then start without a valid ranged weapon so pre-work can equip the WorkType hunting weapon;
+- if no hunting weapon exists, the pawn may hunt with melee or unarmed, depending on the vanilla job driver.
+
 Simple Sidearms compatibility:
 
 - optional API bridge, no hard dependency;
@@ -94,7 +100,7 @@ Anchor overlap:
 Anchor exploration and debug:
 
 - `Anchors explored` is a 1–10 slider, default 3;
-- anchors must be within their effective radius of the **actual pawn path** before ranking; this is a corridor measured from the path toward the anchor, with reachability/pathfinding deciding whether a door or wall route is valid (the geometric segment is only a fallback when no path exists);
+- anchors must be within their effective radius of the **actual pawn path** before ranking; the corridor width is exactly the anchor's effective radius, with reachability/pathfinding deciding whether a door or wall route is valid (the geometric segment is only a fallback when no path exists);
 - anchors are ranked by path cost, route proximity, target proximity and the number of distinct apparel defs stored in the anchor (def presence, not quality);
 - the top N anchors contribute their wall-aware areas to the same search, so more anchors can be kept without a hard anchor-count limit;
 - if fewer anchors are relevant, fewer are selected and drawn; debug shows the actual centers used by the current top-N plan.

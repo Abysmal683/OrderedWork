@@ -471,6 +471,8 @@
   <OrderedWork.Config.General.LockManualPrimary>Lock manually equipped primary</OrderedWork.Config.General.LockManualPrimary>
   <OrderedWork.Config.General.LockManualPrimaryTip>On: manually equipping a primary from Addable or direct equip locks that weapon against automatic primary changes. Off: manual equip leaves the current primary plan unchanged.</OrderedWork.Config.General.LockManualPrimaryTip>
   <OrderedWork.Config.General.EquipmentAnchorSearchCount>Anchors explored: {0}</OrderedWork.Config.General.EquipmentAnchorSearchCount>
+  <OrderedWork.Config.General.AllowMeleeUnarmedHunting>Allow melee/unarmed hunting</OrderedWork.Config.General.AllowMeleeUnarmedHunting>
+  <OrderedWork.Config.General.AllowMeleeUnarmedHuntingTip>Lets hunters without a valid ranged weapon accept hunt jobs so pre-work can equip the WorkType hunting weapon, or hunt empty-handed if none exists.</OrderedWork.Config.General.AllowMeleeUnarmedHuntingTip>
   <OrderedWork.Config.General.EquipmentDeferWeaponsToSidearms>Let Simple Sidearms choose primary weapon/tool</OrderedWork.Config.General.EquipmentDeferWeaponsToSidearms>
   <OrderedWork.Config.General.EquipmentDeferWeaponsToSidearmsTip>When Simple Sidearms is loaded, Ordered Work keeps the requirement and lets Simple Sidearms choose the weapon or tool in hand. Without Simple Sidearms, the normal Ordered Work primary rules apply.</OrderedWork.Config.General.EquipmentDeferWeaponsToSidearmsTip>
   <OrderedWork.Config.General.EquipmentAnchorOverlapWarning>Warn about overlapping dressing anchors</OrderedWork.Config.General.EquipmentAnchorOverlapWarning>
