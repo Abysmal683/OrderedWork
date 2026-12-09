@@ -88,7 +88,7 @@ namespace OrderedWork.Services
         }
 
         internal static List<Thing> FindBest(Pawn pawn, WorkTypeDef? workType,
-            int max, PathCostCache costs, IntVec3 workCenter)
+            int max, PathCostCache costs, IntVec3 workCenter, bool wholeMap)
         {
             List<Thing> result = new List<Thing>();
             if (pawn?.Map == null || max <= 0)
@@ -101,6 +101,9 @@ namespace OrderedWork.Services
             }
             bool hasRoute = workCenter.IsValid && workCenter != pawn.Position;
             List<IntVec3>? route = hasRoute ? RouteNodes(pawn, workCenter) : null;
+            int visionRange = Math.Max(1,
+                OrderedWorkMod.Settings?.equipmentSearchRadius
+                ?? OrderedWorkSettings.DefaultEquipmentSearchRadius);
             List<Thing> anchors = FindAnchors(pawn.Map);
             if (EquipmentDiagnostics.Enabled)
             {
@@ -109,6 +112,8 @@ namespace OrderedWork.Services
                     + " max=" + max
                     + " pawnPos=" + pawn.Position
                     + " workCenter=" + workCenter
+                    + " visionRange=" + visionRange
+                    + " localOnly=" + !wholeMap
                     + " routeNodes=" + (route?.Count ?? 0)
                     + " hasRoute=" + hasRoute);
             }
@@ -120,12 +125,12 @@ namespace OrderedWork.Services
                 bool reachable = pawn.CanReach(anchor, PathEndMode.ClosestTouch,
                     Danger.Deadly);
                 int anchorRadius = RadiusFor(anchor);
+                float pawnDistance = pawn.Position.DistanceTo(anchor.Position);
+                bool withinVision = wholeMap || pawnDistance <= visionRange;
                 float routeDistance = hasRoute && route != null
                     ? RouteDistance(route, pawn.Position, workCenter,
                         anchor.Position)
                     : -1f;
-                bool onRoute = !hasRoute || IsOnRoute(route, pawn.Position,
-                    workCenter, anchor, anchorRadius);
                 float score = ScoreAnchor(pawn, anchor, costs, workCenter,
                     hasRoute, route);
                 if (EquipmentDiagnostics.Enabled)
@@ -135,18 +140,19 @@ namespace OrderedWork.Services
                         + " anchor=" + anchor.LabelShort
                         + " pos=" + anchor.Position
                         + " radius=" + anchorRadius
+                        + " pawnDistance=" + pawnDistance.ToString("0.##")
+                        + " withinVision=" + withinVision
                         + " workTypes=" + (settings?.workTypes == null
                             || settings.workTypes.Count == 0
                                 ? "all"
                                 : string.Join("|", settings.workTypes))
                         + " matches=" + matches
                         + " reachable=" + reachable
-                        + " onRoute=" + onRoute
                         + " routeDistance=" + routeDistance.ToString("0.##")
                         + " score=" + score.ToString("0.###")
-                        + " accepted=" + (matches && reachable && onRoute));
+                        + " accepted=" + (matches && reachable && withinVision));
                 }
-                if (matches && reachable && onRoute)
+                if (matches && reachable && withinVision)
                 {
                     candidates.Add(anchor);
                 }
@@ -203,13 +209,6 @@ namespace OrderedWork.Services
             float stockScore = Math.Min(storedDefs, 6) / 6f;
             return pathScore * 2.5f + routeScore * 2.5f + targetScore * 1.5f
                 + stockScore * 1.5f;
-        }
-
-        private static bool IsOnRoute(IReadOnlyList<IntVec3>? route,
-            IntVec3 start, IntVec3 end, Thing anchor, int radius)
-        {
-            return RouteDistance(route, start, end, anchor.Position)
-                <= Math.Max(1f, radius);
         }
 
         private static float RouteDistance(IReadOnlyList<IntVec3>? route,

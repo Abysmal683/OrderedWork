@@ -77,11 +77,12 @@ Use [validate-equipment-runtime.md](docs/how-to/validate-equipment-runtime.md) f
 - [x] With Simple Sidearms and the setting on, Ordered Work stops all primary hand jobs; Sidearms chooses weapon/tool; explicit Sidearms intent wins.
 - [x] With Simple Sidearms disabled, the base Ordered Work equipment behavior loads and runs.
 - [x] Without Sidearms, the work-tool pass wins before forced/mandatory/tag during work, keeps a qualifying tool, upgrades to a better relevant-stat tool, and uses the dynamic `StatIndex` stats; forced primary resumes after work.
-- [ ] Normal cooking does not select a butcher cleaver for butchery-only stats; butcher jobs still do.
+- [x] Normal cooking does not select a butcher cleaver for butchery-only stats; butcher jobs still do.
 - [ ] Autonomy does not replace a work tool while mining/crafting/building; work-tool and anchor diagnostics appear in `Equipment / anchors`.
-- [x] Far off-route anchors are not selected or drawn just to reach the configured top-N count; the actual path corridor uses reachability for doors/walls.
+- [x] Anchor centers outside the pawn's search/vision radius are not selected unless whole-map is explicit.
+- [ ] Pre-work runs for queued work jobs and inserts equipment before the work job, so the first work tick has the planned tool/weapon.
 - [ ] Opt-in melee/unarmed hunting starts a designated hunt and pre-work equips the WorkType hunting weapon.
-- [ ] Tool-in-hand rendering: discarded as a visual limitation if no clean render hook exists.
+- [x] Tool-in-hand rendering: discarded as a visual limitation; equipment.Primary changes correctly but no clean render hook exists.
 - [ ] Pre-work dressing before an allowlisted job.
 - [ ] Interrupt a dress job and confirm remaining dress jobs are removed.
 - [ ] `TakeInventory` final-step behavior.

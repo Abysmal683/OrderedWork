@@ -16,13 +16,13 @@ namespace OrderedWork.Harmony
         [HarmonyPriority(Priority.Last)]
         private static bool Prefix(Pawn_JobTracker __instance, Job newJob, bool fromQueue)
         {
-            if (__instance == null || newJob == null || fromQueue)
+            if (__instance == null || newJob == null)
             {
                 return true;
             }
 
             return !EquipmentPreWorkService.TryPrepare(
-                PawnRef(__instance), newJob);
+                PawnRef(__instance), newJob, fromQueue);
         }
     }
 

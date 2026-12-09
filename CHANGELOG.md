@@ -24,6 +24,8 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Cooking now distinguishes `DoBillsCook` from `DoBillsButcher*`: butchery stats are removed for normal cooking, so a butcher cleaver is not selected only because Cooking and Butchering share a WorkType.
 - Anchor route corridor now uses exactly the anchor's effective radius instead of a hidden 12-cell minimum, making distance behavior predictable.
 - Added opt-in `Allow melee/unarmed hunting`: designated hunts can start without a ranged weapon so pre-work can equip the WorkType hunting weapon; vanilla behavior remains the default.
+- Pre-work now also runs for jobs coming from the pawn queue and inserts equipment jobs before the queued work job, so tools/weapons are equipped before the first work action instead of after starting.
+- Anchor candidate selection now filters anchor centers by the pawn's search/vision radius (unless whole-map is explicit), then ranks only those visible anchors; the anchor's own radius remains its search-area size.
 - Autonomy now skips while a work job is active, preventing the idle/tag primary from replacing the work tool between individual mining, crafting or construction jobs.
 - B6.2.1 adds explicit dressing anchors on player storage buildings via a gizmo. Pre-work prefers the nearest compatible anchor; work-type filtering and post-work deposition are the next slice.
 - Equipment editor now shares the map camera pan/zoom controls used by Work Control, with base pan speed and a once-per-frame guard so open panels do not double the movement. Mouse-wheel zoom was removed. Weapon tooltips use the weapon accuracy stats for all four bands.

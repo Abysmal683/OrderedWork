@@ -28,7 +28,7 @@ namespace OrderedWork.Core
 
         public static bool ShouldPrepare(string? workGiverDefName, string? jobDefName, bool playerForced, bool fromQueue)
         {
-            if (playerForced || fromQueue)
+            if (playerForced)
             {
                 return false;
             }

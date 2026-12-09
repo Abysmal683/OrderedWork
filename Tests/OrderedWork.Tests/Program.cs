@@ -1894,7 +1894,7 @@ namespace OrderedWork.Tests
             Assert(EquipmentPreWorkRules.ShouldPrepare("PlantsCut", "HarvestDesignated", false, false), "plant cutting is dressable");
             Assert(EquipmentPreWorkRules.ShouldPrepare("Haul", "Haul", false, false), "haul worktype is allowed");
             Assert(!EquipmentPreWorkRules.ShouldPrepare("Mine", "Mine", true, false), "player forced is excluded");
-            Assert(!EquipmentPreWorkRules.ShouldPrepare("Mine", "Mine", false, true), "queue replay is excluded");
+            Assert(EquipmentPreWorkRules.ShouldPrepare("Mine", "Mine", false, true), "queued work is dressable");
             Assert(!EquipmentPreWorkRules.ShouldPrepare("Mine", "Wear", false, false), "dress job is excluded");
             Assert(!EquipmentPreWorkRules.ShouldPrepare("", "Mine", false, false), "missing work giver is excluded");
         }

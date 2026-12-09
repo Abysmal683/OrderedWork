@@ -75,6 +75,12 @@ Dressing anchor configuration and navigation:
 - `Search anchors...` opens a searchable panel using the anchor label, storage group name, WorkTypes and position; rows show the live building icon, a tooltip and a border, and selecting one jumps to it;
 - `Next active anchor` cycles through active anchors and wraps to the first.
 
+Pre-work timing:
+
+- direct and queued work jobs both run the dressing/equip plan before the work job starts;
+- the equipment jobs are inserted before the work job in the queue, so the first work tick already has the primary/tool that the plan selected;
+- this is what lets force/mandatory primary choices take effect before hunting, mining, construction or bills begin.
+
 Hunting compatibility:
 
 - `Allow melee/unarmed hunting` is opt-in and off by default;
@@ -100,7 +106,9 @@ Anchor overlap:
 Anchor exploration and debug:
 
 - `Anchors explored` is a 1–10 slider, default 3;
-- anchors must be within their effective radius of the **actual pawn path** before ranking; the corridor width is exactly the anchor's effective radius, with reachability/pathfinding deciding whether a door or wall route is valid (the geometric segment is only a fallback when no path exists);
+- anchor centers must be within the pawn's current search/vision radius before ranking; this is the pawn-centered selection range, while each anchor's own radius still controls its search area;
+- route proximity, target proximity, path cost and stored apparel defs then rank those visible anchors;
+- with `wholeMap` explicitly enabled, the pawn-local selection filter is skipped;
 - anchors are ranked by path cost, route proximity, target proximity and the number of distinct apparel defs stored in the anchor (def presence, not quality);
 - the top N anchors contribute their wall-aware areas to the same search, so more anchors can be kept without a hard anchor-count limit;
 - if fewer anchors are relevant, fewer are selected and drawn; debug shows the actual centers used by the current top-N plan.

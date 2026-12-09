@@ -12,14 +12,15 @@ namespace OrderedWork.Services
 {
     internal static class EquipmentPreWorkService
     {
-        public static bool TryPrepare(Pawn? pawn, Job? newJob)
+        public static bool TryPrepare(Pawn? pawn, Job? newJob, bool fromQueue)
         {
             if (pawn != null && newJob?.workGiverDef != null)
             {
                 EquipmentDiagnostics.Log("[OrderedWork][PreWork] begin pawn=" + pawn.LabelShort
                     + " work=" + newJob.workGiverDef.defName
                     + " job=" + newJob.def.defName
-                    + " forced=" + newJob.playerForced);
+                    + " forced=" + newJob.playerForced
+                    + " fromQueue=" + fromQueue);
             }
             if (pawn == null || newJob?.def == null || newJob.workGiverDef == null
                 || OrderedWorkMod.Settings == null || !OrderedWorkMod.Settings.equipmentEnabled
@@ -33,7 +34,7 @@ namespace OrderedWork.Services
                 newJob.workGiverDef.defName,
                 newJob.def.defName,
                 newJob.playerForced,
-                fromQueue: false))
+                fromQueue))
             {
                 EquipmentDiagnostics.Log("[OrderedWork][PreWork] skip pawn=" + pawn.LabelShort
                     + " work=" + newJob.workGiverDef.defName
@@ -86,7 +87,14 @@ namespace OrderedWork.Services
                 }
 
                 EquipmentDressTracker.Register(pawn, jobs, manual: false);
-                pawn.jobs.jobQueue.EnqueueLast(newJob, null);
+                if (fromQueue)
+                {
+                    pawn.jobs.jobQueue.EnqueueFirst(newJob, null);
+                }
+                else
+                {
+                    pawn.jobs.jobQueue.EnqueueLast(newJob, null);
+                }
                 for (int index = jobs.Count - 1; index >= 0; index--)
                 {
                     pawn.jobs.jobQueue.EnqueueFirst(jobs[index], JobTag.Misc);
