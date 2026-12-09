@@ -213,41 +213,37 @@ namespace OrderedWork.Services
                 return null;
             }
             PathCostCache pathCosts = costs ?? new PathCostCache();
-            foreach (Building_Storage storage in pawn.Map.listerBuildings
-                .allBuildingsColonist
-                .OfType<Building_Storage>()
-                .Where(storage => storage != null && storage.Spawned
-                    && storage.Accepts(item)
-                    && pawn.CanReach(storage, PathEndMode.ClosestTouch,
-                        Danger.Deadly))
-                .OrderBy(storage => pathCosts.Cost(pawn, storage)))
+            foreach (SlotGroup group in pawn.Map.haulDestinationManager
+                .AllGroupsListForReading
+                .Where(group => group?.Settings != null
+                    && group.Settings.AllowedToAccept(item)
+                    && group.CellsList != null
+                    && group.CellsList.Count > 0)
+                .OrderBy(group => group.CellsList.Min(cell =>
+                    pathCosts.Cost(pawn, cell))))
             {
-                if (centerAnchor != null
-                    && centerAnchor.Position.DistanceTo(storage.Position) > radius)
-                {
-                    continue;
-                }
-                SlotGroup? group = storage.GetSlotGroup();
-                if (group?.CellsList == null)
-                {
-                    continue;
-                }
                 foreach (IntVec3 cell in group.CellsList)
                 {
-                    if (!assigned.Contains(cell)
-                        && CellCanAccept(pawn.Map, storage, item, cell))
+                    if (assigned.Contains(cell)
+                        || (centerAnchor != null
+                            && centerAnchor.Position.DistanceTo(cell) > radius)
+                        || !pawn.CanReach(cell, PathEndMode.OnCell,
+                            Danger.Deadly)
+                        || !CellCanAccept(pawn.Map, group, item, cell))
                     {
-                        return cell;
+                        continue;
                     }
+                    return cell;
                 }
             }
             return null;
         }
 
-        private static bool CellCanAccept(Map map, Building_Storage storage,
+        private static bool CellCanAccept(Map map, SlotGroup group,
             Thing item, IntVec3 cell)
         {
-            if (!storage.Accepts(item))
+            if (group?.Settings == null
+                || !group.Settings.AllowedToAccept(item))
             {
                 return false;
             }

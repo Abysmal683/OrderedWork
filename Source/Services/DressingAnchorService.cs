@@ -180,9 +180,12 @@ namespace OrderedWork.Services
                         + " radius=" + anchorRadius
                         + " pawnPathDistance=" + pawnDistance.ToString("0.##")
                         + " withinVision=" + withinVision
+                        + " allowCleanup=" + (settings?.allowCleanupDrop == true)
                         + " workTypes=" + (settings?.workTypes == null
                             || settings.workTypes.Count == 0
-                                ? "all"
+                                ? (settings?.allowCleanupDrop == true
+                                    ? "none"
+                                    : "all")
                                 : string.Join("|", settings.workTypes))
                         + " matches=" + matches
                         + " reachable=" + reachable
