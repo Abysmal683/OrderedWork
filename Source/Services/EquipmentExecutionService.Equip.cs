@@ -74,7 +74,7 @@ namespace OrderedWork.Services
                     out plan,
                     primaryOnly);
                 jobs.AddRange(InventoryCleanupService.BuildJobs(pawn, plan,
-                    sets, activeWork));
+                    sets, activeWork, dressJobs: jobs));
                 if (jobs.Count == 0)
                 {
                     if (plan.Selections.Count == 0 && string.IsNullOrWhiteSpace(plan.PrimaryEquipmentDefName)

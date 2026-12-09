@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using OrderedWork.Core;
 using OrderedWork.Data;
 using RimWorld;
@@ -16,9 +17,20 @@ namespace OrderedWork.Services
     /// </summary>
     internal static class InventoryCleanupService
     {
+        private sealed class Throttle
+        {
+            public int NextAttemptTick;
+        }
+
+        private static readonly ConditionalWeakTable<Pawn, Throttle> throttles =
+            new ConditionalWeakTable<Pawn, Throttle>();
+        private const int CleanupCooldownTicks = 2500;
+        private const int MaxCleanupItemsPerPass = 16;
+
         internal static List<Job> BuildJobs(Pawn pawn, EquipmentPlan plan,
             IReadOnlyList<EquipmentSet> activeSets, WorkTypeDef? activeWork,
-            PathCostCache? costs = null, bool ignoreBusy = false)
+            PathCostCache? costs = null, bool ignoreBusy = false,
+            IReadOnlyList<Job>? dressJobs = null)
         {
             List<Job> result = new List<Job>();
             if (!CanRun(pawn, ignoreBusy) || plan == null
@@ -77,19 +89,20 @@ namespace OrderedWork.Services
                 .ToList();
             if (PickUpAndHaulCompat.TryMarkItems(pawn, items))
             {
+                MarkAttempt(pawn);
                 EquipmentDiagnostics.Log("[InventoryCleanup] pawn="
                     + pawn.LabelShort + " mode=PUAH items=" + items.Count);
                 return result;
             }
 
-            // Worn pieces that the plan no longer selects become inventory
-            // during the dress jobs; target their object identity now so the
-            // cleanup pass after dressing can release them too.
-            if (pawn.apparel?.WornApparel != null)
+            // Only target worn pieces that have a queued removal job. Without
+            // that condition an unreplaced worn item would be retried forever.
+            if (pawn.apparel?.WornApparel != null && dressJobs != null)
             {
                 foreach (Apparel worn in pawn.apparel.WornApparel)
                 {
-                    if (worn?.def != null && !required.Contains(worn.def.defName))
+                    if (worn?.def != null && !required.Contains(worn.def.defName)
+                        && HasRemovalJob(dressJobs, worn))
                     {
                         items.Add(worn);
                     }
@@ -99,6 +112,11 @@ namespace OrderedWork.Services
             {
                 return result;
             }
+            if (items.Count > MaxCleanupItemsPerPass)
+            {
+                items = items.Take(MaxCleanupItemsPerPass).ToList();
+            }
+            MarkAttempt(pawn);
 
             Thing? workAnchor = workTypeDefs.Count > 0
                 ? DressingAnchorService.FindNearestAnchor(pawn, activeWork)
@@ -261,6 +279,12 @@ namespace OrderedWork.Services
             {
                 return false;
             }
+            int now = Find.TickManager?.TicksGame ?? 0;
+            if (throttles.TryGetValue(pawn, out Throttle? throttle)
+                && now < throttle.NextAttemptTick)
+            {
+                return false;
+            }
             if (pawn.jobs.curJob?.playerForced == true
                 || pawn.jobs.jobQueue.AnyPlayerForced)
             {
@@ -282,6 +306,31 @@ namespace OrderedWork.Services
                 }
             }
             return true;
+        }
+
+        private static void MarkAttempt(Pawn pawn)
+        {
+            if (pawn == null)
+            {
+                return;
+            }
+            int now = Find.TickManager?.TicksGame ?? 0;
+            Throttle throttle = throttles.GetOrCreateValue(pawn);
+            throttle.NextAttemptTick = now + CleanupCooldownTicks;
+        }
+
+        private static bool HasRemovalJob(IReadOnlyList<Job> dressJobs,
+            Apparel worn)
+        {
+            foreach (Job job in dressJobs)
+            {
+                if (job?.def == JobDefOf.RemoveApparel
+                    && job.targetA.Thing == worn)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
     }
 }

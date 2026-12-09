@@ -66,10 +66,10 @@ equipment plan does not require.
   only then to the ground.
 - Pre-work cleanup runs only when PUAH is absent; with PUAH the handoff remains
   PUAH-only. A stale PUAH type is ignored unless the pawn actually has the comp.
-- Worn pieces that the new plan replaces are targeted for cleanup so they are
-  released after the dress job moves them into inventory.
+- Worn pieces are targeted only when a queued removal job exists, preventing
+  unreplaced clothing from being retried forever.
 - Cleanup runs after dress jobs; with PUAH the unload request is queued after
-  those jobs.
+  those jobs. A per-pawn 2500-tick cooldown and a 16-item cap bound cleanup jobs.
 - Cleanup is skipped while working, with queued work, drafted, downed, in a
   mental state, or under a player-forced job.
 - Post-work/session-end cleanup is not implemented yet; see

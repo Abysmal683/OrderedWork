@@ -78,7 +78,7 @@ namespace OrderedWork.Services
                 {
                     jobs.AddRange(InventoryCleanupService.BuildJobs(pawn, plan,
                         sets, newJob.workGiverDef.workType,
-                        ignoreBusy: true));
+                        ignoreBusy: true, dressJobs: jobs));
                 }
                 if (jobs.Count == 0)
                 {

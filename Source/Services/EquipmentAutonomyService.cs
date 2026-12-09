@@ -85,7 +85,7 @@ namespace OrderedWork.Services
                     wholeMap: OrderedWorkMod.Settings?.equipmentIdleWholeMap == true,
                     out plan);
                 jobs.AddRange(InventoryCleanupService.BuildJobs(pawn, plan, sets,
-                    null));
+                    null, dressJobs: jobs));
                 if (jobs.Count == 0)
                 {
                     PickUpAndHaulCompat.TryQueueUnload(pawn);
