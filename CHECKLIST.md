@@ -90,8 +90,10 @@ Use [validate-equipment-runtime.md](docs/how-to/validate-equipment-runtime.md) f
 - [ ] Equip Now / autonomous Equip Now releases non-required inventory; required plan entries remain.
 - [ ] With PUAH installed, non-required items are marked and unloaded by PUAH without duplicate haul jobs.
 - [ ] Without PUAH, the clean-inventory job returns WorkType items to a compatible anchor, sends other items to a release anchor or accepting storage, and drops at the pawn only as a final fallback.
-- [ ] Items are placed in accepted storage cells, distributed across free cells, not merely dropped beside the anchor/storage.
+- [ ] Items are placed in accepted storage cells, distributed across free cells, not merely dropped beside the anchor/storage; anchor exhaustion falls back map-wide.
 - [ ] Copy/paste anchor page transfers radius, cleanup switch and WorkTypes; inactive anchors can be configured from right-click.
+- [ ] A cleanup-only basket and a pure WorkType anchor do not warn; two baskets or intersecting WorkTypes do.
+- [ ] Queued pre-work does not duplicate the work job or overflow the queue.
 - [ ] WorkType items are never thrown when no compatible anchor exists; busy/drafted/forced states skip.
 - [ ] `Allow cleanup drops at this anchor` persists and is used only for non-WorkType items.
 - [ ] Anchor Accept rejects an empty WorkType list when cleanup drops is off; Default saves all WorkTypes; X/Esc discards.

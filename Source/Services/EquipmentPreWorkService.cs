@@ -87,6 +87,10 @@ namespace OrderedWork.Services
                 }
 
                 EquipmentDressTracker.Register(pawn, jobs, manual: false);
+                // StartJob(fromQueue) may leave the job in the queue; remove
+                // any existing copy before inserting the equipment jobs.
+                pawn.jobs.jobQueue.RemoveAll(pawn,
+                    job => ReferenceEquals(job, newJob));
                 if (fromQueue)
                 {
                     pawn.jobs.jobQueue.EnqueueFirst(newJob, null);

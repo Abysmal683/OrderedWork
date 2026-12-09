@@ -141,7 +141,8 @@ Missing mods and Defs:
 Anchor overlap:
 
 - warning requires the same passable region;
-- the warning also requires the two anchor radii to intersect, so two anchors can be close but not warn when their actual areas do not touch.
+- the warning also requires the two anchor radii to intersect, so two anchors can be close but not warn when their actual areas do not touch;
+- two category-compatible anchors warn when they share at least one function: both are cleanup baskets, or their WorkType sets intersect. A cleanup-only basket and a WorkType-only anchor do not warn unless one is hybrid.
 
 Anchor exploration and debug:
 

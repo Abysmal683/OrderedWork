@@ -111,14 +111,18 @@ namespace OrderedWork.Services
                     }
                     storageCell = FindStorageCell(pawn, item, workAnchor,
                         DressingAnchorService.RadiusFor(workAnchor), costs,
-                        assignedCells);
+                        assignedCells)
+                        ?? FindStorageCell(pawn, item, null, 0f, costs,
+                            assignedCells);
                     destination = storageCell ?? AnchorCell(workAnchor);
                 }
                 else if (releaseAnchor != null)
                 {
                     storageCell = FindStorageCell(pawn, item, releaseAnchor,
                         DressingAnchorService.RadiusFor(releaseAnchor), costs,
-                        assignedCells);
+                        assignedCells)
+                        ?? FindStorageCell(pawn, item, null, 0f, costs,
+                            assignedCells);
                     destination = storageCell ?? AnchorCell(releaseAnchor);
                 }
                 else

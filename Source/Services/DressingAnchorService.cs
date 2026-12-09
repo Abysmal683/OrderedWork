@@ -478,14 +478,33 @@ namespace OrderedWork.Services
         {
             DressingAnchorSettings? leftSettings = Get(left);
             DressingAnchorSettings? rightSettings = Get(right);
-            List<string>? leftTypes = leftSettings?.workTypes;
-            List<string>? rightTypes = rightSettings?.workTypes;
-            if (leftTypes == null || leftTypes.Count == 0
-                || rightTypes == null || rightTypes.Count == 0)
+            bool leftCleanup = leftSettings?.allowCleanupDrop == true;
+            bool rightCleanup = rightSettings?.allowCleanupDrop == true;
+            if (leftCleanup && rightCleanup)
             {
                 return true;
             }
-            return leftTypes.Any(rightTypes.Contains);
+
+            List<string>? leftTypes = leftSettings?.workTypes;
+            List<string>? rightTypes = rightSettings?.workTypes;
+            bool leftAll = (leftTypes == null || leftTypes.Count == 0)
+                && !leftCleanup;
+            bool rightAll = (rightTypes == null || rightTypes.Count == 0)
+                && !rightCleanup;
+            bool leftHasWork = leftAll
+                || (leftTypes != null && leftTypes.Count > 0);
+            bool rightHasWork = rightAll
+                || (rightTypes != null && rightTypes.Count > 0);
+            if (!leftHasWork || !rightHasWork)
+            {
+                return false;
+            }
+            if (leftAll || rightAll)
+            {
+                return true;
+            }
+            return leftTypes != null && rightTypes != null
+                && leftTypes.Any(rightTypes.Contains);
         }
 
         private static bool IsCloseEnough(Thing left, Thing right)
