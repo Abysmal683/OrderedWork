@@ -77,6 +77,7 @@ Use [validate-equipment-runtime.md](docs/how-to/validate-equipment-runtime.md) f
 - [ ] With Simple Sidearms and the setting on, Ordered Work stops all primary hand jobs; Sidearms chooses weapon/tool; explicit Sidearms intent wins.
 - [x] With Simple Sidearms disabled, the base Ordered Work equipment behavior loads and runs.
 - [ ] Without Sidearms, the work-tool pass wins before forced/mandatory/tag during work, keeps a qualifying tool, upgrades to a better relevant-stat tool, and includes yield stats; forced primary resumes after work.
+- [ ] Autonomy does not replace a work tool while mining/crafting/building; work-tool and anchor diagnostics appear in `Equipment / anchors`.
 - [ ] Far off-route anchors are not selected or drawn just to reach the configured top-N count; the actual path corridor uses reachability for doors/walls.
 - [ ] Pre-work dressing before an allowlisted job.
 - [ ] Interrupt a dress job and confirm remaining dress jobs are removed.

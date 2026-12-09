@@ -97,3 +97,10 @@ Anchor exploration and debug:
 - anchors are ranked by path cost, route proximity, target proximity and the number of distinct apparel defs stored in the anchor (def presence, not quality);
 - the top N anchors contribute their wall-aware areas to the same search, so more anchors can be kept without a hard anchor-count limit;
 - if fewer anchors are relevant, fewer are selected and drawn; debug shows the actual centers used by the current top-N plan.
+
+Diagnostics:
+
+- enable `Diagnostics → Equipment / anchors` in Mod Settings to write candidate, selected-anchor, route, work-tool and autonomy lines to `Player.log`;
+- every candidate logs work-type match, reachability, route distance, score and acceptance;
+- every selected set logs the final anchor list, so a full-candidate count mismatching the debug rings is obvious;
+- work tools log relevant stats, current tool, inventory scores, keep/equip decisions; autonomy logs why it skipped an active work job.

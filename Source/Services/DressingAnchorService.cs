@@ -101,14 +101,57 @@ namespace OrderedWork.Services
             }
             bool hasRoute = workCenter.IsValid && workCenter != pawn.Position;
             List<IntVec3>? route = hasRoute ? RouteNodes(pawn, workCenter) : null;
-            List<Thing> candidates = FindAnchors(pawn.Map)
-                .Where(anchor => MatchesWorkType(Get(anchor), workType))
-                .Where(anchor => pawn.CanReach(anchor, PathEndMode.ClosestTouch,
-                    Danger.Deadly))
-                .Where(anchor => !hasRoute || IsOnRoute(route, pawn.Position,
-                    workCenter, anchor, RadiusFor(anchor)))
-                .ToList();
-            return candidates
+            List<Thing> anchors = FindAnchors(pawn.Map);
+            if (EquipmentDiagnostics.Enabled)
+            {
+                EquipmentDiagnostics.Log("[AnchorSearch] pawn=" + pawn.LabelShort
+                    + " workType=" + (workType?.defName ?? "-")
+                    + " max=" + max
+                    + " pawnPos=" + pawn.Position
+                    + " workCenter=" + workCenter
+                    + " routeNodes=" + (route?.Count ?? 0)
+                    + " hasRoute=" + hasRoute);
+            }
+            List<Thing> candidates = new List<Thing>();
+            foreach (Thing anchor in anchors)
+            {
+                DressingAnchorSettings? settings = Get(anchor);
+                bool matches = MatchesWorkType(settings, workType);
+                bool reachable = pawn.CanReach(anchor, PathEndMode.ClosestTouch,
+                    Danger.Deadly);
+                int anchorRadius = RadiusFor(anchor);
+                float routeDistance = hasRoute && route != null
+                    ? RouteDistance(route, pawn.Position, workCenter,
+                        anchor.Position)
+                    : -1f;
+                bool onRoute = !hasRoute || IsOnRoute(route, pawn.Position,
+                    workCenter, anchor, anchorRadius);
+                float score = ScoreAnchor(pawn, anchor, costs, workCenter,
+                    hasRoute, route);
+                if (EquipmentDiagnostics.Enabled)
+                {
+                    EquipmentDiagnostics.Log("[AnchorCandidate] pawn="
+                        + pawn.LabelShort
+                        + " anchor=" + anchor.LabelShort
+                        + " pos=" + anchor.Position
+                        + " radius=" + anchorRadius
+                        + " workTypes=" + (settings?.workTypes == null
+                            || settings.workTypes.Count == 0
+                                ? "all"
+                                : string.Join("|", settings.workTypes))
+                        + " matches=" + matches
+                        + " reachable=" + reachable
+                        + " onRoute=" + onRoute
+                        + " routeDistance=" + routeDistance.ToString("0.##")
+                        + " score=" + score.ToString("0.###")
+                        + " accepted=" + (matches && reachable && onRoute));
+                }
+                if (matches && reachable && onRoute)
+                {
+                    candidates.Add(anchor);
+                }
+            }
+            List<Thing> selected = candidates
                 .Select(anchor => new
                 {
                     Anchor = anchor,
@@ -121,6 +164,14 @@ namespace OrderedWork.Services
                 .Take(max)
                 .Select(value => value.Anchor)
                 .ToList();
+            if (EquipmentDiagnostics.Enabled)
+            {
+                EquipmentDiagnostics.Log("[AnchorSelected] pawn=" + pawn.LabelShort
+                    + " count=" + selected.Count + "/" + candidates.Count
+                    + " anchors=" + string.Join("|", selected.Select(value =>
+                        value.LabelShort + "@" + value.Position)));
+            }
+            return selected;
         }
 
         private static bool MatchesWorkType(DressingAnchorSettings? settings,

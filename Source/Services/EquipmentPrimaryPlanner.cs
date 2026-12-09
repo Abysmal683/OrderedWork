@@ -133,6 +133,15 @@ namespace OrderedWork.Services
             float bestScore = current?.def != null
                 ? ToolScore(current.def, relevant)
                 : 0f;
+            if (EquipmentDiagnostics.Enabled)
+            {
+                EquipmentDiagnostics.Log("[WorkTool] pawn=" + pawn.LabelShort
+                    + " workType=" + workType.defName
+                    + " stats=" + string.Join("|", relevant.Select(value =>
+                        value.defName))
+                    + " current=" + (current?.def?.defName ?? "none")
+                    + " currentScore=" + bestScore.ToString("0.###"));
+            }
             foreach (Thing thing in pawn.inventory.innerContainer)
             {
                 if (thing is not ThingWithComps weapon || weapon.def == null)
@@ -145,6 +154,12 @@ namespace OrderedWork.Services
                     continue;
                 }
                 float score = ToolScore(weapon.def, relevant);
+                if (EquipmentDiagnostics.Enabled && score > 0f)
+                {
+                    EquipmentDiagnostics.Log("[WorkToolInventory] pawn="
+                        + pawn.LabelShort + " def=" + weapon.def.defName
+                        + " score=" + score.ToString("0.###"));
+                }
                 if (score > bestScore)
                 {
                     best = weapon;
@@ -157,9 +172,20 @@ namespace OrderedWork.Services
             }
             if (ReferenceEquals(best, current))
             {
+                if (EquipmentDiagnostics.Enabled)
+                {
+                    EquipmentDiagnostics.Log("[WorkToolKeep] pawn="
+                        + pawn.LabelShort + " def=" + best.def.defName);
+                }
                 return true;
             }
             jobs.Add(EquipmentJobFactory.Equip(best, true, autonomous: true));
+            if (EquipmentDiagnostics.Enabled)
+            {
+                EquipmentDiagnostics.Log("[WorkToolEquip] pawn=" + pawn.LabelShort
+                    + " def=" + best.def.defName
+                    + " score=" + bestScore.ToString("0.###"));
+            }
             return true;
         }
 

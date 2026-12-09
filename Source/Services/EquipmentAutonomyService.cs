@@ -122,6 +122,12 @@ namespace OrderedWork.Services
             {
                 return "equipment-current";
             }
+            if (pawn.jobs.curJob?.workGiverDef != null)
+            {
+                // Autonomy must not replace a work tool with the idle/tag
+                // primary between individual work actions.
+                return "work-active";
+            }
             return null;
         }
     }

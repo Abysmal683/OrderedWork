@@ -155,6 +155,7 @@
   <OrderedWork.Config.General.LogSchedule>Schedule / focus</OrderedWork.Config.General.LogSchedule>
   <OrderedWork.Config.General.LogStores>Stores</OrderedWork.Config.General.LogStores>
   <OrderedWork.Config.General.LogPassion>Passion / VSE</OrderedWork.Config.General.LogPassion>
+  <OrderedWork.Config.General.LogEquipment>Equipment / anchors</OrderedWork.Config.General.LogEquipment>
   <OrderedWork.Config.General.LogConfig>Config mod</OrderedWork.Config.General.LogConfig>
   <OrderedWork.Config.General.LogHarmony>Harmony</OrderedWork.Config.General.LogHarmony>
   <OrderedWork.Config.SplitMerge.ApplyFailed>Split/Merge could not be applied. Save your game, restart RimWorld and try again.</OrderedWork.Config.SplitMerge.ApplyFailed>
