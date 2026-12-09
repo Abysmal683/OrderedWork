@@ -18,10 +18,10 @@ namespace OrderedWork.Services
     {
         internal static List<Job> BuildJobs(Pawn pawn, EquipmentPlan plan,
             IReadOnlyList<EquipmentSet> activeSets, WorkTypeDef? activeWork,
-            PathCostCache? costs = null)
+            PathCostCache? costs = null, bool ignoreBusy = false)
         {
             List<Job> result = new List<Job>();
-            if (!CanRun(pawn) || plan == null
+            if (!CanRun(pawn, ignoreBusy) || plan == null
                 || pawn.inventory?.innerContainer == null)
             {
                 return result;
@@ -92,8 +92,10 @@ namespace OrderedWork.Services
                 : null;
             Thing? releaseAnchor = DressingAnchorService
                 .FindNearestReleaseAnchor(pawn);
-            Dictionary<IntVec3, List<Thing>> groups =
+            Dictionary<IntVec3, List<Thing>> groundGroups =
                 new Dictionary<IntVec3, List<Thing>>();
+            List<Thing> transferItems = new List<Thing>();
+            List<Job> haulJobs = new List<Job>();
             HashSet<IntVec3> assignedCells = new HashSet<IntVec3>();
             int keptWorkItems = 0;
             foreach (Thing item in items)
@@ -133,23 +135,37 @@ namespace OrderedWork.Services
                 }
                 if (storageCell.HasValue)
                 {
+                    transferItems.Add(item);
+                    haulJobs.Add(EquipmentJobFactory.HaulToCell(item,
+                        storageCell.Value));
                     assignedCells.Add(storageCell.Value);
                 }
-                if (!groups.TryGetValue(destination, out List<Thing>? group))
+                else
                 {
-                    group = new List<Thing>();
-                    groups[destination] = group;
+                    if (!groundGroups.TryGetValue(destination,
+                        out List<Thing>? group))
+                    {
+                        group = new List<Thing>();
+                        groundGroups[destination] = group;
+                    }
+                    group.Add(item);
                 }
-                group.Add(item);
             }
-            foreach (KeyValuePair<IntVec3, List<Thing>> group in groups)
+            if (transferItems.Count > 0)
+            {
+                result.Add(EquipmentJobFactory.CleanInventory(pawn.Position,
+                    transferItems));
+                result.AddRange(haulJobs);
+            }
+            foreach (KeyValuePair<IntVec3, List<Thing>> group in groundGroups)
             {
                 result.Add(EquipmentJobFactory.CleanInventory(group.Key,
                     group.Value));
             }
             EquipmentDiagnostics.Log("[InventoryCleanup] pawn=" + pawn.LabelShort
                 + " mode=OrderedWork items=" + items.Count
-                + " destinations=" + groups.Count
+                + " transfer=" + transferItems.Count
+                + " groundGroups=" + groundGroups.Count
                 + " workTypeItems=" + items.Count(item =>
                     workTypeDefs.Contains(item.def.defName))
                 + " keptWorkItems=" + keptWorkItems);
@@ -225,7 +241,7 @@ namespace OrderedWork.Services
             return true;
         }
 
-        private static bool CanRun(Pawn pawn)
+        private static bool CanRun(Pawn pawn, bool ignoreBusy)
         {
             if (pawn == null || pawn.Dead || pawn.Downed || pawn.Drafted
                 || pawn.InMentalState || pawn.jobs?.jobQueue == null)
@@ -237,16 +253,19 @@ namespace OrderedWork.Services
             {
                 return false;
             }
-            if (pawn.jobs.curJob != null
-                && pawn.jobs.curJob.workGiverDef != null)
+            if (!ignoreBusy)
             {
-                return false;
-            }
-            foreach (QueuedJob queued in pawn.jobs.jobQueue)
-            {
-                if (queued?.job?.workGiverDef != null)
+                if (pawn.jobs.curJob != null
+                    && pawn.jobs.curJob.workGiverDef != null)
                 {
                     return false;
+                }
+                foreach (QueuedJob queued in pawn.jobs.jobQueue)
+                {
+                    if (queued?.job?.workGiverDef != null)
+                    {
+                        return false;
+                    }
                 }
             }
             return true;

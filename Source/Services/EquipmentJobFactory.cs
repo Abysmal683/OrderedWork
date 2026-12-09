@@ -88,5 +88,10 @@ namespace OrderedWork.Services
             }
             return job;
         }
+
+        internal static Job HaulToCell(Thing item, IntVec3 destination)
+        {
+            return JobMaker.MakeJob(JobDefOf.HaulToCell, item, destination);
+        }
     }
 }

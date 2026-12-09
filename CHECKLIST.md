@@ -89,8 +89,9 @@ Use [validate-equipment-runtime.md](docs/how-to/validate-equipment-runtime.md) f
 - [ ] Interrupt a dress job and confirm remaining dress jobs are removed.
 - [ ] Equip Now / autonomous Equip Now releases non-required inventory; required plan entries remain.
 - [ ] With PUAH installed, non-required items are marked and unloaded by PUAH without duplicate haul jobs.
-- [ ] Without PUAH, the clean-inventory job returns WorkType items to a compatible anchor, sends other items to a release anchor or accepting storage, and drops at the pawn only as a final fallback.
-- [ ] Items are placed in accepted storage cells, distributed across free cells, not merely dropped beside the anchor/storage; anchor exhaustion falls back map-wide.
+- [ ] Without PUAH, cleanup drops selected stacks then vanilla haul jobs carry each to compatible anchor/storage; no-storage falls back to ground.
+- [ ] Items are distributed across free accepted storage cells; anchor exhaustion falls back map-wide.
+- [ ] Pre-work cleanup runs without PUAH and leaves required items; PUAH pre-work remains a plain handoff.
 - [ ] Copy/paste anchor page transfers radius, cleanup switch and WorkTypes; inactive anchors can be configured from right-click.
 - [ ] A cleanup-only basket and a pure WorkType anchor do not warn; two baskets or intersecting WorkTypes do.
 - [ ] Queued pre-work does not duplicate the work job or overflow the queue.

@@ -18,6 +18,16 @@ namespace OrderedWork.Services
         private static MethodInfo? registerHauledItem;
         private static MethodInfo? checkUnload;
 
+        internal static bool IsAvailable
+        {
+            get
+            {
+                Initialize();
+                return compType != null && registerHauledItem != null
+                    && checkerType != null && checkUnload != null;
+            }
+        }
+
         internal static bool TryMarkItems(Pawn pawn,
             IReadOnlyList<Thing> items)
         {

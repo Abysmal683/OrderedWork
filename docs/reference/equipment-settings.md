@@ -56,13 +56,16 @@ equipment plan does not require.
 
 - No configuration toggle: PUAH is auto-detected.
 - With PUAH: items are registered as PUAH-hauled and PUAH queues its unload job.
-- Without PUAH: one grouped `OrderedWork_CleanInventory` job is created per
-  accepted destination cell; items are distributed across free accepting cells.
-- WorkType-sourced items go to the nearest compatible anchor and are placed in
-  accepting storage inside its radius; if none exists they are kept.
+- Without PUAH: a drop job releases the selected stacks at the pawn, then one
+  vanilla `HaulToCell` job per item carries each stack to a distinct accepted
+  storage cell.
+- WorkType-sourced items go to the nearest compatible anchor and are stored
+  inside its radius; if no compatible anchor exists they are kept.
 - Other items go to the nearest anchor with `Allow cleanup drops at this anchor`,
   then to accepted storage inside its radius, then map-wide accepting storage;
   only then to the ground.
+- Pre-work cleanup runs only when PUAH is absent; with PUAH the handoff remains
+  PUAH-only.
 - Cleanup runs after dress jobs; with PUAH the unload request is queued after
   those jobs.
 - Cleanup is skipped while working, with queued work, drafted, downed, in a

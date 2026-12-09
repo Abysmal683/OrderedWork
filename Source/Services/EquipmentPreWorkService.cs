@@ -74,6 +74,12 @@ namespace OrderedWork.Services
                     false,
                     out plan,
                     sourceJob: newJob);
+                if (!PickUpAndHaulCompat.IsAvailable)
+                {
+                    jobs.AddRange(InventoryCleanupService.BuildJobs(pawn, plan,
+                        sets, newJob.workGiverDef.workType,
+                        ignoreBusy: true));
+                }
                 if (jobs.Count == 0)
                 {
                     EquipmentDiagnostics.Log("[OrderedWork][PreWork] no jobs pawn="
