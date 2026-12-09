@@ -56,7 +56,7 @@ namespace OrderedWork.Services
                 return;
             }
 
-            if (TryBuildWorkToolJob(pawn, activeWork, currentPrimary, jobs))
+            if (TryBuildWorkToolJob(pawn, activeWork, jobs))
             {
                 return;
             }
@@ -121,13 +121,23 @@ namespace OrderedWork.Services
         }
 
         private static bool TryBuildWorkToolJob(Pawn pawn, WorkTypeDef? workType,
-            string? currentPrimary, List<Job> jobs)
+            List<Job> jobs)
         {
             if (workType == null || pawn.inventory?.innerContainer == null)
             {
                 return false;
             }
             HashSet<StatDef> relevant = RelevantStats(workType);
+            ThingWithComps? current = pawn.equipment?.Primary;
+            if (current?.def != null && ToolScore(current.def, relevant) > 0f)
+            {
+                // Keep the tool already in hand: this avoids tag/tool swapping
+                // between consecutive work actions.
+                return true;
+            }
+
+            ThingWithComps? best = null;
+            float bestScore = 0f;
             foreach (Thing thing in pawn.inventory.innerContainer)
             {
                 if (thing is not ThingWithComps weapon || weapon.def == null)
@@ -139,19 +149,37 @@ namespace OrderedWork.Services
                 {
                     continue;
                 }
-                if (!HasPositiveStat(weapon.def, relevant))
+                float score = ToolScore(weapon.def, relevant);
+                if (score > bestScore)
                 {
-                    continue;
+                    best = weapon;
+                    bestScore = score;
                 }
-                if (string.Equals(currentPrimary, weapon.def.defName,
-                    StringComparison.Ordinal))
-                {
-                    return true;
-                }
-                jobs.Add(EquipmentJobFactory.Equip(weapon, true, autonomous: true));
-                return true;
             }
-            return false;
+            if (best == null)
+            {
+                return false;
+            }
+            jobs.Add(EquipmentJobFactory.Equip(best, true, autonomous: true));
+            return true;
+        }
+
+        private static float ToolScore(ThingDef def, HashSet<StatDef> relevant)
+        {
+            if (def.equippedStatOffsets == null)
+            {
+                return 0f;
+            }
+            float score = 0f;
+            foreach (StatModifier modifier in def.equippedStatOffsets)
+            {
+                if (modifier != null && modifier.value > 0f
+                    && modifier.stat != null && relevant.Contains(modifier.stat))
+                {
+                    score += modifier.value;
+                }
+            }
+            return score;
         }
 
         private static HashSet<StatDef> RelevantStats(WorkTypeDef workType)
@@ -190,24 +218,6 @@ namespace OrderedWork.Services
                     break;
             }
             return stats;
-        }
-
-        private static bool HasPositiveStat(ThingDef def,
-            HashSet<StatDef> relevant)
-        {
-            if (def.equippedStatOffsets == null)
-            {
-                return false;
-            }
-            foreach (StatModifier modifier in def.equippedStatOffsets)
-            {
-                if (modifier != null && modifier.value > 0f
-                    && modifier.stat != null && relevant.Contains(modifier.stat))
-                {
-                    return true;
-                }
-            }
-            return false;
         }
 
         private static bool TryBuildPrimaryUpgrade(Pawn pawn, ThingWithComps current,

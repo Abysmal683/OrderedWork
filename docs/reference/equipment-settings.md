@@ -81,7 +81,8 @@ Simple Sidearms compatibility:
 - when Simple Sidearms is loaded and the setting is on, Ordered Work leaves **all hand/primary weapon and tool choice** to Simple Sidearms; Ordered Work still records and displays the requirement, but does not fight it with equip jobs;
 - an explicit Simple Sidearms forced weapon/unarmed intent also suppresses Ordered Work primary changes;
 - without Simple Sidearms, the normal Ordered Work primary rules apply;
-- without Sidearms, the work-tool pass checks inventory-only items for positive equipped offsets in the current WorkType's relevant stat and equips the first match before the tag primary path;
+- without Sidearms, the work-tool pass checks inventory-only items for positive equipped offsets in the current WorkType's relevant stats, keeps a qualifying tool already in hand, and otherwise equips the highest relevant score before the tag primary path;
+- `forced` primary still wins over the work-tool pass; `mandatory`/tag does not;
 - the Sidearms guard Harmony patch also yields when the setting is on, so it cannot keep blocking Sidearms' automatic switch.
 
 Anchor overlap:
@@ -92,7 +93,7 @@ Anchor overlap:
 Anchor exploration and debug:
 
 - `Anchors explored` is a 1–10 slider, default 3;
-- anchors must be within their effective radius of the **actual pawn path** to the current work target before ranking (the geometric segment is only a fallback when no path exists);
+- anchors must have their **wall-aware area** intersect the actual pawn path's corridor before ranking (the geometric segment is only a fallback when no path exists); this excludes anchors sealed in rooms even when their center is numerically close;
 - anchors are ranked by path cost, route proximity, target proximity and the number of distinct apparel defs stored in the anchor (def presence, not quality);
 - the top N anchors contribute their wall-aware areas to the same search, so more anchors can be kept without a hard anchor-count limit;
 - if fewer anchors are relevant, fewer are selected and drawn; debug shows the actual centers used by the current top-N plan.
