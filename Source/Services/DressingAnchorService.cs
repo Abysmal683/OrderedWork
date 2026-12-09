@@ -87,6 +87,22 @@ namespace OrderedWork.Services
                 || thing is Building_Bookcase;
         }
 
+        internal static Thing? FindNearestAnchor(Pawn pawn,
+            WorkTypeDef? workType)
+        {
+            if (pawn?.Map == null)
+            {
+                return null;
+            }
+            PathCostCache costs = new PathCostCache();
+            return FindAnchors(pawn.Map)
+                .Where(anchor => MatchesWorkType(Get(anchor), workType))
+                .Where(anchor => pawn.CanReach(anchor, PathEndMode.ClosestTouch,
+                    Danger.Deadly))
+                .OrderBy(anchor => costs.Cost(pawn, anchor))
+                .FirstOrDefault();
+        }
+
         internal static List<Thing> FindBest(Pawn pawn, WorkTypeDef? workType,
             int max, PathCostCache costs, IntVec3 workCenter, bool wholeMap)
         {

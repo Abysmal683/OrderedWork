@@ -17,6 +17,7 @@ namespace OrderedWork.Jobs
         public const string RemoveAllWornDropDef = "OrderedWork_RemoveAllWorn_Drop";
         public const string RemoveAllWornStoreDef = "OrderedWork_RemoveAllWorn_Store";
         public const string TakeFromContainerDef = "OrderedWork_TakeFromContainer";
+        public const string CleanInventoryDef = "OrderedWork_CleanInventory";
 
         public static JobDef InventoryDrop => DefDatabase<JobDef>.GetNamed(WearFromInventoryDrop);
         public static JobDef InventoryStore => DefDatabase<JobDef>.GetNamed(WearFromInventoryStore);
@@ -29,6 +30,7 @@ namespace OrderedWork.Jobs
         public static JobDef RemoveAllWornDrop => DefDatabase<JobDef>.GetNamed(RemoveAllWornDropDef);
         public static JobDef RemoveAllWornStore => DefDatabase<JobDef>.GetNamed(RemoveAllWornStoreDef);
         public static JobDef TakeFromContainer => DefDatabase<JobDef>.GetNamed(TakeFromContainerDef);
+        public static JobDef CleanInventory => DefDatabase<JobDef>.GetNamed(CleanInventoryDef);
 
         public static bool IsTakeFromContainer(Job? job)
         {

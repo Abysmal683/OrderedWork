@@ -64,4 +64,11 @@
     <driverClass>OrderedWork.Jobs.JobDriver_TakeFromContainer</driverClass>
     <reportString>taking TargetA from TargetB.</reportString>
     <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
-  </JobDef></Defs>
+  </JobDef>
+  <JobDef>
+    <defName>OrderedWork_CleanInventory</defName>
+    <driverClass>OrderedWork.Jobs.JobDriver_CleanInventory</driverClass>
+    <reportString>cleaning inventory.</reportString>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+  </JobDef>
+</Defs>

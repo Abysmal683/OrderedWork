@@ -2,8 +2,9 @@
 
 Last reviewed: 2026-12-08
 
-This document records the design boundary for the next equipment slices. It is
-not implemented yet.
+This document records the design boundary. Inventory cleanup is now implemented
+for Equip Now and autonomous Equip Now; post-work restore and session-end
+cleanup remain pending.
 
 ## Current state
 
@@ -13,9 +14,12 @@ not implemented yet.
   attempt and can cancel them.
 - `EquipmentTransferService` stores a replaced primary/apparel or drops it near
   the pawn when storage fails.
-- `EquipmentExecutionService.DropNonRequiredInventory` is manual UI cleanup only.
+- `EquipmentExecutionService.DropNonRequiredInventory` remains manual UI cleanup.
+- `InventoryCleanupService` now releases non-required inventory on Equip Now and
+  autonomous Equip Now, using PUAH when detected or a grouped drop job
+  otherwise.
 - There is no `PendingWorkRestore`, no automatic work-session end cleanup, and
-  no automatic `TrimFixedInventory`.
+  no automatic `TrimFixedInventory` yet.
 - The anchor is the work-session storage reference; it is not a new container.
 
 ## Post-work contract
@@ -51,9 +55,33 @@ civilian/normal plan first
 Never delete an item because a destination is full. Keep required, forced,
 mandatory, emergency, default and next-WorkType items.
 
-## Inventory cleanup
+## Inventory cleanup implementation
 
-The cleanup is part of the same session end, not a per-tick trim.
+`InventoryCleanupService` runs after the equipment plan on Equip Now and
+autonomous Equip Now, never before the work plan and not on ordinary pre-work.
+
+It ignores items that are still required by:
+- a positive inventory target;
+- a selected apparel/primary plan;
+- a primary alternative.
+
+When PUAH is detected at runtime, those non-required items are registered with
+`CompHauledToInventory` and `PawnUnloadChecker.CheckIfPawnShouldUnloadInventory`
+is asked to queue its own unload job. Ordered Work does not call PUAH internals
+beyond this bridge and does not duplicate the hauling.
+
+Without PUAH, one grouped `OrderedWork_CleanInventory` job is created per
+destination:
+- WorkType-sourced items go to the nearest compatible anchor;
+- other items are dropped at the pawn's current position;
+- the job walks to the destination and drops the selected inventory stacks.
+
+Cleanup is skipped while working, with queued work, drafted, downed, in a
+mental state, or under a player-forced job.
+
+## Session-end inventory rules (pending)
+
+The session-end cleanup is not a per-tick trim.
 
 For every inventory entry:
 

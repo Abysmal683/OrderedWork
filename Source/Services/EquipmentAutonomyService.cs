@@ -84,6 +84,8 @@ namespace OrderedWork.Services
                     pawn, entry, catalog, sets, null, null,
                     wholeMap: OrderedWorkMod.Settings?.equipmentIdleWholeMap == true,
                     out plan);
+                jobs.AddRange(InventoryCleanupService.BuildJobs(pawn, plan, sets,
+                    null));
                 if (jobs.Count == 0)
                 {
                     state.NextAllowedTick = now + FailureCooldownTicks;

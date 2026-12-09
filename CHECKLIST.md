@@ -87,6 +87,9 @@ Use [validate-equipment-runtime.md](docs/how-to/validate-equipment-runtime.md) f
 - [x] Tool-in-hand rendering: discarded as a visual limitation; equipment.Primary changes correctly but no clean render hook exists.
 - [x] Pre-work dressing before an allowlisted job.
 - [ ] Interrupt a dress job and confirm remaining dress jobs are removed.
+- [ ] Equip Now / autonomous Equip Now releases non-required inventory; required plan entries remain.
+- [ ] With PUAH installed, non-required items are marked and unloaded by PUAH without duplicate haul jobs.
+- [ ] Without PUAH, the clean-inventory job walks to the anchor for WorkType items and drops other items at the pawn; busy/drafted/forced states skip.
 - [ ] `TakeInventory` final-step behavior.
 - [ ] Equipment gizmo left-click equips now; right-click radius/whole-map and the pawn Equipment tab.
 - [ ] Pawn inspect-pane `Profile` tab is visible and opens the per-pawn details.

@@ -42,6 +42,22 @@ Do not invent a worktable mapping.
 ## Debug
 
 `OrderedWorkLogCategory.Equipment` logs plan and assignment summaries.
+## Inventory cleanup
+
+Equip Now and autonomous Equip Now release inventory items that the current
+equipment plan does not require.
+
+- No configuration toggle: PUAH is auto-detected.
+- With PUAH: items are registered as PUAH-hauled and PUAH queues its unload job.
+- Without PUAH: one grouped `OrderedWork_CleanInventory` job is created per
+  destination.
+- WorkType-sourced items go to the nearest compatible anchor; other items drop
+  at the pawn's position.
+- Cleanup is skipped while working, with queued work, drafted, downed, in a
+  mental state, or under a player-forced job.
+- Post-work/session-end cleanup is not implemented yet; see
+  `docs/explanation/post-work-cleanup-plan.md`.
+
 ## Gizmo search widening
 
 Selected pawns get one compact Equipment gizmo on the first selected pawn.

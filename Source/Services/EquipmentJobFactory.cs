@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using OrderedWork.Jobs;
 using RimWorld;
 using Verse;
@@ -74,6 +75,18 @@ namespace OrderedWork.Services
         internal static Job DropPrimary(ThingWithComps primary)
         {
             return JobMaker.MakeJob(JobDefOf.DropEquipment, primary);
+        }
+
+        internal static Job CleanInventory(IntVec3 destination,
+            IReadOnlyList<Thing> items)
+        {
+            Job job = JobMaker.MakeJob(EquipmentJobDefs.CleanInventory, destination);
+            job.targetQueueA = new List<LocalTargetInfo>();
+            foreach (Thing item in items)
+            {
+                job.targetQueueA.Add(new LocalTargetInfo(item));
+            }
+            return job;
         }
     }
 }
