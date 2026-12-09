@@ -65,7 +65,9 @@ equipment plan does not require.
   then to accepted storage inside its radius, then map-wide accepting storage;
   only then to the ground.
 - Pre-work cleanup runs only when PUAH is absent; with PUAH the handoff remains
-  PUAH-only.
+  PUAH-only. A stale PUAH type is ignored unless the pawn actually has the comp.
+- Worn pieces that the new plan replaces are targeted for cleanup so they are
+  released after the dress job moves them into inventory.
 - Cleanup runs after dress jobs; with PUAH the unload request is queued after
   those jobs.
 - Cleanup is skipped while working, with queued work, drafted, downed, in a

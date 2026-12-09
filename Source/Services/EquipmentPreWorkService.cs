@@ -74,7 +74,7 @@ namespace OrderedWork.Services
                     false,
                     out plan,
                     sourceJob: newJob);
-                if (!PickUpAndHaulCompat.IsAvailable)
+                if (!PickUpAndHaulCompat.IsAvailableFor(pawn))
                 {
                     jobs.AddRange(InventoryCleanupService.BuildJobs(pawn, plan,
                         sets, newJob.workGiverDef.workType,

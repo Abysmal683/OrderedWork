@@ -92,6 +92,7 @@ Use [validate-equipment-runtime.md](docs/how-to/validate-equipment-runtime.md) f
 - [ ] Without PUAH, cleanup drops selected stacks then vanilla haul jobs carry each to compatible anchor/storage; no-storage falls back to ground.
 - [ ] Items are distributed across free accepted storage cells; anchor exhaustion falls back map-wide.
 - [ ] Pre-work cleanup runs without PUAH and leaves required items; PUAH pre-work remains a plain handoff.
+- [ ] Replaced worn pieces are released after dressing; a stale PUAH type without the pawn comp falls back to the own cleanup path.
 - [ ] Copy/paste anchor page transfers radius, cleanup switch and WorkTypes; inactive anchors can be configured from right-click.
 - [ ] A cleanup-only basket and a pure WorkType anchor do not warn; two baskets or intersecting WorkTypes do.
 - [ ] Queued pre-work does not duplicate the work job or overflow the queue.

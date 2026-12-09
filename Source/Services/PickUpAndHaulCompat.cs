@@ -28,6 +28,14 @@ namespace OrderedWork.Services
             }
         }
 
+        internal static bool IsAvailableFor(Pawn pawn)
+        {
+            Initialize();
+            return pawn?.AllComps != null && compType != null
+                && pawn.AllComps.Any(value =>
+                    value != null && compType.IsInstanceOfType(value));
+        }
+
         internal static bool TryMarkItems(Pawn pawn,
             IReadOnlyList<Thing> items)
         {

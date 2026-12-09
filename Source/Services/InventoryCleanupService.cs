@@ -75,15 +75,28 @@ namespace OrderedWork.Services
                 .Where(thing => thing != null && thing.def != null
                     && !required.Contains(thing.def.defName))
                 .ToList();
-            if (items.Count == 0)
-            {
-                return result;
-            }
-
             if (PickUpAndHaulCompat.TryMarkItems(pawn, items))
             {
                 EquipmentDiagnostics.Log("[InventoryCleanup] pawn="
                     + pawn.LabelShort + " mode=PUAH items=" + items.Count);
+                return result;
+            }
+
+            // Worn pieces that the plan no longer selects become inventory
+            // during the dress jobs; target their object identity now so the
+            // cleanup pass after dressing can release them too.
+            if (pawn.apparel?.WornApparel != null)
+            {
+                foreach (Apparel worn in pawn.apparel.WornApparel)
+                {
+                    if (worn?.def != null && !required.Contains(worn.def.defName))
+                    {
+                        items.Add(worn);
+                    }
+                }
+            }
+            if (items.Count == 0)
+            {
                 return result;
             }
 
