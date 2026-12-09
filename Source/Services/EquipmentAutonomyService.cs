@@ -116,6 +116,16 @@ namespace OrderedWork.Services
             if (pawn.Drafted) return "drafted";
             if (pawn.InMentalState) return "mental";
             if (pawn.jobs?.jobQueue == null) return "no-job-queue";
+            bool workQueued = false;
+            foreach (QueuedJob queued in pawn.jobs.jobQueue)
+            {
+                if (queued?.job?.workGiverDef != null)
+                {
+                    workQueued = true;
+                    break;
+                }
+            }
+            if (workQueued) return "work-queued";
             if (EquipmentDressTracker.HasQueued(pawn)) return "equipment-queued";
             if (pawn.jobs.curJob != null
                 && EquipmentDressTracker.IsTracked(pawn, pawn.jobs.curJob))
