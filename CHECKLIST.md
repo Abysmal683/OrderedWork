@@ -9,7 +9,7 @@ This checklist is current scope only. Historical alpha-by-alpha checklists are a
 ## Automated verification
 
 - [x] Core/profile build clean.
-- [x] 79 tests pass.
+- [x] 92 tests pass.
 - [x] EN/ES/ES-LatAm key parity.
 - [x] No live clothing code, fields or tests.
 - [x] Equipment plan, coverage repair and pre-work rules covered by Core tests.
