@@ -1,3 +1,12 @@
+---
+title: policy-data
+owner: TBD
+sources:
+  - docs/reference/policy-data.md
+verified: 7d9fad6
+status: stale
+---
+
 # Policy data model
 
 Last reviewed: **2026-11-24**. Historical speculative model: [archive/policy-data-legacy.md](../explanation/archive/policy-data-legacy.md).

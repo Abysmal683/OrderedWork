@@ -1,3 +1,12 @@
+---
+title: status-through-alpha338
+owner: TBD
+sources:
+  - docs/explanation/archive/status-through-alpha338.md
+verified: 7d9fad6
+status: stale
+---
+
 # Ordered Work — Current Status
 
 Version: `0.3.0-alpha.338` (runtime checkpoint). Build 0/0; tests pass.

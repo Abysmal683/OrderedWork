@@ -1,3 +1,12 @@
+---
+title: worktype-visibility
+owner: TBD
+sources:
+  - docs/explanation/worktype-visibility.md
+verified: 7d9fad6
+status: stale
+---
+
 # Hidden and always-active WorkTypes
 
 Last reviewed: **2026-11-24**.

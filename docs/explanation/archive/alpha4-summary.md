@@ -1,3 +1,12 @@
+---
+title: alpha4-summary
+owner: TBD
+sources:
+  - docs/explanation/archive/alpha4-summary.md
+verified: 7d9fad6
+status: stale
+---
+
 # Alpha 4 summary
 
 > Historical design summary. Current guidance lives in the reference and explanation docs.

@@ -1,3 +1,12 @@
+---
+title: schedule-focus
+owner: TBD
+sources:
+  - docs/how-to/schedule-focus.md
+verified: 7d9fad6
+status: stale
+---
+
 # How to configure hourly focus
 
 Last reviewed: **2026-11-24**.

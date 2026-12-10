@@ -1,3 +1,12 @@
+---
+title: clothing-equipment-design
+owner: TBD
+sources:
+  - docs/explanation/clothing-equipment-design.md
+verified: 7d9fad6
+status: stale
+---
+
 # Equipment — canonical design
 
 Status: canonical design for the implemented Equipment system. Last reviewed: **2026-11-24**.

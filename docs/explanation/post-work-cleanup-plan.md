@@ -1,3 +1,12 @@
+---
+title: post-work-cleanup-plan
+owner: TBD
+sources:
+  - docs/explanation/post-work-cleanup-plan.md
+verified: 7d9fad6
+status: stale
+---
+
 # Post-work and inventory cleanup — implementation plan
 
 Last reviewed: 2026-12-09

@@ -1,3 +1,12 @@
+---
+title: performance
+owner: TBD
+sources:
+  - docs/explanation/performance.md
+verified: 7d9fad6
+status: stale
+---
+
 # Frame-time and update strategy
 
 Last reviewed: **2026-11-24**.

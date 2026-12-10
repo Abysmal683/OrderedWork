@@ -1,3 +1,12 @@
+---
+title: install
+owner: TBD
+sources:
+  - docs/how-to/install.md
+verified: 7d9fad6
+status: stale
+---
+
 # How to install
 
 Last reviewed: **2026-11-24**.

@@ -1,3 +1,12 @@
+---
+title: edit-equipment-sets
+owner: TBD
+sources:
+  - docs/how-to/edit-equipment-sets.md
+verified: 7d9fad6
+status: stale
+---
+
 # How to edit and save equipment sets
 
 Last reviewed: **2026-11-24**.

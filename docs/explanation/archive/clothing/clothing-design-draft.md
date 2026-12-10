@@ -1,3 +1,12 @@
+---
+title: clothing-design-draft
+owner: TBD
+sources:
+  - docs/explanation/archive/clothing/clothing-design-draft.md
+verified: 7d9fad6
+status: stale
+---
+
 > Historical document. It describes a superseded clothing design and is not current guidance. Current equipment documentation lives in `docs/reference/equipment-*.md` and `docs/explanation/clothing-equipment-design.md`.
 
 # Clothing policy — historical design log

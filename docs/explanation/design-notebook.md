@@ -1,3 +1,12 @@
+---
+title: design-notebook
+owner: TBD
+sources:
+  - docs/explanation/design-notebook.md
+verified: 7d9fad6
+status: stale
+---
+
 # Ordered Work — Design Notebook
 
 > Historical design notebook. It records superseded ideas, including the removed Overview tab and clothing layer. Current contracts are in `docs/reference/`.

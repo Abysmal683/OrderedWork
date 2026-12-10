@@ -1,3 +1,12 @@
+---
+title: schedule-focus
+owner: TBD
+sources:
+  - docs/explanation/schedule-focus.md
+verified: 7d9fad6
+status: stale
+---
+
 # Why hourly focus is an overlay
 
 Last reviewed: **2026-11-24**.

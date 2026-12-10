@@ -1,3 +1,12 @@
+---
+title: save-and-config
+owner: TBD
+sources:
+  - docs/reference/save-and-config.md
+verified: 7d9fad6
+status: stale
+---
+
 # Ordered Work — save/config design
 
 Status: profile JSON is wired to the Rules UI. Global rule preferences live in ModSettings XML; profile state lives in JSON; per-pawn orders live in the save.

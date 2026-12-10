@@ -1,3 +1,12 @@
+---
+title: verification
+owner: TBD
+sources:
+  - docs/reference/verification.md
+verified: 7d9fad6
+status: stale
+---
+
 # Build verification
 
 Last reviewed: **2026-11-26**. Current suite: **76/76**.

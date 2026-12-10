@@ -1,3 +1,12 @@
+---
+title: equipment-drag-model
+owner: TBD
+sources:
+  - docs/explanation/equipment-drag-model.md
+verified: 7d9fad6
+status: stale
+---
+
 # Equipment drag model
 
 This is the contract for the equipment UI drag. The goal is a small pointer

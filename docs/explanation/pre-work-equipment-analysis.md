@@ -1,3 +1,12 @@
+---
+title: pre-work-equipment-analysis
+owner: TBD
+sources:
+  - docs/explanation/pre-work-equipment-analysis.md
+verified: 7d9fad6
+status: stale
+---
+
 # Pre-work equipment analysis
 
 Last reviewed: **2026-11-24**.

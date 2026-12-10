@@ -1,3 +1,12 @@
+---
+title: ui-layout-rules
+owner: TBD
+sources:
+  - docs/reference/ui-layout-rules.md
+verified: 7d9fad6
+status: stale
+---
+
 # UI layout constraints
 
 Last reviewed: **2026-11-24**.

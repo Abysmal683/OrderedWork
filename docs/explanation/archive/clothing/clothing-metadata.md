@@ -1,3 +1,12 @@
+---
+title: clothing-metadata
+owner: TBD
+sources:
+  - docs/explanation/archive/clothing/clothing-metadata.md
+verified: 7d9fad6
+status: stale
+---
+
 > Historical document. It describes a superseded clothing design and is not current guidance. Current equipment documentation lives in `docs/reference/equipment-*.md` and `docs/explanation/clothing-equipment-design.md`.
 
 # Clothing metadata panel — design draft

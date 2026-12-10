@@ -1,3 +1,12 @@
+---
+title: split-merge
+owner: TBD
+sources:
+  - docs/explanation/split-merge.md
+verified: 7d9fad6
+status: stale
+---
+
 # Split / Merge / Order editor — scope
 
 Last reviewed: **2026-11-24**.

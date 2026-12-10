@@ -1,3 +1,12 @@
+---
+title: equipment-naming
+owner: TBD
+sources:
+  - docs/reference/equipment-naming.md
+verified: 7d9fad6
+status: stale
+---
+
 # Equipment naming reference
 
 This is the canonical vocabulary for the equipment UI and Core models. It is a

@@ -1,3 +1,12 @@
+---
+title: change-safety
+owner: TBD
+sources:
+  - docs/how-to/change-safety.md
+verified: 7d9fad6
+status: stale
+---
+
 # Change safety — before and after touching a module
 
 Last reviewed: **2026-11-25**.

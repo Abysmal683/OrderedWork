@@ -1,3 +1,12 @@
+---
+title: prepare-change
+owner: TBD
+sources:
+  - docs/how-to/prepare-change.md
+verified: 7d9fad6
+status: stale
+---
+
 # How to prepare a change
 
 Last reviewed: **2026-11-24**.

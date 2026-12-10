@@ -1,3 +1,12 @@
+---
+title: project-health-audit
+owner: TBD
+sources:
+  - docs/explanation/project-health-audit.md
+verified: 7d9fad6
+status: stale
+---
+
 # Project health audit — 2026-11-24
 
 Last reviewed: **2026-11-24**.

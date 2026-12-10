@@ -1,3 +1,12 @@
+---
+title: dense-rank-spike
+owner: TBD
+sources:
+  - docs/explanation/archive/dense-rank-spike.md
+verified: 7d9fad6
+status: stale
+---
+
 # Dense-rank test spike
 
 ## Technical spike: dense rank test (0.2.0-alpha.2)

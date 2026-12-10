@@ -1,3 +1,12 @@
+---
+title: localization
+owner: TBD
+sources:
+  - docs/reference/localization.md
+verified: 7d9fad6
+status: stale
+---
+
 # Localization boundaries
 
 Last reviewed: **2026-11-24**.

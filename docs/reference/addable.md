@@ -1,3 +1,12 @@
+---
+title: addable
+owner: TBD
+sources:
+  - docs/reference/addable.md
+verified: 7d9fad6
+status: stale
+---
+
 # Addable module
 
 Last reviewed: **2026-11-27**.

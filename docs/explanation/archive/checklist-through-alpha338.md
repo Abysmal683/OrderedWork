@@ -1,3 +1,12 @@
+---
+title: checklist-through-alpha338
+owner: TBD
+sources:
+  - docs/explanation/archive/checklist-through-alpha338.md
+verified: 7d9fad6
+status: stale
+---
+
 # Ordered Work — Current Checklist (0.3.0-alpha.338)
 
 Status: build 0/0; tests pass. Runtime checks remain for schedule focus and detail input.

@@ -1,3 +1,12 @@
+---
+title: ui-gadgets
+owner: TBD
+sources:
+  - docs/reference/ui-gadgets.md
+verified: 7d9fad6
+status: stale
+---
+
 # UI gadgets — reference
 
 Last reviewed: **2026-11-24**.

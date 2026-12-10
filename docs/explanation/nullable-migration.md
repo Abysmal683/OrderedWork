@@ -1,3 +1,12 @@
+---
+title: nullable-migration
+owner: TBD
+sources:
+  - docs/explanation/nullable-migration.md
+verified: 7d9fad6
+status: stale
+---
+
 # Nullable migration
 
 Last reviewed: **2026-11-24**.

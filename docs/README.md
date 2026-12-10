@@ -1,3 +1,12 @@
+---
+title: README
+owner: TBD
+sources:
+  - docs/README.md
+verified: 7d9fad6
+status: stale
+---
+
 # Ordered Work documentation map
 
 Start with the need, not the file list.

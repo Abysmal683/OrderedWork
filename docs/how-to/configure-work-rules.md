@@ -1,3 +1,12 @@
+---
+title: configure-work-rules
+owner: TBD
+sources:
+  - docs/how-to/configure-work-rules.md
+verified: 7d9fad6
+status: stale
+---
+
 # How to configure work rules
 
 Last reviewed: **2026-11-24**.

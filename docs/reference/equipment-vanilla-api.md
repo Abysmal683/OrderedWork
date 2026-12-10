@@ -1,3 +1,12 @@
+---
+title: equipment-vanilla-api
+owner: TBD
+sources:
+  - docs/reference/equipment-vanilla-api.md
+verified: 7d9fad6
+status: stale
+---
+
 # Equipment and vanilla API boundaries
 
 Last reviewed: **2026-11-26**.

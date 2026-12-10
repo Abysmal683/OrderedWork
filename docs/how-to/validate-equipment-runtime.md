@@ -1,3 +1,12 @@
+---
+title: validate-equipment-runtime
+owner: TBD
+sources:
+  - docs/how-to/validate-equipment-runtime.md
+verified: 7d9fad6
+status: stale
+---
+
 # Validate Equipment in game
 
 Last reviewed: **2026-11-24**.

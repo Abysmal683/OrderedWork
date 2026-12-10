@@ -1,3 +1,12 @@
+---
+title: policy-data-legacy
+owner: TBD
+sources:
+  - docs/explanation/archive/policy-data-legacy.md
+verified: 7d9fad6
+status: stale
+---
+
 > Historical document. Superseded by `docs/reference/policy-data.md`.
 
 # Ordered Work — Policy Data Design

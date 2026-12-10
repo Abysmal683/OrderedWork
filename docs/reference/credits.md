@@ -1,3 +1,12 @@
+---
+title: credits
+owner: TBD
+sources:
+  - docs/reference/credits.md
+verified: 7d9fad6
+status: stale
+---
+
 # Credits and compatibility references
 
 Last reviewed: **2026-11-24**.

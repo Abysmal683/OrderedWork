@@ -1,3 +1,12 @@
+---
+title: equipment-technical-debt
+owner: TBD
+sources:
+  - docs/explanation/equipment-technical-debt.md
+verified: 7d9fad6
+status: stale
+---
+
 # Equipment technical debt and simplification plan
 
 Last reviewed: **2026-11-27**. Addable scanner is now incremental: 96 Things per UI batch, no full-map scan in one frame.
