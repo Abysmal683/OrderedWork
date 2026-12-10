@@ -42,6 +42,16 @@ Last reviewed: **2026-11-27**.
 | Localization boundaries | [localization.md](reference/localization.md) |
 | Credits and compatibility | [credits.md](reference/credits.md) |
 
+## Architecture (new)
+
+| Document | Purpose |
+|---|---|
+| [C4 context](architecture/c4-context.md) | System and external actors |
+| [C4 containers](architecture/c4-containers.md) | Deployable units |
+| [Glossary](glossary.md) | Domain terms |
+| [Equipment feature](features/equipment/README.md) | Equipment subsystem |
+| [Work Control feature](features/work-control/README.md) | Work Control subsystem |
+
 ## Explanation
 
 | Understand | Document |
