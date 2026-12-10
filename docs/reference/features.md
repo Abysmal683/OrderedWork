@@ -1,3 +1,12 @@
+---
+title: Features and limitations
+owner: TBD
+sources:
+  - Source/**
+verified: 7d9fad6
+status: stale
+---
+
 # Features and limitations
 
 Last reviewed: **2026-11-26**. Version: `0.3.0-alpha.338`.

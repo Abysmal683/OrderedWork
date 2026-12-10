@@ -1,3 +1,12 @@
+---
+title: Work Control reference
+owner: TBD
+sources:
+  - Source/UI/WorkPanel/**
+verified: 7d9fad6
+status: stale
+---
+
 # Work Control reference
 
 Last reviewed: **2026-11-24**.
