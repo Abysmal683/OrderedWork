@@ -1,8 +1,8 @@
 # Ordered Work — Current Checklist
 
-Last updated: **2026-12-08**
+Last updated: **2026-12-10**
 Version: `0.3.0-alpha.339`
-Automated state: build **0/0**, tests **91/91**, localization **0/0**.
+Automated state: build **0/0**, tests **92/92**, localization **0/0**.
 
 This checklist is current scope only. Historical alpha-by-alpha checklists are archived at [archive/checklist-through-alpha338.md](docs/explanation/archive/checklist-through-alpha338.md).
 

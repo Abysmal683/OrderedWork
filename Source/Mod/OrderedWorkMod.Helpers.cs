@@ -85,6 +85,13 @@ namespace OrderedWork
             return text;
         }
 
+        /// <summary>
+        /// Drag-to-reorder over <paramref name="rows"/>. Every entry of the source list
+        /// must own exactly one rect at the same index: the indices handed to
+        /// <paramref name="move"/> come from this list, so dropping a rect (for example
+        /// by culling an off-screen row) makes the highlight and the move target the
+        /// wrong element.
+        /// </summary>
         internal void HandleReorderDrag(int kind, List<Rect> rows, Action<int, int> move)
         {
             Event current = Event.current;

@@ -102,13 +102,17 @@ namespace OrderedWork
             }
             GUI.EndGroup();
 
-            List<Rect> rows = new List<Rect>();
+            List<Rect> rows = new List<Rect>(draft.Count);
             GUI.BeginGroup(right);
             for (int i = 0; i < draft.Count; i++)
             {
                 float y = i * 24f - scrollVector.y;
                 if (y + 24f <= 0f || y >= viewport.height)
                 {
+                    // HandleReorderDrag reports indices into this list, so an off-screen
+                    // row still owns its slot. The empty rect keeps the index aligned
+                    // without ever winning the hit test outside the column.
+                    rows.Add(default);
                     continue;
                 }
                 Rect row = new Rect(0f, y, right.width, 22f);

@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using RimWorld;
 using Verse;
 using Verse.AI;
@@ -64,9 +66,29 @@ namespace OrderedWork.Jobs
                 || job.def == OutfitStandStore);
         }
 
-        public static bool StoresReplaced(Job job)
+        // Name-based so the store/drop contract is testable without a live
+        // DefDatabase and so a missing def cannot throw from this check.
+        private static readonly HashSet<string> StoreDefNames =
+            new HashSet<string>(StringComparer.Ordinal)
+            {
+                WearFromInventoryStore,
+                WearFromGroundStore,
+                WearFromOutfitStandStore
+            };
+
+        /// <summary>
+        /// True when a wear def sends the replaced apparel to storage instead
+        /// of dropping it beside the pawn. RemoveAllWorn is excluded: it is an
+        /// explicit remove-all action with its own store flag, not a replace.
+        /// </summary>
+        public static bool IsStoreDefName(string? defName)
         {
-            return job.def == InventoryStore || job.def == GroundStore;
+            return defName != null && StoreDefNames.Contains(defName);
+        }
+
+        public static bool StoresReplaced(Job? job)
+        {
+            return job?.def != null && IsStoreDefName(job.def.defName);
         }
 
         public static JobDef ForOutfitStand(bool store)

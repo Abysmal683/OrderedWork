@@ -36,7 +36,7 @@ namespace OrderedWork.Services
                 List<Job> jobs = new List<Job>();
                 EquipmentApparelPlanner.BuildApparelJobs(pawn, build.Plan,
                     build.ActiveSets, catalog, searchRadiusOverride, wholeMap,
-                    new PathCostCache(), jobs);
+                    new PathCostCache(), storeReplaced: true, jobs);
                 if (jobs.Count == 0)
                 {
                     return 0;

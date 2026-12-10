@@ -64,7 +64,10 @@ namespace OrderedWork.Services
                             ? candidateStand.InteractionCell
                             : candidateStand.Position))
                     || !pawn.CanReach(candidateStand, PathEndMode.InteractionCell,
-                        Danger.Deadly))
+                        Danger.Deadly)
+                    // The wear driver reserves the stand, so a stand already in
+                    // use by another pawn would fail every rebuild instantly.
+                    || !pawn.CanReserve(candidateStand))
                 {
                     continue;
                 }

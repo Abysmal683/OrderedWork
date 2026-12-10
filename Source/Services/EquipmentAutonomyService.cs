@@ -83,6 +83,7 @@ namespace OrderedWork.Services
                 List<Job> jobs = EquipmentExecutionService.BuildDressJobs(
                     pawn, entry, catalog, sets, null, null,
                     wholeMap: OrderedWorkMod.Settings?.equipmentIdleWholeMap == true,
+                    storeReplaced: false,
                     out plan);
                 jobs.AddRange(InventoryCleanupService.BuildJobs(pawn, plan, sets,
                     null, dressJobs: jobs));

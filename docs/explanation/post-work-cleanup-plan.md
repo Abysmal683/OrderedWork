@@ -1,6 +1,6 @@
 # Post-work and inventory cleanup — implementation plan
 
-Last reviewed: 2026-12-08
+Last reviewed: 2026-12-09
 
 This document records the design boundary. Inventory cleanup is now implemented
 for Equip Now and autonomous Equip Now; post-work restore and session-end
@@ -9,7 +9,9 @@ cleanup remain pending.
 ## Current state
 
 - `EquipmentPreWorkService` prepares apparel, primary and inventory before direct
-  and queued work jobs.
+  and queued work jobs, then hands the pawn to the work job. It does **not**
+  queue inventory cleanup or PUAH marking (removed 2026-12-09); cleanup before a
+  work session belongs to the pending post-work/session-end flow.
 - `EquipmentDressTracker` tracks the equipment jobs that belong to one dress
   attempt and can cancel them.
 - `EquipmentTransferService` stores a replaced primary/apparel or drops it near

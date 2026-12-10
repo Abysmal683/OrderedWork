@@ -33,6 +33,10 @@ namespace OrderedWork.Services
                         ThingPlaceMode.Near))
                 {
                     ForbidUtility.SetForbidden(old, true, false);
+                    EquipmentDiagnostics.Log("[OrderedWork][StoreOldApparel] store=True "
+                        + "fell back to ground pawn=" + pawn.LabelShort
+                        + " apparel=" + old.LabelShort
+                        + " (inventory full / no room)");
                     return true;
                 }
                 if (pawn.inventory.innerContainer.TryAdd(old)) return true;

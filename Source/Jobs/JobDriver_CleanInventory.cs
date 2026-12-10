@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using OrderedWork.Services;
 using Verse;
 using Verse.AI;
 
@@ -21,6 +22,15 @@ namespace OrderedWork.Jobs
             }
             return !job.targetB.IsValid
                 || pawn.Reserve(job.targetB, job, 1, -1, null, errorOnFailed);
+        }
+
+        public override void Notify_Starting()
+        {
+            base.Notify_Starting();
+            if (pawn != null)
+            {
+                InventoryCleanupService.Revalidate(job, pawn);
+            }
         }
 
         protected override IEnumerable<Toil> MakeNewToils()

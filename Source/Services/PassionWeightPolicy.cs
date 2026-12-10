@@ -106,6 +106,13 @@ namespace OrderedWork.Services
 
         private static PassionWeightEntry DefaultEntry(PassionSource.PassionInfo info)
         {
+            PassionWeightEntry entry = BuildDefaultEntry(info);
+            entry.SyncBuffers();
+            return entry;
+        }
+
+        private static PassionWeightEntry BuildDefaultEntry(PassionSource.PassionInfo info)
+        {
             string name = info.DefName ?? "";
             if (name == "Major")
             {
@@ -173,6 +180,7 @@ namespace OrderedWork.Services
             target.level0Score = source.level0Score;
             target.perLevelBonus = source.perLevelBonus;
             target.minLevel = source.minLevel;
+            target.SyncBuffers();
         }
     }
 }

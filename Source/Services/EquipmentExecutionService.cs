@@ -22,13 +22,14 @@ namespace OrderedWork.Services
             WorkTypeDef? activeWorkOverride,
             int? searchRadiusOverride,
             bool wholeMap,
+            bool storeReplaced,
             out EquipmentPlan plan,
             bool primaryOnly = false,
             Job? sourceJob = null)
         {
             return EquipmentJobPlanner.BuildDressJobs(pawn, entry, catalog, sets,
-                activeWorkOverride, searchRadiusOverride, wholeMap, out plan,
-                primaryOnly, sourceJob);
+                activeWorkOverride, searchRadiusOverride, wholeMap, storeReplaced,
+                out plan, primaryOnly, sourceJob);
         }
         internal static bool CanExecute(Pawn? pawn, PawnWorkOrder? entry)
         {

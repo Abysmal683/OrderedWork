@@ -428,22 +428,27 @@ Our dress provider is the first implementation. Other mods can register addition
 
 ## Tending and medical work
 
-Tending is a WorkGiver job, but v1 excludes medical/urgent jobs:
+Tending is a WorkGiver job, so it reaches the pre-work hook.
 
-- `TendPatient` (including self-tend targets);
-- `Rescue`;
-- `FeedPatient`;
-- `TendEntity`;
-- `PrisonerBloodfeed`;
-- any medical `DoBill` with an urgent patient.
+**Shipped:** the gate skips only givers carrying vanilla's own `WorkGiverDef.emergency`
+flag — the "(E)" shown in the Work tab — instead of a hand-picked job-name list. In
+vanilla Core that is exactly four: `FightFires`, `PatientGoToBedEmergencyTreatment`,
+`DoctorTendEmergency` and `DoctorTendToSelfEmergency`. No DLC adds more.
+
+Vanilla does **not** mark these emergency, so they still dress first: routine
+`TendPatient` (`DoctorTendToHumanlikes`), `DoctorRescue`, `FeedPatient` and medical
+`DoBill`. Combat is unrelated — no combat giver carries the flag.
+
+The flag is maintained by vanilla and by any mod, so the skip list cannot drift, and
+it is exactly what the player sees in the Work tab.
 
 Reason: tending can be life-saving, its target is a patient/bed rather than a normal bench, and a dressing detour can be harmful.
 
 Consequences:
 
-- A doctor does **not** automatically dress before tending in v1.
+- A doctor does **not** automatically dress before *urgent* tending; routine tending still dresses first.
 - The doctor can still use `Equip now`.
-- Routine/non-urgent doctor dressing can be added later via an explicit Doctor allowlist plus urgency checks.
+- The original broader exclusion below was **not** shipped, and the bleeding-rate threshold was never implemented — the flag is enough for the shipped rule. Revisit only if routine tending proves harmful in play.
 - Patient bed rest is non-work and is already excluded.
 ## Doctor dress threshold
 

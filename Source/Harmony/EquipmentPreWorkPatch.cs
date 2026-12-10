@@ -115,13 +115,23 @@ namespace OrderedWork.Harmony
 
             bool interrupted = condition == JobCondition.InterruptForced
                 || condition == JobCondition.InterruptOptional;
-            if (interrupted && EquipmentDressTracker.IsTracked(pawn, __state))
+            if (EquipmentDressTracker.IsTracked(pawn, __state))
             {
-                int removed = EquipmentJobScheduler.CancelQueued(pawn);
-                OrderedWorkMod.DebugLog("Dress process cancelled for " + pawn.LabelShort
-                    + ": removed " + removed + " queued dress job(s); original work remains queued.",
-                    OrderedWorkLogCategory.Equipment);
-                return;
+                if (!interrupted && condition != JobCondition.Succeeded)
+                {
+                    // A dress job that ended on its own (reservation failure,
+                    // incompletable) must back off before the plan is rebuilt.
+                    EquipmentPreWorkService.NoteDressFailed(pawn, __state, condition);
+                    pawn.MapHeld?.reservationManager?.ReleaseClaimedBy(pawn, __state);
+                }
+                if (interrupted)
+                {
+                    int removed = EquipmentJobScheduler.CancelQueued(pawn);
+                    OrderedWorkMod.DebugLog("Dress process cancelled for " + pawn.LabelShort
+                        + ": removed " + removed + " queued dress job(s); original work remains queued.",
+                        OrderedWorkLogCategory.Equipment);
+                    return;
+                }
             }
 
             EquipmentDressTracker.Unregister(pawn, __state);

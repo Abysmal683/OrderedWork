@@ -335,6 +335,12 @@ namespace OrderedWork.Services
             return false;
         }
 
+        public static bool HasCurrent(Pawn? pawn)
+        {
+            return pawn?.jobs?.curJob != null
+                && IsTracked(pawn, pawn.jobs.curJob);
+        }
+
         public static void Unregister(Pawn? pawn, Job? job)
         {
             if (pawn == null || job == null || !states.TryGetValue(pawn, out State? state))

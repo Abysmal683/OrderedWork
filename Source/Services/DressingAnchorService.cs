@@ -155,7 +155,8 @@ namespace OrderedWork.Services
                     + " routeNodes=" + (route?.Count ?? 0)
                     + " hasRoute=" + hasRoute);
             }
-            List<Thing> candidates = new List<Thing>();
+            List<(Thing Anchor, float Cost, float Score)> scored =
+                new List<(Thing Anchor, float Cost, float Score)>();
             foreach (Thing anchor in anchors)
             {
                 DressingAnchorSettings? settings = Get(anchor);
@@ -169,7 +170,8 @@ namespace OrderedWork.Services
                     ? RouteDistance(route, pawn.Position, workCenter,
                         anchor.Position)
                     : -1f;
-                float score = ScoreAnchor(pawn, anchor, costs, workCenter,
+                float cost = costs.Cost(pawn, anchor);
+                float score = ScoreAnchor(cost, anchor, pawn.Position, workCenter,
                     hasRoute, route);
                 if (verboseCandidates)
                 {
@@ -195,17 +197,10 @@ namespace OrderedWork.Services
                 }
                 if (matches && reachable && withinVision)
                 {
-                    candidates.Add(anchor);
+                    scored.Add((anchor, cost, score));
                 }
             }
-            List<Thing> selected = candidates
-                .Select(anchor => new
-                {
-                    Anchor = anchor,
-                    Cost = costs.Cost(pawn, anchor),
-                    Score = ScoreAnchor(pawn, anchor, costs, workCenter, hasRoute,
-                        route)
-                })
+            List<Thing> selected = scored
                 .OrderByDescending(value => value.Score)
                 .ThenBy(value => value.Cost)
                 .Take(max)
@@ -214,7 +209,7 @@ namespace OrderedWork.Services
             if (EquipmentDiagnostics.Enabled)
             {
                 EquipmentDiagnostics.Log("[AnchorSelected] pawn=" + pawn.LabelShort
-                    + " count=" + selected.Count + "/" + candidates.Count
+                    + " count=" + selected.Count + "/" + scored.Count
                     + " anchors=" + string.Join("|", selected.Select(value =>
                         value.LabelShort + "@" + value.Position)));
             }
@@ -242,18 +237,17 @@ namespace OrderedWork.Services
             return settings.workTypes.Contains(workType.defName);
         }
 
-        private static float ScoreAnchor(Pawn pawn, Thing anchor,
-            PathCostCache costs, IntVec3 workCenter, bool hasRoute,
+        private static float ScoreAnchor(float cost, Thing anchor,
+            IntVec3 pawnPosition, IntVec3 workCenter, bool hasRoute,
             IReadOnlyList<IntVec3>? route)
         {
-            float cost = costs.Cost(pawn, anchor);
             if (cost >= float.MaxValue)
             {
                 return float.MinValue;
             }
             float pathScore = 1f / (1f + cost / 20f);
             float routeScore = hasRoute
-                ? 1f / (1f + RouteDistance(route, pawn.Position, workCenter,
+                ? 1f / (1f + RouteDistance(route, pawnPosition, workCenter,
                     anchor.Position) / 12f)
                 : 1f;
             float targetScore = 1f / (1f

@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using OrderedWork.Core;
 using OrderedWork.Config;
+using OrderedWork.Jobs;
 
 namespace OrderedWork.Tests
 {
@@ -97,13 +98,14 @@ namespace OrderedWork.Tests
             Run("Equipment set naming picks a unique default", TestEquipmentSetNamingUnique);
             Run("Equipment view layout keeps slot identity through rename and reorder", TestEquipmentViewLayout);
             Run("Equipment assignment rules normalize ids and override keys", TestEquipmentAssignmentRules);
-            Run("Equipment pre-work allowlist excludes forced and utility jobs", TestEquipmentPreWorkRules);
+            Run("Equipment pre-work allowlist excludes forced, utility and emergency jobs", TestEquipmentPreWorkRules);
             Run("Equipment editor context starts empty", TestEquipmentEditorContextStartsEmpty);
             Run("Equipment editor context cell selection clears weapon and inventory", TestEquipmentEditorContextCellClearsPickers);
             Run("Equipment editor context keeps modes exclusive", TestEquipmentEditorContextModesExclusive);
             Run("Equipment editor context toggles and reset", TestEquipmentEditorContextTogglesAndReset);
             Run("Equipment weight sums effective apparel and inventory", TestEquipmentWeightCalculatorSumsExpectedGear);
             Run("Equipment weight ignores unknown defs and null sets", TestEquipmentWeightCalculatorIgnoresUnknown);
+            Run("Equipment job def store flags follow the _Store suffix", TestEquipmentJobDefStoreFlags);
 
             Console.WriteLine(failures == 0 ? "All tests passed." : failures + " test(s) failed.");
             return failures == 0 ? 0 : 1;
@@ -1888,15 +1890,47 @@ namespace OrderedWork.Tests
         }
         private static void TestEquipmentPreWorkRules()
         {
-            Assert(EquipmentPreWorkRules.ShouldPrepare("DoBill", "DoBill", false, false), "bill is dressable");
-            Assert(EquipmentPreWorkRules.ShouldPrepare("Mine", "Mine", false, false), "mine is dressable");
-            Assert(EquipmentPreWorkRules.ShouldPrepare("ChopTree", "ChopTree", false, false), "chop tree is dressable");
-            Assert(EquipmentPreWorkRules.ShouldPrepare("PlantsCut", "HarvestDesignated", false, false), "plant cutting is dressable");
-            Assert(EquipmentPreWorkRules.ShouldPrepare("Haul", "Haul", false, false), "haul worktype is allowed");
-            Assert(!EquipmentPreWorkRules.ShouldPrepare("Mine", "Mine", true, false), "player forced is excluded");
-            Assert(EquipmentPreWorkRules.ShouldPrepare("Mine", "Mine", false, true), "queued work is dressable");
-            Assert(!EquipmentPreWorkRules.ShouldPrepare("Mine", "Wear", false, false), "dress job is excluded");
-            Assert(!EquipmentPreWorkRules.ShouldPrepare("", "Mine", false, false), "missing work giver is excluded");
+            Assert(EquipmentPreWorkRules.ShouldPrepare("DoBill", "DoBill", false, false, false), "bill is dressable");
+            Assert(EquipmentPreWorkRules.ShouldPrepare("Mine", "Mine", false, false, false), "mine is dressable");
+            Assert(EquipmentPreWorkRules.ShouldPrepare("ChopTree", "ChopTree", false, false, false), "chop tree is dressable");
+            Assert(EquipmentPreWorkRules.ShouldPrepare("PlantsCut", "HarvestDesignated", false, false, false), "plant cutting is dressable");
+            Assert(EquipmentPreWorkRules.ShouldPrepare("Haul", "Haul", false, false, false), "haul worktype is allowed");
+            Assert(!EquipmentPreWorkRules.ShouldPrepare("Mine", "Mine", true, false, false), "player forced is excluded");
+            Assert(EquipmentPreWorkRules.ShouldPrepare("Mine", "Mine", false, true, false), "queued work is dressable");
+            Assert(!EquipmentPreWorkRules.ShouldPrepare("Mine", "Wear", false, false, false), "dress job is excluded");
+            Assert(!EquipmentPreWorkRules.ShouldPrepare("", "Mine", false, false, false), "missing work giver is excluded");
+
+            // WorkGiverDef.emergency is vanilla's "(E)" marker in the Work tab.
+            Assert(!EquipmentPreWorkRules.ShouldPrepare("FightFires", "BeatFire", false, false, true),
+                "emergency work giver is excluded");
+            Assert(!EquipmentPreWorkRules.ShouldPrepare("DoctorTendEmergency", "TendPatient", false, false, true),
+                "urgent tend is excluded");
+            Assert(EquipmentPreWorkRules.ShouldPrepare("DoctorTendToHumanlikes", "TendPatient", false, false, false),
+                "routine tend is dressable");
+            Assert(!EquipmentPreWorkRules.ShouldPrepare("FightFires", "BeatFire", true, false, true),
+                "forced emergency giver is still excluded");
+        }
+
+        private static void TestEquipmentJobDefStoreFlags()
+        {
+            string[] wearDefs =
+            {
+                EquipmentJobDefs.WearFromInventoryDrop,
+                EquipmentJobDefs.WearFromInventoryStore,
+                EquipmentJobDefs.WearFromGroundDrop,
+                EquipmentJobDefs.WearFromGroundStore,
+                EquipmentJobDefs.WearFromOutfitStandDrop,
+                EquipmentJobDefs.WearFromOutfitStandStore
+            };
+            foreach (string defName in wearDefs)
+            {
+                bool expectStore = defName.EndsWith("_Store", StringComparison.Ordinal);
+                Assert(EquipmentJobDefs.IsStoreDefName(defName) == expectStore,
+                    "store flag follows the _Store suffix for " + defName);
+            }
+            Assert(!EquipmentJobDefs.IsStoreDefName(null), "null def name is not a store");
+            Assert(!EquipmentJobDefs.IsStoreDefName("OrderedWork_RemoveAllWorn_Store"),
+                "remove-all-worn is not a replaced-apparel store");
         }
 
         private static void TestEquipmentEditorContextStartsEmpty()

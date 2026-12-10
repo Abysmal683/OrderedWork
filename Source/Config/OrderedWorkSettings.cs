@@ -107,6 +107,23 @@ namespace OrderedWork
             Scribe_Values.Look(ref level0Score, "level0Score", 0);
             Scribe_Values.Look(ref perLevelBonus, "perLevelBonus", 0);
             Scribe_Values.Look(ref minLevel, "minLevel", 0);
+            if (Scribe.mode == LoadSaveMode.LoadingVars)
+            {
+                // Widgets.TextFieldNumeric only seeds a null buffer, so an empty one
+                // renders a blank box even though the score above was persisted.
+                SyncBuffers();
+            }
+        }
+
+        /// <summary>
+        /// Copies the scores into the edit buffers. Call once whenever a score
+        /// changes, never while drawing: a focused field must stay clearable.
+        /// </summary>
+        public void SyncBuffers()
+        {
+            level0Buffer = level0Score.ToString();
+            perLevelBuffer = perLevelBonus.ToString();
+            minLevelBuffer = minLevel.ToString();
         }
     }
 

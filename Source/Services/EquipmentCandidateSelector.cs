@@ -15,17 +15,28 @@ namespace OrderedWork.Services
     {
         private readonly Dictionary<(int, int, int, int), float> costs =
             new Dictionary<(int, int, int, int), float>();
+        private readonly Dictionary<(int, int, int), float> cellCosts =
+            new Dictionary<(int, int, int), float>();
+        private readonly Dictionary<(int, int, int, int), float> distances =
+            new Dictionary<(int, int, int, int), float>();
 
         internal float Cost(Pawn pawn, IntVec3 cell)
         {
             if (pawn?.Map == null || !cell.IsValid) return float.MaxValue;
             if (pawn.Position == cell) return 0f;
+            (int, int, int) key = (cell.x, cell.y, cell.z);
+            if (cellCosts.TryGetValue(key, out float cached))
+            {
+                return cached;
+            }
             PawnPath path = pawn.Map.pathFinder.FindPathNow(
                 pawn.Position, new LocalTargetInfo(cell), pawn, null,
                 PathEndMode.ClosestTouch);
             try
             {
-                return path.Found ? path.TotalCost : float.MaxValue;
+                float cost = path.Found ? path.TotalCost : float.MaxValue;
+                cellCosts[key] = cost;
+                return cost;
             }
             finally
             {
@@ -40,14 +51,22 @@ namespace OrderedWork.Services
         internal float Distance(Pawn pawn, Thing thing)
         {
             if (pawn?.Map == null || thing == null) return float.MaxValue;
+            IntVec3 from = pawn.Position;
+            (int, int, int, int) key = (thing.thingIDNumber, from.x, from.y, from.z);
+            if (distances.TryGetValue(key, out float cached))
+            {
+                return cached;
+            }
             PawnPath path = pawn.Map.pathFinder.FindPathNow(
-                pawn.Position, new LocalTargetInfo(thing), pawn, null,
+                from, new LocalTargetInfo(thing), pawn, null,
                 PathEndMode.ClosestTouch);
             try
             {
-                return path.Found
+                float distance = path.Found
                     ? Math.Max(0, path.NodesReversed.Count - 1)
                     : float.MaxValue;
+                distances[key] = distance;
+                return distance;
             }
             finally
             {

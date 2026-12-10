@@ -27,6 +27,14 @@ namespace OrderedWork.Services
         private const int CleanupCooldownTicks = 2500;
         private const int MaxCleanupItemsPerPass = 16;
 
+        private sealed class RequiredDefs
+        {
+            public HashSet<string> Defs = new HashSet<string>(StringComparer.Ordinal);
+        }
+
+        private static readonly ConditionalWeakTable<Job, RequiredDefs> requiredByJob =
+            new ConditionalWeakTable<Job, RequiredDefs>();
+
         internal static List<Job> BuildJobs(Pawn pawn, EquipmentPlan plan,
             IReadOnlyList<EquipmentSet> activeSets, WorkTypeDef? activeWork,
             PathCostCache? costs = null, bool ignoreBusy = false,
@@ -45,30 +53,7 @@ namespace OrderedWork.Services
                 return result;
             }
 
-            HashSet<string> required = new HashSet<string>(StringComparer.Ordinal);
-            foreach (InventoryPlanEntry entry in plan.InventoryEntries)
-            {
-                if (entry.Target > 0)
-                {
-                    required.Add(entry.DefName);
-                }
-            }
-            foreach (EquipmentSelection selection in plan.Selections)
-            {
-                if (!string.IsNullOrWhiteSpace(selection.DefName))
-                {
-                    required.Add(selection.DefName);
-                }
-            }
-            foreach (string defName in plan.PrimaryEquipmentAlternatives
-                ?? new List<string>())
-            {
-                required.Add(defName);
-            }
-            if (!string.IsNullOrWhiteSpace(plan.PrimaryEquipmentDefName))
-            {
-                required.Add(plan.PrimaryEquipmentDefName);
-            }
+            HashSet<string> required = RequiredDefsFor(plan);
 
             HashSet<string> workTypeSources = new HashSet<string>(
                 activeSets
@@ -191,8 +176,10 @@ namespace OrderedWork.Services
             }
             foreach (KeyValuePair<CleanupDestination, List<Thing>> group in groups)
             {
-                result.Add(EquipmentJobFactory.CleanInventory(group.Key,
-                    group.Value));
+                Job job = EquipmentJobFactory.CleanInventory(group.Key,
+                    group.Value);
+                RegisterRequired(job, required);
+                result.Add(job);
             }
             EquipmentDiagnostics.Log("[InventoryCleanup] pawn=" + pawn.LabelShort
                 + " mode=OrderedWork items=" + items.Count
@@ -208,6 +195,99 @@ namespace OrderedWork.Services
             return anchor.InteractionCell.IsValid
                 ? anchor.InteractionCell
                 : anchor.Position;
+        }
+
+        internal static void MarkForPickUpAndHaul(Pawn pawn, EquipmentPlan plan)
+        {
+            if (pawn?.inventory?.innerContainer == null || plan == null
+                || !PickUpAndHaulCompat.IsAvailableFor(pawn))
+            {
+                return;
+            }
+            HashSet<string> required = RequiredDefsFor(plan);
+            List<Thing> items = pawn.inventory.innerContainer
+                .Where(thing => thing?.def != null
+                    && !required.Contains(thing.def.defName))
+                .ToList();
+            if (items.Count == 0)
+            {
+                return;
+            }
+            if (PickUpAndHaulCompat.TryMarkItems(pawn, items))
+            {
+                MarkAttempt(pawn);
+                EquipmentDiagnostics.Log("[InventoryCleanup] pawn="
+                    + pawn.LabelShort + " mode=PUAH-preWork items=" + items.Count);
+            }
+        }
+
+        // The work job may sit in the queue long enough for the inventory to
+        // change. Rebuild the captured drop list from the live inventory and
+        // keep only what the plan still does not require.
+        internal static void Revalidate(Job job, Pawn pawn)
+        {
+            if (job == null || pawn?.inventory?.innerContainer == null
+                || !requiredByJob.TryGetValue(job, out RequiredDefs? required))
+            {
+                return;
+            }
+            List<LocalTargetInfo> targets = new List<LocalTargetInfo>();
+            foreach (Thing thing in pawn.inventory.innerContainer)
+            {
+                if (thing?.def != null && !required.Defs.Contains(thing.def.defName))
+                {
+                    targets.Add(new LocalTargetInfo(thing));
+                }
+            }
+            job.targetQueueA = targets;
+            EquipmentDiagnostics.Log("[InventoryCleanup] revalidated pawn="
+                + pawn.LabelShort + " items=" + targets.Count);
+        }
+
+        private static HashSet<string> RequiredDefsFor(EquipmentPlan plan)
+        {
+            HashSet<string> required = new HashSet<string>(StringComparer.Ordinal);
+            if (plan == null)
+            {
+                return required;
+            }
+            foreach (InventoryPlanEntry entry in plan.InventoryEntries)
+            {
+                if (entry.Target > 0)
+                {
+                    required.Add(entry.DefName);
+                }
+            }
+            foreach (EquipmentSelection selection in plan.Selections)
+            {
+                if (!string.IsNullOrWhiteSpace(selection.DefName))
+                {
+                    required.Add(selection.DefName);
+                }
+            }
+            foreach (string defName in plan.PrimaryEquipmentAlternatives
+                ?? new List<string>())
+            {
+                required.Add(defName);
+            }
+            if (!string.IsNullOrWhiteSpace(plan.PrimaryEquipmentDefName))
+            {
+                required.Add(plan.PrimaryEquipmentDefName);
+            }
+            return required;
+        }
+
+        private static void RegisterRequired(Job job, HashSet<string> required)
+        {
+            if (job == null || required == null)
+            {
+                return;
+            }
+            if (requiredByJob.TryGetValue(job, out _))
+            {
+                return;
+            }
+            requiredByJob.Add(job, new RequiredDefs { Defs = required });
         }
 
         private static CleanupDestination? FindStorageDestination(Pawn pawn,

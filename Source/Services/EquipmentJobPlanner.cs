@@ -25,6 +25,7 @@ namespace OrderedWork.Services
             WorkTypeDef? activeWorkOverride,
             int? searchRadiusOverride,
             bool wholeMap,
+            bool storeReplaced,
             out EquipmentPlan plan,
             bool primaryOnly = false,
             Job? sourceJob = null)
@@ -64,8 +65,8 @@ namespace OrderedWork.Services
             if (!primaryOnly)
             {
                 EquipmentApparelPlanner.BuildApparelJobs(pawn, plan, build.ActiveSets,
-                    catalog, searchRadiusOverride, wholeMap, pathCosts, jobs,
-                    searchOrigin);
+                    catalog, searchRadiusOverride, wholeMap, pathCosts, storeReplaced,
+                    jobs, searchOrigin);
                 Job? vanillaApparel = EquipmentApparelPlanner.TryBuildVanillaApparelJob(
                     pawn, plan, catalog);
                 if (vanillaApparel != null)

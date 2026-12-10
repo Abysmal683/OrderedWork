@@ -52,6 +52,9 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The primary module is labeled **Primary hand** / **Mano primaria**, and its search button is **Equip** / **Equipar**. It builds only primary jobs, respects the forced primary, and leaves apparel/inventory untouched. It builds only primary jobs, respects the forced primary, and leaves apparel/inventory untouched; queued intents keep the primary-only scope. The button shrinks with the panel instead of escaping left.
 
 ### Changed
+- Pre-work no longer dresses a pawn starting an emergency job. The check reads vanilla's own `WorkGiverDef.emergency` — the "(E)" shown in the Work tab — instead of a hand-picked name list, so firefighting, urgent tending and emergency treatment start immediately and any mod marking a giver emergency is covered automatically. Combat is unaffected (no combat giver carries the flag), and `DoctorRescue` is not marked emergency in vanilla, so rescue still dresses first.
+- Pre-work and autonomous dressing now drop replaced apparel on the ground like vanilla instead of pushing it into storage. `Equip now`, the apparel-only equip and the inventory float menu keep their explicit store behavior; the float menu still offers both `Wear apparel` (store) and `Wear and drop replaced`.
+- Pre-work no longer runs inventory cleanup or PUAH marking. Dressing, primary and required inventory are prepared, then the work job starts; releasing non-required inventory happens on Equip Now, autonomous Equip Now and (pending) session end, matching the post-work contract.
 - B6.2.2 search scope: work/pre-work and anchors always use local pawn/target areas; the old global switch now controls only outside-work/idle search as `Search whole map outside work`. Work does not fall back to a map-wide scan when that option is disabled.
 - Equipment metadata uses a shared value column with extra spacing after labels, so values align and stay readable across sections.
 - Health cleanup: `Dialog_EquipmentEditor.Added` is split into core, global, local and drag partials; drag state remains in the core partial and call order is unchanged.
@@ -61,6 +64,15 @@ This format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Health cleanup: quantity modifiers are named by their actual 10x/100x role, cell multi-select uses the real Shift modifier, and the giver Reset all check compares loaded drafts instead of recomputing global orders during draw.
 
 ### Fixed
+- Mod Settings passion-weight fields no longer render blank. `PassionWeightEntry` now seeds its edit buffers from the persisted scores when it loads, when a default entry is built and after a migration copy. `Widgets.TextFieldNumeric` only auto-seeds a `null` buffer, so the previous `""` default showed empty boxes while `level0Score`, `perLevelBonus` and `minLevel` were still saved correctly (verified in `Mod_OrderedWork_OrderedWorkMod.xml`).
+- Reorder drag keeps one hit rect per draft entry even when the row is scrolled out of view or its Def no longer resolves. `HandleReorderDrag` reports indices into the rect list, so skipping entries shifted every index: the blue dragged row and the green drop target were drawn `N` rows above the real one, and dropping swapped a different pair. `OrderEditorPanel` and `WorkOrderRulesPanel` now reserve a non-hittable slot for each skipped entry.
+- Outfit-stand dress jobs store replaced apparel in the stand instead of dropping it on the ground: `StoresReplaced` now recognizes `OutfitStandStore` (regression from `a4f4ee8`).
+- Pre-work no longer rebuilds the same plan every tick when a dress job fails instantly: dress failures apply a 300-tick backoff, plan building is capped at 3 builds per 60 ticks, and `EndCurrentJob` releases the failed dress job's reservations. Stands reserved by another pawn are no longer re-chosen, so the reservation failure no longer occurs.
+- Pre-work now waits behind an already queued or running dress/cleanup job instead of letting work start undressed ("capture → dress → go"), and work-target reservations are taken after the stale queued copy is removed so they are not released by that removal.
+- `NoteDressFailed` no longer throws a NullReferenceException when the ending job has no def (logged from `EndCurrentJob` during `StartJob`).
+- Cleanup jobs revalidate their drop list from live inventory when they start, so items already removed are skipped and a plan that no longer needs anything ends cleanly.
+- The `store=True` apparel path logs when it still falls through to the ground (`inventory full / no room`), so a ground drop can be traced to its cause.
+- Anchor selection scores each anchor once per search instead of twice, and `PathCostCache` caches path cost/distance for repeated queries during one plan build.
 - Weapon AP in the Addable/editor preview now uses the actual projectile penetration, with a damage-based AP fallback and melee `-1` clamped to 0%, instead of showing 0/-100%.
 - Hidden WorkType cache refresh no longer runs while a freshly generated pawn's work settings are uninitialized, avoiding the “did not have work settings initialized” error during debug spawning.
 

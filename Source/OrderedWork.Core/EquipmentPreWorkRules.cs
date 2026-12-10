@@ -26,9 +26,19 @@ namespace OrderedWork.Core
             },
             StringComparer.Ordinal);
 
-        public static bool ShouldPrepare(string? workGiverDefName, string? jobDefName, bool playerForced, bool fromQueue)
+        public static bool ShouldPrepare(string? workGiverDefName, string? jobDefName, bool playerForced, bool fromQueue, bool emergency)
         {
             if (playerForced)
+            {
+                return false;
+            }
+
+            // Vanilla flags life-at-stake givers with WorkGiverDef.emergency (the
+            // "(E)" shown in the Work tab): firefighting, urgent tending,
+            // emergency treatment. Dressing must never delay those, so the
+            // protocol does not start for them. Combat is unrelated: no combat
+            // giver carries this flag.
+            if (emergency)
             {
                 return false;
             }

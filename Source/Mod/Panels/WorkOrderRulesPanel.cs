@@ -55,6 +55,10 @@ namespace OrderedWork
                 WorkTypeDef type = DefDatabase<WorkTypeDef>.GetNamedSilentFail(draft[i]);
                 if (type == null)
                 {
+                    // HandleReorderDrag reports indices into this list, so the missing
+                    // type still owns its slot. The empty rect keeps indices aligned
+                    // with draft without ever winning the hit test.
+                    rows.Add(default);
                     continue;
                 }
                 Rect row = list.GetRect(24f);

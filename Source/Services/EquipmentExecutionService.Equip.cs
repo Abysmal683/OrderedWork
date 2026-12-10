@@ -71,6 +71,7 @@ namespace OrderedWork.Services
                     activeWork,
                     searchRadiusOverride,
                     wholeMap,
+                    storeReplaced: true,
                     out plan,
                     primaryOnly);
                 jobs.AddRange(InventoryCleanupService.BuildJobs(pawn, plan,

@@ -66,7 +66,7 @@ namespace OrderedWork.Services
             WorkTypeDef? activeWork = entry.equipmentActiveWorkType;
             entry.equipmentActiveWorkType = null;
             return BuildDressJobs(pawn, entry, catalog, sets, activeWork,
-                searchRadiusOverride, wholeMap, out _);
+                searchRadiusOverride, wholeMap, storeReplaced: true, out _);
         }
         public static int FillRequiredInventory(Pawn pawn, PawnWorkOrder? entry,
             EquipmentCatalogSnapshot catalog, List<EquipmentSet> sets, bool queue = false)

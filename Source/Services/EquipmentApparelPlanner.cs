@@ -201,7 +201,8 @@ namespace OrderedWork.Services
         internal static void BuildApparelJobs(Pawn pawn, EquipmentPlan plan,
             IReadOnlyList<EquipmentSet> activeSets, EquipmentCatalogSnapshot catalog,
             int? searchRadiusOverride, bool wholeMap, PathCostCache pathCosts,
-            List<Job> jobs, EquipmentSearchOrigin? searchOrigin = null)
+            bool storeReplaced, List<Job> jobs,
+            EquipmentSearchOrigin? searchOrigin = null)
         {
             HashSet<int> usedTargets = new HashSet<int>();
             foreach (EquipmentSelection selection in plan.Selections)
@@ -254,8 +255,9 @@ namespace OrderedWork.Services
                 }
                 usedTargets.Add(apparel.thingIDNumber);
                 jobs.Add(fromStand
-                    ? EquipmentJobFactory.WearFromOutfitStand(apparel, stand!, true)
-                    : EquipmentJobFactory.Wear(apparel, fromInventory, true));
+                    ? EquipmentJobFactory.WearFromOutfitStand(apparel, stand!,
+                        storeReplaced)
+                    : EquipmentJobFactory.Wear(apparel, fromInventory, storeReplaced));
             }
         }
     }
