@@ -1,3 +1,12 @@
+---
+title: Equipment system settings — reference
+owner: TBD
+sources:
+  - Source/Config/OrderedWorkSettings.cs
+verified: 7d9fad6
+status: stale
+---
+
 # Equipment system settings — reference
 
 Last reviewed: **2026-11-24**.

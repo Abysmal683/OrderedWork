@@ -1,3 +1,12 @@
+---
+title: Equipment execution — reference
+owner: TBD
+sources:
+  - Source/Services/EquipmentExecutionService*.cs
+verified: 7d9fad6
+status: stale
+---
+
 # Equipment execution — reference
 
 Last reviewed: **2026-12-01**.

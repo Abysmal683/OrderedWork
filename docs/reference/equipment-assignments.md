@@ -1,3 +1,12 @@
+---
+title: Equipment assignments — reference
+owner: TBD
+sources:
+  - Source/Services/Equipment*.cs
+verified: 7d9fad6
+status: stale
+---
+
 # Equipment assignments — reference
 
 Last reviewed: **2026-11-24**.

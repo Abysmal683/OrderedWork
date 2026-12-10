@@ -1,3 +1,12 @@
+---
+title: Architecture
+owner: TBD
+sources:
+  - Source/**
+verified: 7d9fad6
+status: stale
+---
+
 # Architecture
 
 Last reviewed: **2026-11-24**.
